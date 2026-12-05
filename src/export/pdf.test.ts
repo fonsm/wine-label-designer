@@ -168,7 +168,7 @@ describe('writeLabelPdf', () => {
   it('contains no personal metadata, only the app as creator', async () => {
     const pdf = await PDFDocument.load(await writeLabelPdf(plan('shop', true), rasters));
     expect(pdf.getAuthor()).toBeUndefined();
-    expect(pdf.getCreator()).toBe('DL-School Wine Label Designer');
+    expect(pdf.getCreator()).toBe('Fonsultancy Wine Label Designer');
   });
 });
 

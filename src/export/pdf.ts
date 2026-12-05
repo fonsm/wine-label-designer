@@ -41,7 +41,7 @@ export interface RasterImage {
   bytes: Uint8Array;
 }
 
-const CREATOR = 'DL-School Wine Label Designer';
+const CREATOR = 'Fonsultancy Wine Label Designer';
 const BLACK = rgb(0, 0, 0);
 
 /** Only the app's name: no author, no user data. */

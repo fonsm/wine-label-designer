@@ -83,7 +83,7 @@ async function openAdmin(page: Page, answers: Answers | null) {
           data = {
             metaobjects: {
               nodes: Object.values(shop.templates ?? {}).filter((entry) =>
-                JSON.stringify(entry).includes('dl-school-wine-collar'),
+                JSON.stringify(entry).includes('fonsultancy-wine-collar'),
               ),
             },
           };
@@ -112,7 +112,7 @@ async function openAdmin(page: Page, answers: Answers | null) {
           data = {
             metaobjects: {
               nodes: Object.values(shop.templates ?? {}).filter(
-                (entry) => !JSON.stringify(entry).includes('dl-school-wine-collar'),
+                (entry) => !JSON.stringify(entry).includes('fonsultancy-wine-collar'),
               ),
             },
           };
@@ -487,7 +487,7 @@ test('warns when the shop page cannot read the graphics (storefront access off)'
 
 /** A stored collar template: a cream band with a bordeaux bar. */
 const goldBand = {
-  format: 'dl-school-wine-collar',
+  format: 'fonsultancy-wine-collar',
   schemaVersion: 6,
   background: '#f2ede4',
   seal: false,
@@ -609,7 +609,7 @@ test("creates a collar template on the bottle's front area, without photos, and 
   const stored = JSON.parse(
     created.metaobject.fields.find((field) => field.key === 'design')?.value ?? '{}',
   ) as typeof goldBand & { elements: { text?: string }[] };
-  expect(stored.format).toBe('dl-school-wine-collar');
+  expect(stored.format).toBe('fonsultancy-wine-collar');
   expect(stored.background).toBe('#1d1a2b');
   expect(stored.seal).toBe(false);
   // The Sekt bottle's front area (fixed by the bottle, not chosen).
@@ -639,7 +639,7 @@ test('edits a collar template and saves it back', async ({ page }) => {
   const [call] = await shopCalls(page);
   expect(call?.update?.id).toBe('gid://shopify/Metaobject/70');
   expect(JSON.stringify(call?.update)).toContain('Gold band 2');
-  expect(JSON.stringify(call?.update)).toContain('dl-school-wine-collar');
+  expect(JSON.stringify(call?.update)).toContain('fonsultancy-wine-collar');
 });
 
 for (const kind of ['label', 'collar'] as const) {

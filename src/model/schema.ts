@@ -19,7 +19,12 @@ import {
 } from '../print/geometry';
 import { detectImageType } from '../upload/sniff';
 
-export const DESIGN_FILE_FORMAT = 'dl-school-wine-label';
+export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
+/**
+ * The format's name before the maker's name changed to Fonsultancy (the owner's decision of
+ * 2026-12-05). Files and shop templates saved under it are read as today's format.
+ */
+export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
 export const CURRENT_SCHEMA_VERSION = 6;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */

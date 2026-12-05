@@ -87,6 +87,22 @@ describe('invalid files', () => {
     });
   });
 
+  it("the format's name is the maker's (Fonsultancy, the owner's decision of 2026-12-05)", () => {
+    expect(DESIGN_FILE_FORMAT).toBe('fonsultancy-wine-label');
+  });
+
+  it("opens files saved under the maker's former name, with today's name", () => {
+    const saved = JSON.parse(serializeDesign(sampleDesign())) as Record<string, unknown>;
+    const old = { ...saved, format: 'dl-school-wine-label' };
+    const loaded = parseDesignJson(JSON.stringify(old));
+    expect(loaded).toMatchObject({ ok: true, design: { format: DESIGN_FILE_FORMAT } });
+    // Also an old version under the old name.
+    const v1 = parseDesignJson(
+      JSON.stringify({ ...old, schemaVersion: 1, collar: undefined, elements: [] }),
+    );
+    expect(v1.ok).toBe(true);
+  });
+
   it('invalid file: rejects JSON that is not a design file', () => {
     for (const json of ['[]', 'null', '42', '{"name":"other app"}', '{"format":"other"}']) {
       expect(parseDesignJson(json)).toMatchObject({ ok: false, error: { code: 'NOT_A_DESIGN' } });

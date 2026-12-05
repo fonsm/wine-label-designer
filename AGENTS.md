@@ -4,7 +4,7 @@ Fixed decisions and working rules for this repository. Every contributor, human 
 
 ## Product
 
-- **What:** a free, browser-based **Wine Label Designer** (MVP) by **DL-School**.
+- **What:** a free, browser-based **Wine Label Designer** (MVP) by **Fonsultancy**.
 - **UI languages:** German (`de`) and English (`en`). Every user-facing string goes through i18next. No hard-coded UI text.
 
 ## Privacy and architecture (non-negotiable)

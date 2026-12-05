@@ -58,7 +58,7 @@ Decision 1 was made on 2026-11-29; the others are open. They are listed by how m
    - **Order with the design file:** the design or PDF is uploaded with the order. (This file first said that Shopify's storefront has no simple file upload for this. That was wrong: the cart accepts a file as a line item property, see SHOPIFY-ORDER-TEST.md.) Without a server the upload cannot be deleted by the shop; with an app backend it could go straight into the Files library, with a backend, retention rules and a data processing agreement.
 
 2. **Real-store privacy check.** Whether to record the network requests on the real product page now (about 15 minutes in the browser's developer tools, with the shop's password) or after the new interface design.
-3. **Distribution of the Shopify app.** A custom app for DL-School's own shop only, or a public app in the Shopify App Store (with Shopify's review and listing requirements). This decides how releases and versions are handled.
+3. **Distribution of the Shopify app.** A custom app for Fonsultancy's own shop only, or a public app in the Shopify App Store (with Shopify's review and listing requirements). This decides how releases and versions are handled.
 4. **Licences before any release.** A licence for the app's own code and a notices file for the bundled libraries (README, open issues 1 and 2). Needed before the designer is shipped in a real shop.
 5. **Which themes to support.** The shop's real theme (and any later one) should be tested like Horizon, Atelier and Dwell.
 
