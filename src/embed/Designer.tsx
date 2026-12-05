@@ -31,12 +31,11 @@ interface DesignerProps {
   /** The shop's language (the block's I18nProvider already uses it). */
   language: Language;
   labelSave: LabelSave;
-  /** Counts the popup's openings (a saved label opens again at step 2). */
-  opening: number;
-  labelSaved: boolean;
+  /** Counts the saved labels (a saved label opens again at step 2). */
+  saves: number;
 }
 
-export default function Designer({ input, labelSave, opening, labelSaved }: DesignerProps) {
+export default function Designer({ input, labelSave, saves }: DesignerProps) {
   const config = prepare(input);
   return (
     <PopupSteps
@@ -44,8 +43,7 @@ export default function Designer({ input, labelSave, opening, labelSaved }: Desi
       labelSave={labelSave}
       collarAllowed={config.collarAllowed}
       labelSize={config.labelSize}
-      opening={opening}
-      labelSaved={labelSaved}
+      saves={saves}
     />
   );
 }

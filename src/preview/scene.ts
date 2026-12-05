@@ -89,6 +89,25 @@ const CAPSULE_FINISH = {
 /** How much of the room reflection the paper label shows (glass and capsule show all). */
 const LABEL_REFLECTION = 0.5;
 
+/** The label's paper (chosen in the shop popup): matt, or glossy with the studio's sheen on it. */
+export type PaperFinish = 'matt' | 'glossy';
+
+interface PaperLook {
+  roughness: number;
+  envMapIntensity: number;
+  /** A clear varnish on top: glossy paper shows the studio lights' bright stripes in it. */
+  clearcoat: number;
+  clearcoatRoughness: number;
+}
+
+export const PAPER_FINISHES: Readonly<Record<PaperFinish, PaperLook>> = {
+  matt: { roughness: 0.8, envMapIntensity: LABEL_REFLECTION, clearcoat: 0, clearcoatRoughness: 0 },
+  glossy: { roughness: 0.4, envMapIntensity: 1.7, clearcoat: 1, clearcoatRoughness: 0.05 },
+};
+
+/** The collar label's own matt paper (a little smoother than the label's). */
+const COLLAR_MATT: PaperLook = { ...PAPER_FINISHES.matt, roughness: 0.6 };
+
 type BottleMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
 
 export interface BottleScene {
@@ -108,6 +127,8 @@ export interface BottleScene {
    * material's envMapIntensity for scene.environment, and the paper must reflect less.
    */
   setEnvironment(texture: Texture | null): void;
+  /** The paper: matt (at first) or glossy, for the label and the collar label. */
+  setFinish(finish: PaperFinish): void;
   labelTexture(): CanvasTexture | null;
   dispose(): void;
 }
@@ -195,11 +216,8 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
   }
 
   // Less room reflection than the glass, so the paper shows light and shade across the curve.
-  const labelMaterial = new MeshStandardMaterial({
-    roughness: 0.8,
-    metalness: 0,
-    envMapIntensity: LABEL_REFLECTION,
-  });
+  // Physical (not standard) for the glossy paper's varnish (clearcoat).
+  const labelMaterial = new MeshPhysicalMaterial({ ...PAPER_FINISHES.matt, metalness: 0 });
   const label = new Mesh(new BufferGeometry(), labelMaterial);
   label.visible = false;
 
@@ -215,11 +233,7 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
     const outline = splitAt(splitAt(bottle.profile, band.topMm).below, band.bottomMm).above.map(
       (point) => ({ r: point.r + COLLAR_GAP_MM, y: point.y }),
     );
-    const paper = new MeshStandardMaterial({
-      roughness: 0.6,
-      metalness: 0,
-      envMapIntensity: LABEL_REFLECTION,
-    });
+    const paper = new MeshPhysicalMaterial({ ...COLLAR_MATT, metalness: 0 });
     const bandGeometry = lathe(outline);
     // Texture rows by height, bottom (v = 0) to top (v = 1) of the band.
     const position = bandGeometry.getAttribute('position');
@@ -286,6 +300,15 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
         material.needsUpdate = true;
       }
       collar.visible = true;
+    },
+    setFinish(finish) {
+      const glossy = finish === 'glossy';
+      labelMaterial.setValues(PAPER_FINISHES[finish]);
+      labelMaterial.needsUpdate = true;
+      if (collar) {
+        collar.material.setValues(glossy ? PAPER_FINISHES.glossy : COLLAR_MATT);
+        collar.material.needsUpdate = true;
+      }
     },
     setEnvironment(environment) {
       for (const mesh of meshes) {

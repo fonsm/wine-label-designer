@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import type { ExportOptions } from '../export/plan';
+import { DEFAULT_PAPER, type Paper } from './paper';
 
 /**
  * The PDF the shop prints from: the page is the label size, with bleed (as for a print shop).
@@ -21,7 +22,7 @@ export interface LabelSave {
    * made from (for the small preview), once the PDF is ready; the page drops it if the popup was
    * closed in the meantime.
    */
-  start: () => (pdf: Uint8Array, design: Design) => void;
+  start: () => (pdf: Uint8Array, design: Design, paper: Paper) => void;
 }
 
 /**
@@ -40,7 +41,16 @@ export function orderPdfTooLarge(bytes: number): { sizeMb: string; maxMb: string
   };
 }
 
-export function SaveLabelPanel({ design, save }: { design: Design; save: LabelSave }) {
+export function SaveLabelPanel({
+  design,
+  save,
+  paper = DEFAULT_PAPER,
+}: {
+  design: Design;
+  save: LabelSave;
+  /** The paper chosen (the popup's last step), sent with the label. */
+  paper?: Paper;
+}) {
   const t = useT();
   const headingId = useId();
   const noticeId = useId();
@@ -62,7 +72,7 @@ export function SaveLabelPanel({ design, save }: { design: Design; save: LabelSa
         return;
       }
       setStatus('idle');
-      done(pdf.bytes, design);
+      done(pdf.bytes, design, paper);
     } catch {
       setStatus('error');
     }

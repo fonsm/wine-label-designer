@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { bottleShape } from '../templates/catalog';
-import { createBottleScene, type LabelImage } from './scene';
+import { PAPER_FINISHES, createBottleScene, type LabelImage } from './scene';
 import { labelWrap } from './wrap';
 
 const bottle = bottleShape('bordeaux-750');
@@ -274,5 +274,31 @@ describe('createBottleScene', () => {
     view.dispose();
     expect(spies.every((spy) => spy.disposed)).toBe(true);
     expect(view.labelTexture()).toBeNull();
+  });
+});
+
+describe('the paper (matt or glossy, chosen in the shop popup)', () => {
+  it('is matt at first: rough paper that reflects little', () => {
+    const view = createBottleScene(bottleShape('schlegel-750'));
+    expect(view.label.material.roughness).toBeGreaterThanOrEqual(0.7);
+    view.dispose();
+  });
+
+  it('glossy makes the label and the collar label smooth and reflecting; matt goes back', () => {
+    const view = createBottleScene(bottleShape('schlegel-750'));
+    const matt = { ...PAPER_FINISHES.matt };
+    view.setFinish('glossy');
+    for (const mesh of [view.label, view.collar]) {
+      expect(mesh?.material.roughness).toBe(PAPER_FINISHES.glossy.roughness);
+      expect(mesh?.material.envMapIntensity).toBe(PAPER_FINISHES.glossy.envMapIntensity);
+    }
+    expect(PAPER_FINISHES.glossy.roughness).toBeLessThan(matt.roughness);
+    // A clear varnish that shows the studio lights; none on matt paper.
+    expect(PAPER_FINISHES.glossy.clearcoat).toBe(1);
+    expect(matt.clearcoat).toBe(0);
+    expect(PAPER_FINISHES.glossy.envMapIntensity).toBeGreaterThan(matt.envMapIntensity);
+    view.setFinish('matt');
+    expect(view.label.material.roughness).toBe(matt.roughness);
+    view.dispose();
   });
 });

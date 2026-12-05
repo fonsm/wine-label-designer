@@ -10,6 +10,7 @@
 // field is disabled, so the PDF is never sent with it.
 import type { LabelOrderConfig } from './blockConfig';
 import { isPersonalised, variantWithLabel, type LabelChoice } from './labelVariant';
+import { PAPER_PROPERTY, PAPER_VALUES, type Paper } from './paper';
 
 /**
  * The line item property that holds the PDF. The same in every language: the shop's Flow
@@ -20,6 +21,8 @@ export const LABEL_PROPERTY = 'Label PDF';
 export const UPLOAD_FILE_NAME = 'wine-label.pdf';
 /** Marks the app's own field in the theme's forms. */
 const FIELD_ATTRIBUTE = 'data-wld-label-pdf';
+/** Marks the app's paper field ("Papier": Matt or Glänzend) in a theme form. */
+const PAPER_ATTRIBUTE = 'data-wld-paper';
 /** Themes update the form after a picker change, some only after loading the new variant. */
 const RESYNC_DELAYS_MS = [0, 100, 500, 1500];
 /**
@@ -62,6 +65,7 @@ function setVariant(form: HTMLFormElement, variantId: string): void {
 
 export class ThemeForm {
   private pdf: File | null = null;
+  private paper: Paper | null = null;
   private last: ThemeFormState = { personalised: false, saved: false };
   private readonly listeners = new Set<(state: ThemeFormState) => void>();
   private readonly refusedListeners = new Set<() => void>();
@@ -215,6 +219,12 @@ export class ThemeForm {
     this.sync();
   }
 
+  /** The saved label's paper, sent with it as the property "Papier"; null for none. */
+  setPaper(paper: Paper | null): void {
+    this.paper = paper;
+    this.sync();
+  }
+
   /** Selects the label's value in the theme's own picker, so the theme shows its price. */
   choose(choice: LabelChoice): void {
     const value =
@@ -256,7 +266,9 @@ export class ThemeForm {
     const forms = this.forms();
     // A form the theme changed to another product or another destination loses the app's field
     // first, so the label is never sent with it.
-    for (const field of this.doc.querySelectorAll<HTMLInputElement>(`input[${FIELD_ATTRIBUTE}]`)) {
+    for (const field of this.doc.querySelectorAll<HTMLInputElement>(
+      `input[${FIELD_ATTRIBUTE}], input[${PAPER_ATTRIBUTE}]`,
+    )) {
       if (!field.form || !forms.includes(field.form)) field.remove();
     }
     for (const form of forms) {
@@ -278,12 +290,27 @@ export class ThemeForm {
         field.required = false;
         field.setCustomValidity('');
       }
+      // The paper goes with the personalised label only, once it is saved.
+      const paper = this.paperFieldIn(form);
+      paper.value = this.paper ? PAPER_VALUES[this.paper] : '';
+      paper.disabled = !this.paper || !this.pdf || !isPersonalised(this.config, variantOf(form));
     }
     const next = this.state();
     if (next.personalised !== this.last.personalised || next.saved !== this.last.saved) {
       this.last = next;
       for (const listener of this.listeners) listener(next);
     }
+  }
+
+  private paperFieldIn(form: HTMLFormElement): HTMLInputElement {
+    const existing = form.querySelector<HTMLInputElement>(`input[${PAPER_ATTRIBUTE}]`);
+    if (existing) return existing;
+    const field = this.doc.createElement('input');
+    field.type = 'hidden';
+    field.name = `properties[${PAPER_PROPERTY}]`;
+    field.setAttribute(PAPER_ATTRIBUTE, '');
+    form.append(field);
+    return field;
   }
 
   private fieldIn(form: HTMLFormElement): HTMLInputElement {

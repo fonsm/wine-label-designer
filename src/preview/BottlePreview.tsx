@@ -1,6 +1,7 @@
 // The bottle preview: the label drawn by LabelRenderer, wrapped around a 3D bottle (WebGL), or
 // shown on a flat bottle if WebGL is unavailable or too slow. Loaded lazily (LazyBottlePreview).
 import { useEffect, useRef, useState } from 'react';
+import type { PaperFinish } from './scene';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { collarBand } from '../collar/geometry';
@@ -46,9 +47,12 @@ const nextFrame = () =>
 export default function BottlePreview({
   design,
   small = false,
+  paper = 'matt',
 }: {
   design: Design;
   small?: boolean;
+  /** The label's paper (the shop popup's last step): matt or glossy. */
+  paper?: PaperFinish;
 }) {
   const t = useT();
   const bottle = bottleShape(design.bottleId);
@@ -59,6 +63,7 @@ export default function BottlePreview({
   const flatRef = useRef<HTMLCanvasElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const pushRef = useRef<((design: Design) => void) | null>(null);
+  const paperRef = useRef(paper);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -105,6 +110,7 @@ export default function BottlePreview({
       const image = renderer.draw(next, LABEL_TEXTURE_MAX_PX);
       const viewer = viewerRef.current;
       if (viewer) {
+        viewer.setFinish(paperRef.current);
         viewer.setLabel(image, next.labelSize);
         const band = next.collar.enabled ? collarBand(bottle) : null;
         viewer.setCollar(
@@ -156,11 +162,17 @@ export default function BottlePreview({
     pushRef.current?.(design);
   }, [design, bottle]);
 
+  useEffect(() => {
+    paperRef.current = paper;
+    viewerRef.current?.setFinish(paper);
+  }, [paper]);
+
   const message = reason === 'slow' ? t('preview:fallbackSlow') : t('preview:fallbackNoWebgl');
   return (
     <PreviewSection
       mode={mode}
       bottleId={bottle.id}
+      paper={paper}
       fallback={reason}
       sectionRef={sectionRef}
       small={small}

@@ -919,6 +919,43 @@ test.describe('personalised label in a popup', () => {
     await expect(popup(page)).toBeHidden({ timeout: 20_000 });
   }
 
+  test('the paper, matt or glossy: shown on the bottle and sent with the order as "Papier"', async ({
+    page,
+  }) => {
+    const posts = cartPosts(page);
+    await openShop(page);
+    await openPopup(page);
+    await makeLabel(page);
+    await toStep(page, 'finish');
+    const paper = popup(page).getByRole('group', { name: de('export:paper.title') });
+    await expect(paper.getByRole('radio', { name: de('export:paper.matt') })).toBeChecked();
+    const preview = popup(page).getByTestId('bottle-preview');
+    await expect(preview).toHaveAttribute('data-paper', 'matt');
+    await paper.getByRole('radio', { name: de('export:paper.glossy') }).check();
+    await expect(preview).toHaveAttribute('data-paper', 'glossy');
+
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 20_000 });
+    await expect(page.locator('#product-form-main input[name="properties[Papier]"]')).toHaveValue(
+      'Glänzend',
+    );
+    await themeAdd(page).click();
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts[0]?.body).toMatch(/name="properties\[Papier\]"\r\n\r\nGlänzend\r\n/);
+
+    // "Edit label" opens at step 2 and keeps the choice.
+    await editButton(page).click();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+    await toStep(page, 'finish');
+    await expect(
+      popup(page)
+        .getByRole('group', { name: de('export:paper.title') })
+        .getByRole('radio', { name: de('export:paper.glossy') }),
+    ).toBeChecked();
+  });
+
   test('shows "Design label" with its notice; the original label is ordered without a PDF', async ({
     page,
   }) => {
@@ -1024,6 +1061,8 @@ test.describe('personalised label in a popup', () => {
     for (const form of ['#product-form-main', '#product-form-sticky']) {
       await expect(page.locator(`${form} input[name="id"]`)).toHaveValue('102');
       await expect(page.locator(`${form} input[name="properties[Label PDF]"]`)).toHaveCount(1);
+      // The paper goes with the order (matt unless chosen otherwise; the owner's German names).
+      await expect(page.locator(`${form} input[name="properties[Papier]"]`)).toHaveValue('Matt');
     }
     // Another product's form on the page gets nothing, nor a form that sends to another site.
     await expect(page.locator('#quick-add-other input[type="file"]')).toHaveCount(0);
@@ -1034,7 +1073,8 @@ test.describe('personalised label in a popup', () => {
     await themeAdd(page).click();
     await expect.poll(() => posts.length).toBe(1);
     const { names, body } = posts[0] ?? { names: [], body: '' };
-    expect(names).toEqual(['id', 'quantity', 'properties[Label PDF]']);
+    expect(names).toEqual(['id', 'quantity', 'properties[Label PDF]', 'properties[Papier]']);
+    expect(body).toMatch(/name="properties\[Papier\]"\r\n\r\nMatt\r\n/);
     expect(body).toMatch(/name="id"\r\n\r\n102\r\n/);
     expect(body).toContain('filename="wine-label.pdf"');
     expect(body).toContain('Content-Type: application/pdf');
@@ -1247,7 +1287,12 @@ test.describe('personalised label in a popup', () => {
     });
     await themeAdd(page).click();
     await expect.poll(() => posts.length).toBe(2);
-    expect(posts[1]?.names).toEqual(['id', 'quantity', 'properties[Label PDF]']);
+    expect(posts[1]?.names).toEqual([
+      'id',
+      'quantity',
+      'properties[Label PDF]',
+      'properties[Papier]',
+    ]);
     expect(posts[1]?.body).toContain('%PDF-');
   });
 
@@ -1271,6 +1316,7 @@ test.describe('personalised label in a popup', () => {
     });
     for (const form of ['#product-form-main', '#product-form-sticky']) {
       await expect(page.locator(`${form} input[type="file"]`)).toHaveCount(0);
+      await expect(page.locator(`${form} input[name="properties[Papier]"]`)).toHaveCount(0);
     }
   });
 
@@ -1295,7 +1341,12 @@ test.describe('personalised label in a popup', () => {
     await expect(popup(page)).toBeHidden();
     await themeAdd(page).click();
     await expect.poll(() => posts.length).toBe(2);
-    expect(posts[1]?.names).toEqual(['id', 'quantity', 'properties[Label PDF]']);
+    expect(posts[1]?.names).toEqual([
+      'id',
+      'quantity',
+      'properties[Label PDF]',
+      'properties[Papier]',
+    ]);
   });
 
   test('after the first save, keyboard focus is on "Edit label"', async ({ page }) => {

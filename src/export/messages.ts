@@ -18,6 +18,12 @@ export interface ExportMessages {
   failed: string;
   labelTitle: string;
   /** The personalised label in a shop page (src/embed/LabelOption.tsx, SaveLabelPanel.tsx). */
+  paper: {
+    title: string;
+    matt: string;
+    glossy: string;
+    hint: string;
+  };
   steps: {
     label: string;
     template: string;
@@ -78,6 +84,12 @@ const en: ExportMessages = {
     '{{count}} images have less than {{dpi}} dpi at their size on the label and may look blurry in print.',
   failed: 'The PDF could not be created. Please try again.',
   labelTitle: 'Wine label',
+  paper: {
+    title: 'Paper',
+    matt: 'Matt',
+    glossy: 'Glossy',
+    hint: 'Matt paper looks soft and calm; glossy paper shines and makes colours stronger. The bottle shows the difference.',
+  },
   steps: {
     label: 'Steps',
     template: 'Pick a template',
@@ -142,6 +154,12 @@ const de: ExportMessages = {
     '{{count}} Bilder haben in ihrer Größe auf dem Etikett weniger als {{dpi}} dpi und können im Druck unscharf aussehen.',
   failed: 'Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
   labelTitle: 'Weinetikett',
+  paper: {
+    title: 'Papier',
+    matt: 'Matt',
+    glossy: 'Glänzend',
+    hint: 'Mattes Papier wirkt weich und ruhig, glänzendes glänzt und lässt Farben kräftiger wirken. Die Flasche zeigt den Unterschied.',
+  },
   steps: {
     label: 'Schritte',
     template: 'Vorlage wählen',

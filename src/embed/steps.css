@@ -111,3 +111,31 @@
 .steps-actions .export-primary {
   margin-left: auto;
 }
+
+/* The paper: a fieldset that looks like the other sections. */
+.steps-paper {
+  margin: 0;
+}
+
+.steps-paper legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.steps-paper-choices {
+  display: flex;
+  clear: both;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.steps-paper-choices label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
