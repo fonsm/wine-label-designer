@@ -12,6 +12,7 @@ import { useT } from '../i18n/I18nContext';
 import './label.css';
 import { ROOT_CLASS } from './shadowCss';
 import type { EmbedInput } from './blockConfig';
+import type { Paper } from './paper';
 import type { ThemeForm, ThemeFormState } from './themeForm';
 
 /** The designer, as its own file: the product page loads only this block (main.tsx). */
@@ -42,7 +43,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   // The designer is created on the first opening, then kept (with the design) while closed.
   const [opened, setOpened] = useState(false);
   // The saved label, for the small preview next to "Edit label".
-  const [saved, setSaved] = useState<Design | null>(null);
+  const [saved, setSaved] = useState<{ design: Design; paper: Paper } | null>(null);
   // Counts the popup's openings and closings. A save that finishes after the popup was closed
   // (the PDF takes a moment) belongs to an earlier opening and is dropped: closing cancels it.
   const currentOpening = useRef(0);
@@ -116,16 +117,17 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   /** Called when "Save label" is clicked: the save counts only for this opening of the popup. */
   function startSave() {
     const forOpening = currentOpening.current;
-    return (pdf: Uint8Array, design: Design) => {
+    return (pdf: Uint8Array, design: Design, paper: Paper) => {
       if (forOpening !== currentOpening.current || !dialog.current?.open) return;
-      save(pdf, design);
+      save(pdf, design, paper);
     };
   }
 
-  function save(pdf: Uint8Array, design: Design) {
+  function save(pdf: Uint8Array, design: Design, paper: Paper) {
     // Only the first save: later, "Edit label" opened the popup and gets the focus back.
     focusEdit.current = !themeForm.state().saved;
-    setSaved(design);
+    setSaved({ design, paper });
+    themeForm.setPaper(paper);
     themeForm.setPdf(pdf);
     themeForm.choose('personalised');
     dialog.current?.close();
@@ -142,7 +144,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     <div className="label-option">
       {labelReady ? (
         <div className="label-option-ready">
-          {saved && <LazyBottlePreview design={saved} small />}
+          {saved && <LazyBottlePreview design={saved.design} paper={saved.paper} small />}
           <div className="label-option-actions">
             <p className="label-option-saved" role="status">
               {t('export:label.saved')}

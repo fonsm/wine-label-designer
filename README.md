@@ -254,7 +254,9 @@ In a shop's popup the designer guides through three steps (decided by the projec
 
 1. **Vorlage wählen (Pick a template):** the bottle's templates from the shop and the empty label as large cards, and "open a saved design". Picking one (or opening a file) leads to step 2; "Weiter" keeps the label as it is. Picking another template later replaces the label (undo brings it back).
 2. **Design bearbeiten (Edit design):** the editor, without the templates, the collar label and saving.
-3. **Fertigstellen (Finish):** the collar label (if the shop offers it for the bottle), "Save label" (the order PDF), saving the design as a file, and the bottle preview. The paper setting (matt or glossy, sent as "Papier: Matt" / "Papier: Glänzend") follows here next.
+3. **Fertigstellen (Finish):** the paper, the collar label (if the shop offers it for the bottle), "Save label" (the order PDF), saving the design as a file, and the bottle preview.
+
+**Paper** (decided by the project owner on 2026-12-04; `src/embed/paper.ts`): matt (preselected) or glossy, no extra charge. The 3D bottle shows it: glossy paper gets a clear varnish that reflects the studio lights (`PAPER_FINISHES` in `src/preview/scene.ts`), on the label and the collar label. "Save label" sends it with the label as the line item property **"Papier: Matt"** or **"Papier: Glänzend"**, in German whatever the shop's language (the owner's decision), only for the personalised variant and only once the label is saved. It is an order setting, not part of the design file.
 
 A step bar at the top ("1 Vorlage wählen · 2 Design bearbeiten · 3 Fertigstellen") opens every step already reached; "Zurück" and "Weiter" are at the bottom. Each step starts with the focus on its title (keyboards, screen readers). Closing the popup keeps the label and the step; once the label is saved, "Edit label" opens it at step 2.
 

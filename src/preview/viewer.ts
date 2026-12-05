@@ -11,7 +11,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { LabelSize } from '../print/geometry';
 import type { BottleShape } from '../templates/bottles';
-import { createBottleScene, type LabelImage } from './scene';
+import { createBottleScene, type LabelImage, type PaperFinish } from './scene';
 import { createStudio } from './studio';
 
 const FIELD_OF_VIEW_DEG = 30;
@@ -31,6 +31,8 @@ export interface Viewer {
   setLabel(image: LabelImage, size: LabelSize): void;
   /** The collar label's picture, or null to hide it. */
   setCollar(image: LabelImage | null): void;
+  /** The label's paper: matt or glossy. */
+  setFinish(finish: PaperFinish): void;
   pixelRatio(): number;
   /** Renders with fewer pixels (or more); 1 = one canvas pixel per CSS pixel. */
   setPixelRatio(ratio: number): void;
@@ -133,6 +135,10 @@ export function createViewer(
     },
     setCollar(image) {
       view.setCollar(image);
+      requestRender();
+    },
+    setFinish(finish) {
+      view.setFinish(finish);
       requestRender();
     },
     pixelRatio: () => renderer.getPixelRatio(),

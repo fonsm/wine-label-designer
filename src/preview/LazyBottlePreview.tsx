@@ -4,11 +4,23 @@ import { Component, Suspense, lazy, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { PreviewSection } from './PreviewSection';
+import type { PaperFinish } from './scene';
 
 const BottlePreview = lazy(() => import('./BottlePreview'));
 
-/** `small`: the small preview of the saved label on a shop's product page. */
-export function LazyBottlePreview({ design, small = false }: { design: Design; small?: boolean }) {
+/**
+ * `small`: the small preview of the saved label on a shop's product page. `paper`: matt or
+ * glossy (the shop popup's last step).
+ */
+export function LazyBottlePreview({
+  design,
+  small = false,
+  paper = 'matt',
+}: {
+  design: Design;
+  small?: boolean;
+  paper?: PaperFinish;
+}) {
   const t = useT();
   return (
     <PreviewErrorBoundary
@@ -25,7 +37,7 @@ export function LazyBottlePreview({ design, small = false }: { design: Design; s
           </PreviewSection>
         }
       >
-        <BottlePreview design={design} small={small} />
+        <BottlePreview design={design} small={small} paper={paper} />
       </Suspense>
     </PreviewErrorBoundary>
   );

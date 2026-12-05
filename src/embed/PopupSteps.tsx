@@ -2,7 +2,7 @@
 // 2. create the label (the editor), 3. finish it (collar label, saving). Only in the popup: the
 // workshop and the admin's template editor keep the plain editor. The label lives here, across
 // the steps; any step already reached can be opened again.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { CollarPanel } from '../editor/CollarPanel';
 import { Editor } from '../editor/Editor';
 import { resizeLabel } from '../editor/operations';
@@ -19,6 +19,7 @@ import {
   templateDesign,
 } from '../templates/catalog';
 import { TemplateThumbnail } from '../templates/GalleryPanel';
+import { DEFAULT_PAPER, PAPERS, type Paper } from './paper';
 import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
 import './steps.css';
 
@@ -57,6 +58,7 @@ export function PopupSteps({
   const design = state.history.present;
   const [step, setStep] = useState<Step>(1);
   const [reached, setReached] = useState<Step>(1);
+  const [paper, setPaper] = useState<Paper>(DEFAULT_PAPER);
   const heading = useRef<HTMLHeadingElement>(null);
 
   function go(next: Step) {
@@ -161,6 +163,8 @@ export function PopupSteps({
           dispatch={dispatch}
           collarAllowed={collarAllowed}
           labelSave={labelSave}
+          paper={paper}
+          onPaper={setPaper}
         />
       )}
 
@@ -191,21 +195,29 @@ export function PopupSteps({
   );
 }
 
-/** Step 3: the collar label (if the shop offers it), saving, and the bottle as it will look. */
+/**
+ * Step 3: the paper, the collar label (if the shop offers it), saving, and the bottle as it
+ * will look.
+ */
 function FinishStep({
   design,
   dispatch,
   collarAllowed,
   labelSave,
+  paper,
+  onPaper,
 }: {
   design: Design;
   dispatch: EditorDispatch;
   collarAllowed: boolean;
   labelSave: LabelSave;
+  paper: Paper;
+  onPaper: (paper: Paper) => void;
 }) {
   return (
     <div className="steps-finish">
       <div className="steps-finish-panel">
+        <PaperPanel paper={paper} onChange={onPaper} />
         {collarAllowed && bottleShape(design.bottleId).collar && (
           <CollarPanel
             collar={design.collar}
@@ -217,12 +229,42 @@ function FinishStep({
             }}
           />
         )}
-        <SaveLabelPanel design={design} save={labelSave} />
+        <SaveLabelPanel design={design} save={labelSave} paper={paper} />
         <DesignFileControls design={design} show="save" onLoad={() => undefined} />
       </div>
       <div className="steps-finish-preview">
-        <LazyBottlePreview design={design} />
+        <LazyBottlePreview design={design} paper={paper} />
       </div>
     </div>
+  );
+}
+
+/** The label's paper: matt or glossy (no extra charge), sent with the order as "Papier". */
+function PaperPanel({ paper, onChange }: { paper: Paper; onChange: (paper: Paper) => void }) {
+  const t = useT();
+  const hintId = useId();
+  return (
+    <fieldset className="editor-section steps-paper" aria-describedby={hintId}>
+      <legend>{t('export:paper.title')}</legend>
+      <div className="steps-paper-choices">
+        {PAPERS.map((each) => (
+          <label key={each}>
+            <input
+              type="radio"
+              name="paper"
+              value={each}
+              checked={paper === each}
+              onChange={() => {
+                onChange(each);
+              }}
+            />
+            {t(`export:paper.${each}`)}
+          </label>
+        ))}
+      </div>
+      <p id={hintId} className="editor-hint">
+        {t('export:paper.hint')}
+      </p>
+    </fieldset>
   );
 }

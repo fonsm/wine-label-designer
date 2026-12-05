@@ -8,6 +8,7 @@ export type PreviewMode = 'loading' | '3d' | 'flat' | 'error';
 export function PreviewSection({
   mode,
   bottleId,
+  paper,
   fallback,
   sectionRef,
   small = false,
@@ -16,6 +17,8 @@ export function PreviewSection({
   mode: PreviewMode;
   /** The bottle shown (data-bottle), once known. */
   bottleId?: string;
+  /** The label's paper shown (data-paper), in the 3D preview. */
+  paper?: string;
   /** Why the flat preview is shown, for diagnosis (data-fallback). */
   fallback?: string | null;
   sectionRef?: Ref<HTMLElement>;
@@ -33,6 +36,7 @@ export function PreviewSection({
       data-testid={small ? 'bottle-preview-small' : 'bottle-preview'}
       data-mode={mode}
       data-bottle={bottleId}
+      data-paper={paper}
       data-fallback={fallback ?? undefined}
     >
       <h2 id={headingId}>{t(small ? 'preview:smallTitle' : 'preview:title')}</h2>
