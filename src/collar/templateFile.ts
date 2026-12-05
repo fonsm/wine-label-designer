@@ -5,13 +5,15 @@
 import { z } from 'zod';
 import { CURRENT_SCHEMA_VERSION, collarTemplateSchema, type CollarTemplate } from '../model/schema';
 
-export const COLLAR_TEMPLATE_FORMAT = 'dl-school-wine-collar';
+export const COLLAR_TEMPLATE_FORMAT = 'fonsultancy-wine-collar';
+/** The name before the maker's name changed (2026-12-05); still read. */
+const FORMER_COLLAR_TEMPLATE_FORMAT = 'dl-school-wine-collar';
 
 /** What a collar template holds, without the shop's id (the entry's handle). */
 export type CollarTemplateContent = Omit<CollarTemplate, 'id'> & { background: string };
 
 const headerSchema = z.object({
-  format: z.literal(COLLAR_TEMPLATE_FORMAT),
+  format: z.union([z.literal(COLLAR_TEMPLATE_FORMAT), z.literal(FORMER_COLLAR_TEMPLATE_FORMAT)]),
   schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
   background: z.string().regex(/^#[0-9a-f]{6}$/i),
 });

@@ -1,6 +1,6 @@
 // A collar template as the shop stores it ("Collar template" entry, its field "design").
 import { describe, expect, it } from 'vitest';
-import { CURRENT_SCHEMA_VERSION } from '../model/schema';
+import { CURRENT_SCHEMA_VERSION, DESIGN_FILE_FORMAT } from '../model/schema';
 import {
   COLLAR_TEMPLATE_FORMAT,
   collarTemplateFile,
@@ -48,7 +48,8 @@ describe('collar template files', () => {
   });
 
   it.each([
-    ['a label design', { format: 'dl-school-wine-label', schemaVersion: CURRENT_SCHEMA_VERSION }],
+    ['a label design', { format: DESIGN_FILE_FORMAT }],
+    ['a label design (former name)', { format: 'dl-school-wine-label' }],
     ['a newer version', { schemaVersion: CURRENT_SCHEMA_VERSION + 1 }],
     ['a background that is not #rrggbb', { background: 'red' }],
     ['a photo', { elements: [{ ...bar, type: 'image', assetId: 'a', style: { fit: 'cover' } }] }],
@@ -65,6 +66,19 @@ describe('collar template files', () => {
       ...patch,
     };
     expect(parseCollarTemplateFile(file)).toBeNull();
+  });
+
+  it('is named after the maker (Fonsultancy); reads those saved under the former name', () => {
+    expect(COLLAR_TEMPLATE_FORMAT).toBe('fonsultancy-wine-collar');
+    const content = {
+      background: '#f2ede4',
+      seal: false,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    };
+    const old = { ...collarTemplateFile(content), format: 'dl-school-wine-collar' };
+    expect(parseCollarTemplateFile(old)).toEqual(content);
   });
 
   it('refuses what is not an object', () => {

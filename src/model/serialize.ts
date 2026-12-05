@@ -1,6 +1,12 @@
 import type { z } from 'zod';
 import { migrateDesign, type RawDesign } from './migrate';
-import { CURRENT_SCHEMA_VERSION, DESIGN_FILE_FORMAT, designSchema, type Design } from './schema';
+import {
+  CURRENT_SCHEMA_VERSION,
+  DESIGN_FILE_FORMAT,
+  FORMER_DESIGN_FILE_FORMAT,
+  designSchema,
+  type Design,
+} from './schema';
 
 /** Upper limit for design files. Embedded images (up to 10 MB each) are base64 encoded. Assumption. */
 export const MAX_DESIGN_FILE_MB = 50;
@@ -52,6 +58,11 @@ export function parseDesignJson(text: string): DesignLoadResult {
     raw = JSON.parse(text);
   } catch {
     return fail('INVALID_JSON');
+  }
+  if (!isRecord(raw)) return fail('NOT_A_DESIGN');
+  if (raw.format === FORMER_DESIGN_FILE_FORMAT) {
+    const renamed: Record<string, unknown> = { ...raw, format: DESIGN_FILE_FORMAT };
+    raw = renamed;
   }
   if (!isRecord(raw) || raw.format !== DESIGN_FILE_FORMAT) return fail('NOT_A_DESIGN');
 

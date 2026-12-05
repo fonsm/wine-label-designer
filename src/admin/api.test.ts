@@ -179,7 +179,7 @@ describe('the template editor: reading and writing label templates', () => {
       },
     },
   };
-  const design = { format: 'dl-school-wine-label', schemaVersion: 2, elements: [] };
+  const design = { format: 'fonsultancy-wine-label', schemaVersion: 2, elements: [] };
 
   it("reads a bottle's linked templates, with their name and design", async () => {
     const { fetch, calls } = fakeFetch({
@@ -338,7 +338,7 @@ describe('the template editor: reading and writing label templates', () => {
 describe("listAllTemplates (the shop's templates, to add one to a bottle)", () => {
   it('lists every Label template entry with its name, design and label size', async () => {
     const design = {
-      format: 'dl-school-wine-label',
+      format: 'fonsultancy-wine-label',
       schemaVersion: 2,
       labelSize: { widthMm: 100, heightMm: 80 },
       elements: [],
@@ -641,7 +641,7 @@ describe('collar templates: the same as label templates, with their own definiti
     await createTemplate(
       { id: 'gid://shopify/Metaobject/3', templateIds: ['gid://shopify/Metaobject/70'] },
       'Gold band',
-      { format: 'dl-school-wine-collar' },
+      { format: 'fonsultancy-wine-collar' },
       fetch,
       'collar',
     );
@@ -677,7 +677,7 @@ describe('collar templates: the same as label templates, with their own definiti
     const created = createTemplate(
       { id: 'gid://shopify/Metaobject/3', templateIds: [] },
       'Gold band',
-      { format: 'dl-school-wine-collar' },
+      { format: 'fonsultancy-wine-collar' },
       fetch,
       'collar',
     );
