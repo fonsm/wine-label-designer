@@ -1,4 +1,4 @@
-import { COLLAR_OFF, CURRENT_SCHEMA_VERSION } from './schema';
+import { CURRENT_SCHEMA_VERSION } from './schema';
 
 export type RawDesign = Record<string, unknown>;
 
@@ -8,7 +8,8 @@ export type Migrations = Readonly<Partial<Record<number, (raw: RawDesign) => Raw
 /** All migration steps. Add a step for every new version. */
 export const MIGRATIONS: Migrations = {
   // Version 2 added the collar label: older designs have it switched off.
-  1: (raw) => ({ ...raw, collar: { ...COLLAR_OFF } }),
+  // (The collar as version 2 had it, not today's COLLAR_OFF: each step writes its own version.)
+  1: (raw) => ({ ...raw, collar: { enabled: false, text: '', background: '#ffffff' } }),
   // Version 3 added letter spacing: older texts have none.
   2: (raw) => ({
     ...raw,
@@ -25,6 +26,8 @@ export const MIGRATIONS: Migrations = {
   }),
   // Version 5 added graphics from the built-in library: older designs have none.
   4: (raw) => raw,
+  // Version 6 added collar templates (optional): older designs have none.
+  5: (raw) => raw,
 };
 
 const isRecord = (value: unknown): value is RawDesign =>

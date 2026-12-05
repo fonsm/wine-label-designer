@@ -4,6 +4,12 @@
 // Lengths in millimetres. The band is treated as a cone between its two edges.
 import { radiusAt, type BottleShape } from '../templates/bottles';
 
+/**
+ * The part of the neck's circumference seen from the front, centred on it: where the automatic
+ * collar's text and a collar template go.
+ */
+export const COLLAR_FRONT_DEGREES = 110;
+
 /** The collar covers the capsule's lower edge by this much. */
 export const COLLAR_OVER_CAPSULE_MM = 1.5;
 /** How far the paper stands off the glass (over the capsule's 0.4 mm). */

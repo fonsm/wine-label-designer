@@ -3,14 +3,22 @@ import { MIGRATIONS, migrateDesign, type Migrations } from './migrate';
 import { CURRENT_SCHEMA_VERSION } from './schema';
 
 describe('migrateDesign', () => {
-  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(5);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4']);
+  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(6);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5']);
+  });
+
+  it('a version 5 design stays as it is: version 6 only adds collar templates', () => {
+    const raw = {
+      schemaVersion: 5,
+      collar: { enabled: true, text: 'Anna', background: '#ffffff' },
+    };
+    expect(migrateDesign(raw, 5)).toEqual({ ...raw, schemaVersion: 6 });
   });
 
   it('a version 4 design stays as it is: version 5 only adds graphics', () => {
     const raw = { schemaVersion: 4, elements: [{ id: 't', type: 'text', style: {} }] };
-    expect(migrateDesign(raw, 4)).toEqual({ ...raw, schemaVersion: 5 });
+    expect(migrateDesign(raw, 4, MIGRATIONS, 5)).toEqual({ ...raw, schemaVersion: 5 });
   });
 
   it('a version 1 design gets the collar label, switched off', () => {

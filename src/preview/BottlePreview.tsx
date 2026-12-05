@@ -70,6 +70,8 @@ export default function BottlePreview({
     const flat = flatRef.current;
     if (!stage || !flat) return;
     const renderer = new LabelRenderer();
+    // Its own renderer: each one reuses its canvas, and the label's picture must stay as drawn.
+    const collarRenderer = new LabelRenderer();
     // The collar label's picture: one canvas, redrawn for each update.
     const collarCanvas = document.createElement('canvas');
     let latest: Design | null = null;
@@ -114,7 +116,21 @@ export default function BottlePreview({
         viewer.setLabel(image, next.labelSize);
         const band = next.collar.enabled ? collarBand(bottle) : null;
         viewer.setCollar(
-          band ? drawCollarPicture(collarCanvas, next, band, COLLAR_TEXTURE_PX_PER_MM) : null,
+          band
+            ? drawCollarPicture(
+                collarCanvas,
+                next,
+                band,
+                COLLAR_TEXTURE_PX_PER_MM,
+                next.collar.template
+                  ? collarRenderer.drawCollarTemplate(
+                      next,
+                      next.collar.template,
+                      COLLAR_TEXTURE_PX_PER_MM,
+                    )
+                  : null,
+              )
+            : null,
         );
         if (!measured) {
           measured = true;
@@ -155,6 +171,7 @@ export default function BottlePreview({
       viewerRef.current = null;
       canvas.remove();
       renderer.dispose();
+      collarRenderer.dispose();
     };
   }, [bottle]);
 

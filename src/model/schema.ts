@@ -1,6 +1,6 @@
-// The label design data model and its saved-file format (schema version 5; version 2 added the
+// The label design data model and its saved-file format (schema version 6; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
-// built-in library, see migrate.ts).
+// built-in library, version 6 collar templates, see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see README.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -20,7 +20,7 @@ import {
 import { detectImageType } from '../upload/sniff';
 
 export const DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -132,6 +132,48 @@ export const graphicElementSchema = z.strictObject({
   }),
 });
 
+/**
+ * A collar template chosen for the collar (the owner's plan, 2026-12-05): designed by the shop on
+ * the bottle's front area (src/collar/template.ts) and bent onto the collar's shape. Texts,
+ * shapes and graphics; no photos (a seal's photo comes later). The shopper may change its
+ * texts (at most MAX_COLLAR_TEXT_LENGTH characters) and the collar's background colour.
+ */
+export const collarTemplateSchema = z
+  .strictObject({
+    /** The shop's template it was made from. */
+    id: slug,
+    /** With a seal hanging below the band's middle (drawn from a later version of the app). */
+    seal: z.boolean(),
+    /** The front area it was designed on; on another bottle it is centred on that one's. */
+    widthMm: positiveMm,
+    heightMm: positiveMm,
+    elements: z
+      .array(
+        z.discriminatedUnion('type', [textElementSchema, shapeElementSchema, graphicElementSchema]),
+      )
+      .max(MAX_ELEMENTS),
+  })
+  .superRefine((template, ctx) => {
+    const seen = new Set<string>();
+    template.elements.forEach((element, index) => {
+      if (seen.has(element.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['elements', index, 'id'],
+          message: 'Duplicate element id',
+        });
+      }
+      seen.add(element.id);
+      if (element.type === 'text' && element.text.length > MAX_COLLAR_TEXT_LENGTH) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['elements', index, 'text'],
+          message: `At most ${String(MAX_COLLAR_TEXT_LENGTH)} characters on a collar`,
+        });
+      }
+    });
+  });
+
 export const elementSchema = z.discriminatedUnion('type', [
   textElementSchema,
   imageElementSchema,
@@ -163,6 +205,8 @@ export const designSchema = z
       enabled: z.boolean(),
       text: z.string().max(MAX_COLLAR_TEXT_LENGTH),
       background: z.string().regex(/^#[0-9a-f]{6}$/i),
+      /** The chosen collar template; without one, the automatic collar (`text`) is drawn. */
+      template: collarTemplateSchema.optional(),
     }),
   })
   .superRefine((design, ctx) => {
@@ -192,6 +236,7 @@ export type TextElement = z.infer<typeof textElementSchema>;
 export type ImageElement = z.infer<typeof imageElementSchema>;
 export type ShapeElement = z.infer<typeof shapeElementSchema>;
 export type GraphicElement = z.infer<typeof graphicElementSchema>;
+export type CollarTemplate = z.infer<typeof collarTemplateSchema>;
 
 export function createEmptyDesign(): Design {
   return {

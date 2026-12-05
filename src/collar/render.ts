@@ -4,15 +4,15 @@
 import { cssFontFamily } from '../fonts/fonts';
 import type { Design } from '../model/schema';
 import { collarTextStyle } from './defaults';
-import { arcApex, type CollarBand, type CollarPattern } from './geometry';
+import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand, type CollarPattern } from './geometry';
+import { bendOntoArc } from './template';
 
 /** The text is at most this share of the band's height... */
 export const COLLAR_TEXT_HEIGHT_SHARE = 0.55;
 /** ...and at most this share of the width it may use (the front of the bottle). */
 export const COLLAR_TEXT_WIDTH_SHARE = 0.85;
 
-/** The part of the neck's circumference the text may use, centred on the front. */
-export const COLLAR_FRONT_DEGREES = 110;
+export { COLLAR_FRONT_DEGREES } from './geometry';
 
 /** Width of `text` at a font size, in mm (a canvas measures it in the browser). */
 export type MeasureText = (text: string, fontSizeMm: number) => number;
@@ -55,6 +55,8 @@ export function drawCollarPicture(
   design: Design,
   band: CollarBand,
   pxPerMm: number,
+  /** A collar template's picture (RenderLabel.drawCollarTemplate) at pxPerMm, if one is chosen. */
+  templatePicture: HTMLCanvasElement | null = null,
 ): HTMLCanvasElement {
   const aroundMm = Math.PI * (band.bottomRadiusMm + band.topRadiusMm);
   const heightMm = band.topMm - band.bottomMm;
@@ -64,6 +66,23 @@ export function drawCollarPicture(
   if (!context) throw new Error('no 2d context');
   context.fillStyle = design.collar.background;
   context.fillRect(0, 0, canvas.width, canvas.height);
+  const { template } = design.collar;
+  if (template) {
+    if (!templatePicture) return canvas;
+    // Designed along the paper (on a cone slightly longer than the band is high): fitted to the
+    // band's height, centred on the front.
+    const slant = Math.hypot(band.bottomRadiusMm - band.topRadiusMm, heightMm);
+    const width = template.widthMm * pxPerMm;
+    const height = template.heightMm * (heightMm / slant) * pxPerMm;
+    context.drawImage(
+      templatePicture,
+      (canvas.width - width) / 2,
+      (canvas.height - height) / 2,
+      width,
+      height,
+    );
+    return canvas;
+  }
   const { text } = design.collar;
   // From the front, about a third of a round neck is in view: the text stays there.
   const frontMm = (aroundMm * COLLAR_FRONT_DEGREES) / 360;
@@ -99,6 +118,11 @@ export function drawCollarArtwork(
   frame: PictureFrame,
   pixelWidth: number,
   pixelHeight: number,
+  /**
+   * A collar template's picture (RenderLabel.drawCollarTemplate) at this drawing's scale
+   * (pixelWidth / frame.width), if one is chosen.
+   */
+  templatePicture: HTMLCanvasElement | null = null,
 ): HTMLCanvasElement {
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
@@ -107,6 +131,10 @@ export function drawCollarArtwork(
   const pxPerMm = pixelWidth / frame.width;
   context.fillStyle = design.collar.background;
   context.fillRect(0, 0, pixelWidth, pixelHeight);
+  if (design.collar.template) {
+    if (templatePicture) drawTemplate(context, templatePicture, pattern, frame, pxPerMm);
+    return canvas;
+  }
   const { text } = design.collar;
   if (text.trim() === '') return canvas;
   // From here on in the pattern's millimetres.
@@ -155,4 +183,28 @@ export function drawCollarArtwork(
     context.restore();
   });
   return canvas;
+}
+
+/**
+ * A collar template for print: centred on the front of a straight strip, or bent onto a ring
+ * segment (src/collar/template.ts), over the background already drawn.
+ */
+function drawTemplate(
+  context: CanvasRenderingContext2D,
+  picture: HTMLCanvasElement,
+  pattern: CollarPattern,
+  frame: PictureFrame,
+  pxPerMm: number,
+): void {
+  if (pattern.kind === 'strip') {
+    const x = (pattern.widthMm / 2 - frame.x) * pxPerMm - picture.width / 2;
+    const y = (pattern.heightMm / 2 - frame.y) * pxPerMm - picture.height / 2;
+    context.drawImage(picture, x, y);
+    return;
+  }
+  const source = picture.getContext('2d')?.getImageData(0, 0, picture.width, picture.height);
+  if (!source) return;
+  const target = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
+  bendOntoArc(target, source, { pattern, apex: arcApex(pattern), frame, pxPerMm });
+  context.putImageData(target, 0, 0);
 }

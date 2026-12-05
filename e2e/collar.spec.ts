@@ -2,7 +2,15 @@
 // and colour, its text and colour editable; the rest of the editor stays as it was.
 import { expect, test, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
-import { captureDownloads, download, sameBytes, screenshotBytes } from './helpers';
+import {
+  DESIGN_INPUT,
+  captureDownloads,
+  chooseFile,
+  download,
+  sameBytes,
+  screenshotBytes,
+} from './helpers';
+import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
 import { inspectPdf } from '../src/export/testing/inspectPdf';
 
 const { t } = createI18n('en');
@@ -108,3 +116,83 @@ test('the label PDF has the collar on page 2, cut to its shape', async ({ page }
   await collarSwitch(page).uncheck();
   expect(await inspectPdf((await download(page, t('export:download'))).bytes)).toHaveLength(1);
 });
+
+/** A design whose collar uses a collar template: a red bar and a text on a cream band. */
+function withCollarTemplate(bottleId: string) {
+  return {
+    ...classicTemplate,
+    bottleId,
+    collar: {
+      enabled: true,
+      text: '',
+      background: '#f2ede4',
+      template: {
+        id: 'red-bar',
+        seal: false,
+        widthMm: 50,
+        heightMm: 16,
+        elements: [
+          {
+            id: 'bar',
+            type: 'shape',
+            shape: 'rect',
+            x: 5,
+            y: 3,
+            width: 40,
+            height: 10,
+            rotation: 0,
+            opacity: 1,
+            style: { fill: '#ff0000', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+          },
+        ],
+      },
+    },
+  };
+}
+
+/** How many clearly red pixels the bottle preview shows (from a screenshot: WebGL keeps none). */
+async function redPixels(page: Page) {
+  const canvas = page
+    .getByTestId('bottle-preview')
+    .getByRole('img', { name: t('preview:canvasLabel') });
+  const png = await screenshotBytes(canvas);
+  const base64 = btoa(String.fromCharCode(...png));
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const copy = document.createElement('canvas');
+    copy.width = image.width;
+    copy.height = image.height;
+    const context = copy.getContext('2d');
+    if (!context) return 0;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, copy.width, copy.height).data;
+    let red = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if ((pixels[i] ?? 0) > 150 && (pixels[i + 1] ?? 0) < 80 && (pixels[i + 2] ?? 0) < 80) red++;
+    }
+    return red;
+  }, base64);
+}
+
+for (const bottleId of ['champagne-750', 'schlegel-750']) {
+  test(`a collar template is drawn on the collar, in 3D and on page 2 of the PDF (${bottleId})`, async ({
+    page,
+  }) => {
+    const preview = page.getByTestId('bottle-preview');
+    await chooseFile(page, DESIGN_INPUT, 'collar.json', 'application/json', {
+      text: JSON.stringify({ ...withCollarTemplate(bottleId), schemaVersion: 6 }),
+    });
+    await expect(preview).toHaveAttribute('data-bottle', bottleId);
+    await expect(preview).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
+    // The template's red bar is on the front of the collar (the label itself has no red).
+    await expect.poll(() => redPixels(page), { timeout: 15_000 }).toBeGreaterThan(50);
+
+    await page.getByRole('radio', { name: t('export:layout.shop') }).check();
+    const { bytes } = await download(page, t('export:download'));
+    const pages = await inspectPdf(bytes);
+    expect(pages).toHaveLength(2);
+    expect(pages[1]?.images).toHaveLength(1);
+  });
+}
