@@ -25,6 +25,8 @@ type Answers = {
   templates?: Record<string, unknown>;
   /** The shop's Graphic entries (AGENTS.md, "Shop graphics"). */
   graphics?: unknown[];
+  /** Refuses this many times to link a template to a bottle (a field set up wrongly). */
+  refuseLinks?: number;
 };
 
 /** Shopify's upload target for staged uploads (a stand-in records what is sent). */
@@ -127,6 +129,14 @@ async function openAdmin(page: Page, answers: Answers | null) {
             },
           };
         } else if (query.includes('metaobjectUpdate')) {
+          const linking = /"key":"(collar_)?templates"/.test(JSON.stringify(variables));
+          const state = window as unknown as { refused?: number };
+          if (linking && (state.refused ?? 0) < (shop.refuseLinks ?? 0)) {
+            state.refused = (state.refused ?? 0) + 1;
+            const message = 'Value require that you select a metaobject.';
+            data = { metaobjectUpdate: { metaobject: null, userErrors: [{ message }] } };
+            return new Response(JSON.stringify({ data }), { status: 200 });
+          }
           calls.push({ update: variables });
           data = {
             metaobjectUpdate: { metaobject: { id: variables.id as string }, userErrors: [] },
@@ -631,3 +641,44 @@ test('edits a collar template and saves it back', async ({ page }) => {
   expect(JSON.stringify(call?.update)).toContain('Gold band 2');
   expect(JSON.stringify(call?.update)).toContain('dl-school-wine-collar');
 });
+
+for (const kind of ['label', 'collar'] as const) {
+  test(`${kind} template: when the bottle refuses it, saving again links the same entry (no second entry)`, async ({
+    page,
+  }) => {
+    await openAdmin(page, { ...withCollars, refuseLinks: 2 });
+    await page
+      .getByRole('list', { name: t('admin:bottles') })
+      .getByRole('button', { name: /Sekt/ })
+      .click();
+    await page
+      .getByRole('button', {
+        name: t(kind === 'label' ? 'admin:newTemplate' : 'admin:newCollarTemplate'),
+      })
+      .click();
+    await page.getByRole('button', { name: t('admin:save') }).click();
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('select a metaobject');
+    await expect(alert).toContainText(kind === 'label' ? '"templates"' : '"collar_templates"');
+
+    // Refused again: the same message.
+    await page.getByRole('button', { name: t('admin:save') }).click();
+    await expect(alert).toContainText(kind === 'label' ? '"templates"' : '"collar_templates"');
+
+    await page.getByRole('button', { name: t('admin:save') }).click();
+    await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+    const calls = await shopCalls(page);
+    expect(calls.filter((call) => call.create)).toHaveLength(1);
+    const link = calls.filter((call) => call.update).at(-1)?.update as {
+      metaobject: { fields: { key: string; value: string }[] };
+    };
+    expect(link.metaobject.fields[0]).toEqual(
+      kind === 'label'
+        ? { key: 'templates', value: JSON.stringify(['gid://shopify/Metaobject/new']) }
+        : {
+            key: 'collar_templates',
+            value: JSON.stringify(['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/new']),
+          },
+    );
+  });
+}

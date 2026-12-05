@@ -71,6 +71,7 @@ export interface AdminMessages {
   collarArea: string;
   brokenCollar: string;
   collarInvalid: string;
+  notLinked: string;
 }
 
 const en: AdminMessages = {
@@ -154,6 +155,8 @@ const en: AdminMessages = {
   brokenCollar: 'This collar template cannot be read. Make a new one, or ask your developer.',
   collarInvalid:
     'A collar template holds no photos, and texts of at most 120 characters. Please change it and save again.',
+  notLinked:
+    'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
 };
 
 const de: AdminMessages = {
@@ -239,6 +242,8 @@ const de: AdminMessages = {
     'Diese Halsetikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
   collarInvalid:
     'Eine Halsetikett-Vorlage enthält keine Fotos und nur Texte mit höchstens 120 Zeichen. Bitte ändern Sie sie und speichern Sie erneut.',
+  notLinked:
+    'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
 };
 
 export const adminMessages = { en, de } as const;

@@ -73,7 +73,7 @@ export interface AdminBottle {
  */
 export type TemplateKind = 'label' | 'collar';
 
-const TEMPLATE_KINDS: Record<TemplateKind, { definition: string; bottleField: string }> = {
+export const TEMPLATE_KINDS: Record<TemplateKind, { definition: string; bottleField: string }> = {
   label: { definition: 'Label template', bottleField: 'templates' },
   collar: { definition: 'Collar template', bottleField: 'collar_templates' },
 };
@@ -211,6 +211,19 @@ export class TemplateTooLargeError extends AdminApiError {
     super(
       `The template is ${String(bytes)} bytes; a template holds at most ${String(MAX_TEMPLATE_BYTES)}.`,
     );
+  }
+}
+
+/**
+ * The template was created (`id`) but could not be added to the bottle: saving again must link
+ * this entry, not create another one.
+ */
+export class TemplateNotLinkedError extends AdminApiError {
+  constructor(
+    readonly id: string,
+    cause: unknown,
+  ) {
+    super(cause instanceof Error ? cause.message : String(cause));
   }
 }
 
@@ -380,7 +393,11 @@ export async function createTemplate(
   );
   // New entries start as Draft, which the shop does not show.
   if (definition.publishable) await publishEntry(id, fetchFn);
-  await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn, kind);
+  try {
+    await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn, kind);
+  } catch (error) {
+    throw new TemplateNotLinkedError(id, error);
+  }
   return id;
 }
 

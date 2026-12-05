@@ -9,6 +9,7 @@ import {
   createTemplate,
   listAllTemplates,
   listBottles,
+  TemplateNotLinkedError,
   listShopGraphics,
   publishEntry,
   shopSeesGraphics,
@@ -655,6 +656,35 @@ describe('collar templates: the same as label templates, with their own definiti
           },
         ],
       },
+    });
+  });
+
+  it('says which entry it created when linking it to the bottle fails', async () => {
+    const refused = {
+      data: {
+        metaobjectUpdate: {
+          metaobject: null,
+          userErrors: [{ message: 'Value require that you select a metaobject.' }],
+        },
+      },
+    };
+    const { fetch } = fakeFetch(
+      definitions,
+      ok('metaobjectCreate', 'gid://shopify/Metaobject/71'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/71'),
+      refused,
+    );
+    const created = createTemplate(
+      { id: 'gid://shopify/Metaobject/3', templateIds: [] },
+      'Gold band',
+      { format: 'dl-school-wine-collar' },
+      fetch,
+      'collar',
+    );
+    await expect(created).rejects.toBeInstanceOf(TemplateNotLinkedError);
+    await expect(created).rejects.toMatchObject({
+      id: 'gid://shopify/Metaobject/71',
+      message: expect.stringContaining('select a metaobject') as unknown,
     });
   });
 

@@ -24,9 +24,12 @@ import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import type { BottleShape } from '../templates/bottles';
 import {
   MAX_TEMPLATE_BYTES,
+  TEMPLATE_KINDS,
+  TemplateNotLinkedError,
   TemplateTooLargeError,
   createTemplate,
   saveTemplate,
+  setBottleTemplates,
   type AdminBottle,
   type AdminTemplate,
 } from './api';
@@ -87,6 +90,8 @@ function CollarDesigner({
   const [name, setName] = useState(template?.name ?? t('admin:newCollarTemplate'));
   const [background, setBackground] = useState(stored?.background ?? DEFAULT_BACKGROUND);
   const [savedId, setSavedId] = useState<string | null>(template?.id ?? null);
+  // False after the entry was created but the bottle refused it: saving again links it.
+  const [linked, setLinked] = useState(true);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const design = state.history.present;
 
@@ -144,6 +149,14 @@ function CollarDesigner({
     try {
       if (savedId) {
         await saveTemplate(savedId, label, file);
+        if (!linked) {
+          const ids = [...bottle.collarTemplateIds, savedId];
+          await setBottleTemplates(bottle.id, ids, undefined, 'collar').catch((error: unknown) => {
+            throw new TemplateNotLinkedError(savedId, error);
+          });
+          setLinked(true);
+          onTemplateIds(ids);
+        }
       } else {
         const id = await createTemplate(
           { id: bottle.id, templateIds: bottle.collarTemplateIds },
@@ -153,21 +166,32 @@ function CollarDesigner({
           'collar',
         );
         setSavedId(id);
+        setLinked(true);
         onTemplateIds([...bottle.collarTemplateIds, id]);
       }
       setStatus({ kind: 'saved', design, background });
     } catch (error) {
+      if (error instanceof TemplateNotLinkedError) {
+        setSavedId(error.id);
+        setLinked(false);
+      }
       setStatus({
         kind: 'failed',
         message:
-          error instanceof TemplateTooLargeError
-            ? t('admin:tooLarge', {
-                size: Math.ceil(error.bytes / 1000),
-                max: MAX_TEMPLATE_BYTES / 1000,
+          error instanceof TemplateNotLinkedError
+            ? t('admin:notLinked', {
+                details: error.message,
+                field: TEMPLATE_KINDS['collar'].bottleField,
+                definition: TEMPLATE_KINDS['collar'].definition,
               })
-            : t('admin:saveFailed', {
-                details: error instanceof Error ? error.message : String(error),
-              }),
+            : error instanceof TemplateTooLargeError
+              ? t('admin:tooLarge', {
+                  size: Math.ceil(error.bytes / 1000),
+                  max: MAX_TEMPLATE_BYTES / 1000,
+                })
+              : t('admin:saveFailed', {
+                  details: error instanceof Error ? error.message : String(error),
+                }),
       });
     }
   }
