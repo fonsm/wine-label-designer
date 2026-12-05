@@ -17,6 +17,7 @@ import { resizeLabel } from './operations';
 import { LayersPanel } from './LayersPanel';
 import type { ElementPatch } from './operations';
 import { PropertiesPanel } from './PropertiesPanel';
+import type { EditSurface } from './surface';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
 
@@ -77,6 +78,12 @@ interface EditorProps {
   templates?: boolean;
   /** Saving and opening design files (the shop popup has them in its first and last step). */
   designFiles?: boolean;
+  /** Photo upload (a collar template has none). */
+  photos?: boolean;
+  /** At most this many characters per text (a collar template's texts: 120). */
+  maxTextLength?: number;
+  /** Bleed, safety margin and paper around the design (a collar template has its own). */
+  surface?: EditSurface;
 }
 
 export function Editor({
@@ -90,6 +97,9 @@ export function Editor({
   printDownload = true,
   templates = true,
   designFiles = true,
+  photos = true,
+  maxTextLength,
+  surface,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -222,6 +232,7 @@ export function Editor({
       <div className="editor-stage">
         <LabelCanvas
           design={design}
+          surface={surface}
           selectedId={state.selectedId}
           label={t('editor:canvasLabel')}
           helpId={helpId}
@@ -245,9 +256,11 @@ export function Editor({
         </p>
       </div>
 
-      <div className="editor-upload">
-        <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
-      </div>
+      {photos && (
+        <div className="editor-upload">
+          <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
+        </div>
+      )}
 
       {preview && <div className="editor-preview">{preview}</div>}
 
@@ -301,6 +314,7 @@ export function Editor({
         )}
         <PropertiesPanel
           element={selected}
+          maxTextLength={maxTextLength}
           onMakeBackground={() => {
             if (selected) dispatch({ type: 'makeBackground', id: selected.id });
           }}

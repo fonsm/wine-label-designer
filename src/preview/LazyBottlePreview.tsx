@@ -5,6 +5,7 @@ import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { PreviewSection } from './PreviewSection';
 import type { PaperFinish } from './scene';
+import type { BottleShape } from '../templates/bottles';
 
 const BottlePreview = lazy(() => import('./BottlePreview'));
 
@@ -16,10 +17,13 @@ export function LazyBottlePreview({
   design,
   small = false,
   paper = 'matt',
+  bottle,
 }: {
   design: Design;
   small?: boolean;
   paper?: PaperFinish;
+  /** The bottle, if not the design's own (the admin: with the shop's collar height). */
+  bottle?: BottleShape;
 }) {
   const t = useT();
   return (
@@ -37,7 +41,7 @@ export function LazyBottlePreview({
           </PreviewSection>
         }
       >
-        <BottlePreview design={design} small={small} paper={paper} />
+        <BottlePreview design={design} small={small} paper={paper} bottle={bottle} />
       </Suspense>
     </PreviewErrorBoundary>
   );

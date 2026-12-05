@@ -60,6 +60,18 @@ export interface AdminMessages {
   draft: string;
   publish: string;
   storefrontOff: string;
+  collarTemplates: string;
+  collarNotOffered: string;
+  noCollarTemplates: string;
+  newCollarTemplate: string;
+  addExistingCollar: string;
+  otherCollarTemplates: string;
+  noOtherCollarTemplates: string;
+  collarBackground: string;
+  collarArea: string;
+  brokenCollar: string;
+  collarInvalid: string;
+  notLinked: string;
 }
 
 const en: AdminMessages = {
@@ -128,6 +140,23 @@ const en: AdminMessages = {
   publish: 'Show in the shop',
   storefrontOff:
     'The shop page cannot read these graphics yet: in Settings → Custom data → Metaobjects → Graphic, turn on storefront access.',
+  collarTemplates: 'Collar templates',
+  collarNotOffered:
+    'This bottle offers no collar label. For collar templates, set its field "Collar label" (collar) to true.',
+  noCollarTemplates:
+    'This bottle has no collar templates yet. Shoppers get the automatic collar label.',
+  newCollarTemplate: 'New collar template',
+  addExistingCollar: 'Add existing collar template',
+  otherCollarTemplates: 'Collar templates in your shop',
+  noOtherCollarTemplates: 'Every collar template of your shop is already on this bottle.',
+  collarBackground: 'Background colour',
+  collarArea:
+    'The front of the collar, {{size}}, fixed by the bottle. The background colour fills the rest of the band. Shoppers can change the texts and the background colour.',
+  brokenCollar: 'This collar template cannot be read. Make a new one, or ask your developer.',
+  collarInvalid:
+    'A collar template holds no photos, and texts of at most 120 characters. Please change it and save again.',
+  notLinked:
+    'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
 };
 
 const de: AdminMessages = {
@@ -197,6 +226,24 @@ const de: AdminMessages = {
   publish: 'Im Shop zeigen',
   storefrontOff:
     'Die Shop-Seite kann diese Grafiken noch nicht lesen: Schalten Sie unter Einstellungen → Benutzerdefinierte Daten → Metaobjekte → Graphic den Storefront-Zugriff ein.',
+  collarTemplates: 'Halsetikett-Vorlagen',
+  collarNotOffered:
+    'Diese Flasche bietet kein Halsetikett an. Für Halsetikett-Vorlagen setzen Sie ihr Feld „Collar label“ (collar) auf „true“.',
+  noCollarTemplates:
+    'Diese Flasche hat noch keine Halsetikett-Vorlagen. Kunden erhalten das automatische Halsetikett.',
+  newCollarTemplate: 'Neue Halsetikett-Vorlage',
+  addExistingCollar: 'Vorhandene Halsetikett-Vorlage hinzufügen',
+  otherCollarTemplates: 'Halsetikett-Vorlagen in Ihrem Shop',
+  noOtherCollarTemplates: 'Alle Halsetikett-Vorlagen Ihres Shops sind bereits an dieser Flasche.',
+  collarBackground: 'Hintergrundfarbe',
+  collarArea:
+    'Die Vorderseite des Halsetiketts, {{size}}, durch die Flasche festgelegt. Die Hintergrundfarbe füllt den Rest des Bands. Kunden können die Texte und die Hintergrundfarbe ändern.',
+  brokenCollar:
+    'Diese Halsetikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
+  collarInvalid:
+    'Eine Halsetikett-Vorlage enthält keine Fotos und nur Texte mit höchstens 120 Zeichen. Bitte ändern Sie sie und speichern Sie erneut.',
+  notLinked:
+    'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
 };
 
 export const adminMessages = { en, de } as const;

@@ -9,6 +9,7 @@ import {
   createTemplate,
   listAllTemplates,
   listBottles,
+  TemplateNotLinkedError,
   listShopGraphics,
   publishEntry,
   shopSeesGraphics,
@@ -114,6 +115,9 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
         shape: 'schlegel-750',
         labelSize: { widthMm: 90, heightMm: 120 },
         templateIds: [],
+        collar: false,
+        collarHeightMm: null,
+        collarTemplateIds: [],
       },
       {
         id: 'gid://shopify/Metaobject/2',
@@ -122,9 +126,40 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
         shape: 'champagne-750',
         labelSize: null,
         templateIds: [],
+        collar: false,
+        collarHeightMm: null,
+        collarTemplateIds: [],
       },
     ]);
     expect(sent(calls[1]).variables).toEqual({ type: 'bottle' });
+  });
+
+  it('reads whether the bottle offers a collar label, its height and its collar templates', async () => {
+    const withCollar = {
+      data: {
+        metaobjects: {
+          nodes: [
+            {
+              id: 'gid://shopify/Metaobject/3',
+              handle: 'sekt',
+              displayName: 'Sekt',
+              fields: [
+                { key: 'shape', value: 'sparkling-750' },
+                { key: 'collar', value: 'true' },
+                { key: 'collar_height', value: '22' },
+                { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    const [bottle] = await listBottles(fakeFetch(definitions, withCollar).fetch);
+    expect(bottle).toMatchObject({
+      collar: true,
+      collarHeightMm: 22,
+      collarTemplateIds: ['gid://shopify/Metaobject/70'],
+    });
   });
 
   it('says so when the shop has no Bottle definition', async () => {
@@ -575,5 +610,87 @@ describe('entries the shop can see (definitions with an Active/Draft status)', (
     expect(await shopSeesGraphics(fakeFetch(publishable('graphic', 'Graphic', 'NONE')).fetch)).toBe(
       false,
     );
+  });
+});
+
+describe('collar templates: the same as label templates, with their own definition and bottle field', () => {
+  const definitions = {
+    data: {
+      metaobjectDefinitions: {
+        nodes: [
+          {
+            type: 'collar_template',
+            name: 'Collar template',
+            capabilities: { publishable: { enabled: true } },
+          },
+        ],
+      },
+    },
+  };
+  const ok = (name: string, id: string) => ({
+    data: { [name]: { metaobject: { id, handle: 'x' }, userErrors: [] } },
+  });
+
+  it("creates one, makes it active and links it after the bottle's other collar templates", async () => {
+    const { fetch, calls } = fakeFetch(
+      definitions,
+      ok('metaobjectCreate', 'gid://shopify/Metaobject/71'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/71'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/3'),
+    );
+    await createTemplate(
+      { id: 'gid://shopify/Metaobject/3', templateIds: ['gid://shopify/Metaobject/70'] },
+      'Gold band',
+      { format: 'dl-school-wine-collar' },
+      fetch,
+      'collar',
+    );
+    expect(sent(calls[1]).variables).toMatchObject({ metaobject: { type: 'collar_template' } });
+    expect(sent(calls[3]).variables).toEqual({
+      id: 'gid://shopify/Metaobject/3',
+      metaobject: {
+        fields: [
+          {
+            key: 'collar_templates',
+            value: JSON.stringify(['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/71']),
+          },
+        ],
+      },
+    });
+  });
+
+  it('says which entry it created when linking it to the bottle fails', async () => {
+    const refused = {
+      data: {
+        metaobjectUpdate: {
+          metaobject: null,
+          userErrors: [{ message: 'Value require that you select a metaobject.' }],
+        },
+      },
+    };
+    const { fetch } = fakeFetch(
+      definitions,
+      ok('metaobjectCreate', 'gid://shopify/Metaobject/71'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/71'),
+      refused,
+    );
+    const created = createTemplate(
+      { id: 'gid://shopify/Metaobject/3', templateIds: [] },
+      'Gold band',
+      { format: 'dl-school-wine-collar' },
+      fetch,
+      'collar',
+    );
+    await expect(created).rejects.toBeInstanceOf(TemplateNotLinkedError);
+    await expect(created).rejects.toMatchObject({
+      id: 'gid://shopify/Metaobject/71',
+      message: expect.stringContaining('select a metaobject') as unknown,
+    });
+  });
+
+  it("lists the shop's collar templates", async () => {
+    const { fetch, calls } = fakeFetch(definitions, { data: { metaobjects: { nodes: [] } } });
+    expect(await listAllTemplates(fetch, 'collar')).toEqual([]);
+    expect(sent(calls[1]).variables).toEqual({ type: 'collar_template' });
   });
 });

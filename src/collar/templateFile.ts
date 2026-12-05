@@ -1,0 +1,59 @@
+// A collar template as the shop stores it: the "design" field of a "Collar template" entry
+// (the owner's plan, 2026-12-05). Its own format name, so a label template can never be taken
+// for a collar template or the other way round. The background colour is the template's
+// default; the shopper may change it.
+import { z } from 'zod';
+import { CURRENT_SCHEMA_VERSION, collarTemplateSchema, type CollarTemplate } from '../model/schema';
+
+export const COLLAR_TEMPLATE_FORMAT = 'dl-school-wine-collar';
+
+/** What a collar template holds, without the shop's id (the entry's handle). */
+export type CollarTemplateContent = Omit<CollarTemplate, 'id'> & { background: string };
+
+const headerSchema = z.object({
+  format: z.literal(COLLAR_TEMPLATE_FORMAT),
+  schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+  background: z.string().regex(/^#[0-9a-f]{6}$/i),
+});
+
+/** The JSON the shop stores. */
+export function collarTemplateFile(content: CollarTemplateContent) {
+  return {
+    format: COLLAR_TEMPLATE_FORMAT,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    background: content.background,
+    seal: content.seal,
+    widthMm: content.widthMm,
+    heightMm: content.heightMm,
+    elements: content.elements,
+  };
+}
+
+const FIELDS = new Set([
+  'format',
+  'schemaVersion',
+  'background',
+  'seal',
+  'widthMm',
+  'heightMm',
+  'elements',
+]);
+
+/** Reads a stored collar template; null if it is not a valid one (it is then not offered). */
+export function parseCollarTemplateFile(data: unknown): CollarTemplateContent | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const header = headerSchema.safeParse(data);
+  if (!header.success) return null;
+  const record = data as Record<string, unknown>;
+  if (Object.keys(record).some((key) => !FIELDS.has(key))) return null;
+  const template = collarTemplateSchema.safeParse({
+    id: 'stored',
+    seal: record.seal,
+    widthMm: record.widthMm,
+    heightMm: record.heightMm,
+    elements: record.elements,
+  });
+  if (!template.success) return null;
+  const { seal, widthMm, heightMm, elements } = template.data;
+  return { background: header.data.background, seal, widthMm, heightMm, elements };
+}

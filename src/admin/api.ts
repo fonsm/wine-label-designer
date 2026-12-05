@@ -59,7 +59,24 @@ export interface AdminBottle {
   labelSize: { widthMm: number; heightMm: number } | null;
   /** The linked label templates (field `templates`), in order. */
   templateIds: string[];
+  /** The shop offers the collar label on this bottle (yes/no field `collar`). */
+  collar: boolean;
+  /** The collar's height in mm (field `collar_height`), or null for the bottle's own. */
+  collarHeightMm: number | null;
+  /** The linked collar templates (field `collar_templates`), in order. */
+  collarTemplateIds: string[];
 }
+
+/**
+ * Label templates and collar templates (the owner's plan, 2026-12-05) are stored alike: each
+ * kind has its own definition and its own list field on the bottle.
+ */
+export type TemplateKind = 'label' | 'collar';
+
+export const TEMPLATE_KINDS: Record<TemplateKind, { definition: string; bottleField: string }> = {
+  label: { definition: 'Label template', bottleField: 'templates' },
+  collar: { definition: 'Collar template', bottleField: 'collar_templates' },
+};
 
 const definitionsSchema = z.object({
   metaobjectDefinitions: z.object({
@@ -166,6 +183,9 @@ export async function listBottles(fetchFn?: Fetch): Promise<AdminBottle[]> {
           ? { widthMm: width, heightMm: height }
           : null,
       templateIds: idList(field('templates')),
+      collar: field('collar') === 'true',
+      collarHeightMm: Number(field('collar_height')) > 0 ? Number(field('collar_height')) : null,
+      collarTemplateIds: idList(field('collar_templates')),
     };
   });
 }
@@ -180,9 +200,6 @@ function idList(value: string | null): string[] {
   }
 }
 
-/** The name the shop gives its template definition (see the Shopify app's README). */
-const TEMPLATE_DEFINITION_NAME = 'Label template';
-
 /**
  * Shopify's limit for a JSON field of a new app is 128 KB (metafield limits); a little less, so
  * the field's own wrapping never pushes a design over it.
@@ -194,6 +211,19 @@ export class TemplateTooLargeError extends AdminApiError {
     super(
       `The template is ${String(bytes)} bytes; a template holds at most ${String(MAX_TEMPLATE_BYTES)}.`,
     );
+  }
+}
+
+/**
+ * The template was created (`id`) but could not be added to the bottle: saving again must link
+ * this entry, not create another one.
+ */
+export class TemplateNotLinkedError extends AdminApiError {
+  constructor(
+    readonly id: string,
+    cause: unknown,
+  ) {
+    super(cause instanceof Error ? cause.message : String(cause));
   }
 }
 
@@ -252,9 +282,12 @@ function toTemplate(node: TemplateNode): AdminTemplate {
   };
 }
 
-/** All the shop's Label template entries (for adding one to a bottle), by name. */
-export async function listAllTemplates(fetchFn?: Fetch): Promise<AdminTemplate[]> {
-  const type = await definitionType(TEMPLATE_DEFINITION_NAME, fetchFn);
+/** All the shop's template entries of a kind (for adding one to a bottle), by name. */
+export async function listAllTemplates(
+  fetchFn?: Fetch,
+  kind: TemplateKind = 'label',
+): Promise<AdminTemplate[]> {
+  const type = await definitionType(TEMPLATE_KINDS[kind].definition, fetchFn);
   const data = z
     .object({
       metaobjects: z.object({
@@ -325,23 +358,28 @@ export async function setBottleTemplates(
   bottleId: string,
   templateIds: readonly string[],
   fetchFn?: Fetch,
+  kind: TemplateKind = 'label',
 ): Promise<void> {
-  const fields = [{ key: 'templates', value: JSON.stringify(templateIds) }];
+  const fields = [{ key: TEMPLATE_KINDS[kind].bottleField, value: JSON.stringify(templateIds) }];
   mutationId(
     await adminQuery(UPDATE, { id: bottleId, metaobject: { fields } }, fetchFn),
     'metaobjectUpdate',
   );
 }
 
-/** Creates a template and links it to the bottle, after the ones it has. Returns its id. */
+/**
+ * Creates a template of a kind and links it to the bottle, after the ones of that kind it has
+ * (`bottle.templateIds`). Returns its id.
+ */
 export async function createTemplate(
   bottle: Pick<AdminBottle, 'id' | 'templateIds'>,
   name: string,
   design: unknown,
   fetchFn?: Fetch,
+  kind: TemplateKind = 'label',
 ): Promise<string> {
   const fields = templateFields(name, design);
-  const definition = await definitionOf(TEMPLATE_DEFINITION_NAME, fetchFn);
+  const definition = await definitionOf(TEMPLATE_KINDS[kind].definition, fetchFn);
   const type = definition.type;
   const id = mutationId(
     await adminQuery(
@@ -355,7 +393,11 @@ export async function createTemplate(
   );
   // New entries start as Draft, which the shop does not show.
   if (definition.publishable) await publishEntry(id, fetchFn);
-  await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn);
+  try {
+    await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn, kind);
+  } catch (error) {
+    throw new TemplateNotLinkedError(id, error);
+  }
   return id;
 }
 

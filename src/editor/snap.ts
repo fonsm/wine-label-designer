@@ -1,6 +1,6 @@
 // Snapping to guides while dragging. All values in millimetres, origin = label trim corner.
 import type { Design } from '../model/schema';
-import { BLEED_MM, SAFE_MARGIN_MM } from '../print/geometry';
+import { LABEL_SURFACE, type EditSurface } from './surface';
 import { round2 } from '../util/numbers';
 
 /** Snap distance on screen. Converted to millimetres with the current zoom. */
@@ -28,10 +28,18 @@ export interface SnapResult {
 }
 
 /** Label guides (bleed, trim, safe margin, centre) plus edges and centres of other unrotated elements. */
-export function snapGuides(design: Design, movingId: string | null): Guides {
+export function snapGuides(
+  design: Design,
+  movingId: string | null,
+  surface: EditSurface = LABEL_SURFACE,
+): Guides {
   const { widthMm: w, heightMm: h } = design.labelSize;
-  const vertical = [-BLEED_MM, 0, SAFE_MARGIN_MM, w / 2, w - SAFE_MARGIN_MM, w, w + BLEED_MM];
-  const horizontal = [-BLEED_MM, 0, SAFE_MARGIN_MM, h / 2, h - SAFE_MARGIN_MM, h, h + BLEED_MM];
+  const { bleedMm: b, safeMarginMm: m } = surface;
+  // Without bleed, the edge and the bleed are one guide.
+  const edges = (size: number) =>
+    [...new Set([-b, 0, m, size / 2, size - m, size, size + b])].sort((x, y) => x - y);
+  const vertical = edges(w);
+  const horizontal = edges(h);
   for (const element of design.elements) {
     if (element.id === movingId || element.rotation !== 0) continue;
     vertical.push(element.x, element.x + element.width / 2, element.x + element.width);

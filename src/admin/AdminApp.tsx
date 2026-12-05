@@ -10,7 +10,9 @@ import {
   type AdminBottle,
   type AdminShopGraphic,
   type AdminTemplate,
+  type TemplateKind,
 } from './api';
+import { CollarTemplateEditor } from './CollarTemplateEditor';
 import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
@@ -25,7 +27,12 @@ type State =
 type View =
   | { kind: 'bottles' }
   | { kind: 'templates'; bottleId: string }
-  | { kind: 'editor'; bottleId: string; template: AdminTemplate | null }
+  | {
+      kind: 'editor';
+      bottleId: string;
+      templateKind: TemplateKind;
+      template: AdminTemplate | null;
+    }
   | { kind: 'graphics' };
 
 /** Makes the shop's graphics available to the designer (the template editor's gallery). */
@@ -82,14 +89,18 @@ export function AdminApp() {
     };
   }, []);
 
-  /** Keeps a bottle's template list in step with the shop after a change. */
-  function updateTemplateIds(bottleId: string, templateIds: string[]) {
+  /** Keeps a bottle's list of templates of a kind in step with the shop after a change. */
+  function updateTemplateIds(bottleId: string, kind: TemplateKind, ids: string[]) {
     setState((current) =>
       current.kind === 'ready'
         ? {
             ...current,
             bottles: current.bottles.map((bottle) =>
-              bottle.id === bottleId ? { ...bottle, templateIds } : bottle,
+              bottle.id === bottleId
+                ? kind === 'label'
+                  ? { ...bottle, templateIds: ids }
+                  : { ...bottle, collarTemplateIds: ids }
+                : bottle,
             ),
           }
         : current,
@@ -118,15 +129,27 @@ export function AdminApp() {
           onBack={() => {
             setView({ kind: 'bottles' });
           }}
-          onEdit={(template) => {
-            setView({ kind: 'editor', bottleId: bottle.id, template });
+          onEdit={(templateKind, template) => {
+            setView({ kind: 'editor', bottleId: bottle.id, templateKind, template });
           }}
-          onTemplateIds={(ids) => {
-            updateTemplateIds(bottle.id, ids);
+          onTemplateIds={(kind, ids) => {
+            updateTemplateIds(bottle.id, kind, ids);
           }}
         />
       )}
-      {bottle && view.kind === 'editor' && (
+      {bottle && view.kind === 'editor' && view.templateKind === 'collar' && (
+        <CollarTemplateEditor
+          bottle={bottle}
+          template={view.template}
+          onBack={() => {
+            setView({ kind: 'templates', bottleId: bottle.id });
+          }}
+          onTemplateIds={(ids) => {
+            updateTemplateIds(bottle.id, 'collar', ids);
+          }}
+        />
+      )}
+      {bottle && view.kind === 'editor' && view.templateKind === 'label' && (
         <TemplateEditor
           bottle={bottle}
           template={view.template}
@@ -134,7 +157,7 @@ export function AdminApp() {
             setView({ kind: 'templates', bottleId: bottle.id });
           }}
           onTemplateIds={(ids) => {
-            updateTemplateIds(bottle.id, ids);
+            updateTemplateIds(bottle.id, 'label', ids);
           }}
         />
       )}
@@ -196,6 +219,11 @@ export function AdminApp() {
                   <span>
                     {t('admin:templates')}: {each.templateIds.length}
                   </span>
+                  {each.collar && (
+                    <span>
+                      {t('admin:collarTemplates')}: {each.collarTemplateIds.length}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

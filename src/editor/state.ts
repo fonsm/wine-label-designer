@@ -96,7 +96,24 @@ function mergeKey(id: string, patch: ElementPatch): string {
   return `update:${id}:${[...fields, ...styleFields].sort().join(',')}`;
 }
 
-export function editorReducer(state: EditorState, action: EditorAction): EditorState {
+/**
+ * The editor's reducer, checking whole designs against `schema`: the label format, or the collar
+ * format while a collar template is designed (its front area is smaller than a label).
+ */
+export function createEditorReducer(
+  schema: { safeParse: (data: unknown) => { success: boolean } } = designSchema,
+) {
+  return (state: EditorState, action: EditorAction): EditorState => reduce(state, action, schema);
+}
+
+/** The editor's reducer for labels. */
+export const editorReducer = createEditorReducer();
+
+function reduce(
+  state: EditorState,
+  action: EditorAction,
+  schema: { safeParse: (data: unknown) => { success: boolean } },
+): EditorState {
   const design = state.history.present;
   switch (action.type) {
     case 'addText':
@@ -104,14 +121,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'addImage': {
       const next = addImageElement(design, action);
       // The image data comes from outside the editor: validate the whole design once.
-      if (!designSchema.safeParse(next).success) return state;
+      if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next), action.elementId);
     }
     case 'addGraphic': {
       const graphic = graphicInfo(action.graphicId);
       if (!graphic) return state;
       const next = addGraphicElement(design, { ...action, graphic });
-      if (!designSchema.safeParse(next).success) return state;
+      if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next), action.elementId);
     }
     case 'makeBackground':
@@ -151,7 +168,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return withHistory(state, redo(state.history));
     case 'applyTemplate': {
       const next = { ...action.design, bottleId: design.bottleId, collar: design.collar };
-      if (!designSchema.safeParse(next).success) return state;
+      if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next), null);
     }
     case 'setBottle':
@@ -167,7 +184,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'setCollar': {
       const next = { ...design, collar: { ...design.collar, ...action.patch } };
-      if (!designSchema.safeParse(next).success) return state;
+      if (!schema.safeParse(next).success) return state;
       return withHistory(
         state,
         // Typing the text, or dragging the colour, each in a row is one undo step.

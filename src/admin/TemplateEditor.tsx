@@ -11,9 +11,12 @@ import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import {
   MAX_TEMPLATE_BYTES,
+  TEMPLATE_KINDS,
+  TemplateNotLinkedError,
   TemplateTooLargeError,
   createTemplate,
   saveTemplate,
+  setBottleTemplates,
   type AdminBottle,
   type AdminTemplate,
 } from './api';
@@ -72,6 +75,8 @@ function TemplateDesigner({
   const [state, dispatch] = useEditorState(start);
   const [name, setName] = useState(template?.name ?? t('admin:defaultName'));
   const [savedId, setSavedId] = useState<string | null>(template?.id ?? null);
+  // False after the entry was created but the bottle refused it: saving again links it.
+  const [linked, setLinked] = useState(true);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const design = state.history.present;
 
@@ -86,24 +91,43 @@ function TemplateDesigner({
     try {
       if (savedId) {
         await saveTemplate(savedId, label, design);
+        if (!linked) {
+          const ids = [...bottle.templateIds, savedId];
+          await setBottleTemplates(bottle.id, ids).catch((error: unknown) => {
+            throw new TemplateNotLinkedError(savedId, error);
+          });
+          setLinked(true);
+          onTemplateIds(ids);
+        }
       } else {
         const id = await createTemplate(bottle, label, design);
         setSavedId(id);
+        setLinked(true);
         onTemplateIds([...bottle.templateIds, id]);
       }
       setStatus({ kind: 'saved', design });
     } catch (error) {
+      if (error instanceof TemplateNotLinkedError) {
+        setSavedId(error.id);
+        setLinked(false);
+      }
       setStatus({
         kind: 'failed',
         message:
-          error instanceof TemplateTooLargeError
-            ? t('admin:tooLarge', {
-                size: Math.ceil(error.bytes / 1000),
-                max: MAX_TEMPLATE_BYTES / 1000,
+          error instanceof TemplateNotLinkedError
+            ? t('admin:notLinked', {
+                details: error.message,
+                field: TEMPLATE_KINDS['label'].bottleField,
+                definition: TEMPLATE_KINDS['label'].definition,
               })
-            : t('admin:saveFailed', {
-                details: error instanceof Error ? error.message : String(error),
-              }),
+            : error instanceof TemplateTooLargeError
+              ? t('admin:tooLarge', {
+                  size: Math.ceil(error.bytes / 1000),
+                  max: MAX_TEMPLATE_BYTES / 1000,
+                })
+              : t('admin:saveFailed', {
+                  details: error instanceof Error ? error.message : String(error),
+                }),
       });
     }
   }

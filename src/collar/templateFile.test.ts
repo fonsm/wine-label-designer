@@ -1,0 +1,74 @@
+// A collar template as the shop stores it ("Collar template" entry, its field "design").
+import { describe, expect, it } from 'vitest';
+import { CURRENT_SCHEMA_VERSION } from '../model/schema';
+import {
+  COLLAR_TEMPLATE_FORMAT,
+  collarTemplateFile,
+  parseCollarTemplateFile,
+} from './templateFile';
+
+const bar = {
+  id: 'bar',
+  type: 'shape',
+  shape: 'rect',
+  x: 5,
+  y: 3,
+  width: 40,
+  height: 10,
+  rotation: 0,
+  opacity: 1,
+  style: { fill: '#7b1e3a', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+} as const;
+
+describe('collar template files', () => {
+  it('stores its default background, seal, front area and elements, and reads them back', () => {
+    const file = collarTemplateFile({
+      background: '#f2ede4',
+      seal: false,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+    expect(file).toEqual({
+      format: COLLAR_TEMPLATE_FORMAT,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      background: '#f2ede4',
+      seal: false,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+    expect(parseCollarTemplateFile(JSON.parse(JSON.stringify(file)))).toEqual({
+      background: '#f2ede4',
+      seal: false,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+  });
+
+  it.each([
+    ['a label design', { format: 'dl-school-wine-label', schemaVersion: CURRENT_SCHEMA_VERSION }],
+    ['a newer version', { schemaVersion: CURRENT_SCHEMA_VERSION + 1 }],
+    ['a background that is not #rrggbb', { background: 'red' }],
+    ['a photo', { elements: [{ ...bar, type: 'image', assetId: 'a', style: { fit: 'cover' } }] }],
+    ['an unknown field', { extra: true }],
+  ])('refuses %s', (_, patch) => {
+    const file = {
+      ...collarTemplateFile({
+        background: '#ffffff',
+        seal: false,
+        widthMm: 50,
+        heightMm: 16,
+        elements: [bar],
+      }),
+      ...patch,
+    };
+    expect(parseCollarTemplateFile(file)).toBeNull();
+  });
+
+  it('refuses what is not an object', () => {
+    expect(parseCollarTemplateFile(null)).toBeNull();
+    expect(parseCollarTemplateFile('{}')).toBeNull();
+  });
+});

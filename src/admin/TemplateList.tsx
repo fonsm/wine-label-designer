@@ -1,20 +1,29 @@
-// One bottle's label templates in the admin: a drawn preview each, edit, remove from the bottle
-// (after a confirmation; the template itself stays), and a new template.
-import { useEffect, useId, useState } from 'react';
+// One bottle's templates in the admin: its label templates and, if the shop offers the collar
+// label on it, its collar templates. Each with a drawn preview, edit, remove from the bottle
+// (after a confirmation; the template itself stays), a new template, and adding an existing one.
+import { useEffect, useId, useMemo, useState } from 'react';
+import { parseCollarTemplateFile } from '../collar/templateFile';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
 import { AddTemplate } from './AddTemplate';
-import { loadTemplates, setBottleTemplates, type AdminBottle, type AdminTemplate } from './api';
+import {
+  loadTemplates,
+  setBottleTemplates,
+  type AdminBottle,
+  type AdminTemplate,
+  type TemplateKind,
+} from './api';
+import { collarBottle, collarPreviewDesign } from './collar';
 
 interface TemplateListProps {
   bottle: AdminBottle;
   onBack: () => void;
-  /** A template to edit, or null for a new one. */
-  onEdit: (template: AdminTemplate | null) => void;
-  /** The bottle's template list changed in the shop. */
-  onTemplateIds: (ids: string[]) => void;
+  /** A template of a kind to edit, or null for a new one. */
+  onEdit: (kind: TemplateKind, template: AdminTemplate | null) => void;
+  /** The bottle's list of templates of a kind changed in the shop. */
+  onTemplateIds: (kind: TemplateKind, ids: string[]) => void;
 }
 
 /** The stored design, checked; null if it is broken. */
@@ -23,8 +32,19 @@ export function storedDesign(template: AdminTemplate): Design | null {
   return loaded.ok ? loaded.design : null;
 }
 
-export function TemplatePreview({ template }: { template: AdminTemplate }) {
-  const design = storedDesign(template);
+/** A template's drawn preview: a label, or a collar template on its background colour. */
+export function TemplatePreview({
+  template,
+  kind = 'label',
+}: {
+  template: AdminTemplate;
+  kind?: TemplateKind;
+}) {
+  const design = useMemo(() => {
+    if (kind === 'label') return storedDesign(template);
+    const collar = parseCollarTemplateFile(template.design);
+    return collar && collarPreviewDesign(collar);
+  }, [template, kind]);
   return design ? <DrawnPreview design={design} /> : <span className="admin-preview" />;
 }
 
@@ -43,6 +63,63 @@ function DrawnPreview({ design }: { design: Design }) {
 
 export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: TemplateListProps) {
   const t = useT();
+  return (
+    <section className="admin-panel">
+      <button type="button" className="admin-back" onClick={onBack}>
+        ← {t('admin:back')}
+      </button>
+      <h2>{bottle.name}</h2>
+      {!bottle.labelSize && <p className="editor-hint">{t('admin:sizeDefault')}</p>}
+      <TemplateSection
+        bottle={bottle}
+        kind="label"
+        ids={bottle.templateIds}
+        onEdit={onEdit}
+        onTemplateIds={onTemplateIds}
+      />
+      {collarBottle(bottle) ? (
+        <TemplateSection
+          bottle={bottle}
+          kind="collar"
+          ids={bottle.collarTemplateIds}
+          onEdit={onEdit}
+          onTemplateIds={onTemplateIds}
+        />
+      ) : (
+        <>
+          <h3>{t('admin:collarTemplates')}</h3>
+          <p className="editor-hint">{t('admin:collarNotOffered')}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** The texts that differ between label templates and collar templates. */
+const TEXTS = {
+  label: {
+    title: 'admin:templates',
+    none: 'admin:noTemplates',
+    create: 'admin:newTemplate',
+    addExisting: 'admin:addExisting',
+  },
+  collar: {
+    title: 'admin:collarTemplates',
+    none: 'admin:noCollarTemplates',
+    create: 'admin:newCollarTemplate',
+    addExisting: 'admin:addExistingCollar',
+  },
+} as const;
+
+function TemplateSection({
+  bottle,
+  kind,
+  ids,
+  onEdit,
+  onTemplateIds,
+}: Omit<TemplateListProps, 'onBack'> & { kind: TemplateKind; ids: string[] }) {
+  const t = useT();
+  const texts = TEXTS[kind];
   const listId = useId();
   const [templates, setTemplates] = useState<AdminTemplate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +128,7 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
 
   useEffect(() => {
     let active = true;
-    loadTemplates(bottle.templateIds)
+    loadTemplates(ids)
       .then((loaded) => {
         if (active) setTemplates(loaded);
       })
@@ -61,15 +138,15 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
     return () => {
       active = false;
     };
-  }, [bottle.templateIds]);
+  }, [ids]);
 
   async function unlink(id: string) {
-    const remaining = bottle.templateIds.filter((each) => each !== id);
+    const remaining = ids.filter((each) => each !== id);
     try {
-      await setBottleTemplates(bottle.id, remaining);
+      await setBottleTemplates(bottle.id, remaining, undefined, kind);
       setConfirming(null);
       setTemplates((current) => current?.filter((each) => each.id !== id) ?? null);
-      onTemplateIds(remaining);
+      onTemplateIds(kind, remaining);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     }
@@ -77,33 +154,28 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
 
   /** Links an existing template after the bottle's others. */
   async function addExisting(template: AdminTemplate) {
-    const ids = [...bottle.templateIds, template.id];
-    await setBottleTemplates(bottle.id, ids);
+    const next = [...ids, template.id];
+    await setBottleTemplates(bottle.id, next, undefined, kind);
     setTemplates((current) => [...(current ?? []), template]);
-    onTemplateIds(ids);
+    onTemplateIds(kind, next);
     setAdding(false);
   }
 
   return (
-    <section className="admin-panel">
-      <button type="button" className="admin-back" onClick={onBack}>
-        ← {t('admin:back')}
-      </button>
-      <h2>{bottle.name}</h2>
-      {!bottle.labelSize && <p className="editor-hint">{t('admin:sizeDefault')}</p>}
+    <>
       {error && (
         <p role="alert" className="admin-error">
           {t('admin:saveFailed', { details: error })}
         </p>
       )}
-      <h3 id={listId}>{t('admin:templates')}</h3>
+      <h3 id={listId}>{t(texts.title)}</h3>
       {templates === null && !error && <p role="status">{t('admin:loadingTemplates')}</p>}
-      {templates?.length === 0 && <p>{t('admin:noTemplates')}</p>}
+      {templates?.length === 0 && <p>{t(texts.none)}</p>}
       {templates && templates.length > 0 && (
         <ul className="admin-templates" aria-labelledby={listId}>
           {templates.map((template) => (
             <li key={template.id}>
-              <TemplatePreview template={template} />
+              <TemplatePreview template={template} kind={kind} />
               {/* The name is the shop's own text. */}
               <strong>{template.name}</strong>
               <span className="admin-actions">
@@ -111,7 +183,7 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
                   type="button"
                   aria-label={`${t('admin:edit')}: ${template.name}`}
                   onClick={() => {
-                    onEdit(template);
+                    onEdit(kind, template);
                   }}
                 >
                   {t('admin:edit')}
@@ -152,10 +224,10 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
           type="button"
           className="export-primary"
           onClick={() => {
-            onEdit(null);
+            onEdit(kind, null);
           }}
         >
-          {t('admin:newTemplate')}
+          {t(texts.create)}
         </button>
         <button
           type="button"
@@ -164,18 +236,20 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
             setAdding(!adding);
           }}
         >
-          {t('admin:addExisting')}
+          {t(texts.addExisting)}
         </button>
       </div>
       {adding && (
         <AddTemplate
           bottle={bottle}
+          kind={kind}
+          ids={ids}
           onAdd={addExisting}
           onClose={() => {
             setAdding(false);
           }}
         />
       )}
-    </section>
+    </>
   );
 }
