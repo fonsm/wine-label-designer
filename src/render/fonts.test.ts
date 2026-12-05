@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sampleDesign } from '../model/testing/fixtures';
 import { DEFAULT_FONT_FAMILY, cssFontFamily } from '../fonts/fonts';
-import { createEmptyDesign, type TextElement } from '../model/schema';
+import { createEmptyDesign, type Design, type TextElement } from '../model/schema';
 import { designFontSpecs, loadFonts, setFontPreparer } from './fonts';
 
 describe('designFontSpecs', () => {
@@ -29,6 +29,36 @@ describe('designFontSpecs', () => {
     expect(designFontSpecs(design)).toEqual([
       `normal normal 16px ${cssFontFamily(DEFAULT_FONT_FAMILY)}`,
     ]);
+  });
+
+  it("with a collar template: the template's own fonts, not the automatic collar's", () => {
+    const title = sampleDesign().elements.find((element) => element.type === 'text') as TextElement;
+    const design = {
+      ...createEmptyDesign(),
+      collar: {
+        enabled: true,
+        text: '',
+        background: '#ffffff',
+        template: {
+          id: 'gold',
+          seal: false,
+          widthMm: 50,
+          heightMm: 18,
+          elements: [
+            {
+              ...title,
+              style: {
+                ...title.style,
+                fontFamily: 'Cinzel',
+                fontStyle: 'normal',
+                fontWeight: 'normal',
+              },
+            },
+          ],
+        },
+      },
+    } satisfies Design;
+    expect(designFontSpecs(design)).toEqual(['normal normal 16px "Cinzel", serif']);
   });
 
   it('is empty without text elements', () => {

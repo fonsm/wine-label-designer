@@ -6,12 +6,13 @@ import type { Design } from '../model/schema';
 /** CSS font shorthands (for document.fonts.load) of all fonts used by text elements. */
 export function designFontSpecs(design: Design): string[] {
   const specs = new Set<string>();
-  for (const element of design.elements) {
+  const template = design.collar.enabled ? design.collar.template : undefined;
+  for (const element of [...design.elements, ...(template?.elements ?? [])]) {
     if (element.type !== 'text') continue;
     const { fontStyle, fontWeight, fontFamily } = element.style;
     specs.add(`${fontStyle} ${fontWeight} 16px ${cssFontFamily(fontFamily)}`);
   }
-  if (design.collar.enabled) {
+  if (design.collar.enabled && !template) {
     // The collar's font: the label's first text's, or the default font without any text.
     const { fontStyle, fontWeight, fontFamily } = collarTextStyle(design, design.collar.background);
     specs.add(`${fontStyle} ${fontWeight} 16px ${cssFontFamily(fontFamily)}`);

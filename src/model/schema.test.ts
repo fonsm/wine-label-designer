@@ -225,3 +225,59 @@ describe('graphic elements (from the built-in library)', () => {
     expect(designSchema.safeParse(withGraphic(element)).success).toBe(false);
   });
 });
+
+describe('collar templates (version 6)', () => {
+  const text = (patch: Record<string, unknown> = {}) => ({
+    id: 'name',
+    type: 'text',
+    x: 2,
+    y: 2,
+    width: 40,
+    height: 8,
+    rotation: 0,
+    opacity: 1,
+    text: 'Weingut Sonnenhang',
+    style: {
+      fontFamily: 'Cinzel',
+      fontSizePt: 9,
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      color: '#1a1a1a',
+      align: 'center',
+      lineHeight: 1.1,
+      letterSpacingEm: 0.1,
+      curveDeg: 0,
+    },
+    ...patch,
+  });
+  const withTemplate = (template: Record<string, unknown>) => ({
+    ...sampleDesign(),
+    collar: { enabled: true, text: '', background: '#f2ede4', template },
+  });
+  const template = (patch: Record<string, unknown> = {}) => ({
+    id: 'gold-seal',
+    seal: false,
+    widthMm: 50,
+    heightMm: 18,
+    elements: [text()],
+    ...patch,
+  });
+
+  it('accepts a collar with a chosen template: its id, size, seal and elements', () => {
+    expect(issuesOf(withTemplate(template()))).toEqual([]);
+    expect(issuesOf(withTemplate(template({ seal: true })))).toEqual([]);
+  });
+
+  it.each([
+    [
+      'a photo (only the seal may get one, later)',
+      { elements: [{ ...text(), type: 'image', assetId: 'logo', style: { fit: 'contain' } }] },
+    ],
+    ['a text over 120 characters', { elements: [text({ text: 'x'.repeat(121) })] }],
+    ['an id that is not a simple name', { id: 'Gold Seal!' }],
+    ['no size', { widthMm: 0 }],
+    ['the same element id twice', { elements: [text(), text()] }],
+  ])('refuses %s', (_, patch) => {
+    expect(issuesOf(withTemplate(template(patch))).length).toBeGreaterThan(0);
+  });
+});

@@ -2,7 +2,7 @@
 // area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
 import Konva from 'konva';
 import { toNodePosition } from '../editor/units';
-import type { Design, DesignElement } from '../model/schema';
+import type { CollarTemplate, Design, DesignElement } from '../model/schema';
 import { PAPER_COLOR, elementNode, type ElementNode } from './elementNodes';
 import { designFontSpecs, loadFonts } from './fonts';
 import { cachedImage, loadImage } from './images';
@@ -31,7 +31,9 @@ export async function prepareDesign(design: Design): Promise<void> {
   const dataUrls = design.elements.flatMap((element) =>
     element.type === 'image' ? [design.assets[element.assetId]?.dataUrl ?? ''] : [],
   );
-  const graphics = design.elements.flatMap((element) =>
+  // The label's graphics, and those of a collar template.
+  const collarElements = design.collar.enabled ? (design.collar.template?.elements ?? []) : [];
+  const graphics = [...design.elements, ...collarElements].flatMap((element) =>
     element.type === 'graphic' ? [element] : [],
   );
   await Promise.all([
@@ -94,6 +96,30 @@ export class LabelRenderer {
     this.layer.destroyChildren();
     const node = elementNode(element, design, pxPerMm, cachedImage);
     if (node) this.layer.add(createNode(node));
+    this.layer.draw();
+    return this.layer.getNativeCanvasElement();
+  }
+
+  /**
+   * A collar template's elements on a transparent picture of its size (the collar's background
+   * is drawn under it): for the 3D preview's collar and, bent, for print.
+   */
+  drawCollarTemplate(design: Design, template: CollarTemplate, pxPerMm: number) {
+    const width = Math.max(1, Math.round(template.widthMm * pxPerMm));
+    const height = Math.max(1, Math.round(template.heightMm * pxPerMm));
+    this.stage.size({ width, height });
+    this.layer.destroyChildren();
+    for (const element of template.elements) {
+      const node = elementNode(element, design, pxPerMm, cachedImage);
+      if (!node) continue;
+      const group = new Konva.Group({
+        ...toNodePosition(element, pxPerMm),
+        rotation: element.rotation,
+        opacity: element.opacity,
+      });
+      group.add(createNode(node));
+      this.layer.add(group);
+    }
     this.layer.draw();
     return this.layer.getNativeCanvasElement();
   }
