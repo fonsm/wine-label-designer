@@ -8,6 +8,24 @@ import { designFontSpecs, loadFonts } from './fonts';
 import { cachedImage, loadImage } from './images';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 import { renderSizePx } from './resolution';
+import { shortenToFit } from './shortenText';
+
+/**
+ * A collar template's text, shortened if it does not fit its box (the owner's rule: the last
+ * whole word that fits, then "…"), measured with Konva's own line breaking. Shoppers type these
+ * texts without seeing the box, so nothing may disappear silently.
+ */
+function fittedCollarText(node: ElementNode): ElementNode {
+  if (node.kind !== 'text') return node;
+  const { height, text } = node.config;
+  if (height === undefined || text === undefined) return node;
+  const box = height + 0.5;
+  const measure = new Konva.Text({ ...node.config, height: undefined });
+  const fits = (candidate: string) => measure.text(candidate).height() <= box;
+  const fitted = shortenToFit(text, fits);
+  measure.destroy();
+  return fitted === text ? node : { kind: 'text', config: { ...node.config, text: fitted } };
+}
 
 function createNode({ kind, config }: ElementNode): Konva.Shape {
   switch (kind) {
@@ -110,8 +128,9 @@ export class LabelRenderer {
     this.stage.size({ width, height });
     this.layer.destroyChildren();
     for (const element of template.elements) {
-      const node = elementNode(element, design, pxPerMm, cachedImage);
-      if (!node) continue;
+      const drawn = elementNode(element, design, pxPerMm, cachedImage);
+      if (!drawn) continue;
+      const node = fittedCollarText(drawn);
       const group = new Konva.Group({
         ...toNodePosition(element, pxPerMm),
         rotation: element.rotation,

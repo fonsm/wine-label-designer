@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { collarDesignSchema, createEmptyDesign, type Design } from '../model/schema';
+import {
+  collarDesignSchema,
+  createEmptyDesign,
+  type CollarTemplate,
+  type Design,
+} from '../model/schema';
 import { PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
 import {
   canRedo,
@@ -274,6 +279,112 @@ describe('editorReducer: the collar label', () => {
     const on = run(withText(), { type: 'switchCollar', enabled: true });
     expect(run(on, { type: 'setCollar', patch: { text: 'x'.repeat(500) } })).toBe(on);
     expect(run(on, { type: 'setCollar', patch: { background: 'red' } })).toBe(on);
+  });
+});
+
+describe('editorReducer: collar templates (the shop popup)', () => {
+  const goldBand = {
+    id: 'gold-band',
+    seal: false,
+    widthMm: 50,
+    heightMm: 16,
+    elements: [
+      {
+        id: 'name',
+        type: 'text',
+        text: 'WEINGUT SONNENHANG',
+        x: 2,
+        y: 3,
+        width: 46,
+        height: 6,
+        rotation: 0,
+        opacity: 1,
+        style: {
+          fontFamily: 'Playfair Display',
+          fontSizePt: 10,
+          fontWeight: 'normal',
+          fontStyle: 'normal',
+          color: '#1d1a2b',
+          align: 'center',
+          lineHeight: 1.2,
+          letterSpacingEm: 0,
+          curveDeg: 0,
+        },
+      },
+      {
+        id: 'year',
+        type: 'text',
+        text: '2024',
+        x: 2,
+        y: 10,
+        width: 46,
+        height: 4,
+        rotation: 0,
+        opacity: 1,
+        style: {
+          fontFamily: 'Playfair Display',
+          fontSizePt: 8,
+          fontWeight: 'normal',
+          fontStyle: 'normal',
+          color: '#1d1a2b',
+          align: 'center',
+          lineHeight: 1.2,
+          letterSpacingEm: 0,
+          curveDeg: 0,
+        },
+      },
+    ],
+  } satisfies CollarTemplate;
+  const start = () => createEditorState(createEmptyDesign());
+  const choose = run(start(), {
+    type: 'chooseCollarTemplate',
+    template: goldBand,
+    background: '#f2ede4',
+  });
+
+  it('choosing one switches the collar on with the template and its background, one undo step', () => {
+    expect(design(choose).collar).toMatchObject({
+      enabled: true,
+      background: '#f2ede4',
+      template: goldBand,
+    });
+    expect(design(run(choose, { type: 'undo' })).collar).toEqual(design(start()).collar);
+  });
+
+  it('"no collar" switches it off and forgets the template', () => {
+    const off = run(choose, { type: 'chooseCollarTemplate', template: null });
+    expect(design(off).collar.enabled).toBe(false);
+    expect(design(off).collar.template).toBeUndefined();
+  });
+
+  it("changes one of the template's texts; typing in a row is one undo step per field", () => {
+    const typed = run(
+      choose,
+      { type: 'setCollarTemplateText', elementId: 'name', text: 'W' },
+      { type: 'setCollarTemplateText', elementId: 'name', text: 'We' },
+      { type: 'setCollarTemplateText', elementId: 'year', text: '2025' },
+    );
+    const texts = design(typed).collar.template?.elements.map((each) =>
+      each.type === 'text' ? each.text : null,
+    );
+    expect(texts).toEqual(['We', '2025']);
+    const once = run(typed, { type: 'undo' });
+    expect(
+      design(once).collar.template?.elements.map((each) =>
+        each.type === 'text' ? each.text : null,
+      ),
+    ).toEqual(['We', '2024']);
+    const twice = run(once, { type: 'undo' });
+    expect(design(twice).collar.template).toEqual(goldBand);
+  });
+
+  it('refuses a text over 120 characters, or an element that is not a text', () => {
+    expect(
+      run(choose, { type: 'setCollarTemplateText', elementId: 'name', text: 'x'.repeat(121) }),
+    ).toBe(choose);
+    expect(run(choose, { type: 'setCollarTemplateText', elementId: 'nope', text: 'x' })).toBe(
+      choose,
+    );
   });
 });
 

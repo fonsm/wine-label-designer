@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { maxCollarHeightMm } from '../collar/geometry';
 import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import { BOTTLES, bottleShape, templateDesign } from '../templates/catalog';
+import { CURRENT_SCHEMA_VERSION } from '../model/schema';
 import { parseEmbedConfig } from './config';
 
 const parse = (input: Partial<Parameters<typeof parseEmbedConfig>[0]>, preferred = ['en-US']) =>
@@ -256,6 +257,80 @@ describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)
     const wrong = parse({ bottleId: 'champagne-750', templatesJson: '{' });
     expect(wrong.templates).toEqual([]);
     expect(wrong.warnings.join('\n')).toContain('templates');
+  });
+});
+
+describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's collar_templates)", () => {
+  const bar = {
+    id: 'bar',
+    type: 'shape',
+    shape: 'rect',
+    x: 5,
+    y: 3,
+    width: 40,
+    height: 10,
+    rotation: 0,
+    opacity: 1,
+    style: { fill: '#7b1e3a', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+  };
+  const goldBand = {
+    format: 'fonsultancy-wine-collar',
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    background: '#f2ede4',
+    seal: false,
+    widthMm: 50,
+    heightMm: 16,
+    elements: [bar],
+  };
+  const parseCollar = (templates: unknown, collar = 'true') =>
+    parse({
+      bottleId: 'sparkling-750',
+      collar,
+      collarTemplatesJson: JSON.stringify(templates),
+    });
+
+  it('reads each with its name, its template (the handle as id) and its background colour', () => {
+    const config = parseCollar([{ id: 'gold-band', name: 'Gold band', design: goldBand }]);
+    expect(config.collarTemplates).toEqual([
+      {
+        name: 'Gold band',
+        background: '#f2ede4',
+        template: { id: 'gold-band', seal: false, widthMm: 50, heightMm: 16, elements: [bar] },
+      },
+    ]);
+    expect(config.warnings).toEqual([]);
+  });
+
+  it('skips a broken one (a label template, a photo, no name) and says which', () => {
+    const config = parseCollar([
+      { id: 'good', name: 'Good', design: goldBand },
+      { id: 'label', name: 'Label', design: templateDesign('classic') },
+      {
+        id: 'photo',
+        name: 'Photo',
+        design: {
+          ...goldBand,
+          elements: [{ ...bar, type: 'image', assetId: 'a', style: { fit: 'cover' } }],
+        },
+      },
+      { id: 'nameless', design: goldBand },
+    ]);
+    expect(config.collarTemplates.map((each) => each.template.id)).toEqual(['good']);
+    expect(config.warnings).toHaveLength(3);
+    expect(config.warnings.join('\n')).toContain('"label"');
+  });
+
+  it('has none when the shop does not offer the collar label, or without the list', () => {
+    expect(
+      parseCollar([{ id: 'gold-band', name: 'Gold band', design: goldBand }], '').collarTemplates,
+    ).toEqual([]);
+    for (const collarTemplatesJson of [undefined, null, '', '[]']) {
+      const config = parse({ bottleId: 'sparkling-750', collar: 'true', collarTemplatesJson });
+      expect(config.collarTemplates).toEqual([]);
+      expect(config.warnings).toEqual([]);
+    }
+    const wrong = parse({ bottleId: 'sparkling-750', collar: 'true', collarTemplatesJson: '{' });
+    expect(wrong.warnings.join('\n')).toContain('collar templates');
   });
 });
 

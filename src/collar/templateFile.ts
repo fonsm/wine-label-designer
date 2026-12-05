@@ -3,7 +3,14 @@
 // for a collar template or the other way round. The background colour is the template's
 // default; the shopper may change it.
 import { z } from 'zod';
-import { CURRENT_SCHEMA_VERSION, collarTemplateSchema, type CollarTemplate } from '../model/schema';
+import {
+  CURRENT_SCHEMA_VERSION,
+  collarTemplateSchema,
+  createEmptyDesign,
+  type CollarTemplate,
+  type Design,
+  type DesignElement,
+} from '../model/schema';
 
 export const COLLAR_TEMPLATE_FORMAT = 'fonsultancy-wine-collar';
 /** The name before the maker's name changed (2026-12-05); still read. */
@@ -58,4 +65,25 @@ export function parseCollarTemplateFile(data: unknown): CollarTemplateContent | 
   if (!template.success) return null;
   const { seal, widthMm, heightMm, elements } = template.data;
   return { background: header.data.background, seal, widthMm, heightMm, elements };
+}
+
+/** A collar template drawn alone (its preview): its elements on its background colour. */
+export function collarPreviewDesign(template: CollarTemplateContent): Design {
+  const background: DesignElement = {
+    id: 'collar-background',
+    type: 'shape',
+    shape: 'rect',
+    x: 0,
+    y: 0,
+    width: template.widthMm,
+    height: template.heightMm,
+    rotation: 0,
+    opacity: 1,
+    style: { fill: template.background, stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+  };
+  return {
+    ...createEmptyDesign(),
+    labelSize: { widthMm: template.widthMm, heightMm: template.heightMm },
+    elements: [background, ...template.elements],
+  };
 }
