@@ -945,8 +945,9 @@ test.describe('personalised label in a popup', () => {
     await expect.poll(() => posts.length).toBe(1);
     expect(posts[0]?.body).toMatch(/name="properties\[Papier\]"\r\n\r\nGlänzend\r\n/);
 
-    // "Edit label" keeps the choice.
+    // "Edit label" opens at step 2 and keeps the choice.
     await editButton(page).click();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
     await toStep(page, 'finish');
     await expect(
       popup(page)

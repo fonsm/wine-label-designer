@@ -36,9 +36,8 @@ interface PopupStepsProps {
   collarAllowed: boolean;
   /** The bottle's label size. */
   labelSize: LabelSize;
-  /** Counts the popup's openings: once the label is saved, it opens again at step 2. */
-  opening: number;
-  labelSaved: boolean;
+  /** Counts the saved labels: after a save, the popup opens again at step 2 ("Edit label"). */
+  saves: number;
 }
 
 export function PopupSteps({
@@ -46,8 +45,7 @@ export function PopupSteps({
   labelSave,
   collarAllowed,
   labelSize,
-  opening,
-  labelSaved,
+  saves,
 }: PopupStepsProps) {
   const t = useT();
   const [state, dispatch] = useEditorState({
@@ -71,13 +69,13 @@ export function PopupSteps({
     heading.current?.focus();
   }, [step]);
 
-  // "Edit label": a saved label opens again where it is changed.
-  const firstOpening = useRef(opening);
-  useEffect(() => {
-    if (opening !== firstOpening.current && labelSaved) go(2);
-    // Only when the popup is opened again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opening]);
+  // "Edit label": a saved label opens again where it is changed. Set while the popup closes
+  // after the save, so it never shows the last step first (React's way to follow a prop).
+  const [seenSaves, setSeenSaves] = useState(saves);
+  if (saves !== seenSaves) {
+    setSeenSaves(saves);
+    go(2);
+  }
 
   /** A design from a file: the shop's bottle and label size stay. */
   function load(loaded: Design) {

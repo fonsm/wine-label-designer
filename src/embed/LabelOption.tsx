@@ -53,15 +53,14 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
 
   useEffect(loadDesignerWhenIdle, []);
 
-  // For the designer: how often the popup was opened (a saved label opens at step 2).
-  const [openings, setOpenings] = useState(0);
+  // For the designer: how often a label was saved (it then opens again at step 2).
+  const [saves, setSaves] = useState(0);
 
   function open() {
     void loadDesigner();
     setOpened(true);
     if (dialog.current && !dialog.current.open) {
       currentOpening.current += 1;
-      setOpenings((count) => count + 1);
       dialog.current.showModal();
     }
   }
@@ -127,6 +126,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     // Only the first save: later, "Edit label" opened the popup and gets the focus back.
     focusEdit.current = !themeForm.state().saved;
     setSaved({ design, paper });
+    setSaves((count) => count + 1);
     themeForm.setPaper(paper);
     themeForm.setPdf(pdf);
     themeForm.choose('personalised');
@@ -200,8 +200,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
                   input={input}
                   language={language}
                   labelSave={{ start: startSave }}
-                  opening={openings}
-                  labelSaved={state.saved}
+                  saves={saves}
                 />
               </Suspense>
             </div>
