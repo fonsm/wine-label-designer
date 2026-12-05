@@ -137,6 +137,39 @@ export const BUNDLE_BUDGETS = {
 };
 
 /** The files index.html loads directly: module scripts, module preloads and stylesheets. */
+/**
+ * The shop script (dist-embed): what a product page loads before the shopper opens the designer,
+ * gzipped. The designer itself (editor, canvas, fonts) is its own file, loaded later.
+ */
+export const EMBED_BUDGETS = {
+  productPageJsGzip: 100_000,
+};
+
+/**
+ * The files the shop script loads before anything is clicked: the entry and everything it imports
+ * statically, recursively. Files loaded later with import() are not followed.
+ * @param {string} entry
+ * @param {(file: string) => string} readFile
+ * @returns {string[]}
+ */
+export function productPageFiles(entry, readFile) {
+  const seen = new Set([entry]);
+  const queue = [entry];
+  while (queue.length > 0) {
+    const code = readFile(queue.shift() ?? '');
+    for (const match of code.matchAll(
+      /\bfrom\s*["']\.\/([\w.-]+)["']|\bimport\s*["']\.\/([\w.-]+)["']/g,
+    )) {
+      const file = match[1] ?? match[2] ?? '';
+      if (file && !seen.has(file)) {
+        seen.add(file);
+        queue.push(file);
+      }
+    }
+  }
+  return [...seen];
+}
+
 export function initialAssets(indexHtml) {
   const found = [];
   for (const match of indexHtml.matchAll(/<(script|link)\b([^>]*)>/g)) {

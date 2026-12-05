@@ -11,7 +11,10 @@
 // a valid one, the app uses the standard bottle. Its glass and capsule colours may come from the
 // shop (its "Bottle" entry), so one shape serves products in several colours.
 import { z } from 'zod';
-import { detectLanguage, type Language } from '../i18n';
+import type { Language } from '../i18n';
+import { parseBlockConfig, type EmbedInput, type LabelOrderConfig } from './blockConfig';
+
+export type { EmbedInput, LabelOrderConfig, ProductVariant } from './blockConfig';
 import type { ShopGraphicInput } from '../graphics/library';
 import type { BottleShape } from '../templates/bottles';
 import { BOTTLES, type Template } from '../templates/catalog';
@@ -29,53 +32,6 @@ import {
   type LabelSize,
 } from '../print/geometry';
 import { MIN_COLLAR_HEIGHT_MM, maxCollarHeightMm } from '../collar/geometry';
-
-export interface EmbedInput {
-  /** data-language: the shop's language, for example "de" or "de-DE". */
-  language: string | undefined;
-  /** data-bottle: the id of the product's built-in bottle, for example "schlegel-750". */
-  bottleId: string | undefined;
-  /** data-glass-color, data-capsule-color: the shop's colours (#rrggbb), or none. */
-  glassColor: string | undefined;
-  capsuleColor: string | undefined;
-  /** data-collar: "true" when the Bottle entry offers a collar label (a yes/no field). */
-  collar: string | undefined;
-  /** data-collar-height: the collar's height in mm from the Bottle entry, or none (built-in). */
-  collarHeight: string | undefined;
-  /** data-label-width, data-label-height: the bottle's label size in mm (the Bottle entry). */
-  labelWidth: string | undefined;
-  labelHeight: string | undefined;
-  /** The text of the JSON script with the bottle's label templates (a list), or null. */
-  templatesJson: string | null;
-  /** The text of the JSON script with the product's options and variants, or null. */
-  productJson: string | null;
-  /** The text of the JSON script with the shop's own graphics (a list), or none. */
-  graphicsJson?: string | null;
-  /** data-label-option: the product option for the label, for example "Label". */
-  labelOption: string | undefined;
-  /** data-label-value: its value for a personalised label, for example "Personalised label". */
-  labelValue: string | undefined;
-  /** data-original-value: its value without one, for example "Original label". */
-  originalValue: string | undefined;
-}
-
-/** A variant of the product, with its option values in the order of the product's options. */
-export interface ProductVariant {
-  id: string;
-  options: string[];
-}
-
-/**
- * The personalised label is a variant of the product with a higher price (decided by the
- * project owner, 2026-11-29): the product option `optionIndex` has a value for it and one for
- * the original label.
- */
-export interface LabelOrderConfig {
-  optionIndex: number;
-  personalisedValue: string;
-  originalValue: string;
-  variants: ProductVariant[];
-}
 
 export interface EmbedConfig {
   language: Language;
@@ -112,55 +68,6 @@ function findBottle(id: string | undefined, warnings: string[]): BottleShape | n
   if (bottle) return bottle;
   const valid = BOTTLES.map((candidate) => candidate.id).join(', ');
   return fallback(`there is no bottle "${wanted}" (valid: ${valid})`);
-}
-
-const VARIANT_ID = /^\d{1,20}$/;
-/** Shopify allows at most 3 options and 2048 variants per product. */
-const productSchema = z.object({
-  options: z.array(z.string()).min(1).max(3),
-  variants: z
-    .array(
-      z.object({
-        id: z.union([z.number().int().positive(), z.string().regex(VARIANT_ID)]),
-        options: z.array(z.string()),
-      }),
-    )
-    .min(1)
-    .max(2048),
-});
-
-function parseLabelOrder(input: EmbedInput, warnings: string[]): LabelOrderConfig | null {
-  const { productJson, labelOption, labelValue, originalValue } = input;
-  const given = [productJson, labelOption, labelValue, originalValue];
-  if (given.every((value) => value === undefined || value === null)) return null;
-  const fail = (problem: string) => {
-    warnings.push(`No personalised label: ${problem}.`);
-    return null;
-  };
-  let data: unknown;
-  try {
-    data = JSON.parse(productJson ?? '');
-  } catch {
-    return fail("the product's data is missing or not valid JSON");
-  }
-  const product = productSchema.safeParse(data);
-  if (!product.success)
-    return fail(`the product's data is wrong (${describe(product.error.issues)})`);
-  if (!labelOption || !labelValue || !originalValue || labelValue === originalValue) {
-    return fail('the label option or its values are missing in the block settings');
-  }
-  const optionIndex = product.data.options.indexOf(labelOption);
-  if (optionIndex < 0) return fail(`the product has no option "${labelOption}"`);
-  const variants = product.data.variants.map((variant) => ({
-    id: String(variant.id),
-    options: variant.options,
-  }));
-  for (const value of [labelValue, originalValue]) {
-    if (!variants.some((variant) => variant.options[optionIndex] === value)) {
-      return fail(`no variant has the option value "${value}"`);
-    }
-  }
-  return { optionIndex, personalisedValue: labelValue, originalValue, variants };
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -307,8 +214,14 @@ function shopGraphicList(json: string | null | undefined, warnings: string[]): S
   });
 }
 
-/** Reads the shop's settings. Never throws: bad data falls back to the standalone defaults. */
-export function parseEmbedConfig(input: EmbedInput, preferred: readonly string[]): EmbedConfig {
+/** The designer's own settings: its bottle, label size, collar, templates and graphics. */
+export type DesignerConfig = Omit<EmbedConfig, 'language' | 'labelOrder'>;
+
+/**
+ * Reads the designer's settings (loaded with the designer, not with the product page). Never
+ * throws: bad data falls back to the standalone defaults.
+ */
+export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
   const warnings: string[] = [];
   const builtIn = findBottle(input.bottleId, warnings);
   // A copy: the built-in bottle itself stays as it is.
@@ -318,12 +231,22 @@ export function parseEmbedConfig(input: EmbedInput, preferred: readonly string[]
     capsuleColor: shopColor(input.capsuleColor, builtIn.capsuleColor, 'capsule colour', warnings),
     collar: shopCollar(input.collarHeight, builtIn, warnings),
   };
-  const language = detectLanguage(input.language ? [input.language, ...preferred] : preferred);
-  const labelOrder = parseLabelOrder(input, warnings);
   // Only for the product's own bottle: the standard bottle is a fallback, not a choice.
   const collarAllowed = bottle !== null && input.collar?.trim() === 'true';
   const labelSize = shopLabelSize(input, warnings);
   const templates = shopTemplates(input.templatesJson, labelSize, warnings);
   const graphics = shopGraphicList(input.graphicsJson, warnings);
-  return { language, bottle, collarAllowed, labelSize, templates, labelOrder, graphics, warnings };
+  return { bottle, collarAllowed, labelSize, templates, graphics, warnings };
+}
+
+/** Reads all the shop's settings: the block's and the designer's. Never throws. */
+export function parseEmbedConfig(input: EmbedInput, preferred: readonly string[]): EmbedConfig {
+  const block = parseBlockConfig(input, preferred);
+  const designer = parseDesignerConfig(input);
+  return {
+    ...designer,
+    language: block.language,
+    labelOrder: block.labelOrder,
+    warnings: [...block.warnings, ...designer.warnings],
+  };
 }

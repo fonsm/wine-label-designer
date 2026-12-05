@@ -1,5 +1,5 @@
 // The product's variants with and without a personalised label (see LabelOrderConfig).
-import type { LabelOrderConfig } from './config';
+import type { LabelOrderConfig } from './blockConfig';
 
 export type LabelChoice = 'personalised' | 'original';
 

@@ -4,34 +4,35 @@
 // form (themeForm.ts). Closing the popup without a saved label goes back to the original label.
 // The shop places the block directly below the variant picker, so "Edit label" is next to it.
 // The design and the saved label stay in memory until the page is reloaded.
-import { useEffect, useId, useRef, useState } from 'react';
-import { App } from '../App';
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import type { Language } from '../i18n';
-import type { LabelSize } from '../print/geometry';
 import type { Design } from '../model/schema';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import { useT } from '../i18n/I18nContext';
 import './label.css';
 import { ROOT_CLASS } from './shadowCss';
+import type { EmbedInput } from './blockConfig';
 import type { ThemeForm, ThemeFormState } from './themeForm';
+
+/** The designer, as its own file: the product page loads only this block (main.tsx). */
+const loadDesigner = () => import('./Designer');
+const Designer = lazy(loadDesigner);
+
+/** Loads the designer once the page is idle, so it is usually there before it is opened. */
+function loadDesignerWhenIdle(): void {
+  const load = () => void loadDesigner();
+  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 5000 });
+  else setTimeout(load, 2000);
+}
 
 interface LabelOptionProps {
   themeForm: ThemeForm;
   language: Language;
-  initialBottleId?: string;
-  /** The shop offers the collar label for this product's bottle. */
-  collarAllowed?: boolean;
-  /** The label size set by the product's bottle. */
-  labelSize?: LabelSize | null;
+  /** What the shop page wrote, for the designer's own settings (bottle, templates…). */
+  input: EmbedInput;
 }
 
-export function LabelOption({
-  themeForm,
-  language,
-  initialBottleId,
-  collarAllowed = false,
-  labelSize = null,
-}: LabelOptionProps) {
+export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   const t = useT();
   const noticeId = useId();
   const titleId = useId();
@@ -49,7 +50,10 @@ export function LabelOption({
   // Set by a save: "Design label", which had the focus, is gone once the label is saved.
   const focusEdit = useRef(false);
 
+  useEffect(loadDesignerWhenIdle, []);
+
   function open() {
+    void loadDesigner();
     setOpened(true);
     if (dialog.current && !dialog.current.open) {
       currentOpening.current += 1;
@@ -179,14 +183,15 @@ export function LabelOption({
           // Its own root: the app's layout follows the popup's width, not the product column's.
           <div className="label-dialog-body">
             <div className={ROOT_CLASS}>
-              <App
-                embedded
-                language={language}
-                initialBottleId={initialBottleId}
-                labelSave={{ start: startSave }}
-                collarAllowed={collarAllowed}
-                labelSize={labelSize}
-              />
+              <Suspense
+                fallback={
+                  <p className="label-dialog-loading" role="status">
+                    {t('export:label.loading')}
+                  </p>
+                }
+              >
+                <Designer input={input} language={language} labelSave={{ start: startSave }} />
+              </Suspense>
             </div>
           </div>
         )}

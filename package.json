@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/check-static-output.mjs && node scripts/check-bundle-size.mjs && npm run build:embed && npm run build:admin",
-    "build:embed": "vite build --config vite.embed.config.ts && node scripts/check-static-output.mjs dist-embed wine-label-designer.js --shopify",
+    "build:embed": "vite build --config vite.embed.config.ts && node scripts/check-static-output.mjs dist-embed wine-label-designer.js --shopify && node scripts/check-embed-size.mjs",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",

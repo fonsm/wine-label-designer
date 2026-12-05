@@ -13,10 +13,7 @@ import { createRoot } from 'react-dom/client';
 import { createI18n } from '../i18n';
 import { I18nProvider } from '../i18n/I18nContext';
 import '../styles.css';
-import { setShopGraphics } from '../graphics/library';
-import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
-import { parseEmbedConfig } from './config';
-import { registerFonts } from './fontFaces';
+import { parseBlockConfig, type EmbedInput } from './blockConfig';
 import { LabelOption } from './LabelOption';
 import { ROOT_CLASS } from './shadowCss';
 import { ThemeForm } from './themeForm';
@@ -27,25 +24,24 @@ const STYLESHEET_FILE = 'wine-label-designer.css';
 
 function mount(host: HTMLElement): void {
   if (host.shadowRoot) return;
-  const config = parseEmbedConfig(
-    {
-      language: host.dataset.language,
-      bottleId: host.dataset.bottle,
-      glassColor: host.dataset.glassColor,
-      capsuleColor: host.dataset.capsuleColor,
-      collar: host.dataset.collar,
-      collarHeight: host.dataset.collarHeight,
-      labelWidth: host.dataset.labelWidth,
-      labelHeight: host.dataset.labelHeight,
-      templatesJson: host.querySelector('script[data-templates]')?.textContent ?? null,
-      graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
-      productJson: host.querySelector('script[data-product]')?.textContent ?? null,
-      labelOption: host.dataset.labelOption,
-      labelValue: host.dataset.labelValue,
-      originalValue: host.dataset.originalValue,
-    },
-    navigator.languages,
-  );
+  const input: EmbedInput = {
+    language: host.dataset.language,
+    bottleId: host.dataset.bottle,
+    glassColor: host.dataset.glassColor,
+    capsuleColor: host.dataset.capsuleColor,
+    collar: host.dataset.collar,
+    collarHeight: host.dataset.collarHeight,
+    labelWidth: host.dataset.labelWidth,
+    labelHeight: host.dataset.labelHeight,
+    templatesJson: host.querySelector('script[data-templates]')?.textContent ?? null,
+    graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
+    productJson: host.querySelector('script[data-product]')?.textContent ?? null,
+    labelOption: host.dataset.labelOption,
+    labelValue: host.dataset.labelValue,
+    originalValue: host.dataset.originalValue,
+  };
+  // Only what the block needs now; the designer reads the rest when it loads (Designer.tsx).
+  const config = parseBlockConfig(input, navigator.languages);
   for (const warning of config.warnings) console.warn(`Wine Label Designer: ${warning}`);
   // The designer is offered only as the personalised label of a product (AGENTS.md, "Order
   // upload"). Without the label settings it shows nothing.
@@ -54,12 +50,6 @@ function mount(host: HTMLElement): void {
     console.warn('Wine Label Designer: no personalised label on this page, so nothing is shown.');
     return;
   }
-  // The product's bottle only: the shop chooses it, the shopper does not.
-  setBottleCatalog(config.bottle ? [config.bottle] : null);
-  // The bottle's own templates (and the empty label), not the built-in ones.
-  setTemplateCatalog(config.templates, config.labelSize);
-  setShopGraphics(config.graphics);
-  registerFonts(document.fonts);
 
   const shadow = host.attachShadow({ mode: 'open' });
   const stylesheet = document.createElement('link');
@@ -83,13 +73,7 @@ function mount(host: HTMLElement): void {
     createRoot(container).render(
       <StrictMode>
         <I18nProvider language={config.language}>
-          <LabelOption
-            themeForm={themeForm}
-            language={config.language}
-            initialBottleId={config.bottle?.id}
-            collarAllowed={config.collarAllowed}
-            labelSize={config.labelSize}
-          />
+          <LabelOption themeForm={themeForm} language={config.language} input={input} />
         </I18nProvider>
       </StrictMode>,
     );

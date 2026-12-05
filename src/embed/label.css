@@ -124,3 +124,10 @@
 .label-dialog-body {
   padding: var(--gap);
 }
+
+/* While the designer's code arrives (only if it was not loaded before the popup opened). */
+.label-dialog-loading {
+  margin: 0;
+  padding: var(--gap);
+  color: var(--color-muted);
+}

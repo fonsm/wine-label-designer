@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUNDLE_BUDGETS,
+  EMBED_BUDGETS,
   bundleProblems,
   checkLicense,
   SHOPIFY_ASSET_EXTENSIONS,
   findNonStaticFiles,
   initialAssets,
+  productPageFiles,
 } from './policy.mjs';
 
 describe('checkLicense', () => {
@@ -177,5 +179,31 @@ describe('bundleProblems', () => {
       image: 30_000,
       font: 1_000_000,
     });
+  });
+});
+
+describe('productPageFiles (what the shop script loads before anything is clicked)', () => {
+  it('follows static imports, not the ones loaded later with import()', () => {
+    const files = {
+      'main.js':
+        'import{a as b}from"./wld-react.js";import"./wld-side.js";const d=()=>import("./wld-Designer.js");',
+      'wld-react.js': 'import{c}from"./wld-shared.js";export const a=1;',
+      'wld-side.js': 'export*from "./wld-shared.js";',
+      'wld-shared.js': 'export const c=1;',
+      'wld-Designer.js': 'import"./wld-editor.js";',
+      'wld-editor.js': '',
+    };
+    expect(productPageFiles('main.js', (file) => files[file] ?? '').sort()).toEqual([
+      'main.js',
+      'wld-react.js',
+      'wld-shared.js',
+      'wld-side.js',
+    ]);
+  });
+});
+
+describe('EMBED_BUDGETS (the shop script)', () => {
+  it('keeps the product page small: the designer loads later (its own file)', () => {
+    expect(EMBED_BUDGETS).toEqual({ productPageJsGzip: 100_000 });
   });
 });
