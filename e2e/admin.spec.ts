@@ -77,7 +77,15 @@ async function openAdmin(page: Page, answers: Answers | null) {
         const calls = ((window as unknown as { shopCalls?: unknown[] }).shopCalls ??= []);
         let data: unknown;
         if (query.includes('metaobjectDefinitions')) data = shop.definitions;
-        else if (query.includes('metaobjects(type') && variables.type === 'graphic') {
+        else if (query.includes('metaobjects(type') && variables.type === 'collar_template') {
+          data = {
+            metaobjects: {
+              nodes: Object.values(shop.templates ?? {}).filter((entry) =>
+                JSON.stringify(entry).includes('dl-school-wine-collar'),
+              ),
+            },
+          };
+        } else if (query.includes('metaobjects(type') && variables.type === 'graphic') {
           data = { metaobjects: { nodes: shop.graphics ?? [] } };
         } else if (query.includes('stagedUploadsCreate')) {
           calls.push({ staged: variables });
@@ -99,7 +107,13 @@ async function openAdmin(page: Page, answers: Answers | null) {
         } else if (query.includes('node(id')) {
           data = { node: { fileStatus: 'READY', url: `${files}/divider.svg?v=9` } };
         } else if (query.includes('metaobjects(type') && variables.type === 'label_template') {
-          data = { metaobjects: { nodes: Object.values(shop.templates ?? {}) } };
+          data = {
+            metaobjects: {
+              nodes: Object.values(shop.templates ?? {}).filter(
+                (entry) => !JSON.stringify(entry).includes('dl-school-wine-collar'),
+              ),
+            },
+          };
         } else if (query.includes('metaobjects(type')) data = shop.bottles;
         else if (query.includes('nodes(ids')) {
           const ids = variables.ids as string[];
@@ -459,4 +473,161 @@ test('warns when the shop page cannot read the graphics (storefront access off)'
   };
   await openGraphics(page, hidden);
   await expect(page.getByText(t('admin:storefrontOff'))).toBeVisible();
+});
+
+/** A stored collar template: a cream band with a bordeaux bar. */
+const goldBand = {
+  format: 'dl-school-wine-collar',
+  schemaVersion: 6,
+  background: '#f2ede4',
+  seal: false,
+  widthMm: 50,
+  heightMm: 16,
+  elements: [
+    {
+      id: 'bar',
+      type: 'shape',
+      shape: 'rect',
+      x: 5,
+      y: 3,
+      width: 40,
+      height: 10,
+      rotation: 0,
+      opacity: 1,
+      style: { fill: '#7b1e3a', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+    },
+  ],
+};
+
+/** A shop whose Sekt bottle offers a collar label with one collar template. */
+const withCollars: Answers = {
+  ...shop,
+  definitions: {
+    metaobjectDefinitions: {
+      nodes: [
+        { type: 'bottle', name: 'Bottle' },
+        { type: 'label_template', name: 'Label template' },
+        { type: 'collar_template', name: 'Collar template' },
+      ],
+    },
+  },
+  templates: {
+    ...shop.templates,
+    'gid://shopify/Metaobject/70': {
+      id: 'gid://shopify/Metaobject/70',
+      handle: 'gold-band',
+      fields: [
+        { key: 'name', value: 'Gold band' },
+        { key: 'design', value: JSON.stringify(goldBand) },
+      ],
+    },
+  },
+  bottles: {
+    metaobjects: {
+      nodes: [
+        {
+          id: 'gid://shopify/Metaobject/3',
+          handle: 'sekt',
+          displayName: 'Sekt',
+          fields: [
+            { key: 'shape', value: 'sparkling-750' },
+            { key: 'collar', value: 'true' },
+            { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/1',
+          handle: 'schlegel-olive',
+          displayName: 'Schlegel olive',
+          fields: [{ key: 'shape', value: 'schlegel-750' }],
+        },
+      ],
+    },
+  },
+};
+
+const collarList = (page: Page) => page.getByRole('list', { name: t('admin:collarTemplates') });
+
+async function openCollarBottle(page: Page, name: string) {
+  await openAdmin(page, withCollars);
+  await page
+    .getByRole('list', { name: t('admin:bottles') })
+    .getByRole('button', { name: new RegExp(name) })
+    .click();
+}
+
+test('a bottle with a collar label lists its collar templates with a drawn preview', async ({
+  page,
+}) => {
+  await openCollarBottle(page, 'Sekt');
+  const item = collarList(page).getByRole('listitem').filter({ hasText: 'Gold band' });
+  await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/png/, { timeout: 20_000 });
+});
+
+test('a bottle without a collar label shows no collar templates, and says why', async ({
+  page,
+}) => {
+  await openCollarBottle(page, 'Schlegel olive');
+  await expect(page.getByText(t('admin:collarNotOffered'))).toBeVisible();
+  await expect(collarList(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: t('admin:newCollarTemplate') })).toHaveCount(0);
+});
+
+test("creates a collar template on the bottle's front area, without photos, and links it", async ({
+  page,
+}) => {
+  await openCollarBottle(page, 'Sekt');
+  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Cream band');
+  await page.getByLabel(t('admin:collarBackground'), { exact: true }).fill('#1d1a2b');
+  // No photos on a collar template; texts at most 120 characters.
+  await expect(page.locator('input[type="file"][accept*="image"]')).toHaveCount(0);
+  await page.getByRole('button', { name: t('editor:addText') }).click();
+  await expect(page.getByLabel(t('editor:fields.text'), { exact: true })).toHaveAttribute(
+    'maxlength',
+    '120',
+  );
+  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('WEINGUT SONNENHANG');
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+
+  const calls = await shopCalls(page);
+  const created = calls.find((call) => call.create)?.create as {
+    metaobject: { type: string; fields: { key: string; value: string }[] };
+  };
+  expect(created.metaobject.type).toBe('collar_template');
+  const stored = JSON.parse(
+    created.metaobject.fields.find((field) => field.key === 'design')?.value ?? '{}',
+  ) as typeof goldBand & { elements: { text?: string }[] };
+  expect(stored.format).toBe('dl-school-wine-collar');
+  expect(stored.background).toBe('#1d1a2b');
+  expect(stored.seal).toBe(false);
+  // The Sekt bottle's front area (fixed by the bottle, not chosen).
+  expect(stored.widthMm).toBeGreaterThan(20);
+  expect(stored.heightMm).toBeGreaterThan(8);
+  expect(stored.elements[0]?.text).toBe('WEINGUT SONNENHANG');
+  const linked = calls.filter((call) => call.update).at(-1)?.update as {
+    metaobject: { fields: { key: string; value: string }[] };
+  };
+  expect(linked.metaobject.fields[0]).toEqual({
+    key: 'collar_templates',
+    value: JSON.stringify(['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/new']),
+  });
+});
+
+test('edits a collar template and saves it back', async ({ page }) => {
+  await openCollarBottle(page, 'Sekt');
+  await collarList(page)
+    .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
+    .click();
+  await expect(page.getByLabel(t('admin:collarBackground'), { exact: true })).toHaveValue(
+    '#f2ede4',
+  );
+  await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Gold band 2');
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const [call] = await shopCalls(page);
+  expect(call?.update?.id).toBe('gid://shopify/Metaobject/70');
+  expect(JSON.stringify(call?.update)).toContain('Gold band 2');
+  expect(JSON.stringify(call?.update)).toContain('dl-school-wine-collar');
 });

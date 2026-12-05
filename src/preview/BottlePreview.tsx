@@ -7,6 +7,7 @@ import type { Design } from '../model/schema';
 import { collarBand } from '../collar/geometry';
 import { drawCollarPicture } from '../collar/render';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
+import type { BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
 import { drawFlatPreview } from './flat';
 import { chooseQuality } from './performance';
@@ -48,14 +49,17 @@ export default function BottlePreview({
   design,
   small = false,
   paper = 'matt',
+  bottle: shape,
 }: {
   design: Design;
   small?: boolean;
   /** The label's paper (the shop popup's last step): matt or glossy. */
   paper?: PaperFinish;
+  /** The bottle, if not the design's own (the admin: with the shop's collar height). */
+  bottle?: BottleShape | undefined;
 }) {
   const t = useT();
-  const bottle = bottleShape(design.bottleId);
+  const bottle = shape ?? bottleShape(design.bottleId);
   const [mode, setMode] = useState<PreviewMode>('loading');
   const [reason, setReason] = useState<FallbackReason | null>(null);
   const sectionRef = useRef<HTMLElement>(null);

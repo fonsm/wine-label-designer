@@ -89,7 +89,7 @@ function shopColor(
 }
 
 /** The shop's collar height if set and it fits the bottle; otherwise the built-in one. */
-function shopCollar(
+export function shopCollar(
   value: string | undefined,
   bottle: BottleShape,
   warnings: string[],
