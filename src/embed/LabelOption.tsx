@@ -52,11 +52,15 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
 
   useEffect(loadDesignerWhenIdle, []);
 
+  // For the designer: how often the popup was opened (a saved label opens at step 2).
+  const [openings, setOpenings] = useState(0);
+
   function open() {
     void loadDesigner();
     setOpened(true);
     if (dialog.current && !dialog.current.open) {
       currentOpening.current += 1;
+      setOpenings((count) => count + 1);
       dialog.current.showModal();
     }
   }
@@ -190,7 +194,13 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
                   </p>
                 }
               >
-                <Designer input={input} language={language} labelSave={{ start: startSave }} />
+                <Designer
+                  input={input}
+                  language={language}
+                  labelSave={{ start: startSave }}
+                  opening={openings}
+                  labelSaved={state.saved}
+                />
               </Suspense>
             </div>
           </div>

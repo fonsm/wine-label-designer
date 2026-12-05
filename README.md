@@ -248,6 +248,16 @@ Built-in drawings for labels (decided by the project owner on 2026-12-04): frame
 
 On a shop's product page, `wine-label-designer.js` holds only the block ("Design label", its notice and the bridge to the theme's product form; `main.tsx`, `blockConfig.ts`, `LabelOption.tsx`): about 95 kB gzipped. The designer itself (`Designer.tsx`: the editor, its settings from the page, fonts, templates, graphics) is a file of its own. It is loaded when the browser is idle after the page has loaded, or at the latest when the shopper opens the popup; until then the popup says "Der Designer wird geladen …". The build checks the product page's size (`scripts/check-embed-size.mjs`, limit 100 kB).
 
+## The popup's three steps
+
+In a shop's popup the designer guides through three steps (decided by the project owner on 2026-12-04; only the popup: the workshop and the template editor in the admin keep the plain editor), `src/embed/PopupSteps.tsx`:
+
+1. **Vorlage (Template):** the bottle's templates from the shop and the empty label as large cards, and "open a saved design". Picking one (or opening a file) leads to step 2; "Weiter" keeps the label as it is. Picking another template later replaces the label (undo brings it back).
+2. **Gestalten (Design):** the editor, without the templates, the collar label and saving.
+3. **Fertigstellen (Finish):** the collar label (if the shop offers it for the bottle), "Save label" (the order PDF), saving the design as a file, and the bottle preview. The paper setting (matt or glossy, sent as "Papier: Matt" / "Papier: Glänzend") follows here next.
+
+A step bar at the top ("1 Vorlage · 2 Gestalten · 3 Fertigstellen") opens every step already reached; "Zurück" and "Weiter" are at the bottom. Each step starts with the focus on its title (keyboards, screen readers). Closing the popup keeps the label and the step; once the label is saved, "Edit label" opens it at step 2.
+
 ## Shop graphics
 
 Each shop can add its own label graphics (decided by the project owner on 2026-12-04, AGENTS.md "Shop graphics"): SVG drawings stored as "Graphic" metaobject entries with the file in the shop's Files. The designer offers them first in the "Graphics" panel, under **From the shop**, in the shop popup and in the template editor.

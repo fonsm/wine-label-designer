@@ -181,6 +181,27 @@ const blockNotice = (page: Page) => page.getByText(de('export:label.notice'));
 const radio = (page: Page, value: string) =>
   page.locator(`[data-theme-picker] input[value="${value}"]`);
 
+/** The popup's steps (the owner's plan, 2026-12-04): their navigation and buttons. */
+type StepKey = 'template' | 'design' | 'finish';
+const steps = (page: Page) =>
+  popup(page).getByRole('navigation', { name: de('export:steps.label') });
+const stepButton = (page: Page, key: StepKey) =>
+  steps(page).getByRole('button', { name: new RegExp(de(`export:steps.${key}`)) });
+const next = (page: Page) => popup(page).getByRole('button', { name: de('export:steps.next') });
+const back = (page: Page) => popup(page).getByRole('button', { name: de('export:steps.back') });
+
+/** Goes to a step of the popup: by its button once reached, otherwise with "Weiter". */
+async function toStep(page: Page, key: StepKey) {
+  await expect(steps(page)).toBeVisible({ timeout: 20_000 });
+  for (let tries = 0; tries < 3; tries++) {
+    const target = stepButton(page, key);
+    if ((await target.getAttribute('aria-current')) === 'step') return;
+    if (await target.isEnabled()) await target.click();
+    else await next(page).click();
+  }
+  await expect(stepButton(page, key)).toHaveAttribute('aria-current', 'step');
+}
+
 /** The designer opens in a popup when the shopper picks "Personalised label" in the theme. */
 async function openPopup(page: Page) {
   await radio(page, 'Personalised label').check();
@@ -194,15 +215,15 @@ test("runs in the shop page in the shop's language, with the product's bottle", 
   await openPopup(page);
 
   await expect(page.getByRole('region', { name: de('app:title') })).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: de('templates:titleTemplatesOnly') }),
-  ).toBeVisible();
+  // Step 1: the templates (the popup's steps).
+  await expect(page.getByRole('heading', { name: de('export:steps.pickTitle') })).toBeVisible();
+  await expect(page.getByRole('group', { name: de('templates:templates') })).toBeVisible();
+  await toStep(page, 'design');
   // The bottle is the product's, chosen in the shop admin: the shopper gets no bottle choice.
   const preview = page.getByTestId('bottle-preview');
   await expect(preview).toHaveAttribute('data-bottle', 'schlegel-750');
   await expect(preview).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
   await expect(bottles(page)).toHaveCount(0);
-  await expect(page.getByRole('group', { name: de('templates:templates') })).toBeVisible();
 
   // The page stays the shop's: its title, language, single <main> and <h1>; nothing stored.
   expect(await page.title()).toBe('Eigenes Etikett – Testshop');
@@ -219,15 +240,15 @@ test('opening a design file for another bottle keeps the standard bottle', async
   // Without the product's bottle, the standard bottle is used; the shopper cannot change it.
   await openShop(page, { withoutBottle: true });
   await openPopup(page);
-  const preview = page.getByTestId('bottle-preview');
-  await expect(preview).toHaveAttribute('data-bottle', 'bordeaux-750');
 
-  // A design saved in the standalone app, for another bottle.
+  // A design saved in the standalone app, for another bottle, opened in step 1: it continues
+  // in step 2, on the standard bottle.
   const design = { ...sampleDesign(), bottleId: 'schlegel-750' };
   await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
     text: serializeDesign(design),
   });
-  await expect(page.getByTestId('design-file-status')).toBeVisible();
+  await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  const preview = page.getByTestId('bottle-preview');
   await expect(preview).toHaveAttribute('data-bottle', 'bordeaux-750');
 });
 
@@ -236,6 +257,7 @@ test("uses the bottle's label size from the shop, which the shopper does not cha
 }) => {
   await openShop(page, { labelSize: [100, 70] });
   await openPopup(page);
+  await toStep(page, 'design');
   await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
     timeout: 20_000,
   });
@@ -252,6 +274,7 @@ test("uses the bottle's label size from the shop, which the shopper does not cha
   );
 
   // A template keeps the bottle's size.
+  await toStep(page, 'template');
   await popup(page)
     .getByRole('group', { name: de('templates:templates') })
     .getByRole('button', { name: de('templates:templateNames.classic') })
@@ -264,6 +287,7 @@ test('the popup has no print download: "Save label" makes the PDF for the order'
 }) => {
   await openShop(page);
   await openPopup(page);
+  await toStep(page, 'finish');
   await expect(popup(page).getByRole('button', { name: de('export:label.save') })).toBeVisible({
     timeout: 20_000,
   });
@@ -312,6 +336,7 @@ test('offers the collar label only when the shop switches it on for the bottle',
   const collar = () => popup(page).getByRole('region', { name: de('editor:collar.title') });
   await openShop(page);
   await openPopup(page);
+  await toStep(page, 'finish');
   await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
     timeout: 20_000,
   });
@@ -319,6 +344,7 @@ test('offers the collar label only when the shop switches it on for the bottle',
 
   await openShop(page, { collar: true });
   await openPopup(page);
+  await toStep(page, 'finish');
   await expect(collar()).toBeVisible({ timeout: 20_000 });
   await expect(collar().getByRole('checkbox')).not.toBeChecked();
 });
@@ -340,10 +366,8 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
       };
     });
   const targets = (target: Page) => [
-    // The gallery's heading: with the bottle choice standalone, without it in the shop.
-    target.getByRole('heading', {
-      name: new RegExp(`^(${de('templates:title')}|${de('templates:titleTemplatesOnly')})$`),
-    }),
+    // A panel heading in both (the popup's editor step has no templates panel).
+    target.getByRole('heading', { name: de('editor:properties'), exact: true }),
     target.getByRole('button', { name: de('editor:addText') }),
     // A form field in both (the shop has neither the label size nor the print download).
     target.getByLabel(de('upload:label')),
@@ -356,8 +380,9 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
 
   await openShop(page);
   await openPopup(page);
+  await toStep(page, 'design');
   await expect(
-    page.getByRole('heading', { name: de('templates:titleTemplatesOnly') }),
+    page.getByRole('heading', { name: de('editor:properties'), exact: true }),
   ).toBeVisible();
   expect(await Promise.all(targets(page).map(look))).toEqual(standalone);
 });
@@ -372,8 +397,9 @@ test('in the popup on a wide screen, and on a right-to-left page, the layout hol
     document.documentElement.dir = 'rtl';
   });
   await openPopup(page);
+  await toStep(page, 'design');
   const stage = page.getByTestId('label-canvas');
-  const panel = page.getByRole('heading', { name: de('templates:titleTemplatesOnly') });
+  const panel = page.getByRole('heading', { name: de('editor:properties'), exact: true });
   await expect(panel).toBeVisible();
 
   // The popup is wide: the panel is next to the label, inside the popup.
@@ -576,15 +602,15 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
   await captureDownloads(page);
   const { requests: recordedRequests, sockets } = await openShop(page);
   await openPopup(page);
-  await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
-    timeout: 20_000,
-  });
 
-  // Template (loads its fonts from the CDN), own text, photo, PDF.
+  // Template (loads its fonts from the CDN; step 1 leads to the editor), own text, photo, PDF.
   await page
     .getByRole('group', { name: de('templates:templates') })
     .getByRole('button', { name: de('templates:templateNames.classic') })
     .click();
+  await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+    timeout: 20_000,
+  });
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
@@ -593,8 +619,9 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
   });
   await expect(layers.getByRole('button', { name: de('editor:imageLayer') })).toBeVisible();
-  // The PDF is made by "Save label" (the popup has no print download) and attached to the
-  // theme's form; nothing is sent before "Add to cart".
+  // The PDF is made by "Save label" (step 3; the popup has no print download) and attached to
+  // the theme's form; nothing is sent before "Add to cart".
+  await toStep(page, 'finish');
   await popup(page)
     .getByRole('button', { name: de('export:label.save') })
     .click();
@@ -652,13 +679,14 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
 
 /** A label with the user's own text and photo, as in the full flow above. */
 async function makeLabel(page: Page) {
-  await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
-    timeout: 20_000,
-  });
+  // Step 1: the template; it leads to step 2, the editor.
   await page
     .getByRole('group', { name: de('templates:templates') })
     .getByRole('button', { name: de('templates:templateNames.classic') })
     .click();
+  await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+    timeout: 20_000,
+  });
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
@@ -672,6 +700,7 @@ async function makeLabel(page: Page) {
 test("a WOFF2 font loads in the shop under the app's own name", async ({ page }) => {
   await openShop(page);
   await openPopup(page);
+  await toStep(page, 'design');
   await popup(page)
     .getByRole('button', { name: de('editor:addText') })
     .click();
@@ -689,6 +718,7 @@ test("a WOFF2 font loads in the shop under the app's own name", async ({ page })
 test("the graphics gallery works in the popup, with only the app's own files", async ({ page }) => {
   const recorder = await openShop(page);
   await openPopup(page);
+  await toStep(page, 'design');
   const gallery = popup(page).getByRole('region', { name: de('editor:graphics.title') });
   await gallery.getByLabel(de('editor:graphics.category'), { exact: true }).selectOption('nature');
   await gallery.getByRole('button', { name: de('graphics:names.grapes'), exact: true }).click();
@@ -711,6 +741,7 @@ test('"Licences" in the popup shows the notices, and closing them keeps the popu
 }) => {
   await openShop(page);
   await openPopup(page);
+  await toStep(page, 'design');
   await popup(page)
     .getByRole('button', { name: de('editor:licences') })
     .click();
@@ -741,6 +772,7 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
     if (message.type() === 'warning') warnings.push(message.text());
   });
   await openPopup(page);
+  await toStep(page, 'design');
   const gallery = popup(page).getByRole('region', { name: de('editor:graphics.title') });
   await expect(gallery.getByLabel(de('editor:graphics.category'), { exact: true })).toHaveValue(
     'shop',
@@ -781,8 +813,64 @@ test('the product page loads only the block: the designer follows, at the latest
   await designButton(page).click();
   await expect(popup(page).getByRole('status')).toHaveText(de('export:label.loading'));
   release();
-  await expect(popup(page).getByTestId('label-canvas')).toBeVisible();
+  await expect(popup(page).getByRole('group', { name: de('templates:templates') })).toBeVisible();
   await expect(popup(page).getByText(de('export:label.loading'))).toHaveCount(0);
+});
+
+test('the popup guides through three steps: pick a template, create the label, finish', async ({
+  page,
+}) => {
+  await openShop(page, { collar: true });
+  await openPopup(page);
+
+  // Step 1: the templates, nothing else.
+  await expect(stepButton(page, 'template')).toHaveAttribute('aria-current', 'step');
+  await expect(
+    popup(page).getByRole('heading', { name: de('export:steps.pickTitle') }),
+  ).toBeFocused();
+  const templates = popup(page).getByRole('group', { name: de('templates:templates') });
+  await expect(templates.getByRole('button')).toHaveCount(2);
+  await expect(popup(page).getByTestId('label-canvas')).toHaveCount(0);
+  await expect(stepButton(page, 'finish')).toBeDisabled();
+
+  // Picking a template leads to step 2: the editor, without templates, collar or saving.
+  await templates.getByRole('button', { name: de('templates:templateNames.classic') }).click();
+  await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  await expect(popup(page).getByTestId('label-canvas')).toBeVisible();
+  await expect(popup(page).getByRole('group', { name: de('templates:templates') })).toHaveCount(0);
+  await expect(popup(page).getByRole('region', { name: de('editor:collar.title') })).toHaveCount(0);
+  await expect(popup(page).getByRole('button', { name: de('export:label.save') })).toHaveCount(0);
+
+  // Step 3: the collar label, the bottle and "Save label".
+  await next(page).click();
+  await expect(stepButton(page, 'finish')).toHaveAttribute('aria-current', 'step');
+  await expect(popup(page).getByRole('region', { name: de('editor:collar.title') })).toBeVisible();
+  await expect(popup(page).getByRole('button', { name: de('export:label.save') })).toBeVisible();
+  await expect(popup(page).getByTestId('bottle-preview')).toBeVisible();
+  await expect(popup(page).getByTestId('label-canvas')).toHaveCount(0);
+
+  // Back, and any step already reached, by its button.
+  await back(page).click();
+  await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  await stepButton(page, 'template').click();
+  await expect(stepButton(page, 'template')).toHaveAttribute('aria-current', 'step');
+  await stepButton(page, 'finish').click();
+  await expect(stepButton(page, 'finish')).toHaveAttribute('aria-current', 'step');
+});
+
+test('"Next" in step 1 keeps the label as it is (an empty label, or the one being edited)', async ({
+  page,
+}) => {
+  await openShop(page);
+  await openPopup(page);
+  await next(page).click();
+  await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  await openLayers(page);
+  await expect(
+    popup(page)
+      .getByRole('list', { name: de('editor:layers') })
+      .getByRole('button'),
+  ).toHaveCount(0);
 });
 
 // The personalised label (AGENTS.md, "Order upload"): picking "Personalised label" in the
@@ -807,6 +895,7 @@ test.describe('personalised label in a popup', () => {
   async function saveLabel(page: Page) {
     await openPopup(page);
     await makeLabel(page);
+    await toStep(page, 'finish');
     await popup(page)
       .getByRole('button', { name: de('export:label.save') })
       .click();
@@ -964,6 +1053,7 @@ test.describe('personalised label in a popup', () => {
     test.setTimeout(240_000);
     await openShop(page);
     await openPopup(page);
+    await toStep(page, 'design');
     // Nine very detailed photos (noise does not compress): about 2.6 MB each in the PDF.
     const input = popup(page).locator(IMAGE_INPUT);
     for (let i = 0; i < 9; i++) {
@@ -993,6 +1083,7 @@ test.describe('personalised label in a popup', () => {
       ).toHaveCount(i + 1, { timeout: 30_000 });
     }
 
+    await toStep(page, 'finish');
     await popup(page)
       .getByRole('button', { name: de('export:label.save') })
       .click();
@@ -1021,6 +1112,7 @@ test.describe('personalised label in a popup', () => {
     });
     await openPopup(page);
     await makeLabel(page);
+    await toStep(page, 'finish');
     await popup(page)
       .getByRole('button', { name: de('export:label.save') })
       .click();
@@ -1055,6 +1147,7 @@ test.describe('personalised label in a popup', () => {
     });
     await openPopup(page);
     await makeLabel(page);
+    await toStep(page, 'finish');
     const save = popup(page).getByRole('button', { name: de('export:label.save') });
     await save.focus();
     await page.keyboard.press('Enter');
@@ -1089,9 +1182,8 @@ test.describe('personalised label in a popup', () => {
       .getByRole('button', { name: USER_TEXT })
       .click();
     await expect(deleteButton).toBeEnabled();
-    await popup(page)
-      .getByRole('button', { name: de('export:label.save') })
-      .focus();
+    // A button of the editor step ("Save label" is in step 3).
+    await next(page).focus();
     await page.keyboard.press('Escape');
     await expect(popup(page)).toBeHidden();
   });
@@ -1106,6 +1198,7 @@ test.describe('personalised label in a popup', () => {
     });
     await openPopup(page);
     await makeLabel(page);
+    await toStep(page, 'finish');
     await popup(page)
       .getByRole('button', { name: de('export:label.save') })
       .click();
@@ -1194,6 +1287,7 @@ test.describe('personalised label in a popup', () => {
     await page.keyboard.press('Enter');
     await expect(popup(page)).toBeVisible();
     await makeLabel(page);
+    await toStep(page, 'finish');
     await popup(page)
       .getByRole('button', { name: de('export:label.save') })
       .click();
@@ -1257,6 +1351,7 @@ test.describe('personalised label in a popup', () => {
       await page.setViewportSize(size);
       await openShop(page);
       await designButton(page).click();
+      await toStep(page, 'finish');
       const section = popup(page).locator('.save-label-panel');
       await expect(section).toBeVisible({ timeout: 20_000 });
       // The notice stays next to the button: the shopper reads it before saving.
@@ -1328,9 +1423,7 @@ test.describe('personalised label in a popup', () => {
       await page.setViewportSize(size);
       await openShop(page);
       await designButton(page).click();
-      await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
-        timeout: 20_000,
-      });
+      await expect(steps(page)).toBeVisible({ timeout: 20_000 });
       const box = await popup(page).boundingBox();
       if (size.width === 320) {
         expect(box?.width).toBeCloseTo(320, 0);
@@ -1338,21 +1431,45 @@ test.describe('personalised label in a popup', () => {
       } else {
         expect(box?.width).toBe(1200);
       }
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .include('#wine-label-designer')
-        .analyze();
-      expect(
-        violations.map(
-          (violation) =>
-            `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`,
-        ),
-        `${String(size.width)} px`,
-      ).toEqual([]);
-      // The popup's content scrolls inside it, never sideways.
-      expect(
-        await popup(page).evaluate((element) => element.scrollWidth - element.clientWidth),
-      ).toBeLessThanOrEqual(0);
+      // Every step: no accessibility problems, and no sideways scrolling.
+      for (const key of ['template', 'design', 'finish'] as const) {
+        await toStep(page, key);
+        if (key !== 'template') {
+          await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+            timeout: 20_000,
+          });
+        }
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .include('#wine-label-designer')
+          .analyze();
+        expect(
+          violations.map(
+            (violation) =>
+              `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`,
+          ),
+          `${String(size.width)} px, ${key}`,
+        ).toEqual([]);
+        // The popup's content scrolls inside it, never sideways.
+        expect(
+          await popup(page).evaluate((element) => element.scrollWidth - element.clientWidth),
+          `${String(size.width)} px, ${key}`,
+        ).toBeLessThanOrEqual(0);
+      }
     }
+  });
+
+  test('"Edit label" opens the saved label at step 2, to change it', async ({ page }) => {
+    await openShop(page);
+    await openPopup(page);
+    await makeLabel(page);
+    await next(page).click();
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 30_000 });
+    await editButton(page).click();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+    await expect(popup(page).getByTestId('label-canvas')).toBeVisible();
   });
 });

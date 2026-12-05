@@ -1,0 +1,228 @@
+// The shop popup's three steps (decided by the project owner, 2026-12-04): 1. pick a template,
+// 2. create the label (the editor), 3. finish it (collar label, saving). Only in the popup: the
+// workshop and the admin's template editor keep the plain editor. The label lives here, across
+// the steps; any step already reached can be opened again.
+import { useEffect, useRef, useState } from 'react';
+import { CollarPanel } from '../editor/CollarPanel';
+import { Editor } from '../editor/Editor';
+import { resizeLabel } from '../editor/operations';
+import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
+import { useT } from '../i18n/I18nContext';
+import { DesignFileControls } from '../model/DesignFileControls';
+import { createEmptyDesign, type Design } from '../model/schema';
+import type { LabelSize } from '../print/geometry';
+import { LazyBottlePreview } from '../preview/LazyBottlePreview';
+import {
+  activeTemplates,
+  bottleShape,
+  defaultBottleId,
+  templateDesign,
+} from '../templates/catalog';
+import { TemplateThumbnail } from '../templates/GalleryPanel';
+import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
+import './steps.css';
+
+type Step = 1 | 2 | 3;
+
+const STEP_KEYS = { 1: 'template', 2: 'design', 3: 'finish' } as const;
+const STEP_TITLES = { 1: 'pickTitle', 2: 'designTitle', 3: 'finishTitle' } as const;
+
+interface PopupStepsProps {
+  /** The product's bottle. */
+  initialBottleId?: string;
+  labelSave: LabelSave;
+  /** The shop offers the collar label for this bottle. */
+  collarAllowed: boolean;
+  /** The bottle's label size. */
+  labelSize: LabelSize;
+  /** Counts the popup's openings: once the label is saved, it opens again at step 2. */
+  opening: number;
+  labelSaved: boolean;
+}
+
+export function PopupSteps({
+  initialBottleId,
+  labelSave,
+  collarAllowed,
+  labelSize,
+  opening,
+  labelSaved,
+}: PopupStepsProps) {
+  const t = useT();
+  const [state, dispatch] = useEditorState({
+    ...createEmptyDesign(),
+    bottleId: initialBottleId ?? defaultBottleId(),
+    labelSize,
+  });
+  const design = state.history.present;
+  const [step, setStep] = useState<Step>(1);
+  const [reached, setReached] = useState<Step>(1);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  function go(next: Step) {
+    setStep(next);
+    setReached((current) => (next > current ? next : current));
+  }
+
+  // A new step starts at its title, for keyboards and screen readers.
+  useEffect(() => {
+    heading.current?.focus();
+  }, [step]);
+
+  // "Edit label": a saved label opens again where it is changed.
+  const firstOpening = useRef(opening);
+  useEffect(() => {
+    if (opening !== firstOpening.current && labelSaved) go(2);
+    // Only when the popup is opened again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opening]);
+
+  /** A design from a file: the shop's bottle and label size stay. */
+  function load(loaded: Design) {
+    const kept = { ...loaded, bottleId: design.bottleId };
+    dispatch({ type: 'load', design: resizeLabel(kept, labelSize) });
+    go(2);
+  }
+
+  return (
+    <section className="app-embedded popup-steps" aria-label={t('app:title')}>
+      <nav className="steps-nav" aria-label={t('export:steps.label')}>
+        <ol>
+          {([1, 2, 3] as const).map((each) => (
+            <li key={each}>
+              <button
+                type="button"
+                aria-current={step === each ? 'step' : undefined}
+                disabled={each > reached}
+                onClick={() => {
+                  go(each);
+                }}
+              >
+                <span className="steps-number" aria-hidden>
+                  {each}
+                </span>
+                {t(`export:steps.${STEP_KEYS[each]}`)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <h2 ref={heading} tabIndex={-1} className="steps-title">
+        {t(`export:steps.${STEP_TITLES[step]}`)}
+      </h2>
+
+      {step === 1 && (
+        <div className="steps-pick">
+          <div className="steps-templates" role="group" aria-label={t('templates:templates')}>
+            {activeTemplates().map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                className="gallery-item"
+                aria-pressed={design.templateId === template.id}
+                onClick={() => {
+                  dispatch({
+                    type: 'applyTemplate',
+                    design: resizeLabel(templateDesign(template.id), labelSize),
+                  });
+                  go(2);
+                }}
+              >
+                <TemplateThumbnail template={template} />
+                {/* A shop's template carries its own name (plain text from the shop). */}
+                <span>{template.name ?? t(`templates:templateNames.${template.id}`)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="editor-hint">{t('export:steps.pickHint')}</p>
+          <p>{t('export:steps.openSaved')}</p>
+          <DesignFileControls design={design} show="open" onLoad={load} />
+        </div>
+      )}
+
+      {step === 2 && (
+        <Editor
+          state={state}
+          dispatch={dispatch}
+          fixedBottle
+          fixedLabelSize={labelSize}
+          collarAllowed={false}
+          labelSave={null}
+          printDownload={false}
+          templates={false}
+          designFiles={false}
+          preview={<LazyBottlePreview design={design} />}
+        />
+      )}
+
+      {step === 3 && (
+        <FinishStep
+          design={design}
+          dispatch={dispatch}
+          collarAllowed={collarAllowed}
+          labelSave={labelSave}
+        />
+      )}
+
+      <div className="steps-actions">
+        {step > 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              go((step - 1) as Step);
+            }}
+          >
+            {t('export:steps.back')}
+          </button>
+        )}
+        {step < 3 && (
+          <button
+            type="button"
+            className="export-primary"
+            onClick={() => {
+              go((step + 1) as Step);
+            }}
+          >
+            {t('export:steps.next')}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Step 3: the collar label (if the shop offers it), saving, and the bottle as it will look. */
+function FinishStep({
+  design,
+  dispatch,
+  collarAllowed,
+  labelSave,
+}: {
+  design: Design;
+  dispatch: EditorDispatch;
+  collarAllowed: boolean;
+  labelSave: LabelSave;
+}) {
+  return (
+    <div className="steps-finish">
+      <div className="steps-finish-panel">
+        {collarAllowed && bottleShape(design.bottleId).collar && (
+          <CollarPanel
+            collar={design.collar}
+            onSwitch={(enabled) => {
+              dispatch({ type: 'switchCollar', enabled });
+            }}
+            onChange={(patch, merge) => {
+              dispatch({ type: 'setCollar', patch, merge });
+            }}
+          />
+        )}
+        <SaveLabelPanel design={design} save={labelSave} />
+        <DesignFileControls design={design} show="save" onLoad={() => undefined} />
+      </div>
+      <div className="steps-finish-preview">
+        <LazyBottlePreview design={design} />
+      </div>
+    </div>
+  );
+}
