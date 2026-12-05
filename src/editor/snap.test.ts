@@ -24,6 +24,13 @@ describe('snapGuides', () => {
     expect(guides.horizontal).toEqual(expect.arrayContaining([0, H / 2, H]));
   });
 
+  it("a collar template's surface: its own safety margin, no bleed", () => {
+    const front = { ...createEmptyDesign(), labelSize: { widthMm: 50, heightMm: 16 } };
+    const guides = snapGuides(front, null, { bleedMm: 0, safeMarginMm: 1.5, paper: '#f2ede4' });
+    expect(guides.horizontal).toEqual([0, 1.5, 8, 14.5, 16]);
+    expect(guides.vertical).toEqual([0, 1.5, 25, 48.5, 50]);
+  });
+
   it('includes edges and centres of other unrotated elements, not of the moved one', () => {
     // "frame" is at x 5..85; "title" is rotated and therefore not a guide.
     const guides = snapGuides(sampleDesign(), 'logo');

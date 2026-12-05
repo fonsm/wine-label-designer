@@ -181,54 +181,67 @@ export const elementSchema = z.discriminatedUnion('type', [
   graphicElementSchema,
 ]);
 
-export const designSchema = z
-  .strictObject({
-    format: z.literal(DESIGN_FILE_FORMAT),
-    schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
-    labelSize: z.strictObject({ widthMm: labelSide, heightMm: labelSide }),
-    templateId: slug,
-    bottleId: slug,
-    assets: z
-      .record(id, z.strictObject({ dataUrl: imageDataUrl }))
-      .refine(
-        (assets) => Object.keys(assets).length <= MAX_ASSETS,
-        `At most ${String(MAX_ASSETS)} images`,
-      ),
-    /** Ordered back to front: later elements are drawn on top. */
-    elements: z.array(elementSchema).max(MAX_ELEMENTS),
-    /**
-     * The collar label (neck band), on bottles that have a collar position: switched on by the
-     * shopper, with one short text on a background colour. Its font and text colour follow the
-     * label (src/collar/defaults.ts).
-     */
-    collar: z.strictObject({
-      enabled: z.boolean(),
-      text: z.string().max(MAX_COLLAR_TEXT_LENGTH),
-      background: z.string().regex(/^#[0-9a-f]{6}$/i),
-      /** The chosen collar template; without one, the automatic collar (`text`) is drawn. */
-      template: collarTemplateSchema.optional(),
-    }),
-  })
-  .superRefine((design, ctx) => {
-    const seen = new Set<string>();
-    design.elements.forEach((element, index) => {
-      if (seen.has(element.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'id'],
-          message: 'Duplicate element id',
-        });
-      }
-      seen.add(element.id);
-      if (element.type === 'image' && !Object.hasOwn(design.assets, element.assetId)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'assetId'],
-          message: 'Unknown asset',
-        });
-      }
+/**
+ * The design format, for a size rule: labels (30 to 300 mm per side), or a collar template's
+ * front area while it is designed (smaller, set by the bottle; see collarDesignSchema).
+ */
+const makeDesignSchema = (side: z.ZodNumber) =>
+  z
+    .strictObject({
+      format: z.literal(DESIGN_FILE_FORMAT),
+      schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+      labelSize: z.strictObject({ widthMm: side, heightMm: side }),
+      templateId: slug,
+      bottleId: slug,
+      assets: z
+        .record(id, z.strictObject({ dataUrl: imageDataUrl }))
+        .refine(
+          (assets) => Object.keys(assets).length <= MAX_ASSETS,
+          `At most ${String(MAX_ASSETS)} images`,
+        ),
+      /** Ordered back to front: later elements are drawn on top. */
+      elements: z.array(elementSchema).max(MAX_ELEMENTS),
+      /**
+       * The collar label (neck band), on bottles that have a collar position: switched on by the
+       * shopper, with one short text on a background colour. Its font and text colour follow the
+       * label (src/collar/defaults.ts).
+       */
+      collar: z.strictObject({
+        enabled: z.boolean(),
+        text: z.string().max(MAX_COLLAR_TEXT_LENGTH),
+        background: z.string().regex(/^#[0-9a-f]{6}$/i),
+        /** The chosen collar template; without one, the automatic collar (`text`) is drawn. */
+        template: collarTemplateSchema.optional(),
+      }),
+    })
+    .superRefine((design, ctx) => {
+      const seen = new Set<string>();
+      design.elements.forEach((element, index) => {
+        if (seen.has(element.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['elements', index, 'id'],
+            message: 'Duplicate element id',
+          });
+        }
+        seen.add(element.id);
+        if (element.type === 'image' && !Object.hasOwn(design.assets, element.assetId)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['elements', index, 'assetId'],
+            message: 'Unknown asset',
+          });
+        }
+      });
     });
-  });
+
+export const designSchema = makeDesignSchema(labelSide);
+
+/**
+ * The editor's document while a collar template is designed in the admin: the design format,
+ * with the collar's front area (src/collar/template.ts) as its size.
+ */
+export const collarDesignSchema = makeDesignSchema(positiveMm);
 
 export type Design = z.infer<typeof designSchema>;
 export type DesignElement = Design['elements'][number];

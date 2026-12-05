@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyDesign, type Design } from '../model/schema';
+import { collarDesignSchema, createEmptyDesign, type Design } from '../model/schema';
 import { PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
 import {
   canRedo,
   canUndo,
+  createEditorReducer,
   createEditorState,
-  editorReducer,
-  selectedElement,
   type EditorAction,
+  editorReducer,
   type EditorState,
+  selectedElement,
 } from './state';
 
 const run = (state: EditorState, ...actions: EditorAction[]) =>
@@ -292,5 +293,28 @@ describe('editorReducer: moving a layer (drag-and-drop)', () => {
   it('adds no undo step when nothing moves', () => {
     const start = run(createEditorState(createEmptyDesign()), addText, addImage);
     expect(run(start, { type: 'moveLayer', id: 't1', index: 0 })).toBe(start);
+  });
+});
+
+describe('createEditorReducer: the format it checks against', () => {
+  // A collar template's front area: smaller than a label may be.
+  const front = createEditorState({
+    ...createEmptyDesign(),
+    labelSize: { widthMm: 50, heightMm: 16 },
+  });
+  const addGraphic = {
+    type: 'addGraphic',
+    elementId: 'g',
+    graphicId: 'grapes',
+    aspect: 0.8,
+  } as const;
+
+  it('labels: refuses changes to a design smaller than a label', () => {
+    expect(editorReducer(front, addGraphic)).toBe(front);
+  });
+
+  it('collar templates: works on the front area', () => {
+    const reducer = createEditorReducer(collarDesignSchema);
+    expect(reducer(front, addGraphic).history.present.elements).toHaveLength(1);
   });
 });

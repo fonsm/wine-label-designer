@@ -23,10 +23,13 @@ interface PropertiesPanelProps {
   /** "Use as background", for graphics and images. */
   onMakeBackground: () => void;
   textFieldRef: Ref<HTMLTextAreaElement>;
+  /** At most this many characters per text (a collar template's texts). */
+  maxTextLength?: number | undefined;
 }
 
 export function PropertiesPanel({
   element,
+  maxTextLength,
   onChange,
   onReorder,
   onMakeBackground,
@@ -43,7 +46,12 @@ export function PropertiesPanel({
         // Re-mount per element so drafts never leak from one element to another.
         <div key={element.id} className="editor-fields">
           {element.type === 'text' && (
-            <TextFields element={element} onChange={onChange} textFieldRef={textFieldRef} />
+            <TextFields
+              element={element}
+              onChange={onChange}
+              textFieldRef={textFieldRef}
+              maxLength={maxTextLength}
+            />
           )}
           {element.type === 'graphic' && <GraphicFields element={element} onChange={onChange} />}
           {(element.type === 'graphic' || element.type === 'image') && (
@@ -119,7 +127,9 @@ function TextFields({
   element,
   onChange,
   textFieldRef,
+  maxLength,
 }: {
+  maxLength?: number | undefined;
   element: TextElement;
   onChange: PropertiesPanelProps['onChange'];
   textFieldRef: Ref<HTMLTextAreaElement>;
@@ -147,6 +157,7 @@ function TextFields({
           id={ids.text}
           ref={textFieldRef}
           rows={3}
+          maxLength={maxLength}
           value={element.text}
           onChange={(event) => {
             onChange({ text: event.target.value }, true);

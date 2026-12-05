@@ -4,6 +4,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   DESIGN_FILE_FORMAT,
   createEmptyDesign,
+  collarDesignSchema,
   designSchema,
   type Design,
 } from './schema';
@@ -279,5 +280,17 @@ describe('collar templates (version 6)', () => {
     ['the same element id twice', { elements: [text(), text()] }],
   ])('refuses %s', (_, patch) => {
     expect(issuesOf(withTemplate(template(patch))).length).toBeGreaterThan(0);
+  });
+});
+
+describe('collarDesignSchema (editing a collar template on its front area)', () => {
+  it('accepts the small front area that a label may not have', () => {
+    const area = { ...sampleDesign(), labelSize: { widthMm: 50, heightMm: 16 } };
+    expect(designSchema.safeParse(area).success).toBe(false);
+    expect(collarDesignSchema.safeParse(area).success).toBe(true);
+  });
+
+  it('checks everything else like a design', () => {
+    expect(collarDesignSchema.safeParse({ ...sampleDesign(), extra: true }).success).toBe(false);
   });
 });

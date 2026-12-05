@@ -14,8 +14,8 @@ import {
   Transformer,
 } from 'react-konva';
 import type { Design, DesignElement } from '../model/schema';
-import { BLEED_MM, SAFE_MARGIN_MM } from '../print/geometry';
-import { PAPER_COLOR, elementNode } from '../render/elementNodes';
+import { elementNode } from '../render/elementNodes';
+import { LABEL_SURFACE, type EditSurface } from './surface';
 import { designFontSpecs, loadFonts } from '../render/fonts';
 import { cachedImage, loadImage } from '../render/images';
 import { MIN_ELEMENT_SIZE_MM, type ElementPatch } from './operations';
@@ -32,6 +32,8 @@ interface LabelCanvasProps {
   onSelect: (id: string | null) => void;
   onChange: (id: string, patch: ElementPatch) => void;
   onEditText: (id: string) => void;
+  /** Bleed, safety margin and paper colour around the design (a collar template has its own). */
+  surface?: EditSurface;
   /** A graphic from the gallery dropped on the label, at this point (label mm). */
   onDropGraphic?: (graphicId: string, at: { x: number; y: number }) => void;
 }
@@ -59,6 +61,7 @@ export function LabelCanvas({
   onChange,
   onEditText,
   onDropGraphic,
+  surface = LABEL_SURFACE,
 }: LabelCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
@@ -87,10 +90,10 @@ export function LabelCanvas({
   }, []);
 
   const { widthMm, heightMm } = design.labelSize;
-  const totalWidthMm = widthMm + 2 * BLEED_MM;
-  const totalHeightMm = heightMm + 2 * BLEED_MM;
+  const totalWidthMm = widthMm + 2 * surface.bleedMm;
+  const totalHeightMm = heightMm + 2 * surface.bleedMm;
   const pxPerMm = width / totalWidthMm;
-  const origin = BLEED_MM * pxPerMm;
+  const origin = surface.bleedMm * pxPerMm;
   const selected = design.elements.find((element) => element.id === selectedId) ?? null;
 
   // Attach the resize/rotate handles to the selected element.
@@ -178,7 +181,7 @@ export function LabelCanvas({
               name="background"
               width={totalWidthMm * pxPerMm}
               height={totalHeightMm * pxPerMm}
-              fill={PAPER_COLOR}
+              fill={surface.paper}
             />
           </Layer>
           <Layer>
@@ -204,7 +207,7 @@ export function LabelCanvas({
                     if (element.type === 'text') onEditText(element.id);
                   }}
                   onDragStart={() => {
-                    dragGuides.current = snapGuides(design, element.id);
+                    dragGuides.current = snapGuides(design, element.id, surface);
                     onSelect(element.id);
                   }}
                   onDragMove={(event) => {
@@ -255,7 +258,13 @@ export function LabelCanvas({
             />
           </Layer>
           <Layer listening={false}>
-            <Overlay widthMm={widthMm} heightMm={heightMm} pxPerMm={pxPerMm} guides={guides} />
+            <Overlay
+              widthMm={widthMm}
+              heightMm={heightMm}
+              pxPerMm={pxPerMm}
+              guides={guides}
+              surface={surface}
+            />
           </Layer>
         </Stage>
       )}
@@ -269,19 +278,21 @@ function Overlay({
   heightMm,
   pxPerMm,
   guides,
+  surface,
 }: {
   widthMm: number;
   heightMm: number;
   pxPerMm: number;
   guides: ActiveGuides | null;
+  surface: EditSurface;
 }) {
   const s = pxPerMm;
-  const b = BLEED_MM * s;
+  const b = surface.bleedMm * s;
   const w = widthMm * s;
   const h = heightMm * s;
   const totalW = w + 2 * b;
   const totalH = h + 2 * b;
-  const m = SAFE_MARGIN_MM * s;
+  const m = surface.safeMarginMm * s;
   return (
     <>
       <Rect width={totalW} height={b} fill={COLORS.bleed} />
