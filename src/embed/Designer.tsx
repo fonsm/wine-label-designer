@@ -1,11 +1,13 @@
 // The designer in the product page's popup, loaded as its own file: when the browser is idle
 // after the page has loaded, or at the latest when the shopper opens the popup (LabelOption.tsx).
 // The product page itself loads only the block (main.tsx, blockConfig.ts).
-import { App, type AppProps } from '../App';
+import type { Language } from '../i18n';
 import { setShopGraphics } from '../graphics/library';
 import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
 import { parseDesignerConfig, type DesignerConfig, type EmbedInput } from './config';
 import { registerFonts } from './fontFaces';
+import { PopupSteps } from './PopupSteps';
+import type { LabelSave } from './SaveLabelPanel';
 
 let prepared: { input: EmbedInput; config: DesignerConfig } | null = null;
 
@@ -26,20 +28,24 @@ function prepare(input: EmbedInput): DesignerConfig {
 
 interface DesignerProps {
   input: EmbedInput;
-  language: AppProps['language'];
-  labelSave: NonNullable<AppProps['labelSave']>;
+  /** The shop's language (the block's I18nProvider already uses it). */
+  language: Language;
+  labelSave: LabelSave;
+  /** Counts the popup's openings (a saved label opens again at step 2). */
+  opening: number;
+  labelSaved: boolean;
 }
 
-export default function Designer({ input, language, labelSave }: DesignerProps) {
+export default function Designer({ input, labelSave, opening, labelSaved }: DesignerProps) {
   const config = prepare(input);
   return (
-    <App
-      embedded
-      language={language}
+    <PopupSteps
       initialBottleId={config.bottle?.id}
       labelSave={labelSave}
       collarAllowed={config.collarAllowed}
       labelSize={config.labelSize}
+      opening={opening}
+      labelSaved={labelSaved}
     />
   );
 }

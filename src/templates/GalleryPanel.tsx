@@ -70,7 +70,7 @@ export function GalleryPanel({ design, onApplyTemplate, onPickBottle }: GalleryP
  * their own name; their id may be a built-in one's, the design is the shop's own). Decorative:
  * the button has the name.
  */
-function TemplateThumbnail({ template }: { template: Template }) {
+export function TemplateThumbnail({ template }: { template: Template }) {
   const { design } = template;
   const prerendered = template.name === undefined ? thumbnailUrl(template.id) : null;
   const live = useLiveThumbnail(design, prerendered === null);

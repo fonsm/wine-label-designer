@@ -9,6 +9,8 @@ interface DesignFileControlsProps {
   design: Design;
   /** Called with a validated design. Not called for invalid files: the current design stays. */
   onLoad: (design: Design) => void;
+  /** Which controls: both (default), or only opening or only saving (the shop popup's steps). */
+  show?: 'both' | 'open' | 'save';
 }
 
 // Messages are formatted when rendering, so they follow a language switch.
@@ -17,7 +19,7 @@ type Status =
   | { kind: 'loaded'; fileName: string; count: number }
   | { kind: 'error'; fileName: string; error: DesignFileError };
 
-export function DesignFileControls({ design, onLoad }: DesignFileControlsProps) {
+export function DesignFileControls({ design, onLoad, show = 'both' }: DesignFileControlsProps) {
   const t = useT();
   const inputId = useId();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -44,16 +46,22 @@ export function DesignFileControls({ design, onLoad }: DesignFileControlsProps) 
 
   return (
     <section className="design-file">
-      <button
-        type="button"
-        onClick={() => {
-          downloadDesign(design);
-        }}
-      >
-        {t('design:save')}
-      </button>
-      <label htmlFor={inputId}>{t('design:open')}</label>
-      <input id={inputId} type="file" accept=".json,application/json" onChange={handleChange} />
+      {show !== 'open' && (
+        <button
+          type="button"
+          onClick={() => {
+            downloadDesign(design);
+          }}
+        >
+          {t('design:save')}
+        </button>
+      )}
+      {show !== 'save' && (
+        <>
+          <label htmlFor={inputId}>{t('design:open')}</label>
+          <input id={inputId} type="file" accept=".json,application/json" onChange={handleChange} />
+        </>
+      )}
       {/* Messages contain the user's file name: rendered as text only, never as HTML. */}
       {status.kind !== 'idle' && (
         <p data-testid="design-file-status" role={status.kind === 'error' ? 'alert' : 'status'}>

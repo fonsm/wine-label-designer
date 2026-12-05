@@ -18,6 +18,19 @@ export interface ExportMessages {
   failed: string;
   labelTitle: string;
   /** The personalised label in a shop page (src/embed/LabelOption.tsx, SaveLabelPanel.tsx). */
+  steps: {
+    label: string;
+    template: string;
+    design: string;
+    finish: string;
+    next: string;
+    back: string;
+    pickTitle: string;
+    pickHint: string;
+    openSaved: string;
+    designTitle: string;
+    finishTitle: string;
+  };
   label: {
     notice: string;
     design: string;
@@ -65,6 +78,19 @@ const en: ExportMessages = {
     '{{count}} images have less than {{dpi}} dpi at their size on the label and may look blurry in print.',
   failed: 'The PDF could not be created. Please try again.',
   labelTitle: 'Wine label',
+  steps: {
+    label: 'Steps',
+    template: 'Pick a template',
+    design: 'Edit design',
+    finish: 'Finish',
+    next: 'Next',
+    back: 'Back',
+    pickTitle: 'Pick a template',
+    pickHint: 'You can change everything in the next step.',
+    openSaved: 'Or continue a saved design:',
+    designTitle: 'Create your label',
+    finishTitle: 'Finish your label',
+  },
   label: {
     notice: 'Your label, including any photos, is sent to the shop with your order.',
     design: 'Design label',
@@ -116,6 +142,19 @@ const de: ExportMessages = {
     '{{count}} Bilder haben in ihrer Größe auf dem Etikett weniger als {{dpi}} dpi und können im Druck unscharf aussehen.',
   failed: 'Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
   labelTitle: 'Weinetikett',
+  steps: {
+    label: 'Schritte',
+    template: 'Vorlage wählen',
+    design: 'Design bearbeiten',
+    finish: 'Fertigstellen',
+    next: 'Weiter',
+    back: 'Zurück',
+    pickTitle: 'Wählen Sie eine Vorlage',
+    pickHint: 'Im nächsten Schritt können Sie alles ändern.',
+    openSaved: 'Oder ein gespeichertes Design weiterbearbeiten:',
+    designTitle: 'Gestalten Sie Ihr Etikett',
+    finishTitle: 'Ihr Etikett fertigstellen',
+  },
   label: {
     notice: 'Ihr Etikett wird mit allen Fotos zusammen mit Ihrer Bestellung an den Shop gesendet.',
     design: 'Etikett gestalten',

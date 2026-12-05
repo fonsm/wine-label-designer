@@ -1,0 +1,113 @@
+/* The shop popup's three steps (PopupSteps.tsx). */
+.steps-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 var(--gap);
+  padding: 0;
+  list-style: none;
+}
+
+.steps-nav button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 10px 4px 4px;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+}
+
+.steps-nav button[aria-current='step'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.steps-nav button:disabled {
+  color: var(--color-muted);
+}
+
+.steps-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+/* On a phone the other steps show only their number (their name stays for screen readers);
+   the current step keeps its name. */
+@media (max-width: 560px) {
+  .steps-nav button:not([aria-current='step']) {
+    padding-right: 4px;
+  }
+
+  .steps-nav button:not([aria-current='step']) .steps-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.steps-title {
+  margin: 0 0 var(--gap);
+}
+
+.steps-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+/* Large cards: here the template is the whole choice. */
+.steps-templates .gallery-item {
+  padding: 12px 8px;
+  font-size: 0.9375rem;
+}
+
+.steps-templates .gallery-label {
+  width: 110px;
+}
+
+.steps-finish {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.steps-finish-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.steps-finish-preview {
+  min-width: 0;
+}
+
+.steps-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+/* "Next" stays on the right, also without "Back". */
+.steps-actions .export-primary {
+  margin-left: auto;
+}

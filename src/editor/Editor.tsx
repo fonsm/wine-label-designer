@@ -73,6 +73,10 @@ interface EditorProps {
    * Not in the shop: there "Save label" makes the PDF for the order.
    */
   printDownload?: boolean;
+  /** The templates gallery (the shop popup offers templates in its own first step). */
+  templates?: boolean;
+  /** Saving and opening design files (the shop popup has them in its first and last step). */
+  designFiles?: boolean;
 }
 
 export function Editor({
@@ -84,6 +88,8 @@ export function Editor({
   collarAllowed = true,
   fixedLabelSize = null,
   printDownload = true,
+  templates = true,
+  designFiles = true,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -246,25 +252,27 @@ export function Editor({
       {preview && <div className="editor-preview">{preview}</div>}
 
       <div className="editor-panel">
-        <GalleryPanel
-          design={design}
-          onApplyTemplate={(id) => {
-            // A fixed size (the shop's bottle) stays; the template's elements keep their place
-            // relative to the centre, as when the size changes.
-            const template = templateDesign(id);
-            dispatch({
-              type: 'applyTemplate',
-              design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
-            });
-          }}
-          onPickBottle={
-            fixedBottle
-              ? undefined
-              : (bottleId) => {
-                  dispatch({ type: 'setBottle', bottleId });
-                }
-          }
-        />
+        {templates && (
+          <GalleryPanel
+            design={design}
+            onApplyTemplate={(id) => {
+              // A fixed size (the shop's bottle) stays; the template's elements keep their place
+              // relative to the centre, as when the size changes.
+              const template = templateDesign(id);
+              dispatch({
+                type: 'applyTemplate',
+                design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
+              });
+            }}
+            onPickBottle={
+              fixedBottle
+                ? undefined
+                : (bottleId) => {
+                    dispatch({ type: 'setBottle', bottleId });
+                  }
+            }
+          />
+        )}
         <LazyGraphicsPanel
           onAdd={(graphicId) => {
             addGraphic(graphicId);
@@ -309,18 +317,20 @@ export function Editor({
           </Suspense>
         )}
         <Suspense fallback={null}>
-          <DesignFileControls
-            design={design}
-            onLoad={(loaded) => {
-              // A fixed bottle and label size (the shop's product) stay, whatever the file was made
-              // for.
-              const kept = fixedBottle ? { ...loaded, bottleId: design.bottleId } : loaded;
-              dispatch({
-                type: 'load',
-                design: fixedLabelSize ? resizeLabel(kept, fixedLabelSize) : kept,
-              });
-            }}
-          />
+          {designFiles && (
+            <DesignFileControls
+              design={design}
+              onLoad={(loaded) => {
+                // A fixed bottle and label size (the shop's product) stay, whatever the file was made
+                // for.
+                const kept = fixedBottle ? { ...loaded, bottleId: design.bottleId } : loaded;
+                dispatch({
+                  type: 'load',
+                  design: fixedLabelSize ? resizeLabel(kept, fixedLabelSize) : kept,
+                });
+              }}
+            />
+          )}
           <LicencesButton />
         </Suspense>
       </div>
