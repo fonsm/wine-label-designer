@@ -858,6 +858,23 @@ test('the popup guides through three steps: pick a template, create the label, f
   await expect(stepButton(page, 'finish')).toHaveAttribute('aria-current', 'step');
 });
 
+test('on a phone the step bar fits on one line; every step keeps its name for screen readers', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openShop(page);
+  await openPopup(page);
+  const buttons = steps(page).getByRole('button');
+  await expect(buttons).toHaveCount(3);
+  const tops = await buttons.evaluateAll((elements) =>
+    elements.map((element) => Math.round(element.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+  for (const key of ['template', 'design', 'finish'] as const) {
+    await expect(stepButton(page, key)).toHaveCount(1);
+  }
+});
+
 test('"Next" in step 1 keeps the label as it is (an empty label, or the one being edited)', async ({
   page,
 }) => {

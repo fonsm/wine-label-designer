@@ -252,11 +252,11 @@ On a shop's product page, `wine-label-designer.js` holds only the block ("Design
 
 In a shop's popup the designer guides through three steps (decided by the project owner on 2026-12-04; only the popup: the workshop and the template editor in the admin keep the plain editor), `src/embed/PopupSteps.tsx`:
 
-1. **Vorlage (Template):** the bottle's templates from the shop and the empty label as large cards, and "open a saved design". Picking one (or opening a file) leads to step 2; "Weiter" keeps the label as it is. Picking another template later replaces the label (undo brings it back).
-2. **Gestalten (Design):** the editor, without the templates, the collar label and saving.
+1. **Vorlage wählen (Pick a template):** the bottle's templates from the shop and the empty label as large cards, and "open a saved design". Picking one (or opening a file) leads to step 2; "Weiter" keeps the label as it is. Picking another template later replaces the label (undo brings it back).
+2. **Design bearbeiten (Edit design):** the editor, without the templates, the collar label and saving.
 3. **Fertigstellen (Finish):** the collar label (if the shop offers it for the bottle), "Save label" (the order PDF), saving the design as a file, and the bottle preview. The paper setting (matt or glossy, sent as "Papier: Matt" / "Papier: Glänzend") follows here next.
 
-A step bar at the top ("1 Vorlage · 2 Gestalten · 3 Fertigstellen") opens every step already reached; "Zurück" and "Weiter" are at the bottom. Each step starts with the focus on its title (keyboards, screen readers). Closing the popup keeps the label and the step; once the label is saved, "Edit label" opens it at step 2.
+A step bar at the top ("1 Vorlage wählen · 2 Design bearbeiten · 3 Fertigstellen") opens every step already reached; "Zurück" and "Weiter" are at the bottom. Each step starts with the focus on its title (keyboards, screen readers). Closing the popup keeps the label and the step; once the label is saved, "Edit label" opens it at step 2.
 
 ## Shop graphics
 

@@ -44,6 +44,23 @@
   font-weight: 600;
 }
 
+/* On a phone the other steps show only their number (their name stays for screen readers);
+   the current step keeps its name. */
+@media (max-width: 560px) {
+  .steps-nav button:not([aria-current='step']) {
+    padding-right: 4px;
+  }
+
+  .steps-nav button:not([aria-current='step']) .steps-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .steps-title {
   margin: 0 0 var(--gap);
 }

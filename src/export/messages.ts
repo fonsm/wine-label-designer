@@ -80,8 +80,8 @@ const en: ExportMessages = {
   labelTitle: 'Wine label',
   steps: {
     label: 'Steps',
-    template: 'Template',
-    design: 'Design',
+    template: 'Pick a template',
+    design: 'Edit design',
     finish: 'Finish',
     next: 'Next',
     back: 'Back',
@@ -144,8 +144,8 @@ const de: ExportMessages = {
   labelTitle: 'Weinetikett',
   steps: {
     label: 'Schritte',
-    template: 'Vorlage',
-    design: 'Gestalten',
+    template: 'Vorlage wählen',
+    design: 'Design bearbeiten',
     finish: 'Fertigstellen',
     next: 'Weiter',
     back: 'Zurück',

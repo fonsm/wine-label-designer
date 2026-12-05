@@ -101,7 +101,7 @@ export function PopupSteps({
                 <span className="steps-number" aria-hidden>
                   {each}
                 </span>
-                {t(`export:steps.${STEP_KEYS[each]}`)}
+                <span className="steps-text">{t(`export:steps.${STEP_KEYS[each]}`)}</span>
               </button>
             </li>
           ))}
