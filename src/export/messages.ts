@@ -25,6 +25,7 @@ export interface ExportMessages {
     edit: string;
     required: string;
     dialogTitle: string;
+    loading: string;
     close: string;
     saveTitle: string;
     saveNotice: string;
@@ -71,6 +72,7 @@ const en: ExportMessages = {
     edit: 'Edit label',
     required: 'Please design your personalised label first.',
     dialogTitle: 'Design your label',
+    loading: 'Loading the designer…',
     close: 'Close',
     saveTitle: 'Save label',
     saveNotice:
@@ -121,6 +123,7 @@ const de: ExportMessages = {
     edit: 'Etikett bearbeiten',
     required: 'Bitte gestalten Sie zuerst Ihr personalisiertes Etikett.',
     dialogTitle: 'Etikett gestalten',
+    loading: 'Der Designer wird geladen …',
     close: 'Schließen',
     saveTitle: 'Etikett speichern',
     saveNotice:

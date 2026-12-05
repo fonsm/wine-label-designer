@@ -35,6 +35,7 @@ async function openShop(
     withoutBottle = false,
     collar = false,
     graphics = null,
+    beforeOpening,
     labelSize = null,
     // Like a real shop, the bottle has a template: the Classic one, by its German name.
     templates = [
@@ -48,6 +49,8 @@ async function openShop(
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
     graphics?: unknown[] | null;
+    /** Runs after the stand-in routes are set, before the page is opened. */
+    beforeOpening?: (page: Page) => Promise<unknown>;
   } = {},
 ): Promise<ReturnType<typeof recordRequests>> {
   const recorder = recordRequests(page);
@@ -149,6 +152,7 @@ async function openShop(
       });
     });
   }
+  await beforeOpening?.(page);
   await page.goto(`${SHOP}${PRODUCT_PATH}`);
   return recorder;
 }
@@ -756,6 +760,29 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
   expect(privacyProblems(await recorder.requests(), { sources: SOURCES, userData: [] })).toEqual(
     [],
   );
+});
+
+test('the product page loads only the block: the designer follows, at the latest on click', async ({
+  page,
+}) => {
+  // The designer's code is held back until the test lets it through.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await openShop(page, {
+    beforeOpening: (shop) =>
+      shop.route(`${CDN}${ASSETS}wld-Designer-*.js`, async (route) => {
+        await held;
+        await route.fallback();
+      }),
+  });
+  await expect(designButton(page)).toBeVisible();
+  await designButton(page).click();
+  await expect(popup(page).getByRole('status')).toHaveText(de('export:label.loading'));
+  release();
+  await expect(popup(page).getByTestId('label-canvas')).toBeVisible();
+  await expect(popup(page).getByText(de('export:label.loading'))).toHaveCount(0);
 });
 
 // The personalised label (AGENTS.md, "Order upload"): picking "Personalised label" in the

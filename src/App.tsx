@@ -12,7 +12,7 @@ import type { LabelSize } from './print/geometry';
 import { LazyBottlePreview } from './preview/LazyBottlePreview';
 import { defaultBottleId } from './templates/catalog';
 
-interface AppProps {
+export interface AppProps {
   /** Initial language: the stored choice or the browser language (see main.tsx). */
   language?: Language;
   /**

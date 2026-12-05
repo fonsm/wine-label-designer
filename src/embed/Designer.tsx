@@ -1,0 +1,45 @@
+// The designer in the product page's popup, loaded as its own file: when the browser is idle
+// after the page has loaded, or at the latest when the shopper opens the popup (LabelOption.tsx).
+// The product page itself loads only the block (main.tsx, blockConfig.ts).
+import { App, type AppProps } from '../App';
+import { setShopGraphics } from '../graphics/library';
+import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
+import { parseDesignerConfig, type DesignerConfig, type EmbedInput } from './config';
+import { registerFonts } from './fontFaces';
+
+let prepared: { input: EmbedInput; config: DesignerConfig } | null = null;
+
+/** Reads the designer's settings once and sets the shop's bottle, templates and graphics. */
+function prepare(input: EmbedInput): DesignerConfig {
+  if (prepared?.input === input) return prepared.config;
+  const config = parseDesignerConfig(input);
+  for (const warning of config.warnings) console.warn(`Wine Label Designer: ${warning}`);
+  // The product's bottle only: the shop chooses it, the shopper does not.
+  setBottleCatalog(config.bottle ? [config.bottle] : null);
+  // The bottle's own templates (and the empty label), not the built-in ones.
+  setTemplateCatalog(config.templates, config.labelSize);
+  setShopGraphics(config.graphics);
+  registerFonts(document.fonts);
+  prepared = { input, config };
+  return config;
+}
+
+interface DesignerProps {
+  input: EmbedInput;
+  language: AppProps['language'];
+  labelSave: NonNullable<AppProps['labelSave']>;
+}
+
+export default function Designer({ input, language, labelSave }: DesignerProps) {
+  const config = prepare(input);
+  return (
+    <App
+      embedded
+      language={language}
+      initialBottleId={config.bottle?.id}
+      labelSave={labelSave}
+      collarAllowed={config.collarAllowed}
+      labelSize={config.labelSize}
+    />
+  );
+}

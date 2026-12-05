@@ -8,7 +8,7 @@
 // While the personalised variant is selected without a saved label, the field is required and
 // empty, so the browser refuses to send the form (the guard). With any other variant, the
 // field is disabled, so the PDF is never sent with it.
-import type { LabelOrderConfig } from './config';
+import type { LabelOrderConfig } from './blockConfig';
 import { isPersonalised, variantWithLabel, type LabelChoice } from './labelVariant';
 
 /**
