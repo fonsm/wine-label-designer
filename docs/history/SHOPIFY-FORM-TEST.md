@@ -34,7 +34,7 @@ The test only sends a generated test PDF. It has no user data. AGENTS.md ("Order
 8. Click the theme's own **"Add to cart"** button.
 9. The console should show **"The theme sent … the PDF is included / NOT included"** and **"Shop's answer: HTTP …"**. Write down both. If neither appears, the theme sent the form without a script (the page usually moves to the cart): write that down.
 10. Paste the **Check** line the script printed into the console and press Enter. It lists the cart items with their variant and the **pdf** column. Then open the cart page as well.
-11. Write down: is the item in the cart, is it the variant from step 5, and does it have **Label PDF** with a `https://cdn.shopify.com/…/uploads/….pdf` link? Open the link: it should show "Wine Label Wizard theme form test …".
+11. Write down: is the item in the cart, is it the variant from step 5, and does it have **Label PDF** with a `https://cdn.shopify.com/…/uploads/….pdf` link? Open the link: it should show "Wine Label Designer theme form test …".
 
 ## Part 2: the file field outside the form
 
