@@ -2,13 +2,14 @@
 // area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
 import Konva from 'konva';
 import { toNodePosition } from '../editor/units';
-import type { CollarTemplate, Design, DesignElement } from '../model/schema';
+import type { CollarSeal, CollarTemplate, Design, DesignElement } from '../model/schema';
 import { PAPER_COLOR, elementNode, type ElementNode } from './elementNodes';
 import { designFontSpecs, loadFonts } from './fonts';
 import { cachedImage, loadImage } from './images';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 import { renderSizePx } from './resolution';
 import { shortenToFit } from './shortenText';
+import { collarTemplateElements, sealPhotoUrl } from '../collar/seal';
 
 /**
  * A collar template's text, shortened if it does not fit its box (the owner's rule: the last
@@ -46,11 +47,16 @@ function createNode({ kind, config }: ElementNode): Konva.Shape {
 
 /** Waits until the fonts and images a design uses are ready to draw. */
 export async function prepareDesign(design: Design): Promise<void> {
-  const dataUrls = design.elements.flatMap((element) =>
-    element.type === 'image' ? [design.assets[element.assetId]?.dataUrl ?? ''] : [],
-  );
-  // The label's graphics, and those of a collar template.
-  const collarElements = design.collar.enabled ? (design.collar.template?.elements ?? []) : [];
+  const template = design.collar.enabled ? design.collar.template : undefined;
+  const dataUrls = [
+    ...design.elements.flatMap((element) =>
+      element.type === 'image' ? [design.assets[element.assetId]?.dataUrl ?? ''] : [],
+    ),
+    // The shopper's photo in the seal.
+    template ? (sealPhotoUrl(design) ?? '') : '',
+  ];
+  // The label's graphics, and those of a collar template (its band and its seal).
+  const collarElements = template ? collarTemplateElements(template) : [];
   const graphics = [...design.elements, ...collarElements].flatMap((element) =>
     element.type === 'graphic' ? [element] : [],
   );
@@ -139,6 +145,57 @@ export class LabelRenderer {
       group.add(createNode(node));
       this.layer.add(group);
     }
+    this.layer.draw();
+    return this.layer.getNativeCanvasElement();
+  }
+
+  /**
+   * A collar template's seal at its size on this bottle (`diameterMm`), on a transparent picture
+   * cut to the circle: the shopper's photo filling it (if the seal has a photo spot and a photo),
+   * then the seal's elements on top. A seal designed for another size is centred on this one.
+   */
+  drawCollarSeal(design: Design, seal: CollarSeal, diameterMm: number, pxPerMm: number) {
+    const size = Math.max(1, Math.round(diameterMm * pxPerMm));
+    this.stage.size({ width: size, height: size });
+    this.layer.destroyChildren();
+    const radius = size / 2;
+    const circle = new Konva.Group({
+      clipFunc: (context) => {
+        context.arc(radius, radius, radius, 0, 2 * Math.PI);
+      },
+    });
+    const photoUrl = sealPhotoUrl(design);
+    const photo = photoUrl ? cachedImage(photoUrl) : null;
+    if (photo) {
+      // Fills the circle, cropped like "cover".
+      const scale = Math.max(size / photo.naturalWidth, size / photo.naturalHeight);
+      const width = photo.naturalWidth * scale;
+      const height = photo.naturalHeight * scale;
+      circle.add(
+        new Konva.Image({
+          image: photo,
+          x: (size - width) / 2,
+          y: (size - height) / 2,
+          width,
+          height,
+        }),
+      );
+    }
+    const offset = ((diameterMm - seal.diameterMm) / 2) * pxPerMm;
+    for (const element of seal.elements) {
+      const drawn = elementNode(element, design, pxPerMm, cachedImage);
+      if (!drawn) continue;
+      const position = toNodePosition(element, pxPerMm);
+      const group = new Konva.Group({
+        x: position.x + offset,
+        y: position.y + offset,
+        rotation: element.rotation,
+        opacity: element.opacity,
+      });
+      group.add(createNode(fittedCollarText(drawn)));
+      circle.add(group);
+    }
+    this.layer.add(circle);
     this.layer.draw();
     return this.layer.getNativeCanvasElement();
   }

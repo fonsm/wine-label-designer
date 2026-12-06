@@ -196,3 +196,68 @@ for (const bottleId of ['champagne-750', 'schlegel-750']) {
     expect(pages[1]?.images).toHaveLength(1);
   });
 }
+
+/** The same design with a seal below the band: a red disc on the seal's middle. */
+function withSeal(bottleId: string) {
+  const design = withCollarTemplate(bottleId);
+  return {
+    ...design,
+    collar: {
+      ...design.collar,
+      template: {
+        ...design.collar.template,
+        seal: {
+          diameterMm: 36,
+          photo: false,
+          elements: [
+            {
+              id: 'disc',
+              type: 'shape',
+              shape: 'ellipse',
+              x: 8,
+              y: 8,
+              width: 20,
+              height: 20,
+              rotation: 0,
+              opacity: 1,
+              style: { fill: '#ff0000', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+            },
+          ],
+        },
+      },
+    },
+  };
+}
+
+for (const bottleId of ['champagne-750', 'schlegel-750']) {
+  test(`a seal hangs below the band: on page 2 of the PDF, cut out with it (${bottleId})`, async ({
+    page,
+  }) => {
+    const page2 = async (design: unknown) => {
+      await chooseFile(page, DESIGN_INPUT, 'collar.json', 'application/json', {
+        text: JSON.stringify(design),
+      });
+      await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-bottle', bottleId);
+      await page.getByRole('radio', { name: t('export:layout.shop') }).check();
+      const pages = await inspectPdf((await download(page, t('export:download'))).bytes);
+      expect(pages).toHaveLength(2);
+      return pages[1];
+    };
+    const plain = await page2(withCollarTemplate(bottleId));
+    const sealed = await page2(withSeal(bottleId));
+    // Same width; taller by the part of the seal below the band (more than a third of it).
+    expect(sealed?.widthMm).toBeCloseTo(plain?.widthMm ?? 0, 1);
+    expect((sealed?.heightMm ?? 0) - (plain?.heightMm ?? 0)).toBeGreaterThan(12);
+    // The die line: one closed path around band and seal, longer than the band's alone.
+    const length = (path: { points: [number, number][] } | undefined) =>
+      (path?.points ?? []).reduce((sum, point, index, all) => {
+        const previous = all[index - 1];
+        return previous ? sum + Math.hypot(point[0] - previous[0], point[1] - previous[1]) : sum;
+      }, 0);
+    const dieLine = (inspected: typeof plain) =>
+      [...(inspected?.paths ?? [])].sort((a, b) => b.points.length - a.points.length)[0];
+    expect(length(dieLine(sealed))).toBeGreaterThan(length(dieLine(plain)) + 20);
+    // The picture now covers the seal too.
+    expect(sealed?.images[0]?.heightMm).toBeGreaterThan((plain?.images[0]?.heightMm ?? 0) + 12);
+  });
+}

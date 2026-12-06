@@ -4,7 +4,13 @@
 import { cssFontFamily } from '../fonts/fonts';
 import type { Design } from '../model/schema';
 import { collarTextStyle } from './defaults';
-import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand, type CollarPattern } from './geometry';
+import {
+  COLLAR_FRONT_DEGREES,
+  arcApex,
+  type CollarBand,
+  type CollarPattern,
+  type Point,
+} from './geometry';
 import { bendOntoArc } from './template';
 
 /** The text is at most this share of the band's height... */
@@ -123,6 +129,11 @@ export function drawCollarArtwork(
    * (pixelWidth / frame.width), if one is chosen.
    */
   templatePicture: HTMLCanvasElement | null = null,
+  /**
+   * The template's seal (RenderLabel.drawCollarSeal, at this drawing's scale) and its centre in
+   * the pattern's coordinates (src/collar/seal.ts), if it has one. Drawn flat, not bent.
+   */
+  seal: { picture: HTMLCanvasElement; centre: Point } | null = null,
 ): HTMLCanvasElement {
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
@@ -133,6 +144,14 @@ export function drawCollarArtwork(
   context.fillRect(0, 0, pixelWidth, pixelHeight);
   if (design.collar.template) {
     if (templatePicture) drawTemplate(context, templatePicture, pattern, frame, pxPerMm);
+    if (seal) {
+      const { picture, centre } = seal;
+      context.drawImage(
+        picture,
+        (centre.x - frame.x) * pxPerMm - picture.width / 2,
+        (centre.y - frame.y) * pxPerMm - picture.height / 2,
+      );
+    }
     return canvas;
   }
   const { text } = design.collar;
