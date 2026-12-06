@@ -44,7 +44,7 @@ Do this once, so test orders cost nothing.
 ## Part 3: check the order and the file
 
 1. Admin → **Orders** → open the new order. Is **Label PDF** shown at the line item, with a link?
-2. Open the file URL in a **private browser window** (not signed in to anything). Does the PDF open? It should show the line "Wine Label Wizard upload test …".
+2. Open the file URL in a **private browser window** (not signed in to anything). Does the PDF open? It should show the line "Wine Label Designer upload test …".
 3. Admin → **Content** → **Files**. Is the test PDF listed there? Search for `label-test`.
 4. If it is listed: delete it there. Wait a few minutes, then open the URL again in a new private window (the CDN may cache it for a while). Does it still open?
 5. If it is not listed: look for any way in the admin to delete the file (at the order, or elsewhere). Write down what you find, or "none".

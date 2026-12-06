@@ -58,7 +58,7 @@
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = new File(
-    [makePdf(`Wine Label Wizard theme form test ${stamp}`)],
+    [makePdf(`Wine Label Designer theme form test ${stamp}`)],
     `label-test-${stamp}.pdf`,
     { type: 'application/pdf' },
   );

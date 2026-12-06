@@ -47,7 +47,7 @@
   const variant = product.variants.find((v) => v.available) ?? product.variants[0];
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = new File(
-    [makePdf(`Wine Label Wizard upload test ${stamp}`, PAD_MB * 1024 * 1024)],
+    [makePdf(`Wine Label Designer upload test ${stamp}`, PAD_MB * 1024 * 1024)],
     `label-test-${stamp}.pdf`,
     { type: 'application/pdf' },
   );
