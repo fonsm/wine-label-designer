@@ -185,7 +185,9 @@ for (const bottleId of ['champagne-750', 'schlegel-750']) {
       text: JSON.stringify({ ...withCollarTemplate(bottleId), schemaVersion: 6 }),
     });
     await expect(preview).toHaveAttribute('data-bottle', bottleId);
-    await expect(preview).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
+    // The collar is drawn in 3D only (the flat fallback shows no collar): wait for 3D, so a
+    // fallback on a slow machine shows as such, not as missing red.
+    await expect(preview).toHaveAttribute('data-mode', '3d', { timeout: 20_000 });
     // The template's red bar is on the front of the collar (the label itself has no red).
     await expect.poll(() => redPixels(page), { timeout: 15_000 }).toBeGreaterThan(50);
 
@@ -271,7 +273,9 @@ test('the seal shows on the band on the 3D bottle', async ({ page }) => {
       text: JSON.stringify(design),
     });
     await expect(preview).toHaveAttribute('data-bottle', 'champagne-750');
-    await expect(preview).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
+    // The collar is drawn in 3D only (the flat fallback shows no collar): wait for 3D, so a
+    // fallback on a slow machine shows as such, not as missing red.
+    await expect(preview).toHaveAttribute('data-mode', '3d', { timeout: 20_000 });
   };
   // The band without its red bar: any red on the bottle is the seal's.
   const sealOnly = (seal: boolean) => {
