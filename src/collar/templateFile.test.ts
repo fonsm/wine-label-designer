@@ -25,7 +25,7 @@ describe('collar template files', () => {
   it('stores its default background, seal, front area and elements, and reads them back', () => {
     const file = collarTemplateFile({
       background: '#f2ede4',
-      seal: false,
+      seal: null,
       widthMm: 50,
       heightMm: 16,
       elements: [bar],
@@ -34,14 +34,14 @@ describe('collar template files', () => {
       format: COLLAR_TEMPLATE_FORMAT,
       schemaVersion: CURRENT_SCHEMA_VERSION,
       background: '#f2ede4',
-      seal: false,
+      seal: null,
       widthMm: 50,
       heightMm: 16,
       elements: [bar],
     });
     expect(parseCollarTemplateFile(JSON.parse(JSON.stringify(file)))).toEqual({
       background: '#f2ede4',
-      seal: false,
+      seal: null,
       widthMm: 50,
       heightMm: 16,
       elements: [bar],
@@ -59,7 +59,7 @@ describe('collar template files', () => {
     const file = {
       ...collarTemplateFile({
         background: '#ffffff',
-        seal: false,
+        seal: null,
         widthMm: 50,
         heightMm: 16,
         elements: [bar],
@@ -73,13 +73,41 @@ describe('collar template files', () => {
     expect(COLLAR_TEMPLATE_FORMAT).toBe('fonsultancy-wine-collar');
     const content = {
       background: '#f2ede4',
-      seal: false,
+      seal: null,
       widthMm: 50,
       heightMm: 16,
       elements: [bar],
     };
     const old = { ...collarTemplateFile(content), format: 'dl-school-wine-collar' };
     expect(parseCollarTemplateFile(old)).toEqual(content);
+  });
+
+  it('reads a version 6 file (its seal was yes/no and never drawn) as without seal', () => {
+    const v6 = {
+      ...collarTemplateFile({
+        background: '#ffffff',
+        seal: null,
+        widthMm: 50,
+        heightMm: 16,
+        elements: [bar],
+      }),
+      schemaVersion: 6,
+      seal: false,
+    };
+    expect(parseCollarTemplateFile(v6)?.seal).toBeNull();
+    expect(parseCollarTemplateFile({ ...v6, schemaVersion: 5 })).toBeNull();
+  });
+
+  it('stores a seal with its own design and photo spot, and reads it back', () => {
+    const seal = { diameterMm: 36, photo: true, elements: [{ ...bar, id: 'ring' }] };
+    const file = collarTemplateFile({
+      background: '#ffffff',
+      seal,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+    expect(parseCollarTemplateFile(JSON.parse(JSON.stringify(file)))?.seal).toEqual(seal);
   });
 
   it('refuses what is not an object', () => {
@@ -92,7 +120,7 @@ describe('collarPreviewDesign (the template drawn alone, for its preview)', () =
   it('draws the background colour under the elements', () => {
     const design = collarPreviewDesign({
       background: '#1d1a2b',
-      seal: false,
+      seal: null,
       widthMm: 50,
       heightMm: 16,
       elements: [bar],

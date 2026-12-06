@@ -98,7 +98,7 @@ function CollarDesigner({
         background,
         template: {
           id: 'preview',
-          seal: stored?.seal ?? false,
+          seal: stored?.seal ?? null,
           widthMm: area.widthMm,
           heightMm: area.heightMm,
           elements: collarElements(design.elements) ?? [],
@@ -114,7 +114,7 @@ function CollarDesigner({
       elements &&
       collarTemplateFile({
         background,
-        seal: stored?.seal ?? false,
+        seal: stored?.seal ?? null,
         widthMm: area.widthMm,
         heightMm: area.heightMm,
         elements,

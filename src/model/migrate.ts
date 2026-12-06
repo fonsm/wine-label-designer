@@ -28,6 +28,13 @@ export const MIGRATIONS: Migrations = {
   4: (raw) => raw,
   // Version 6 added collar templates (optional): older designs have none.
   5: (raw) => raw,
+  // Version 7 gave the seal its own design. Version 6 had only a yes/no that was never drawn
+  // (and no template used): no seal.
+  6: (raw) => {
+    const collar = raw.collar;
+    if (!isRecord(collar) || !isRecord(collar.template)) return raw;
+    return { ...raw, collar: { ...collar, template: { ...collar.template, seal: null } } };
+  },
 };
 
 const isRecord = (value: unknown): value is RawDesign =>

@@ -277,7 +277,7 @@ describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's co
     format: 'fonsultancy-wine-collar',
     schemaVersion: CURRENT_SCHEMA_VERSION,
     background: '#f2ede4',
-    seal: false,
+    seal: null,
     widthMm: 50,
     heightMm: 16,
     elements: [bar],
@@ -295,7 +295,7 @@ describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's co
       {
         name: 'Gold band',
         background: '#f2ede4',
-        template: { id: 'gold-band', seal: false, widthMm: 50, heightMm: 16, elements: [bar] },
+        template: { id: 'gold-band', seal: null, widthMm: 50, heightMm: 16, elements: [bar] },
       },
     ]);
     expect(config.warnings).toEqual([]);

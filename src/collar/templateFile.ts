@@ -21,7 +21,8 @@ export type CollarTemplateContent = Omit<CollarTemplate, 'id'> & { background: s
 
 const headerSchema = z.object({
   format: z.union([z.literal(COLLAR_TEMPLATE_FORMAT), z.literal(FORMER_COLLAR_TEMPLATE_FORMAT)]),
-  schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+  // Version 6 files are still read: their seal was a yes/no that was never drawn (no seal).
+  schemaVersion: z.union([z.literal(6), z.literal(CURRENT_SCHEMA_VERSION)]),
   background: z.string().regex(/^#[0-9a-f]{6}$/i),
 });
 
@@ -57,7 +58,7 @@ export function parseCollarTemplateFile(data: unknown): CollarTemplateContent | 
   if (Object.keys(record).some((key) => !FIELDS.has(key))) return null;
   const template = collarTemplateSchema.safeParse({
     id: 'stored',
-    seal: record.seal,
+    seal: header.data.schemaVersion === 6 && typeof record.seal === 'boolean' ? null : record.seal,
     widthMm: record.widthMm,
     heightMm: record.heightMm,
     elements: record.elements,

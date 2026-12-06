@@ -611,7 +611,7 @@ test("creates a collar template on the bottle's front area, without photos, and 
   ) as typeof goldBand & { elements: { text?: string }[] };
   expect(stored.format).toBe('fonsultancy-wine-collar');
   expect(stored.background).toBe('#1d1a2b');
-  expect(stored.seal).toBe(false);
+  expect(stored.seal).toBeNull();
   // The Sekt bottle's front area (fixed by the bottle, not chosen).
   expect(stored.widthMm).toBeGreaterThan(20);
   expect(stored.heightMm).toBeGreaterThan(8);

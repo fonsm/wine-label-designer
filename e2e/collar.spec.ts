@@ -128,7 +128,7 @@ function withCollarTemplate(bottleId: string) {
       background: '#f2ede4',
       template: {
         id: 'red-bar',
-        seal: false,
+        seal: null,
         widthMm: 50,
         heightMm: 16,
         elements: [

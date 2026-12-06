@@ -3,9 +3,31 @@ import { MIGRATIONS, migrateDesign, type Migrations } from './migrate';
 import { CURRENT_SCHEMA_VERSION } from './schema';
 
 describe('migrateDesign', () => {
-  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(6);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5']);
+  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(7);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6']);
+  });
+
+  it("a version 6 collar template's seal (yes/no, never drawn) becomes no seal", () => {
+    const template = { id: 'gold', seal: false, widthMm: 50, heightMm: 18, elements: [] };
+    const raw = {
+      schemaVersion: 6,
+      collar: { enabled: true, text: '', background: '#ffffff', template },
+    };
+    expect(migrateDesign(raw, 6)).toEqual({
+      schemaVersion: 7,
+      collar: { ...raw.collar, template: { ...template, seal: null } },
+    });
+    const withSeal = { ...raw, collar: { ...raw.collar, template: { ...template, seal: true } } };
+    expect(migrateDesign(withSeal, 6)).toEqual({
+      schemaVersion: 7,
+      collar: { ...raw.collar, template: { ...template, seal: null } },
+    });
+  });
+
+  it('a version 6 design without a collar template stays as it is', () => {
+    const raw = { schemaVersion: 6, collar: { enabled: false, text: '', background: '#ffffff' } };
+    expect(migrateDesign(raw, 6)).toEqual({ ...raw, schemaVersion: 7 });
   });
 
   it('a version 5 design stays as it is: version 6 only adds collar templates', () => {
@@ -13,7 +35,7 @@ describe('migrateDesign', () => {
       schemaVersion: 5,
       collar: { enabled: true, text: 'Anna', background: '#ffffff' },
     };
-    expect(migrateDesign(raw, 5)).toEqual({ ...raw, schemaVersion: 6 });
+    expect(migrateDesign(raw, 5, MIGRATIONS, 6)).toEqual({ ...raw, schemaVersion: 6 });
   });
 
   it('a version 4 design stays as it is: version 5 only adds graphics', () => {

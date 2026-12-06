@@ -41,7 +41,7 @@ describe('designFontSpecs', () => {
         background: '#ffffff',
         template: {
           id: 'gold',
-          seal: false,
+          seal: null,
           widthMm: 50,
           heightMm: 18,
           elements: [
