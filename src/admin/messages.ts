@@ -72,6 +72,12 @@ export interface AdminMessages {
   brokenCollar: string;
   collarInvalid: string;
   notLinked: string;
+  withSeal: string;
+  sealPhoto: string;
+  editPart: string;
+  editBand: string;
+  editSeal: string;
+  sealArea: string;
 }
 
 const en: AdminMessages = {
@@ -157,6 +163,13 @@ const en: AdminMessages = {
     'A collar template holds no photos, and texts of at most 120 characters. Please change it and save again.',
   notLinked:
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
+  withSeal: 'With a seal below the band',
+  sealPhoto: 'Shoppers can fill the seal with their own photo',
+  editPart: 'Design',
+  editBand: 'Neck band',
+  editSeal: 'Seal',
+  sealArea:
+    "The seal, {{size}} across, fixed by the bottle. It hangs from the middle of the band and is cut out with it. Its background is the band's colour; with a photo spot, the shopper's photo fills the circle behind your design.",
 };
 
 const de: AdminMessages = {
@@ -244,6 +257,13 @@ const de: AdminMessages = {
     'Eine Halsetikett-Vorlage enthält keine Fotos und nur Texte mit höchstens 120 Zeichen. Bitte ändern Sie sie und speichern Sie erneut.',
   notLinked:
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
+  withSeal: 'Mit Siegel unter dem Band',
+  sealPhoto: 'Kunden können das Siegel mit ihrem eigenen Foto füllen',
+  editPart: 'Gestalten',
+  editBand: 'Halsband',
+  editSeal: 'Siegel',
+  sealArea:
+    'Das Siegel, {{size}} breit, durch die Flasche festgelegt. Es hängt mittig am Band und wird mit ihm ausgeschnitten. Sein Hintergrund ist die Farbe des Bands; mit Fotofeld füllt das Foto des Kunden den Kreis hinter Ihrer Gestaltung.',
 };
 
 export const adminMessages = { en, de } as const;

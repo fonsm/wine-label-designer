@@ -682,3 +682,66 @@ for (const kind of ['label', 'collar'] as const) {
     );
   });
 }
+
+test('designs a collar template with a seal (its own round design) and a photo spot', async ({
+  page,
+}) => {
+  await openCollarBottle(page, 'Sekt');
+  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Seal band');
+  // Without a seal, only the band.
+  await expect(page.getByRole('button', { name: t('admin:editSeal') })).toHaveCount(0);
+  await page.getByLabel(t('admin:withSeal')).check();
+  await page.getByLabel(t('admin:sealPhoto')).check();
+  await page.getByRole('button', { name: t('admin:editSeal') }).click();
+  await expect(page.getByRole('button', { name: t('admin:editSeal') })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('button', { name: t('editor:addText') }).click();
+  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('2024');
+  // Back to the band: its own design.
+  await page.getByRole('button', { name: t('admin:editBand') }).click();
+  await page.getByRole('button', { name: t('editor:addText') }).click();
+  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('WEINGUT');
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+
+  const calls = await shopCalls(page);
+  const created = calls.find((call) => call.create)?.create as {
+    metaobject: { fields: { key: string; value: string }[] };
+  };
+  const stored = JSON.parse(
+    created.metaobject.fields.find((field) => field.key === 'design')?.value ?? '{}',
+  ) as {
+    schemaVersion: number;
+    elements: { text?: string }[];
+    seal: { diameterMm: number; photo: boolean; elements: { text?: string }[] } | null;
+  };
+  expect(stored.schemaVersion).toBe(7);
+  expect(stored.elements.map((element) => element.text)).toEqual(['WEINGUT']);
+  // Sekt: the collar is 18 mm high, the seal twice that across.
+  expect(stored.seal?.diameterMm).toBe(36);
+  expect(stored.seal?.photo).toBe(true);
+  expect(stored.seal?.elements.map((element) => element.text)).toEqual(['2024']);
+});
+
+test('a collar template without a seal is stored with seal null; switching it off removes it', async ({
+  page,
+}) => {
+  await openCollarBottle(page, 'Sekt');
+  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  await page.getByLabel(t('admin:withSeal')).check();
+  await page.getByLabel(t('admin:withSeal')).uncheck();
+  await expect(page.getByLabel(t('admin:sealPhoto'))).toHaveCount(0);
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const calls = await shopCalls(page);
+  const created = calls.find((call) => call.create)?.create as {
+    metaobject: { fields: { key: string; value: string }[] };
+  };
+  const stored = JSON.parse(
+    created.metaobject.fields.find((field) => field.key === 'design')?.value ?? '{}',
+  ) as { seal: unknown };
+  expect(stored.seal).toBeNull();
+});
