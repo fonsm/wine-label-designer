@@ -63,6 +63,10 @@ export default function BottlePreview({
   const [mode, setMode] = useState<PreviewMode>('loading');
   const [reason, setReason] = useState<FallbackReason | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  // Counts the drawn updates (data-revision, for the browser tests). It keeps counting when the
+  // bottle changes and the 3D view is made anew, so a test never reads the old view's count as
+  // the new one's.
+  const revisionRef = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const flatRef = useRef<HTMLCanvasElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
@@ -80,7 +84,6 @@ export default function BottlePreview({
     const collarCanvas = document.createElement('canvas');
     let latest: Design | null = null;
     let measured = false;
-    let revision = 0;
     let active = true;
 
     /** False after unmount, or when the viewer was replaced (TypeScript cannot see `await` changing `active`). */
@@ -159,8 +162,8 @@ export default function BottlePreview({
       }
       // Marks the update as visible once the frame with it is drawn (used by the browser tests).
       await nextFrame();
-      revision++;
-      if (sectionRef.current) sectionRef.current.dataset.revision = String(revision);
+      revisionRef.current++;
+      if (sectionRef.current) sectionRef.current.dataset.revision = String(revisionRef.current);
     });
     pushRef.current = (next) => {
       latest = next;
