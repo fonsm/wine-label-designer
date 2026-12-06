@@ -21,6 +21,7 @@ import {
   type AdminTemplate,
 } from './api';
 import { storedDesign } from './TemplateList';
+import { errorText } from './errorText';
 
 interface TemplateEditorProps {
   bottle: AdminBottle;
@@ -126,7 +127,7 @@ function TemplateDesigner({
                   max: MAX_TEMPLATE_BYTES / 1000,
                 })
               : t('admin:saveFailed', {
-                  details: error instanceof Error ? error.message : String(error),
+                  details: errorText(error),
                 }),
       });
     }

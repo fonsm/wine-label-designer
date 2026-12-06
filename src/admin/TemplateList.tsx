@@ -16,6 +16,7 @@ import {
   type TemplateKind,
 } from './api';
 import { collarBottle } from './collar';
+import { errorText } from './errorText';
 
 interface TemplateListProps {
   bottle: AdminBottle;
@@ -133,7 +134,7 @@ function TemplateSection({
         if (active) setTemplates(loaded);
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : String(reason));
+        if (active) setError(errorText(reason));
       });
     return () => {
       active = false;
@@ -148,7 +149,7 @@ function TemplateSection({
       setTemplates((current) => current?.filter((each) => each.id !== id) ?? null);
       onTemplateIds(kind, remaining);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorText(reason));
     }
   }
 

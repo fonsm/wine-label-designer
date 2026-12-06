@@ -34,6 +34,7 @@ import {
   type AdminTemplate,
 } from './api';
 import { collarArea, collarBottle, collarDesign, collarElements } from './collar';
+import { errorText } from './errorText';
 
 interface CollarTemplateEditorProps {
   bottle: AdminBottle;
@@ -190,7 +191,7 @@ function CollarDesigner({
                   max: MAX_TEMPLATE_BYTES / 1000,
                 })
               : t('admin:saveFailed', {
-                  details: error instanceof Error ? error.message : String(error),
+                  details: errorText(error),
                 }),
       });
     }

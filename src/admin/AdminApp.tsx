@@ -17,6 +17,7 @@ import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
 import './admin.css';
+import { errorText } from './errorText';
 
 type State =
   | { kind: 'loading' }
@@ -61,7 +62,7 @@ export function AdminApp() {
         if (active) {
           setGraphics({
             kind: 'failed',
-            details: error instanceof Error ? error.message : String(error),
+            details: errorText(error),
           });
         }
       });
@@ -80,7 +81,7 @@ export function AdminApp() {
         if (active) {
           setState({
             kind: 'failed',
-            details: error instanceof Error ? error.message : String(error),
+            details: errorText(error),
           });
         }
       });

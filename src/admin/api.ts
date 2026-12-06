@@ -4,6 +4,7 @@
 // our own. Only used in the admin page, never in the shop's storefront.
 import { z } from 'zod';
 import { checkSvg } from '../graphics/check';
+import { errorText } from './errorText';
 
 /** Direct API access: App Bridge answers this URL inside the Shopify admin. */
 export const ADMIN_GRAPHQL_URL = 'shopify:admin/api/graphql.json';
@@ -31,9 +32,7 @@ export async function adminQuery<T>(
       body: JSON.stringify({ query, variables }),
     });
   } catch (error) {
-    throw new AdminApiError(
-      `The request to Shopify failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new AdminApiError(`The request to Shopify failed: ${errorText(error)}`);
   }
   const parsed = graphqlResponse.safeParse(await response.json().catch(() => null));
   if (!parsed.success)
@@ -223,7 +222,7 @@ export class TemplateNotLinkedError extends AdminApiError {
     readonly id: string,
     cause: unknown,
   ) {
-    super(cause instanceof Error ? cause.message : String(cause));
+    super(errorText(cause));
   }
 }
 
@@ -577,9 +576,7 @@ export async function uploadShopGraphic(
   try {
     uploaded = await fetchFn(target.url, { method: 'POST', body: form });
   } catch (error) {
-    throw new AdminApiError(
-      `The upload to Shopify failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new AdminApiError(`The upload to Shopify failed: ${errorText(error)}`);
   }
   if (!uploaded.ok) {
     throw new AdminApiError(`The upload to Shopify failed (${String(uploaded.status)}).`);
