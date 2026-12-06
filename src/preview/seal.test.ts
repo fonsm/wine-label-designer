@@ -1,4 +1,4 @@
-// The collar's seal on the 3D bottle: a patch on the bottle's surface below the band's middle.
+// The collar's seal on the 3D bottle: a patch on the bottle's surface around the band's middle.
 import { describe, expect, it } from 'vitest';
 import { collarBand } from '../collar/geometry';
 import { radiusAt, type BottleShape } from '../templates/bottles';
@@ -38,9 +38,19 @@ describe('pointBelow (down the bottle’s surface along its profile)', () => {
   });
 });
 
+describe('pointBelow, upwards (a negative distance)', () => {
+  it('climbs the profile', () => {
+    expect(pointBelow(simple, 90, -10)).toEqual({ r: 15, y: 100 });
+    const slant = Math.hypot(5, 20);
+    const point = pointBelow(simple, 100, -slant / 2);
+    expect(point.r).toBeCloseTo(12.5, 9);
+    expect(point.y).toBeCloseTo(110, 9);
+  });
+});
+
 describe('sealGeometry', () => {
   for (const id of ['bordeaux-750', 'champagne-750']) {
-    it(`${id}: the seal on the front, its top at the band's middle, just off the bottle`, () => {
+    it(`${id}: the seal on the front, centred on the band's middle, just off the bottle`, () => {
       const bottle = bottleShape(id);
       const band = collarBand(bottle);
       if (!band) throw new Error('no collar');
@@ -50,12 +60,16 @@ describe('sealGeometry', () => {
       const uv = geometry.getAttribute('uv');
       // 9 × 9 points, top row first.
       expect(position.count).toBe(81);
-      // The top row's middle: at the band's middle, in front (z), 1 mm off the glass.
-      expect(position.getX(4)).toBeCloseTo(0, 6);
-      expect(position.getY(4)).toBeCloseTo(middle, 3);
-      expect(position.getZ(4)).toBeCloseTo(radiusAt(bottle, middle) + 1, 3);
-      // The bottom row lies lower; left is -x, right +x (as seen from the front).
-      expect(position.getY(76)).toBeLessThan(middle - 15);
+      // The middle point (row 4 of 9, column 4): at the band's middle, in front (z), 1 mm off
+      // the glass.
+      expect(position.getX(40)).toBeCloseTo(0, 6);
+      expect(position.getY(40)).toBeCloseTo(middle, 3);
+      expect(position.getZ(40)).toBeCloseTo(radiusAt(bottle, middle) + 1, 3);
+      // The top row lies above the band's middle, the bottom row below (along the surface,
+      // 10 mm each way, so at most 10 mm in height); left is -x, right +x (as seen from the front).
+      expect(position.getY(4)).toBeGreaterThan(middle + 5);
+      expect(position.getY(4)).toBeLessThanOrEqual(middle + 10 + 1e-3);
+      expect(position.getY(76)).toBeLessThan(middle - 5);
       expect(position.getX(72)).toBeLessThan(0);
       expect(position.getX(80)).toBeGreaterThan(0);
       // The picture: its top-left corner at the patch's top left.

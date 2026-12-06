@@ -145,12 +145,16 @@ export function drawCollarArtwork(
   if (design.collar.template) {
     if (templatePicture) drawTemplate(context, templatePicture, pattern, frame, pxPerMm);
     if (seal) {
+      // The seal lies on the band: its circle in the background colour covers the band's
+      // content there, then the seal is drawn on it (as in 3D, drawSealPicture).
       const { picture, centre } = seal;
-      context.drawImage(
-        picture,
-        (centre.x - frame.x) * pxPerMm - picture.width / 2,
-        (centre.y - frame.y) * pxPerMm - picture.height / 2,
-      );
+      const x = (centre.x - frame.x) * pxPerMm;
+      const y = (centre.y - frame.y) * pxPerMm;
+      context.fillStyle = design.collar.background;
+      context.beginPath();
+      context.arc(x, y, picture.width / 2, 0, 2 * Math.PI);
+      context.fill();
+      context.drawImage(picture, x - picture.width / 2, y - picture.height / 2);
     }
     return canvas;
   }

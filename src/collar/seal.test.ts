@@ -1,5 +1,5 @@
 // The collar's seal (the owner's decisions of 2026-12-06): a round medallion, twice the collar's
-// height across, its top at the band's middle, cut out with the band as one piece.
+// height across, the band running through its middle, cut out with the band as one piece.
 import { describe, expect, it } from 'vitest';
 import { bottleShape } from '../templates/catalog';
 import { arcApex, collarBand, collarPattern, patternOutline, type Point } from './geometry';
@@ -27,21 +27,21 @@ describe('sealDiameterMm', () => {
 });
 
 describe('sealCentre (in the pattern’s coordinates)', () => {
-  it("on a strip: below the front's middle, its top at the band's middle", () => {
+  it("on a strip: on the front's middle, on the band's centre line", () => {
     const pattern = { kind: 'strip', widthMm: 100, heightMm: 20 } as const;
-    expect(sealCentre(pattern, 36)).toEqual({ x: 50, y: 10 + 18 });
+    expect(sealCentre(pattern)).toEqual({ x: 50, y: 10 });
   });
 
-  it("on a ring segment: straight down from the cone's tip, its top at the band's middle radius", () => {
+  it("on a ring segment: straight down from the cone's tip, on the band's middle radius", () => {
     const band = collarBand(bottleShape('champagne-750'));
     if (!band) throw new Error('no collar');
     const pattern = collarPattern(band);
     if (pattern.kind !== 'arc') throw new Error('expected a cone');
     const apex = arcApex(pattern);
     const middle = (pattern.outerRadiusMm + pattern.innerRadiusMm) / 2;
-    const centre = sealCentre(pattern, 44);
+    const centre = sealCentre(pattern);
     expect(centre.x).toBeCloseTo(apex.x, 6);
-    expect(centre.y).toBeCloseTo(apex.y + middle + 22, 6);
+    expect(centre.y).toBeCloseTo(apex.y + middle, 6);
   });
 });
 
@@ -65,6 +65,26 @@ describe('unionWithCircle', () => {
     expect(union.some((p) => Math.abs(p.x - (5 - Math.sqrt(12))) < 1e-9 && p.y === 10)).toBe(true);
   });
 
+  it('a circle across both edges (the band through its middle): never through the inside', () => {
+    const band = [
+      { x: 0, y: 0 },
+      { x: 30, y: 0 },
+      { x: 30, y: 10 },
+      { x: 0, y: 10 },
+    ];
+    // Both directions round (a ring segment's outline runs the other way than a strip's).
+    for (const outline of [band, [...band].reverse()]) {
+      const union = unionWithCircle(outline, { x: 15, y: 5 }, 8, 64);
+      // Above and below the band: the circle's top and bottom.
+      const box = bounds(union);
+      expect(box.minY).toBeCloseTo(-3, 1);
+      expect(box.maxY).toBeCloseTo(13, 1);
+      // No point strictly inside the band (the cut runs only around the outside).
+      const inside = union.filter((p) => p.x > 0 && p.x < 30 && p.y > 1e-9 && p.y < 10 - 1e-9);
+      expect(inside).toEqual([]);
+    }
+  });
+
   it('leaves the outline as it is when the circle does not reach it', () => {
     expect(unionWithCircle(square, { x: 5, y: 30 }, 4, 32)).toEqual(square);
   });
@@ -72,20 +92,27 @@ describe('unionWithCircle', () => {
 
 describe('outlineWithSeal', () => {
   for (const id of ['sparkling-750', 'champagne-750', 'bordeaux-750']) {
-    it(`${id}: the band's outline plus the seal hanging below its middle, also grown by the bleed`, () => {
+    it(`${id}: the band's outline plus the seal around its middle, also grown by the bleed`, () => {
       const bottle = bottleShape(id);
       const band = collarBand(bottle);
       if (!band) throw new Error('no collar');
       const pattern = collarPattern(band);
       const diameter = sealDiameterMm(bottle);
-      const centre = sealCentre(pattern, diameter);
+      const centre = sealCentre(pattern);
       for (const grow of [0, 3]) {
         const plain = bounds(patternOutline(pattern, grow));
         const withSeal = bounds(outlineWithSeal(pattern, grow, diameter));
         expect(withSeal.minX).toBeCloseTo(plain.minX, 6);
         expect(withSeal.maxX).toBeCloseTo(plain.maxX, 6);
-        expect(withSeal.minY).toBeCloseTo(plain.minY, 6);
-        // The seal's lowest point, grown by the bleed.
+        // Twice the band's height across: it reaches above and below the band. (On a cone the
+        // band's ends hang higher than its middle, so the shape is not taller at the top there.)
+        const outline = outlineWithSeal(pattern, grow, diameter);
+        const top = Math.min(
+          ...outline.filter((p) => Math.abs(p.x - centre.x) < 2).map((p) => p.y),
+        );
+        // The circle has 96 points, so the nearest lies up to about 2 mm from its top.
+        expect(top).toBeCloseTo(centre.y - diameter / 2 - grow, 0);
+        expect(withSeal.minY).toBeCloseTo(Math.min(plain.minY, top), 6);
         expect(withSeal.maxY).toBeCloseTo(centre.y + diameter / 2 + grow, 1);
       }
     });

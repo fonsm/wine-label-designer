@@ -207,7 +207,7 @@ describe('createBottleScene', () => {
     expect(spy.disposed).toBe(true);
   });
 
-  it("shows a collar template's seal below the band, hidden without one", () => {
+  it("shows a collar template's seal on the band, hidden without one", () => {
     const champagne = bottleShape('champagne-750');
     const view = createBottleScene(champagne, { loadTexture: () => new Texture() });
     const seal = view.seal;

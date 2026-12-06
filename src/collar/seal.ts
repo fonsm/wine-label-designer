@@ -1,7 +1,7 @@
-// The collar's seal (the owner's decisions of 2026-12-06): a round medallion hanging from the
-// middle of the band's front, twice the collar's height across, its top at the band's middle.
-// Band and seal are cut out as one piece: the outline is the band's, with its lower edge replaced
-// by the seal's circle where they overlap. The seal lies flat, so it is drawn straight (not bent),
+// The collar's seal (the owner's decisions of 2026-12-06): a round medallion on the middle of the
+// band's front, twice the collar's height across, the band running through its middle (so it
+// reaches half a band height above and below the band). Band and seal are cut out as one piece:
+// the outline is the band's, with its edges replaced by the seal's circle where they overlap. The seal lies flat, so it is drawn straight (not bent),
 // on a strip and on a ring segment alike.
 import type { CollarTemplate, Design } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
@@ -9,6 +9,8 @@ import { arcApex, patternOutline, type CollarPattern, type Point } from './geome
 
 /** Points on the seal's circle in the outline: smooth at print sizes. */
 const CIRCLE_STEPS = 96;
+/** Points checked along each way round the circle (see unionWithCircle). */
+const PROBES = 16;
 
 /** The seal's diameter on this bottle: twice its collar's height; 0 without a collar. */
 export function sealDiameterMm(bottle: BottleShape): number {
@@ -17,18 +19,17 @@ export function sealDiameterMm(bottle: BottleShape): number {
 }
 
 /**
- * The seal's centre in the pattern's coordinates (patternOutline): below the middle of the front
- * (the middle of a strip; straight down from a ring segment's cone tip), its top at the band's
- * middle.
+ * The seal's centre in the pattern's coordinates (patternOutline): on the middle of the front
+ * (the middle of a strip; straight down from a ring segment's cone tip), on the band's centre
+ * line.
  */
-export function sealCentre(pattern: CollarPattern, diameterMm: number): Point {
-  const radius = diameterMm / 2;
+export function sealCentre(pattern: CollarPattern): Point {
   if (pattern.kind === 'strip') {
-    return { x: pattern.widthMm / 2, y: pattern.heightMm / 2 + radius };
+    return { x: pattern.widthMm / 2, y: pattern.heightMm / 2 };
   }
   const apex = arcApex(pattern);
   const middle = (pattern.outerRadiusMm + pattern.innerRadiusMm) / 2;
-  return { x: apex.x, y: apex.y + middle + radius };
+  return { x: apex.x, y: apex.y + middle };
 }
 
 /** The band's outline with the seal (grown by `growMm` for the bleed, like patternOutline). */
@@ -39,7 +40,7 @@ export function outlineWithSeal(
 ): Point[] {
   return unionWithCircle(
     patternOutline(pattern, growMm),
-    sealCentre(pattern, diameterMm),
+    sealCentre(pattern),
     diameterMm / 2 + growMm,
     CIRCLE_STEPS,
   );
@@ -98,13 +99,22 @@ export function unionWithCircle(
     const a = angleOf(from);
     let sweep = angleOf(to) - a;
     if (sweep <= 0) sweep += 2 * Math.PI;
-    // Of the two ways round, the one outside the polygon.
-    const middle = a + sweep / 2;
-    const probe = {
-      x: centre.x + radius * Math.cos(middle),
-      y: centre.y + radius * Math.sin(middle),
+    // Of the two ways round, the one outside the polygon: the one with fewer of its points
+    // inside. (One middle point is not enough: when the circle crosses two edges, both ways
+    // can have their middle outside, while the wrong one runs through the polygon.)
+    const insideCount = (way: number) => {
+      let count = 0;
+      for (let i = 1; i < PROBES; i++) {
+        const angle = a + (way * i) / PROBES;
+        const probe = {
+          x: centre.x + radius * Math.cos(angle),
+          y: centre.y + radius * Math.sin(angle),
+        };
+        if (insidePolygon(probe, polygon)) count++;
+      }
+      return count;
     };
-    if (insidePolygon(probe, polygon)) sweep -= 2 * Math.PI;
+    if (insideCount(sweep - 2 * Math.PI) < insideCount(sweep)) sweep -= 2 * Math.PI;
     const count = Math.max(2, Math.ceil((steps * Math.abs(sweep)) / (2 * Math.PI)));
     const points: Point[] = [];
     for (let i = 1; i < count; i++) {

@@ -121,7 +121,7 @@ export interface BottleScene {
   label: BottleMesh;
   /** The collar label (neck band), if the bottle has one. */
   collar: BottleMesh | null;
-  /** A collar template's seal below the band (src/preview/seal.ts), if the bottle has a collar. */
+  /** A collar template's seal on the band's middle (src/preview/seal.ts), if the bottle has a collar. */
   seal: Mesh<BufferGeometry, MeshPhysicalMaterial> | null;
   /** All meshes (glass, capsule, label). Each owns its geometry and material. */
   meshes: readonly BottleMesh[];

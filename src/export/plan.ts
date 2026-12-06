@@ -275,7 +275,7 @@ export function planCollarExport(
   const pattern = collarPattern(band);
   const bleed = options.bleed ? BLEED_MM : 0;
   const diameterMm = design.collar.template?.seal ? sealDiameterMm(bottle) : 0;
-  const seal = diameterMm > 0 ? { centre: sealCentre(pattern, diameterMm), diameterMm } : null;
+  const seal = diameterMm > 0 ? { centre: sealCentre(pattern), diameterMm } : null;
   // The band's outline, with the seal if there is one (cut out as one piece).
   const outline = (grow: number) =>
     seal ? outlineWithSeal(pattern, grow, diameterMm) : patternOutline(pattern, grow);

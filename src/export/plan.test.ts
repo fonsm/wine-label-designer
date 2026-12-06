@@ -306,7 +306,7 @@ describe('planCollarExport (page 2: the collar label)', () => {
   });
 
   for (const bottleId of ['champagne-750', 'bordeaux-750']) {
-    it(`${bottleId}: a template with a seal adds the seal below the band to the page and the cut`, () => {
+    it(`${bottleId}: a template with a seal adds the seal on the band to the page and the cut`, () => {
       const bottle = bottleShape(bottleId);
       const plain = withCollar(bottleId);
       const template = { id: 'gold', widthMm: 40, heightMm: 15, elements: [] };
@@ -328,7 +328,7 @@ describe('planCollarExport (page 2: the collar label)', () => {
       const diameter = sealDiameterMm(bottle);
       expect(without.seal).toBeNull();
       expect(withSeal.seal).toEqual({
-        centre: sealCentre(withSeal.pattern, diameter),
+        centre: sealCentre(withSeal.pattern),
         diameterMm: diameter,
       });
       // The cut runs around the seal: its lowest point is the seal's, on the page.
