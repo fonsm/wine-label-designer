@@ -7,6 +7,7 @@ import { parseCollarTemplateFile } from '../collar/templateFile';
 import { listAllTemplates, type AdminBottle, type AdminTemplate, type TemplateKind } from './api';
 import { collarArea, collarBottle } from './collar';
 import { TemplatePreview, storedDesign } from './TemplateList';
+import { errorText } from './errorText';
 
 interface AddTemplateProps {
   bottle: AdminBottle;
@@ -55,7 +56,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
         if (active) setAll(templates);
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : String(reason));
+        if (active) setError(errorText(reason));
       });
     return () => {
       active = false;
@@ -86,7 +87,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
     try {
       await onAdd(template);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(errorText(reason));
     } finally {
       setAdding(null);
     }

@@ -14,11 +14,18 @@ import {
   publishEntry,
   shopSeesGraphics,
   loadTemplates,
+  saveFailureText,
   saveTemplate,
+  storeTemplate,
   setBottleTemplates,
   templateBytes,
   uploadShopGraphic,
+  type AdminBottle,
 } from './api';
+import { addMessages, createI18n } from '../i18n';
+import { adminMessages } from './messages';
+
+addMessages('admin', adminMessages);
 
 type Call = { url: string; init: RequestInit | undefined };
 
@@ -692,5 +699,110 @@ describe('collar templates: the same as label templates, with their own definiti
     const { fetch, calls } = fakeFetch(definitions, { data: { metaobjects: { nodes: [] } } });
     expect(await listAllTemplates(fetch, 'collar')).toEqual([]);
     expect(sent(calls[1]).variables).toEqual({ type: 'collar_template' });
+  });
+});
+
+describe('storeTemplate (the editors\' "Save in the shop", for both kinds)', () => {
+  const bottle: AdminBottle = {
+    id: 'gid://shopify/Metaobject/3',
+    handle: 'sekt',
+    name: 'Sekt',
+    shape: 'sparkling-750',
+    labelSize: null,
+    templateIds: ['gid://shopify/Metaobject/10'],
+    collar: true,
+    collarHeightMm: null,
+    collarTemplateIds: ['gid://shopify/Metaobject/70'],
+  };
+  const definitions = {
+    data: {
+      metaobjectDefinitions: { nodes: [{ type: 'collar_template', name: 'Collar template' }] },
+    },
+  };
+  const ok = (name: string, id: string) => ({
+    data: { [name]: { metaobject: { id, handle: 'x' }, userErrors: [] } },
+  });
+  const refused = {
+    data: {
+      metaobjectUpdate: {
+        metaobject: null,
+        userErrors: [{ message: 'Value require that you select a metaobject.' }],
+      },
+    },
+  };
+
+  it("a new one: creates it and links it after the bottle's templates of its kind", async () => {
+    const { fetch, calls } = fakeFetch(
+      definitions,
+      ok('metaobjectCreate', 'gid://shopify/Metaobject/71'),
+      ok('metaobjectUpdate', bottle.id),
+    );
+    const stored = await storeTemplate(bottle, 'collar', null, 'Gold band', { a: 1 }, fetch);
+    expect(stored).toEqual({
+      id: 'gid://shopify/Metaobject/71',
+      ids: ['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/71'],
+    });
+    expect(sent(calls[2]).variables).toMatchObject({
+      metaobject: { fields: [{ key: 'collar_templates' }] },
+    });
+  });
+
+  it('a saved one: only updates it; the bottle stays as it is', async () => {
+    const { fetch, calls } = fakeFetch(ok('metaobjectUpdate', 'gid://shopify/Metaobject/10'));
+    const saved = { id: 'gid://shopify/Metaobject/10', linked: true };
+    expect(await storeTemplate(bottle, 'label', saved, 'Classic', { a: 1 }, fetch)).toEqual({
+      id: 'gid://shopify/Metaobject/10',
+      ids: null,
+    });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('one the bottle refused before: updates it, then links it', async () => {
+    const { fetch, calls } = fakeFetch(
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/11'),
+      ok('metaobjectUpdate', bottle.id),
+    );
+    const saved = { id: 'gid://shopify/Metaobject/11', linked: false };
+    expect(await storeTemplate(bottle, 'label', saved, 'New', { a: 1 }, fetch)).toEqual({
+      id: 'gid://shopify/Metaobject/11',
+      ids: ['gid://shopify/Metaobject/10', 'gid://shopify/Metaobject/11'],
+    });
+    expect(sent(calls[1]).variables).toMatchObject({ id: bottle.id });
+  });
+
+  it('refused again: says which entry it is about', async () => {
+    const { fetch } = fakeFetch(ok('metaobjectUpdate', 'gid://shopify/Metaobject/11'), refused);
+    const saved = { id: 'gid://shopify/Metaobject/11', linked: false };
+    const stored = storeTemplate(bottle, 'label', saved, 'New', { a: 1 }, fetch);
+    await expect(stored).rejects.toBeInstanceOf(TemplateNotLinkedError);
+    await expect(stored).rejects.toMatchObject({ id: 'gid://shopify/Metaobject/11' });
+  });
+});
+
+describe('saveFailureText (what the editors say when saving fails)', () => {
+  const { t } = createI18n('en');
+
+  it('a refused link names the bottle field and the definition of its kind', () => {
+    const error = new TemplateNotLinkedError('gid://shopify/Metaobject/11', new Error('No.'));
+    expect(saveFailureText(t, error, 'collar')).toBe(
+      t('admin:notLinked', {
+        details: 'No.',
+        field: 'collar_templates',
+        definition: 'Collar template',
+      }),
+    );
+    expect(saveFailureText(t, error, 'label')).toContain('"templates"');
+  });
+
+  it('a template too large says its size and the limit', () => {
+    expect(saveFailureText(t, new TemplateTooLargeError(130_500), 'label')).toBe(
+      t('admin:tooLarge', { size: 131, max: MAX_TEMPLATE_BYTES / 1000 }),
+    );
+  });
+
+  it("anything else: Shopify's message", () => {
+    expect(saveFailureText(t, new Error('Offline.'), 'label')).toBe(
+      t('admin:saveFailed', { details: 'Offline.' }),
+    );
   });
 });

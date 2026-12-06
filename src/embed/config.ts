@@ -149,30 +149,42 @@ const shopTemplateSchema = z.object({
  * The bottle's label templates (the shop's "Label template" entries): each is checked like a
  * design file and fitted to the label size; a broken one is left out, with a warning.
  */
-function shopTemplates(json: string | null, labelSize: LabelSize, warnings: string[]): Template[] {
+/**
+ * A list of the bottle's templates as the block writes it (label or collar templates): each
+ * entry's id, name and design, still unchecked. Missing, broken or invalid entries are left out
+ * with a warning naming `what` ("template", "collar template").
+ */
+function shopTemplateEntries(
+  json: string | null | undefined,
+  what: string,
+  warnings: string[],
+): { id: string; name: string; design: unknown }[] {
   const text = json?.trim() ?? '';
   if (text === '' || text === 'null') return [];
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    warnings.push("The bottle's templates are not valid JSON; offering none.");
+    warnings.push(`The bottle's ${what}s are not valid JSON; offering none.`);
     return [];
   }
   if (!Array.isArray(data)) {
-    warnings.push("The bottle's templates are not a list; offering none.");
+    warnings.push(`The bottle's ${what}s are not a list; offering none.`);
     return [];
   }
-  return data.flatMap((entry, index): Template[] => {
+  return data.flatMap((entry, index) => {
     const parsed = shopTemplateSchema.safeParse(entry);
-    if (!parsed.success) {
-      warnings.push(
-        `The bottle's template ${String(index + 1)}: ${describe(parsed.error.issues)}; left out.`,
-      );
-      return [];
-    }
-    const { id, name } = parsed.data;
-    const loaded = parseDesignJson(JSON.stringify(parsed.data.design ?? null));
+    if (parsed.success) return [parsed.data];
+    warnings.push(
+      `The bottle's ${what} ${String(index + 1)}: ${describe(parsed.error.issues)}; left out.`,
+    );
+    return [];
+  });
+}
+
+function shopTemplates(json: string | null, labelSize: LabelSize, warnings: string[]): Template[] {
+  return shopTemplateEntries(json, 'template', warnings).flatMap(({ id, name, design }) => {
+    const loaded = parseDesignJson(JSON.stringify(design ?? null));
     if (!loaded.ok) {
       warnings.push(
         `The bottle's template "${id}" is not a valid design (${loaded.error.code}); left out.`,
@@ -197,29 +209,8 @@ function shopCollarTemplates(
   json: string | null | undefined,
   warnings: string[],
 ): ShopCollarTemplate[] {
-  const text = json?.trim() ?? '';
-  if (text === '' || text === 'null') return [];
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    warnings.push("The bottle's collar templates are not valid JSON; offering none.");
-    return [];
-  }
-  if (!Array.isArray(data)) {
-    warnings.push("The bottle's collar templates are not a list; offering none.");
-    return [];
-  }
-  return data.flatMap((entry, index): ShopCollarTemplate[] => {
-    const parsed = shopTemplateSchema.safeParse(entry);
-    if (!parsed.success) {
-      warnings.push(
-        `The bottle's collar template ${String(index + 1)}: ${describe(parsed.error.issues)}; left out.`,
-      );
-      return [];
-    }
-    const { id, name } = parsed.data;
-    const content = parseCollarTemplateFile(parsed.data.design);
+  return shopTemplateEntries(json, 'collar template', warnings).flatMap(({ id, name, design }) => {
+    const content = parseCollarTemplateFile(design);
     if (!content) {
       warnings.push(
         `The bottle's collar template "${id}" is not a valid collar template; left out.`,

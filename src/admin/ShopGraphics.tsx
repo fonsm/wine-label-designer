@@ -6,6 +6,7 @@ import { useT } from '../i18n/I18nContext';
 import { SHOP_GRAPHIC_PREFIX } from '../graphics/library';
 import { cachedGraphicSvg, graphicDataUrl, loadGraphicSvg } from '../graphics/load';
 import { SvgRefusedError, publishEntry, uploadShopGraphic, type AdminShopGraphic } from './api';
+import { errorText } from './errorText';
 
 export type ShopGraphicsState =
   | { kind: 'loading' }
@@ -71,7 +72,7 @@ export function ShopGraphics({ state, onUploaded, onPublished, onBack }: ShopGra
       await publishEntry(id);
       onPublished(id);
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : String(error));
+      setPublishError(errorText(error));
     }
   }
 
@@ -90,7 +91,7 @@ export function ShopGraphics({ state, onUploaded, onPublished, onBack }: ShopGra
           error instanceof SvgRefusedError
             ? t('admin:refused', { details: error.problems.join(', ') })
             : t('admin:uploadFailed', {
-                details: error instanceof Error ? error.message : String(error),
+                details: errorText(error),
               }),
       });
     }
