@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { LabelSize } from '../print/geometry';
-import { formatIssue } from './format';
+import { formatIssue, type UploadTarget } from './format';
 import { MAX_FILE_SIZE_MB } from './limits';
 import { processUpload } from './process';
 import {
@@ -28,9 +28,13 @@ interface UploadFieldProps {
   onImage?: (image: CleanImage) => void;
   /** The design's label size, for the low-resolution warning. */
   labelSize?: LabelSize;
+  /** The field's own label (default: the label photo's). */
+  label?: string | undefined;
+  /** Where the image goes, for the wording of the low-resolution warning. */
+  target?: UploadTarget;
 }
 
-export function UploadField({ onImage, labelSize }: UploadFieldProps) {
+export function UploadField({ onImage, labelSize, label, target = 'label' }: UploadFieldProps) {
   const t = useT();
   const inputId = useId();
   const hintId = useId();
@@ -72,7 +76,7 @@ export function UploadField({ onImage, labelSize }: UploadFieldProps) {
 
   return (
     <section className="upload">
-      <label htmlFor={inputId}>{t('upload:label')}</label>
+      <label htmlFor={inputId}>{label ?? t('upload:label')}</label>
       <input
         id={inputId}
         type="file"
@@ -86,7 +90,7 @@ export function UploadField({ onImage, labelSize }: UploadFieldProps) {
         <UploadStatus kind="info" message={t('upload:processing', { fileName: state.fileName })} />
       )}
       {state.kind === 'error' && (
-        <UploadStatus kind="error" message={formatIssue(t, state.error, state.fileName)} />
+        <UploadStatus kind="error" message={formatIssue(t, state.error, state.fileName, target)} />
       )}
       {state.kind === 'done' && (
         <>
@@ -97,7 +101,9 @@ export function UploadField({ onImage, labelSize }: UploadFieldProps) {
               width: state.image.width,
               height: state.image.height,
             })}
-            details={state.warnings.map((warning) => formatIssue(t, warning, state.fileName))}
+            details={state.warnings.map((warning) =>
+              formatIssue(t, warning, state.fileName, target),
+            )}
           />
           <img
             data-testid="upload-preview"

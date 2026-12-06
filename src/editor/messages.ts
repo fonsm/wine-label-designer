@@ -58,6 +58,11 @@ export interface EditorMessages {
     none: string;
     saved: string;
     templateText: string;
+    sealText: string;
+    sealTextNumber: string;
+    sealPhoto: string;
+    sealPhotoHint: string;
+    removeSealPhoto: string;
   };
   licences: string;
   licencesTitle: string;
@@ -128,6 +133,11 @@ const en: EditorMessages = {
     none: 'No collar label',
     saved: 'Your collar label',
     templateText: 'Collar text {{number}}',
+    sealText: 'Seal text',
+    sealTextNumber: 'Seal text {{number}}',
+    sealPhoto: 'Photo in the seal',
+    sealPhotoHint: 'Your photo fills the round seal; the shop’s design stays on top of it.',
+    removeSealPhoto: 'Remove photo',
   },
   fontGroups: { serif: 'Serif', 'sans-serif': 'Sans serif', cursive: 'Script and handwriting' },
   curveHint:
@@ -209,6 +219,11 @@ const de: EditorMessages = {
     none: 'Kein Halsetikett',
     saved: 'Ihr Halsetikett',
     templateText: 'Text {{number}} des Halsetiketts',
+    sealText: 'Text des Siegels',
+    sealTextNumber: 'Text {{number}} des Siegels',
+    sealPhoto: 'Foto im Siegel',
+    sealPhotoHint: 'Ihr Foto füllt das runde Siegel; die Gestaltung des Shops liegt darüber.',
+    removeSealPhoto: 'Foto entfernen',
   },
   fontGroups: {
     serif: 'Serifenschriften',

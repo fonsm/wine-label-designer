@@ -198,3 +198,27 @@
 .collar-card-name {
   overflow-wrap: anywhere;
 }
+
+/* The shopper's photo in the seal (CollarChoice.tsx): the upload, its hint, "Remove photo". */
+.collar-seal-photo {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: var(--gap);
+}
+
+/* The seal's upload: as in the editor, one column and a small preview. */
+.collar-seal-photo .upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.collar-seal-photo .upload p {
+  margin: 0;
+}
+
+.collar-seal-photo .upload-preview {
+  max-height: 6rem;
+  width: auto;
+}

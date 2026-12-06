@@ -83,6 +83,11 @@ export type EditorAction =
   | { type: 'chooseCollarTemplate'; template: null }
   /** One of the chosen collar template's texts; typing in a row is one undo step per text. */
   | { type: 'setCollarTemplateText'; elementId: string; text: string }
+  /**
+   * The shopper's photo in the chosen template's seal (it needs a photo spot), as one of the
+   * design's images; null removes it. A previous photo's image goes.
+   */
+  | { type: 'setSealPhoto'; photo: { assetId: string; dataUrl: string } | null }
   /** Replaces the design (opened from a file) and starts a fresh history. */
   | { type: 'load'; design: Design };
 
@@ -204,25 +209,52 @@ function reduce(
       const collar: Design['collar'] = action.template
         ? { ...rest, enabled: true, background: action.background, template: action.template }
         : rest;
-      const next = { ...design, collar };
+      // The seal photo belonged to the template chosen before: it goes, with its image.
+      const next = { ...design, assets: withoutSealPhoto(design), collar };
       if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next));
     }
     case 'setCollarTemplateText': {
       const template = design.collar.template;
-      const target = template?.elements.find((each) => each.id === action.elementId);
+      // A text of the band or of the seal (their ids are unique across both).
+      const all = [...(template?.elements ?? []), ...(template?.seal?.elements ?? [])];
+      const target = all.find((each) => each.id === action.elementId);
       if (!template || target?.type !== 'text') return state;
-      const elements = template.elements.map((each) =>
-        each.id === action.elementId && each.type === 'text'
-          ? { ...each, text: action.text }
-          : each,
-      );
-      const next = { ...design, collar: { ...design.collar, template: { ...template, elements } } };
+      const retext = (elements: typeof template.elements) =>
+        elements.map((each) =>
+          each.id === action.elementId && each.type === 'text'
+            ? { ...each, text: action.text }
+            : each,
+        );
+      const seal = template.seal && { ...template.seal, elements: retext(template.seal.elements) };
+      const next = {
+        ...design,
+        collar: {
+          ...design.collar,
+          template: { ...template, elements: retext(template.elements), seal },
+        },
+      };
       if (!schema.safeParse(next).success) return state;
       return withHistory(
         state,
         commit(state.history, next, `collar-template-text:${action.elementId}`),
       );
+    }
+    case 'setSealPhoto': {
+      const { photo } = action;
+      const collar = { ...design.collar };
+      delete collar.sealPhoto;
+      const assets = withoutSealPhoto(design);
+      const next: Design = photo
+        ? {
+            ...design,
+            assets: { ...assets, [photo.assetId]: { dataUrl: photo.dataUrl } },
+            collar: { ...collar, sealPhoto: photo.assetId },
+          }
+        : { ...design, assets, collar };
+      // The data comes from outside the editor (and the seal needs a photo spot).
+      if (!schema.safeParse(next).success) return state;
+      return withHistory(state, commit(state.history, next));
     }
     case 'setCollar': {
       const next = { ...design, collar: { ...design.collar, ...action.patch } };
@@ -247,4 +279,11 @@ export const canRedo = (state: EditorState): boolean => historyCanRedo(state.his
 
 export function selectedElement(state: EditorState): DesignElement | null {
   return state.history.present.elements.find((element) => element.id === state.selectedId) ?? null;
+}
+
+/** The design's images without the seal photo's (only the seal uses it). */
+function withoutSealPhoto(design: Design): Design['assets'] {
+  const { sealPhoto } = design.collar;
+  if (sealPhoto === undefined) return design.assets;
+  return Object.fromEntries(Object.entries(design.assets).filter(([id]) => id !== sealPhoto));
 }
