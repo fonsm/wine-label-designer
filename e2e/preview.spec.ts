@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from './fixtures';
 import { createI18n } from '../src/i18n';
 import { recordNetworkRequests, sameBytes, screenshotBytes } from './helpers';
+import { ON_CI } from './machine';
 
 const { t } = createI18n('en');
 
@@ -40,8 +41,13 @@ async function attach(target: Locator, testInfo: TestInfo, name: string): Promis
   return image;
 }
 
-/** An edit shows on the bottle within this time (on a phone, see the CPU throttling below). */
-const UPDATE_TARGET_MS = 300;
+/**
+ * An edit shows on the bottle within this time (on a phone, see the CPU throttling below). On
+ * GitHub's smaller machine for private repositories (2 cores, see playwright.config.ts) the limit
+ * is 600 ms, so a large slowdown is still caught on every PR; the 300 ms target is checked on a
+ * developer's machine before every PR (the owner's decision of 2026-12-06).
+ */
+const UPDATE_TARGET_MS = ON_CI ? 600 : 300;
 
 /**
  * Clicks a button inside the page and measures, with the page's own clock, how long it takes
