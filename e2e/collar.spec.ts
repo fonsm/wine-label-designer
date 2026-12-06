@@ -261,3 +261,21 @@ for (const bottleId of ['champagne-750', 'schlegel-750']) {
     expect(sealed?.images[0]?.heightMm).toBeGreaterThan((plain?.images[0]?.heightMm ?? 0) + 12);
   });
 }
+
+test('the seal shows below the band on the 3D bottle', async ({ page }) => {
+  const preview = page.getByTestId('bottle-preview');
+  const open = async (design: unknown) => {
+    await chooseFile(page, DESIGN_INPUT, 'collar.json', 'application/json', {
+      text: JSON.stringify(design),
+    });
+    await expect(preview).toHaveAttribute('data-bottle', 'champagne-750');
+    await expect(preview).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
+  };
+  await open(withCollarTemplate('champagne-750'));
+  // The band's red bar only.
+  await expect.poll(() => redPixels(page), { timeout: 15_000 }).toBeGreaterThan(50);
+  const bandOnly = await redPixels(page);
+  // With the seal: its red disc too.
+  await open(withSeal('champagne-750'));
+  await expect.poll(() => redPixels(page), { timeout: 15_000 }).toBeGreaterThan(bandOnly + 50);
+});

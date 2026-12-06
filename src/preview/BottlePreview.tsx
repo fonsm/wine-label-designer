@@ -5,7 +5,8 @@ import type { PaperFinish } from './scene';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { collarBand } from '../collar/geometry';
-import { drawCollarPicture } from '../collar/render';
+import { drawCollarPicture, drawSealPicture } from '../collar/render';
+import { sealDiameterMm } from '../collar/seal';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import type { BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
@@ -82,6 +83,8 @@ export default function BottlePreview({
     const collarRenderer = new LabelRenderer();
     // The collar label's picture: one canvas, redrawn for each update.
     const collarCanvas = document.createElement('canvas');
+    // A collar template's seal: one canvas too.
+    const sealCanvas = document.createElement('canvas');
     let latest: Design | null = null;
     let measured = false;
     let active = true;
@@ -136,6 +139,21 @@ export default function BottlePreview({
                       COLLAR_TEXTURE_PX_PER_MM,
                     )
                   : null,
+              )
+            : null,
+        );
+        const seal = band && next.collar.template?.seal;
+        viewer.setSeal(
+          seal
+            ? drawSealPicture(
+                sealCanvas,
+                next.collar.background,
+                collarRenderer.drawCollarSeal(
+                  next,
+                  seal,
+                  sealDiameterMm(bottle),
+                  COLLAR_TEXTURE_PX_PER_MM,
+                ),
               )
             : null,
         );

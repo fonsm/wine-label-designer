@@ -227,3 +227,26 @@ function drawTemplate(
   bendOntoArc(target, source, { pattern, apex: arcApex(pattern), frame, pxPerMm });
   context.putImageData(target, 0, 0);
 }
+
+/**
+ * The seal's picture for the 3D preview: its circle in the collar's background colour, the
+ * seal (RenderLabel.drawCollarSeal) on it, and transparent outside the circle.
+ */
+export function drawSealPicture(
+  canvas: HTMLCanvasElement,
+  background: string,
+  seal: HTMLCanvasElement,
+): HTMLCanvasElement {
+  canvas.width = seal.width;
+  canvas.height = seal.height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('no 2d context');
+  const radius = seal.width / 2;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = background;
+  context.beginPath();
+  context.arc(radius, radius, radius, 0, 2 * Math.PI);
+  context.fill();
+  context.drawImage(seal, 0, 0);
+  return canvas;
+}
