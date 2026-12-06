@@ -2,6 +2,7 @@
 // admin"): Shopify's Admin GraphQL API through direct API access. App Bridge, loaded by the
 // admin page, signs these requests for the shop owner, so there is no token and no server of
 // our own. Only used in the admin page, never in the shop's storefront.
+import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import { checkSvg } from '../graphics/check';
 import { errorText } from './errorText';
@@ -398,6 +399,65 @@ export async function createTemplate(
     throw new TemplateNotLinkedError(id, error);
   }
   return id;
+}
+
+/** The bottle's templates of a kind, in order. */
+export function bottleTemplateIds(bottle: AdminBottle, kind: TemplateKind): string[] {
+  return kind === 'label' ? bottle.templateIds : bottle.collarTemplateIds;
+}
+
+/**
+ * The editors' "Save in the shop", for both kinds: updates a saved template, or creates a new one
+ * and links it after the bottle's templates of its kind. A template the bottle refused before
+ * (`linked: false`) is linked now. Returns its id, and the bottle's new list if it changed.
+ * Throws TemplateNotLinkedError (with the id) when the bottle refuses it.
+ */
+export async function storeTemplate(
+  bottle: AdminBottle,
+  kind: TemplateKind,
+  saved: { id: string; linked: boolean } | null,
+  name: string,
+  design: unknown,
+  fetchFn?: Fetch,
+): Promise<{ id: string; ids: string[] | null }> {
+  const before = bottleTemplateIds(bottle, kind);
+  if (!saved) {
+    const id = await createTemplate(
+      { id: bottle.id, templateIds: before },
+      name,
+      design,
+      fetchFn,
+      kind,
+    );
+    return { id, ids: [...before, id] };
+  }
+  await saveTemplate(saved.id, name, design, fetchFn);
+  if (saved.linked) return { id: saved.id, ids: null };
+  const ids = [...before, saved.id];
+  try {
+    await setBottleTemplates(bottle.id, ids, fetchFn, kind);
+  } catch (error) {
+    throw new TemplateNotLinkedError(saved.id, error);
+  }
+  return { id: saved.id, ids };
+}
+
+/** What the editors say when saving a template of a kind fails. */
+export function saveFailureText(t: TFunction, error: unknown, kind: TemplateKind): string {
+  if (error instanceof TemplateNotLinkedError) {
+    return t('admin:notLinked', {
+      details: error.message,
+      field: TEMPLATE_KINDS[kind].bottleField,
+      definition: TEMPLATE_KINDS[kind].definition,
+    });
+  }
+  if (error instanceof TemplateTooLargeError) {
+    return t('admin:tooLarge', {
+      size: Math.ceil(error.bytes / 1000),
+      max: MAX_TEMPLATE_BYTES / 1000,
+    });
+  }
+  return t('admin:saveFailed', { details: errorText(error) });
 }
 
 /** JSON text to a value; null if missing or broken (the editor then says the design is broken). */

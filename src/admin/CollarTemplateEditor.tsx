@@ -22,19 +22,9 @@ import {
 } from '../model/schema';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import type { BottleShape } from '../templates/bottles';
-import {
-  MAX_TEMPLATE_BYTES,
-  TEMPLATE_KINDS,
-  TemplateNotLinkedError,
-  TemplateTooLargeError,
-  createTemplate,
-  saveTemplate,
-  setBottleTemplates,
-  type AdminBottle,
-  type AdminTemplate,
-} from './api';
+import type { AdminBottle, AdminTemplate } from './api';
 import { collarArea, collarBottle, collarDesign, collarElements } from './collar';
-import { errorText } from './errorText';
+import { TemplateSaveBar, useTemplateSaving } from './TemplateSaveBar';
 
 interface CollarTemplateEditorProps {
   bottle: AdminBottle;
@@ -44,12 +34,6 @@ interface CollarTemplateEditorProps {
   /** A new collar template was created and linked: the bottle's new list. */
   onTemplateIds: (ids: string[]) => void;
 }
-
-type Status =
-  | { kind: 'idle' }
-  | { kind: 'saving' }
-  | { kind: 'saved'; design: Design; background: string }
-  | { kind: 'failed'; message: string };
 
 const DEFAULT_BACKGROUND = '#ffffff';
 
@@ -81,20 +65,22 @@ function CollarDesigner({
   stored,
 }: CollarTemplateEditorProps & { shape: BottleShape; stored: CollarTemplateContent | null }) {
   const t = useT();
-  const nameId = useId();
   const backgroundId = useId();
   const area = useMemo(() => collarArea(shape), [shape]);
   const [state, dispatch] = useEditorState(
     collarDesign(stored, area, shape.id),
     collarDesignSchema,
   );
-  const [name, setName] = useState(template?.name ?? t('admin:newCollarTemplate'));
   const [background, setBackground] = useState(stored?.background ?? DEFAULT_BACKGROUND);
-  const [savedId, setSavedId] = useState<string | null>(template?.id ?? null);
-  // False after the entry was created but the bottle refused it: saving again links it.
-  const [linked, setLinked] = useState(true);
-  const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const design = state.history.present;
+  const saving = useTemplateSaving({
+    bottle,
+    kind: 'collar',
+    template,
+    defaultName: t('admin:newCollarTemplate'),
+    watched: [design, background],
+    onTemplateIds,
+  });
 
   const surface = useMemo<EditSurface>(
     () => ({ bleedMm: 0, safeMarginMm: COLLAR_SAFE_MARGIN_MM, paper: background }),
@@ -122,14 +108,7 @@ function CollarDesigner({
     [shape, background, stored, area, design.elements],
   );
 
-  // "Saved" only while the design and the colour are still the ones that were saved.
-  const shown: Status =
-    status.kind === 'saved' && (status.design !== design || status.background !== background)
-      ? { kind: 'idle' }
-      : status;
-
-  async function save() {
-    if (status.kind === 'saving') return;
+  function save() {
     const elements = collarElements(design.elements);
     const file =
       elements &&
@@ -142,80 +121,15 @@ function CollarDesigner({
       });
     // Never store what the shop would refuse to show.
     if (!file || !parseCollarTemplateFile(JSON.parse(JSON.stringify(file)))) {
-      setStatus({ kind: 'failed', message: t('admin:collarInvalid') });
+      saving.fail(t('admin:collarInvalid'));
       return;
     }
-    setStatus({ kind: 'saving' });
-    const label = name.trim() || t('admin:newCollarTemplate');
-    try {
-      if (savedId) {
-        await saveTemplate(savedId, label, file);
-        if (!linked) {
-          const ids = [...bottle.collarTemplateIds, savedId];
-          await setBottleTemplates(bottle.id, ids, undefined, 'collar').catch((error: unknown) => {
-            throw new TemplateNotLinkedError(savedId, error);
-          });
-          setLinked(true);
-          onTemplateIds(ids);
-        }
-      } else {
-        const id = await createTemplate(
-          { id: bottle.id, templateIds: bottle.collarTemplateIds },
-          label,
-          file,
-          undefined,
-          'collar',
-        );
-        setSavedId(id);
-        setLinked(true);
-        onTemplateIds([...bottle.collarTemplateIds, id]);
-      }
-      setStatus({ kind: 'saved', design, background });
-    } catch (error) {
-      if (error instanceof TemplateNotLinkedError) {
-        setSavedId(error.id);
-        setLinked(false);
-      }
-      setStatus({
-        kind: 'failed',
-        message:
-          error instanceof TemplateNotLinkedError
-            ? t('admin:notLinked', {
-                details: error.message,
-                field: TEMPLATE_KINDS['collar'].bottleField,
-                definition: TEMPLATE_KINDS['collar'].definition,
-              })
-            : error instanceof TemplateTooLargeError
-              ? t('admin:tooLarge', {
-                  size: Math.ceil(error.bytes / 1000),
-                  max: MAX_TEMPLATE_BYTES / 1000,
-                })
-              : t('admin:saveFailed', {
-                  details: errorText(error),
-                }),
-      });
-    }
+    void saving.save(file);
   }
 
   return (
     <section className="admin-panel">
-      <div className="admin-editor-bar">
-        <button type="button" className="admin-back" onClick={onBack}>
-          ← {bottle.name}
-        </button>
-        <div className="editor-field admin-name">
-          <label htmlFor={nameId}>{t('admin:templateName')}</label>
-          <input
-            id={nameId}
-            type="text"
-            value={name}
-            maxLength={80}
-            onChange={(event) => {
-              setName(event.target.value);
-              setStatus({ kind: 'idle' });
-            }}
-          />
-        </div>
+      <TemplateSaveBar backLabel={bottle.name} onBack={onBack} saving={saving} onSave={save}>
         <div className="editor-field">
           <label htmlFor={backgroundId}>{t('admin:collarBackground')}</label>
           <input
@@ -227,27 +141,7 @@ function CollarDesigner({
             }}
           />
         </div>
-        <button
-          type="button"
-          className="export-primary"
-          aria-disabled={status.kind === 'saving'}
-          onClick={() => void save()}
-        >
-          {t('admin:save')}
-        </button>
-        {shown.kind !== 'idle' && (
-          <p
-            role={shown.kind === 'failed' ? 'alert' : 'status'}
-            className={shown.kind === 'failed' ? 'admin-error' : 'admin-saved'}
-          >
-            {shown.kind === 'saving'
-              ? t('admin:saving')
-              : shown.kind === 'saved'
-                ? t('admin:saved')
-                : shown.message}
-          </p>
-        )}
-      </div>
+      </TemplateSaveBar>
       <p className="editor-hint">
         {t('admin:collarArea', {
           size: `${String(area.widthMm)} × ${String(area.heightMm)} mm`,
