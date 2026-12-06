@@ -19,6 +19,7 @@ import type { ShopGraphicInput } from '../graphics/library';
 import type { BottleShape } from '../templates/bottles';
 import { BOTTLES, type Template } from '../templates/catalog';
 import { resizeLabel } from '../editor/operations';
+import type { CollarTemplate } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 
 /** A template's name as the shop typed it, shortened for the gallery. */
@@ -32,6 +33,7 @@ import {
   type LabelSize,
 } from '../print/geometry';
 import { MIN_COLLAR_HEIGHT_MM, maxCollarHeightMm } from '../collar/geometry';
+import { parseCollarTemplateFile } from '../collar/templateFile';
 
 export interface EmbedConfig {
   language: Language;
@@ -47,6 +49,8 @@ export interface EmbedConfig {
   labelOrder: LabelOrderConfig | null;
   /** The shop's own graphics ("Graphic" entries), registered with setShopGraphics. */
   graphics: ShopGraphicInput[];
+  /** The bottle's collar templates, checked; only when the shop offers the collar label. */
+  collarTemplates: ShopCollarTemplate[];
   /** Problems with the shop's data, for the console (the app still starts). */
   warnings: string[];
 }
@@ -179,6 +183,54 @@ function shopTemplates(json: string | null, labelSize: LabelSize, warnings: stri
   });
 }
 
+/** A collar template the shopper can choose (the owner's plan, 2026-12-05). */
+export interface ShopCollarTemplate {
+  name: string;
+  /** Its default background colour (the shopper may change it). */
+  background: string;
+  /** As the design holds it; its id is the entry's handle. */
+  template: CollarTemplate;
+}
+
+/** The bottle's collar templates from the shop; broken ones are left out with a warning. */
+function shopCollarTemplates(
+  json: string | null | undefined,
+  warnings: string[],
+): ShopCollarTemplate[] {
+  const text = json?.trim() ?? '';
+  if (text === '' || text === 'null') return [];
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    warnings.push("The bottle's collar templates are not valid JSON; offering none.");
+    return [];
+  }
+  if (!Array.isArray(data)) {
+    warnings.push("The bottle's collar templates are not a list; offering none.");
+    return [];
+  }
+  return data.flatMap((entry, index): ShopCollarTemplate[] => {
+    const parsed = shopTemplateSchema.safeParse(entry);
+    if (!parsed.success) {
+      warnings.push(
+        `The bottle's collar template ${String(index + 1)}: ${describe(parsed.error.issues)}; left out.`,
+      );
+      return [];
+    }
+    const { id, name } = parsed.data;
+    const content = parseCollarTemplateFile(parsed.data.design);
+    if (!content) {
+      warnings.push(
+        `The bottle's collar template "${id}" is not a valid collar template; left out.`,
+      );
+      return [];
+    }
+    const { background, ...template } = content;
+    return [{ name, background, template: { id, ...template } }];
+  });
+}
+
 const shopGraphicSchema = z.object({
   handle: z.string().regex(/^[a-z0-9][a-z0-9-]{0,58}$/),
   name: z.string().trim().min(1).max(MAX_TEMPLATE_NAME_LENGTH),
@@ -236,7 +288,10 @@ export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
   const labelSize = shopLabelSize(input, warnings);
   const templates = shopTemplates(input.templatesJson, labelSize, warnings);
   const graphics = shopGraphicList(input.graphicsJson, warnings);
-  return { bottle, collarAllowed, labelSize, templates, graphics, warnings };
+  const collarTemplates = collarAllowed
+    ? shopCollarTemplates(input.collarTemplatesJson, warnings)
+    : [];
+  return { bottle, collarAllowed, labelSize, templates, graphics, collarTemplates, warnings };
 }
 
 /** Reads all the shop's settings: the block's and the designer's. Never throws. */

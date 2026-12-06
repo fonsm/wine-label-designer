@@ -2,7 +2,7 @@
 // label on it, its collar templates. Each with a drawn preview, edit, remove from the bottle
 // (after a confirmation; the template itself stays), a new template, and adding an existing one.
 import { useEffect, useId, useMemo, useState } from 'react';
-import { parseCollarTemplateFile } from '../collar/templateFile';
+import { collarPreviewDesign, parseCollarTemplateFile } from '../collar/templateFile';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
@@ -15,7 +15,7 @@ import {
   type AdminTemplate,
   type TemplateKind,
 } from './api';
-import { collarBottle, collarPreviewDesign } from './collar';
+import { collarBottle } from './collar';
 
 interface TemplateListProps {
   bottle: AdminBottle;

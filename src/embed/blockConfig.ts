@@ -25,6 +25,8 @@ export interface EmbedInput {
   productJson: string | null;
   /** The text of the JSON script with the shop's own graphics (a list), or none. */
   graphicsJson?: string | null;
+  /** The bottle's collar templates (the Bottle entry's collar_templates), a JSON list. */
+  collarTemplatesJson?: string | null | undefined;
   /** data-label-option: the product option for the label, for example "Label". */
   labelOption: string | undefined;
   /** data-label-value: its value for a personalised label, for example "Personalised label". */

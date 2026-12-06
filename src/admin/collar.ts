@@ -53,27 +53,6 @@ export function collarDesign(
   return { ...createEmptyDesign(), labelSize: { ...area }, bottleId, elements };
 }
 
-/** A collar template drawn alone (its preview): its elements on its background colour. */
-export function collarPreviewDesign(template: CollarTemplateContent): Design {
-  const background: DesignElement = {
-    id: 'collar-background',
-    type: 'shape',
-    shape: 'rect',
-    x: 0,
-    y: 0,
-    width: template.widthMm,
-    height: template.heightMm,
-    rotation: 0,
-    opacity: 1,
-    style: { fill: template.background, stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
-  };
-  return {
-    ...createEmptyDesign(),
-    labelSize: { widthMm: template.widthMm, heightMm: template.heightMm },
-    elements: [background, ...template.elements],
-  };
-}
-
 /** The design's elements as a collar template's: null if it has a photo (it may not). */
 export function collarElements(
   elements: readonly DesignElement[],

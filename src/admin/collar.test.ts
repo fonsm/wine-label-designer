@@ -5,13 +5,7 @@ import { collarBand, collarPattern } from '../collar/geometry';
 import { collarFrontArea } from '../collar/template';
 import { bottleShape } from '../templates/catalog';
 import type { AdminBottle } from './api';
-import {
-  collarArea,
-  collarBottle,
-  collarDesign,
-  collarElements,
-  collarPreviewDesign,
-} from './collar';
+import { collarArea, collarBottle, collarDesign, collarElements } from './collar';
 
 const sekt: AdminBottle = {
   id: 'gid://shopify/Metaobject/3',
@@ -83,28 +77,6 @@ describe('collarDesign (the designer works on the front area)', () => {
       'sparkling-750',
     );
     expect(design.elements[0]).toMatchObject({ x: 10, y: 5, width: 40, height: 10 });
-  });
-});
-
-describe('collarPreviewDesign (the template drawn alone, for its preview)', () => {
-  it('draws the background colour under the elements', () => {
-    const design = collarPreviewDesign({
-      background: '#1d1a2b',
-      seal: false,
-      widthMm: 50,
-      heightMm: 16,
-      elements: [bar],
-    });
-    expect(design.labelSize).toEqual({ widthMm: 50, heightMm: 16 });
-    expect(design.elements[0]).toMatchObject({
-      type: 'shape',
-      x: 0,
-      y: 0,
-      width: 50,
-      height: 16,
-      style: { fill: '#1d1a2b' },
-    });
-    expect(design.elements[1]).toEqual(bar);
   });
 });
 

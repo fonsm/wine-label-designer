@@ -5,9 +5,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
+import { CURRENT_SCHEMA_VERSION } from '../src/model/schema';
 import { serializeDesign } from '../src/model/serialize';
 import { sampleDesign } from '../src/model/testing/fixtures';
-import { DESIGN_INPUT, IMAGE_INPUT, captureDownloads, chooseFile, openLayers } from './helpers';
+import {
+  DESIGN_INPUT,
+  IMAGE_INPUT,
+  captureDownloads,
+  chooseFile,
+  download,
+  openLayers,
+} from './helpers';
 import { privacyProblems, recordRequests, type AllowedSource } from './privacy';
 
 const SHOP = 'https://wine-shop.example';
@@ -34,6 +42,7 @@ async function openShop(
   {
     withoutBottle = false,
     collar = false,
+    collarTemplates = null,
     graphics = null,
     beforeOpening,
     labelSize = null,
@@ -49,6 +58,8 @@ async function openShop(
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
     graphics?: unknown[] | null;
+    /** The bottle's collar templates, as the block writes them (a JSON list); null for none. */
+    collarTemplates?: unknown[] | null;
     /** Runs after the stand-in routes are set, before the page is opened. */
     beforeOpening?: (page: Page) => Promise<unknown>;
   } = {},
@@ -142,6 +153,19 @@ async function openShop(
         host.append(script);
       });
     }, JSON.stringify(graphics));
+  }
+  if (collarTemplates) {
+    await page.addInitScript((json) => {
+      document.addEventListener('readystatechange', () => {
+        const host = document.querySelector('[data-wine-label-designer]');
+        if (document.readyState !== 'interactive' || !host) return;
+        const script = document.createElement('script');
+        script.type = 'application/json';
+        script.dataset.collarTemplates = '';
+        script.textContent = json;
+        host.append(script);
+      });
+    }, JSON.stringify(collarTemplates));
   }
   if (collar) {
     // The product's Bottle entry offers the collar label (its yes/no field).
@@ -1540,4 +1564,130 @@ test.describe('personalised label in a popup', () => {
     await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
     await expect(popup(page).getByTestId('label-canvas')).toBeVisible();
   });
+});
+
+/** A collar template as the shop stores it: a bordeaux bar with the winery's name. */
+const goldBand = {
+  id: 'gold-band',
+  name: 'Gold band',
+  design: {
+    format: 'fonsultancy-wine-collar',
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    background: '#f2ede4',
+    seal: false,
+    widthMm: 40,
+    heightMm: 20,
+    elements: [
+      {
+        id: 'bar',
+        type: 'shape',
+        shape: 'rect',
+        x: 2,
+        y: 5,
+        width: 36,
+        height: 10,
+        rotation: 0,
+        opacity: 1,
+        style: { fill: '#7b1e3a', stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
+      },
+      {
+        id: 'name',
+        type: 'text',
+        text: 'WEINGUT SONNENHANG',
+        x: 2,
+        y: 7,
+        width: 36,
+        height: 6,
+        rotation: 0,
+        opacity: 1,
+        style: {
+          fontFamily: 'Playfair Display',
+          fontSizePt: 9,
+          fontWeight: 'normal',
+          fontStyle: 'normal',
+          color: '#ffffff',
+          align: 'center',
+          lineHeight: 1.2,
+          letterSpacingEm: 0,
+          curveDeg: 0,
+        },
+      },
+    ],
+  },
+};
+
+const collarSection = (page: Page) =>
+  popup(page).getByRole('region', { name: de('editor:collar.title') });
+
+test("step 3 offers the bottle's collar templates: none by default, then its texts and colour", async ({
+  page,
+}) => {
+  await captureDownloads(page);
+  await openShop(page, { collar: true, collarTemplates: [goldBand] });
+  await openPopup(page);
+  await toStep(page, 'finish');
+  const choices = collarSection(page).getByRole('group', { name: de('editor:collar.choices') });
+  await expect(choices).toBeVisible({ timeout: 20_000 });
+  await expect(choices.getByRole('radio', { name: de('editor:collar.none') })).toBeChecked();
+  // The automatic collar's switch is not offered: the shop has its own templates.
+  await expect(collarSection(page).getByRole('checkbox')).toHaveCount(0);
+  // Each card shows the template drawn.
+  await expect(choices.locator('img')).toHaveAttribute('src', /^data:image\/png/, {
+    timeout: 20_000,
+  });
+
+  await choices.getByRole('radio', { name: 'Gold band' }).check();
+  const text = collarSection(page).getByLabel(de('editor:collar.text'), { exact: true });
+  await expect(text).toHaveValue('WEINGUT SONNENHANG');
+  await expect(text).toHaveAttribute('maxlength', '120');
+  const colour = collarSection(page).getByLabel(de('editor:collar.background'), { exact: true });
+  await expect(colour).toHaveValue('#f2ede4');
+  await text.fill('WEINGUT MUSTERHOF');
+  await colour.fill('#1d1a2b');
+
+  // Accessible, also on a small phone (no horizontal scrolling).
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 320, height: 640 },
+  ]) {
+    await page.setViewportSize(size);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('#wine-label-designer')
+      .analyze();
+    expect(
+      violations.map((violation) => violation.id),
+      `${String(size.width)} px`,
+    ).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      size.width,
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // The design file holds the chosen template with the shopper's text and colour.
+  const { bytes } = await download(page, de('design:save'));
+  const saved = JSON.parse(new TextDecoder().decode(bytes)) as {
+    collar: {
+      enabled: boolean;
+      background: string;
+      template: { id: string; elements: { text?: string }[] };
+    };
+  };
+  expect(saved.collar.enabled).toBe(true);
+  expect(saved.collar.background).toBe('#1d1a2b');
+  expect(saved.collar.template.id).toBe('gold-band');
+  expect(saved.collar.template.elements[1]?.text).toBe('WEINGUT MUSTERHOF');
+
+  // "No collar label" again: the fields go.
+  await choices.getByRole('radio', { name: de('editor:collar.none') }).check();
+  await expect(text).toHaveCount(0);
+});
+
+test('without collar templates, step 3 keeps the automatic collar label', async ({ page }) => {
+  await openShop(page, { collar: true, collarTemplates: [] });
+  await openPopup(page);
+  await toStep(page, 'finish');
+  await expect(collarSection(page).getByRole('checkbox')).toBeVisible({ timeout: 20_000 });
+  await expect(collarSection(page).getByRole('radio')).toHaveCount(0);
 });

@@ -4,6 +4,8 @@
 // the steps; any step already reached can be opened again.
 import { useEffect, useId, useRef, useState } from 'react';
 import { CollarPanel } from '../editor/CollarPanel';
+import { CollarChoice } from './CollarChoice';
+import type { ShopCollarTemplate } from './config';
 import { Editor } from '../editor/Editor';
 import { resizeLabel } from '../editor/operations';
 import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
@@ -34,6 +36,8 @@ interface PopupStepsProps {
   labelSave: LabelSave;
   /** The shop offers the collar label for this bottle. */
   collarAllowed: boolean;
+  /** The bottle's collar templates; without any, the automatic collar label. */
+  collarTemplates?: readonly ShopCollarTemplate[];
   /** The bottle's label size. */
   labelSize: LabelSize;
   /** Counts the saved labels: after a save, the popup opens again at step 2 ("Edit label"). */
@@ -44,6 +48,7 @@ export function PopupSteps({
   initialBottleId,
   labelSave,
   collarAllowed,
+  collarTemplates = [],
   labelSize,
   saves,
 }: PopupStepsProps) {
@@ -160,6 +165,7 @@ export function PopupSteps({
           design={design}
           dispatch={dispatch}
           collarAllowed={collarAllowed}
+          collarTemplates={collarTemplates}
           labelSave={labelSave}
           paper={paper}
           onPaper={setPaper}
@@ -201,6 +207,7 @@ function FinishStep({
   design,
   dispatch,
   collarAllowed,
+  collarTemplates,
   labelSave,
   paper,
   onPaper,
@@ -208,6 +215,7 @@ function FinishStep({
   design: Design;
   dispatch: EditorDispatch;
   collarAllowed: boolean;
+  collarTemplates: readonly ShopCollarTemplate[];
   labelSave: LabelSave;
   paper: Paper;
   onPaper: (paper: Paper) => void;
@@ -216,7 +224,10 @@ function FinishStep({
     <div className="steps-finish">
       <div className="steps-finish-panel">
         <PaperPanel paper={paper} onChange={onPaper} />
-        {collarAllowed && bottleShape(design.bottleId).collar && (
+        {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length > 0 && (
+          <CollarChoice collar={design.collar} templates={collarTemplates} dispatch={dispatch} />
+        )}
+        {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length === 0 && (
           <CollarPanel
             collar={design.collar}
             onSwitch={(enabled) => {

@@ -2,7 +2,12 @@
 // view state and is never saved or put on the undo stack.
 import { collarDefaults } from '../collar/defaults';
 import { graphicInfo } from '../graphics/library';
-import { designSchema, type Design, type DesignElement } from '../model/schema';
+import {
+  designSchema,
+  type CollarTemplate,
+  type Design,
+  type DesignElement,
+} from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import {
   commit,
@@ -70,6 +75,14 @@ export type EditorAction =
   | { type: 'switchCollar'; enabled: boolean }
   /** `merge`: typing the text becomes one undo step. */
   | { type: 'setCollar'; patch: Partial<Omit<Design['collar'], 'enabled'>>; merge?: boolean }
+  /**
+   * The shop popup's collar choice: a collar template (with its background colour), or null for
+   * no collar label.
+   */
+  | { type: 'chooseCollarTemplate'; template: CollarTemplate; background: string }
+  | { type: 'chooseCollarTemplate'; template: null }
+  /** One of the chosen collar template's texts; typing in a row is one undo step per text. */
+  | { type: 'setCollarTemplateText'; elementId: string; text: string }
   /** Replaces the design (opened from a file) and starts a fresh history. */
   | { type: 'load'; design: Design };
 
@@ -181,6 +194,35 @@ function reduce(
           ? collarDefaults(design)
           : { ...design.collar, enabled: action.enabled };
       return withHistory(state, commit(state.history, { ...design, collar }));
+    }
+    case 'chooseCollarTemplate': {
+      const rest = {
+        enabled: false,
+        text: design.collar.text,
+        background: design.collar.background,
+      };
+      const collar: Design['collar'] = action.template
+        ? { ...rest, enabled: true, background: action.background, template: action.template }
+        : rest;
+      const next = { ...design, collar };
+      if (!schema.safeParse(next).success) return state;
+      return withHistory(state, commit(state.history, next));
+    }
+    case 'setCollarTemplateText': {
+      const template = design.collar.template;
+      const target = template?.elements.find((each) => each.id === action.elementId);
+      if (!template || target?.type !== 'text') return state;
+      const elements = template.elements.map((each) =>
+        each.id === action.elementId && each.type === 'text'
+          ? { ...each, text: action.text }
+          : each,
+      );
+      const next = { ...design, collar: { ...design.collar, template: { ...template, elements } } };
+      if (!schema.safeParse(next).success) return state;
+      return withHistory(
+        state,
+        commit(state.history, next, `collar-template-text:${action.elementId}`),
+      );
     }
     case 'setCollar': {
       const next = { ...design, collar: { ...design.collar, ...action.patch } };

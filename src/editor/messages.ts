@@ -53,6 +53,11 @@ export interface EditorMessages {
     hint: string;
     text: string;
     background: string;
+    choices: string;
+    choicesHint: string;
+    none: string;
+    saved: string;
+    templateText: string;
   };
   licences: string;
   licencesTitle: string;
@@ -117,6 +122,12 @@ const en: EditorMessages = {
     hint: 'A band around the neck, printed with your label. It starts with your label’s text and colours.',
     text: 'Collar text',
     background: 'Collar background colour',
+    choices: 'Choose a collar label',
+    choicesHint:
+      'A band around the neck, printed with your label. You can change its texts and colour.',
+    none: 'No collar label',
+    saved: 'Your collar label',
+    templateText: 'Collar text {{number}}',
   },
   fontGroups: { serif: 'Serif', 'sans-serif': 'Sans serif', cursive: 'Script and handwriting' },
   curveHint:
@@ -192,6 +203,12 @@ const de: EditorMessages = {
     hint: 'Ein Band um den Flaschenhals, gedruckt mit Ihrem Etikett. Es übernimmt Text und Farben Ihres Etiketts.',
     text: 'Text des Halsetiketts',
     background: 'Hintergrundfarbe des Halsetiketts',
+    choices: 'Halsetikett wählen',
+    choicesHint:
+      'Ein Band um den Flaschenhals, gedruckt mit Ihrem Etikett. Texte und Farbe können Sie ändern.',
+    none: 'Kein Halsetikett',
+    saved: 'Ihr Halsetikett',
+    templateText: 'Text {{number}} des Halsetiketts',
   },
   fontGroups: {
     serif: 'Serifenschriften',

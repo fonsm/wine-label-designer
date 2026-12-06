@@ -42,6 +42,7 @@ export default function Designer({ input, labelSave, saves }: DesignerProps) {
       initialBottleId={config.bottle?.id}
       labelSave={labelSave}
       collarAllowed={config.collarAllowed}
+      collarTemplates={config.collarTemplates}
       labelSize={config.labelSize}
       saves={saves}
     />

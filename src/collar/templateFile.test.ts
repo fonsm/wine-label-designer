@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CURRENT_SCHEMA_VERSION, DESIGN_FILE_FORMAT } from '../model/schema';
 import {
   COLLAR_TEMPLATE_FORMAT,
+  collarPreviewDesign,
   collarTemplateFile,
   parseCollarTemplateFile,
 } from './templateFile';
@@ -84,5 +85,27 @@ describe('collar template files', () => {
   it('refuses what is not an object', () => {
     expect(parseCollarTemplateFile(null)).toBeNull();
     expect(parseCollarTemplateFile('{}')).toBeNull();
+  });
+});
+
+describe('collarPreviewDesign (the template drawn alone, for its preview)', () => {
+  it('draws the background colour under the elements', () => {
+    const design = collarPreviewDesign({
+      background: '#1d1a2b',
+      seal: false,
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+    expect(design.labelSize).toEqual({ widthMm: 50, heightMm: 16 });
+    expect(design.elements[0]).toMatchObject({
+      type: 'shape',
+      x: 0,
+      y: 0,
+      width: 50,
+      height: 16,
+      style: { fill: '#1d1a2b' },
+    });
+    expect(design.elements[1]).toEqual(bar);
   });
 });
