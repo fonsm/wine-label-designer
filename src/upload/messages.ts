@@ -11,6 +11,8 @@ export interface UploadMessages {
   previewAlt: string;
   errors: Record<UploadErrorCode, string>;
   warnings: Record<UploadWarningCode, string>;
+  /** TOO_SMALL for the photo in a collar template's seal. */
+  sealTooSmall: string;
 }
 
 const en: UploadMessages = {
@@ -35,6 +37,8 @@ const en: UploadMessages = {
     TOO_SMALL:
       '“{{fileName}}” has a low resolution ({{width}} × {{height}} px) and may look blurry in print. To fill the whole label at {{dpi}} DPI, use at least {{minWidth}} × {{minHeight}} px.',
   },
+  sealTooSmall:
+    '“{{fileName}}” has a low resolution ({{width}} × {{height}} px) and may look blurry in print. To fill the whole seal at {{dpi}} DPI, use at least {{minWidth}} × {{minHeight}} px.',
 };
 
 const de: UploadMessages = {
@@ -60,6 +64,8 @@ const de: UploadMessages = {
     TOO_SMALL:
       '„{{fileName}}“ hat eine niedrige Auflösung ({{width}} × {{height}} px) und wirkt im Druck womöglich unscharf. Für ein ganzes Etikett mit {{dpi}} DPI empfehlen wir mindestens {{minWidth}} × {{minHeight}} px.',
   },
+  sealTooSmall:
+    '„{{fileName}}“ hat eine niedrige Auflösung ({{width}} × {{height}} px) und wirkt im Druck womöglich unscharf. Für das ganze Siegel mit {{dpi}} DPI empfehlen wir mindestens {{minWidth}} × {{minHeight}} px.',
 };
 
 export const uploadMessages = { en, de } as const;

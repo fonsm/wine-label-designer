@@ -2,12 +2,15 @@
 // owner's plan, 2026-12-05): "No collar label" (preselected) or one of the templates, each shown
 // drawn. A chosen template's texts (at most 120 characters each) and its background colour can
 // be changed; the rest of the template stays as the shop owner made it.
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { collarPreviewDesign } from '../collar/templateFile';
 import type { EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { MAX_COLLAR_TEXT_LENGTH, type CollarTemplate, type Design } from '../model/schema';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
+import { blobToDataUrl, newId } from '../editor/ids';
+import { UploadField } from '../upload/UploadField';
+import type { CleanImage } from '../upload/types';
 import type { ShopCollarTemplate } from './config';
 
 interface CollarChoiceProps {
@@ -28,6 +31,15 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
   // A design opened from a file may hold a collar the bottle no longer offers: it stays a choice.
   const own = chosen && !templates.some((each) => each.template.id === chosen.id) ? chosen : null;
   const texts = chosen?.elements.filter((element) => element.type === 'text') ?? [];
+  const seal = chosen?.seal ?? null;
+  const sealTexts = seal?.elements.filter((element) => element.type === 'text') ?? [];
+  // After "Remove photo", the upload field starts afresh (no old file name or preview).
+  const [uploads, setUploads] = useState(0);
+
+  async function addSealPhoto(image: CleanImage) {
+    const dataUrl = await blobToDataUrl(image.blob);
+    dispatch({ type: 'setSealPhoto', photo: { assetId: newId(), dataUrl } });
+  }
 
   return (
     <section className="editor-section collar-panel" aria-labelledby={titleId}>
@@ -95,6 +107,43 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
               }}
             />
           ))}
+          {sealTexts.map((element, index) => (
+            <CollarText
+              key={element.id}
+              label={
+                sealTexts.length === 1
+                  ? t('editor:collar.sealText')
+                  : t('editor:collar.sealTextNumber', { number: index + 1 })
+              }
+              value={element.text}
+              onChange={(text) => {
+                dispatch({ type: 'setCollarTemplateText', elementId: element.id, text });
+              }}
+            />
+          ))}
+          {seal?.photo && (
+            <div className="collar-seal-photo">
+              <UploadField
+                key={uploads}
+                label={t('editor:collar.sealPhoto')}
+                target="seal"
+                labelSize={{ widthMm: seal.diameterMm, heightMm: seal.diameterMm }}
+                onImage={(image) => void addSealPhoto(image)}
+              />
+              <p className="editor-hint">{t('editor:collar.sealPhotoHint')}</p>
+              {collar.sealPhoto && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: 'setSealPhoto', photo: null });
+                    setUploads((count) => count + 1);
+                  }}
+                >
+                  {t('editor:collar.removeSealPhoto')}
+                </button>
+              )}
+            </div>
+          )}
           <div className="editor-field">
             <label htmlFor={colorId}>{t('editor:collar.background')}</label>
             <input

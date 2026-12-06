@@ -1691,3 +1691,81 @@ test('without collar templates, step 3 keeps the automatic collar label', async 
   await expect(collarSection(page).getByRole('checkbox')).toBeVisible({ timeout: 20_000 });
   await expect(collarSection(page).getByRole('radio')).toHaveCount(0);
 });
+
+/** A collar template with a seal: its year, and a spot for the shopper's photo. */
+const sealBand = {
+  id: 'seal-band',
+  name: 'Seal band',
+  design: {
+    ...goldBand.design,
+    seal: {
+      diameterMm: 36,
+      photo: true,
+      elements: [{ ...goldBand.design.elements[1], id: 'year', text: '2024', width: 30, x: 3 }],
+    },
+  },
+};
+
+test("step 3: the seal's texts and the shopper's photo in the seal", async ({ page }) => {
+  await captureDownloads(page);
+  await openShop(page, { collar: true, collarTemplates: [sealBand] });
+  await openPopup(page);
+  await toStep(page, 'finish');
+  const choices = collarSection(page).getByRole('group', { name: de('editor:collar.choices') });
+  await choices.getByRole('radio', { name: 'Seal band' }).check();
+  // The band's text and the seal's.
+  await expect(
+    collarSection(page).getByLabel(de('editor:collar.text'), { exact: true }),
+  ).toHaveValue('WEINGUT SONNENHANG');
+  const year = collarSection(page).getByLabel(de('editor:collar.sealText'), { exact: true });
+  await expect(year).toHaveValue('2024');
+  await expect(year).toHaveAttribute('maxlength', '120');
+  await year.fill('2025');
+
+  // The photo: through the same checks as every upload.
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 400, height: 400 },
+  });
+  const remove = collarSection(page).getByRole('button', {
+    name: de('editor:collar.removeSealPhoto'),
+  });
+  await expect(remove).toBeVisible();
+
+  const save = async () => {
+    const { bytes } = await download(page, de('design:save'));
+    return JSON.parse(new TextDecoder().decode(bytes)) as {
+      assets: Record<string, { dataUrl: string }>;
+      collar: {
+        sealPhoto?: string;
+        template: { seal: { elements: { text?: string }[] } };
+      };
+    };
+  };
+  const withPhoto = await save();
+  expect(withPhoto.collar.template.seal.elements[0]?.text).toBe('2025');
+  const photoId = withPhoto.collar.sealPhoto ?? '';
+  expect(withPhoto.assets[photoId]?.dataUrl).toMatch(/^data:image\/(png|jpeg|webp);base64,/);
+
+  // Removed: neither the photo nor its image stays in the design.
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  const without = await save();
+  expect(without.collar.sealPhoto).toBeUndefined();
+  expect(without.assets[photoId]).toBeUndefined();
+});
+
+test('a seal without a photo spot offers no photo upload', async ({ page }) => {
+  const noPhoto = {
+    ...sealBand,
+    design: { ...sealBand.design, seal: { ...sealBand.design.seal, photo: false } },
+  };
+  await openShop(page, { collar: true, collarTemplates: [noPhoto] });
+  await openPopup(page);
+  await toStep(page, 'finish');
+  const choices = collarSection(page).getByRole('group', { name: de('editor:collar.choices') });
+  await choices.getByRole('radio', { name: 'Seal band' }).check();
+  await expect(
+    collarSection(page).getByLabel(de('editor:collar.sealText'), { exact: true }),
+  ).toHaveValue('2024');
+  await expect(page.locator(IMAGE_INPUT)).toHaveCount(0);
+});

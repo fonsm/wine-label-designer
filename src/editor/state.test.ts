@@ -4,6 +4,7 @@ import {
   createEmptyDesign,
   type CollarTemplate,
   type Design,
+  type TextElement,
 } from '../model/schema';
 import { PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
 import {
@@ -385,6 +386,102 @@ describe('editorReducer: collar templates (the shop popup)', () => {
     expect(run(choose, { type: 'setCollarTemplateText', elementId: 'nope', text: 'x' })).toBe(
       choose,
     );
+  });
+});
+
+describe('editorReducer: the seal of a collar template (the shop popup)', () => {
+  const text = (id: string, value: string): TextElement => ({
+    id,
+    type: 'text',
+    text: value,
+    x: 2,
+    y: 2,
+    width: 30,
+    height: 8,
+    rotation: 0,
+    opacity: 1,
+    style: {
+      fontFamily: 'Playfair Display',
+      fontSizePt: 10,
+      fontWeight: 'normal',
+      fontStyle: 'normal',
+      color: '#1d1a2b',
+      align: 'center',
+      lineHeight: 1.2,
+      letterSpacingEm: 0,
+      curveDeg: 0,
+    },
+  });
+  const sealed = (photo: boolean): CollarTemplate => ({
+    id: 'gold-seal',
+    seal: { diameterMm: 36, photo, elements: [text('year', '2024')] },
+    widthMm: 40,
+    heightMm: 18,
+    elements: [text('name', 'WEINGUT')],
+  });
+  const chosen = (photo = true) =>
+    run(createEditorState(createEmptyDesign()), {
+      type: 'chooseCollarTemplate',
+      template: sealed(photo),
+      background: '#f2ede4',
+    });
+
+  it("changes the seal's texts like the band's", () => {
+    const typed = run(chosen(), { type: 'setCollarTemplateText', elementId: 'year', text: '2025' });
+    const seal = design(typed).collar.template?.seal;
+    expect(seal?.elements[0]).toMatchObject({ text: '2025' });
+    expect(design(typed).collar.template?.elements[0]).toMatchObject({ text: 'WEINGUT' });
+  });
+
+  it("adds the shopper's photo to a seal with a photo spot, as one of the design's images", () => {
+    const withPhoto = run(chosen(), {
+      type: 'setSealPhoto',
+      photo: { assetId: 'me', dataUrl: PNG_DATA_URL },
+    });
+    expect(design(withPhoto).collar.sealPhoto).toBe('me');
+    expect(design(withPhoto).assets.me).toEqual({ dataUrl: PNG_DATA_URL });
+    // One undo step.
+    expect(design(run(withPhoto, { type: 'undo' })).collar.sealPhoto).toBeUndefined();
+  });
+
+  it('a new photo replaces the old one (its image goes too); removing it removes its image', () => {
+    const first = run(chosen(), {
+      type: 'setSealPhoto',
+      photo: { assetId: 'one', dataUrl: PNG_DATA_URL },
+    });
+    const second = run(first, {
+      type: 'setSealPhoto',
+      photo: { assetId: 'two', dataUrl: PNG_DATA_URL },
+    });
+    expect(Object.keys(design(second).assets)).toEqual(['two']);
+    const removed = run(second, { type: 'setSealPhoto', photo: null });
+    expect(design(removed).collar.sealPhoto).toBeUndefined();
+    expect(design(removed).assets).toEqual({});
+  });
+
+  it('refuses a photo for a seal without a photo spot', () => {
+    const state = chosen(false);
+    expect(
+      run(state, { type: 'setSealPhoto', photo: { assetId: 'me', dataUrl: PNG_DATA_URL } }),
+    ).toBe(state);
+  });
+
+  it('choosing another template, or no collar label, removes the seal photo and its image', () => {
+    const withPhoto = run(chosen(), {
+      type: 'setSealPhoto',
+      photo: { assetId: 'me', dataUrl: PNG_DATA_URL },
+    });
+    for (const next of [
+      run(withPhoto, { type: 'chooseCollarTemplate', template: null }),
+      run(withPhoto, {
+        type: 'chooseCollarTemplate',
+        template: { ...sealed(true), id: 'other' },
+        background: '#ffffff',
+      }),
+    ]) {
+      expect(design(next).collar.sealPhoto).toBeUndefined();
+      expect(design(next).assets).toEqual({});
+    }
   });
 });
 

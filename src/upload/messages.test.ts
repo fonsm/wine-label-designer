@@ -50,6 +50,22 @@ describe('upload messages', () => {
     }
   }
 
+  it('a too small photo for the collar\'s seal says so (not "label")', () => {
+    const issue = { code: 'TOO_SMALL', params: SAMPLE_PARAMS } as const;
+    for (const language of ['de', 'en'] as const) {
+      const { t } = createI18n(language);
+      const seal = formatIssue(t, issue, 'x.png', 'seal');
+      expect(seal).toContain('x.png');
+      expect(seal).not.toBe(formatIssue(t, issue, 'x.png'));
+      expect(seal).toMatch(language === 'en' ? /seal/ : /Siegel/);
+      expect(seal).not.toMatch(/label|Etikett/);
+    }
+    // Errors read the same anywhere.
+    const { t } = createI18n('en');
+    const error = { code: 'CORRUPT_IMAGE', params: SAMPLE_PARAMS } as const;
+    expect(formatIssue(t, error, 'x.png', 'seal')).toBe(formatIssue(t, error, 'x.png'));
+  });
+
   it('German texts are actually translated', () => {
     const de = createI18n('de').t;
     const en = createI18n('en').t;
