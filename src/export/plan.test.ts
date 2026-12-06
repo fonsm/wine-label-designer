@@ -12,6 +12,7 @@ import {
 } from '../print/geometry';
 import { planCollarExport, planLabelExport, type ImageSizeLookup, type PlacedItem } from './plan';
 import { collarBand, collarPattern } from '../collar/geometry';
+import { sealCentre, sealDiameterMm } from '../collar/seal';
 import { bottleShape } from '../templates/catalog';
 
 const noImages: ImageSizeLookup = () => null;
@@ -303,6 +304,44 @@ describe('planCollarExport (page 2: the collar label)', () => {
     expect((area.minY + area.maxY) / 2).toBeCloseTo(plan.page.heightMm / 2, 6);
     expect(plan.cutLineStyle).toBe('print');
   });
+
+  for (const bottleId of ['champagne-750', 'bordeaux-750']) {
+    it(`${bottleId}: a template with a seal adds the seal on the band to the page and the cut`, () => {
+      const bottle = bottleShape(bottleId);
+      const plain = withCollar(bottleId);
+      const template = { id: 'gold', widthMm: 40, heightMm: 15, elements: [] };
+      const sealed: Design = {
+        ...plain,
+        collar: {
+          ...plain.collar,
+          template: { ...template, seal: { diameterMm: 30, photo: false, elements: [] } },
+        },
+      };
+      const options = { layout: 'shop', bleed: true } as const;
+      const without = planCollarExport(
+        { ...plain, collar: { ...plain.collar, template: { ...template, seal: null } } },
+        bottle,
+        options,
+      );
+      const withSeal = planCollarExport(sealed, bottle, options);
+      if (!without || !withSeal) throw new Error('no plan');
+      const diameter = sealDiameterMm(bottle);
+      expect(without.seal).toBeNull();
+      expect(withSeal.seal).toEqual({
+        centre: sealCentre(withSeal.pattern),
+        diameterMm: diameter,
+      });
+      // The cut runs around the seal: its lowest point is the seal's, on the page.
+      const centre = withSeal.seal?.centre ?? { x: 0, y: 0 };
+      expect(box(withSeal.cutLine).maxY).toBeCloseTo(
+        withSeal.origin.y + centre.y + diameter / 2,
+        1,
+      );
+      expect(withSeal.page.heightMm).toBeGreaterThan(without.page.heightMm);
+      expect(withSeal.page.widthMm).toBeCloseTo(without.page.widthMm, 6);
+      expect(box(withSeal.printArea).maxY).toBeCloseTo(withSeal.page.heightMm, 6);
+    });
+  }
 
   it('places the picture over the whole printed area, at the export resolution', () => {
     const bottle = bottleShape('bordeaux-750');

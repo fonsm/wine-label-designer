@@ -25,7 +25,7 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
  * 2026-12-05). Files and shop templates saved under it are read as today's format.
  */
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -137,47 +137,71 @@ export const graphicElementSchema = z.strictObject({
   }),
 });
 
+/** What a collar template (its band and its seal) is made of: texts, shapes and graphics. */
+const collarElementsSchema = z
+  .array(
+    z.discriminatedUnion('type', [textElementSchema, shapeElementSchema, graphicElementSchema]),
+  )
+  .max(MAX_ELEMENTS);
+
+/**
+ * A collar template's seal (version 7; the owner's decisions of 2026-12-06): a round medallion
+ * hanging from the band's middle, its top at the band's middle, cut out with the band as one
+ * piece. Designed on a square of its diameter and drawn inside the circle, on the collar's
+ * background colour. With `photo`, the shopper may fill the circle with their own photo; the
+ * elements are drawn on top.
+ */
+export const collarSealSchema = z.strictObject({
+  /** The diameter it was designed for; on another bottle it is centred on that one's. */
+  diameterMm: positiveMm,
+  photo: z.boolean(),
+  elements: collarElementsSchema,
+});
+
 /**
  * A collar template chosen for the collar (the owner's plan, 2026-12-05): designed by the shop on
  * the bottle's front area (src/collar/template.ts) and bent onto the collar's shape. Texts,
- * shapes and graphics; no photos (a seal's photo comes later). The shopper may change its
- * texts (at most MAX_COLLAR_TEXT_LENGTH characters) and the collar's background colour.
+ * shapes and graphics; no photos (only the seal may hold the shopper's). The shopper may change
+ * its texts (at most MAX_COLLAR_TEXT_LENGTH characters) and the collar's background colour.
  */
 export const collarTemplateSchema = z
   .strictObject({
     /** The shop's template it was made from. */
     id: slug,
-    /** With a seal hanging below the band's middle (drawn from a later version of the app). */
-    seal: z.boolean(),
+    /** A seal hanging from the band's middle, or none. */
+    seal: collarSealSchema.nullable(),
     /** The front area it was designed on; on another bottle it is centred on that one's. */
     widthMm: positiveMm,
     heightMm: positiveMm,
-    elements: z
-      .array(
-        z.discriminatedUnion('type', [textElementSchema, shapeElementSchema, graphicElementSchema]),
-      )
-      .max(MAX_ELEMENTS),
+    elements: collarElementsSchema,
   })
   .superRefine((template, ctx) => {
+    // Element ids are unique across the band and the seal (the shopper's texts are found by id).
     const seen = new Set<string>();
-    template.elements.forEach((element, index) => {
-      if (seen.has(element.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'id'],
-          message: 'Duplicate element id',
-        });
-      }
-      seen.add(element.id);
-      if (element.type === 'text' && element.text.length > MAX_COLLAR_TEXT_LENGTH) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'text'],
-          message: `At most ${String(MAX_COLLAR_TEXT_LENGTH)} characters on a collar`,
-        });
-      }
-    });
+    const check = (elements: CollarElement[], path: (string | number)[]) => {
+      elements.forEach((element, index) => {
+        if (seen.has(element.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, index, 'id'],
+            message: 'Duplicate element id',
+          });
+        }
+        seen.add(element.id);
+        if (element.type === 'text' && element.text.length > MAX_COLLAR_TEXT_LENGTH) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...path, index, 'text'],
+            message: `At most ${String(MAX_COLLAR_TEXT_LENGTH)} characters on a collar`,
+          });
+        }
+      });
+    };
+    check(template.elements, ['elements']);
+    if (template.seal) check(template.seal.elements, ['seal', 'elements']);
   });
+
+type CollarElement = z.infer<typeof collarElementsSchema>[number];
 
 export const elementSchema = z.discriminatedUnion('type', [
   textElementSchema,
@@ -217,9 +241,24 @@ const makeDesignSchema = (side: z.ZodNumber) =>
         background: z.string().regex(/^#[0-9a-f]{6}$/i),
         /** The chosen collar template; without one, the automatic collar (`text`) is drawn. */
         template: collarTemplateSchema.optional(),
+        /** The shopper's photo in the template's seal (one of `assets`), if it has a photo spot. */
+        sealPhoto: id.optional(),
       }),
     })
     .superRefine((design, ctx) => {
+      const { sealPhoto } = design.collar;
+      if (sealPhoto !== undefined) {
+        if (!Object.hasOwn(design.assets, sealPhoto)) {
+          ctx.addIssue({ code: 'custom', path: ['collar', 'sealPhoto'], message: 'Unknown asset' });
+        }
+        if (!design.collar.template?.seal?.photo) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['collar', 'sealPhoto'],
+            message: "The collar's seal has no photo spot",
+          });
+        }
+      }
       const seen = new Set<string>();
       design.elements.forEach((element, index) => {
         if (seen.has(element.id)) {
@@ -255,6 +294,7 @@ export type ImageElement = z.infer<typeof imageElementSchema>;
 export type ShapeElement = z.infer<typeof shapeElementSchema>;
 export type GraphicElement = z.infer<typeof graphicElementSchema>;
 export type CollarTemplate = z.infer<typeof collarTemplateSchema>;
+export type CollarSeal = z.infer<typeof collarSealSchema>;
 
 export function createEmptyDesign(): Design {
   return {

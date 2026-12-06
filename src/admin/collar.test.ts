@@ -72,7 +72,7 @@ describe('collarDesign (the designer works on the front area)', () => {
 
   it('a template made for another size: its elements stay centred', () => {
     const design = collarDesign(
-      { background: '#ffffff', seal: false, widthMm: 50, heightMm: 16, elements: [bar] },
+      { background: '#ffffff', seal: null, widthMm: 50, heightMm: 16, elements: [bar] },
       area,
       'sparkling-750',
     );

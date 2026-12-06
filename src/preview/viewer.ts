@@ -31,6 +31,8 @@ export interface Viewer {
   setLabel(image: LabelImage, size: LabelSize): void;
   /** The collar label's picture, or null to hide it. */
   setCollar(image: LabelImage | null): void;
+  /** The collar template's seal picture, or null to hide it. */
+  setSeal(image: LabelImage | null): void;
   /** The label's paper: matt or glossy. */
   setFinish(finish: PaperFinish): void;
   pixelRatio(): number;
@@ -135,6 +137,10 @@ export function createViewer(
     },
     setCollar(image) {
       view.setCollar(image);
+      requestRender();
+    },
+    setSeal(image) {
+      view.setSeal(image);
       requestRender();
     },
     setFinish(finish) {

@@ -4,7 +4,13 @@
 import { cssFontFamily } from '../fonts/fonts';
 import type { Design } from '../model/schema';
 import { collarTextStyle } from './defaults';
-import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand, type CollarPattern } from './geometry';
+import {
+  COLLAR_FRONT_DEGREES,
+  arcApex,
+  type CollarBand,
+  type CollarPattern,
+  type Point,
+} from './geometry';
 import { bendOntoArc } from './template';
 
 /** The text is at most this share of the band's height... */
@@ -123,6 +129,11 @@ export function drawCollarArtwork(
    * (pixelWidth / frame.width), if one is chosen.
    */
   templatePicture: HTMLCanvasElement | null = null,
+  /**
+   * The template's seal (RenderLabel.drawCollarSeal, at this drawing's scale) and its centre in
+   * the pattern's coordinates (src/collar/seal.ts), if it has one. Drawn flat, not bent.
+   */
+  seal: { picture: HTMLCanvasElement; centre: Point } | null = null,
 ): HTMLCanvasElement {
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
@@ -133,6 +144,18 @@ export function drawCollarArtwork(
   context.fillRect(0, 0, pixelWidth, pixelHeight);
   if (design.collar.template) {
     if (templatePicture) drawTemplate(context, templatePicture, pattern, frame, pxPerMm);
+    if (seal) {
+      // The seal lies on the band: its circle in the background colour covers the band's
+      // content there, then the seal is drawn on it (as in 3D, drawSealPicture).
+      const { picture, centre } = seal;
+      const x = (centre.x - frame.x) * pxPerMm;
+      const y = (centre.y - frame.y) * pxPerMm;
+      context.fillStyle = design.collar.background;
+      context.beginPath();
+      context.arc(x, y, picture.width / 2, 0, 2 * Math.PI);
+      context.fill();
+      context.drawImage(picture, x - picture.width / 2, y - picture.height / 2);
+    }
     return canvas;
   }
   const { text } = design.collar;
@@ -207,4 +230,27 @@ function drawTemplate(
   const target = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
   bendOntoArc(target, source, { pattern, apex: arcApex(pattern), frame, pxPerMm });
   context.putImageData(target, 0, 0);
+}
+
+/**
+ * The seal's picture for the 3D preview: its circle in the collar's background colour, the
+ * seal (RenderLabel.drawCollarSeal) on it, and transparent outside the circle.
+ */
+export function drawSealPicture(
+  canvas: HTMLCanvasElement,
+  background: string,
+  seal: HTMLCanvasElement,
+): HTMLCanvasElement {
+  canvas.width = seal.width;
+  canvas.height = seal.height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('no 2d context');
+  const radius = seal.width / 2;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = background;
+  context.beginPath();
+  context.arc(radius, radius, radius, 0, 2 * Math.PI);
+  context.fill();
+  context.drawImage(seal, 0, 0);
+  return canvas;
 }

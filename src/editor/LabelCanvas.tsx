@@ -2,12 +2,14 @@ import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Circle,
   Ellipse,
   Group,
   Image as KonvaImage,
   Layer,
   Line,
   Rect,
+  Shape,
   Stage,
   Text,
   TextPath,
@@ -45,6 +47,8 @@ interface ActiveGuides {
 
 const COLORS = {
   bleed: 'rgba(0, 0, 0, 0.07)',
+  /** Outside a round surface (cut away). */
+  outside: 'rgba(240, 240, 240, 0.8)',
   trim: '#8a8a8a',
   safe: '#b8b8b8',
   guide: '#d6336c',
@@ -177,12 +181,22 @@ export function LabelCanvas({
           onTouchStart={handlePointerDownOnStage}
         >
           <Layer>
-            <Rect
-              name="background"
-              width={totalWidthMm * pxPerMm}
-              height={totalHeightMm * pxPerMm}
-              fill={surface.paper}
-            />
+            {surface.round ? (
+              <Circle
+                name="background"
+                x={(totalWidthMm * pxPerMm) / 2}
+                y={(totalHeightMm * pxPerMm) / 2}
+                radius={(Math.min(widthMm, heightMm) * pxPerMm) / 2}
+                fill={surface.paper}
+              />
+            ) : (
+              <Rect
+                name="background"
+                width={totalWidthMm * pxPerMm}
+                height={totalHeightMm * pxPerMm}
+                fill={surface.paper}
+              />
+            )}
           </Layer>
           <Layer>
             <Group x={origin} y={origin}>
@@ -293,6 +307,33 @@ function Overlay({
   const totalW = w + 2 * b;
   const totalH = h + 2 * b;
   const m = surface.safeMarginMm * s;
+  if (surface.round) {
+    const radius = Math.min(w, h) / 2;
+    return (
+      <>
+        {/* Outside the circle is cut away: shaded over the elements. */}
+        <Shape
+          sceneFunc={(context, shape) => {
+            context.beginPath();
+            context.rect(0, 0, totalW, totalH);
+            context.arc(b + w / 2, b + h / 2, radius, 0, 2 * Math.PI, true);
+            context.fillStrokeShape(shape);
+          }}
+          fill={COLORS.outside}
+        />
+        <Circle x={b + w / 2} y={b + h / 2} radius={radius} stroke={COLORS.trim} strokeWidth={1} />
+        <Circle
+          x={b + w / 2}
+          y={b + h / 2}
+          radius={Math.max(radius - m, 0)}
+          stroke={COLORS.safe}
+          strokeWidth={1}
+          dash={[4, 4]}
+        />
+        <GuideLines guides={guides} b={b} s={s} totalW={totalW} totalH={totalH} />
+      </>
+    );
+  }
   return (
     <>
       <Rect width={totalW} height={b} fill={COLORS.bleed} />
@@ -309,6 +350,27 @@ function Overlay({
         strokeWidth={1}
         dash={[4, 4]}
       />
+      <GuideLines guides={guides} b={b} s={s} totalW={totalW} totalH={totalH} />
+    </>
+  );
+}
+
+/** The snap guides shown while an element is dragged. */
+function GuideLines({
+  guides,
+  b,
+  s,
+  totalW,
+  totalH,
+}: {
+  guides: ActiveGuides | null;
+  b: number;
+  s: number;
+  totalW: number;
+  totalH: number;
+}) {
+  return (
+    <>
       {guides?.vertical != null && (
         <Line
           points={[b + guides.vertical * s, 0, b + guides.vertical * s, totalH]}

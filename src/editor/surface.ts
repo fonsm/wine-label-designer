@@ -9,6 +9,11 @@ export interface EditSurface {
   safeMarginMm: number;
   /** The colour under the elements. */
   paper: string;
+  /**
+   * A round surface (a collar template's seal): the design is cut to the circle that fills its
+   * square; outside it is shaded, and the trim and safety margin are circles.
+   */
+  round?: boolean;
 }
 
 export const LABEL_SURFACE: EditSurface = {

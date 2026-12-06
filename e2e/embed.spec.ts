@@ -1574,7 +1574,7 @@ const goldBand = {
     format: 'fonsultancy-wine-collar',
     schemaVersion: CURRENT_SCHEMA_VERSION,
     background: '#f2ede4',
-    seal: false,
+    seal: null,
     widthMm: 40,
     heightMm: 20,
     elements: [

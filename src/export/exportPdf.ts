@@ -74,19 +74,37 @@ async function rasterize(
   return { format, bytes: await canvasBytes(canvas, format) };
 }
 
-/** A chosen collar template's picture at print resolution (pixels per mm), or null. */
-function collarTemplatePicture(design: Design, pxPerMm: number): HTMLCanvasElement | null {
-  const { template } = design.collar;
-  if (!template) return null;
-  const renderer = new LabelRenderer();
-  // A copy: the renderer's canvas is gone once it is disposed.
-  const drawn = renderer.drawCollarTemplate(design, template, pxPerMm);
+/** A copy of a renderer's picture (its canvas is redrawn, and gone once it is disposed). */
+function copyOf(drawn: HTMLCanvasElement): HTMLCanvasElement {
   const picture = document.createElement('canvas');
   picture.width = drawn.width;
   picture.height = drawn.height;
   picture.getContext('2d')?.drawImage(drawn, 0, 0);
-  renderer.dispose();
   return picture;
+}
+
+/**
+ * A chosen collar template's pictures at print resolution (pixels per mm): its band, and its
+ * seal at `sealDiameterMm` (the bottle's) if it has one.
+ */
+function collarTemplatePictures(
+  design: Design,
+  pxPerMm: number,
+  sealDiameterMm: number,
+): { band: HTMLCanvasElement | null; seal: HTMLCanvasElement | null } {
+  const { template } = design.collar;
+  if (!template) return { band: null, seal: null };
+  const renderer = new LabelRenderer();
+  try {
+    const band = copyOf(renderer.drawCollarTemplate(design, template, pxPerMm));
+    const seal =
+      template.seal && sealDiameterMm > 0
+        ? copyOf(renderer.drawCollarSeal(design, template.seal, sealDiameterMm, pxPerMm))
+        : null;
+    return { band, seal };
+  } finally {
+    renderer.dispose();
+  }
 }
 
 export async function createLabelPdf(
@@ -118,6 +136,8 @@ export async function createLabelPdf(
   const collarPlan = planCollarExport(design, bottleShape(design.bottleId), options);
   let collar: CollarPage | null = null;
   if (collarPlan) {
+    const pxPerMm = collarPlan.pixelWidth / collarPlan.picture.width;
+    const pictures = collarTemplatePictures(design, pxPerMm, collarPlan.seal?.diameterMm ?? 0);
     const canvas = drawCollarArtwork(
       document.createElement('canvas'),
       design,
@@ -130,7 +150,10 @@ export async function createLabelPdf(
       },
       collarPlan.pixelWidth,
       collarPlan.pixelHeight,
-      collarTemplatePicture(design, collarPlan.pixelWidth / collarPlan.picture.width),
+      pictures.band,
+      pictures.seal && collarPlan.seal
+        ? { picture: pictures.seal, centre: collarPlan.seal.centre }
+        : null,
     );
     collar = {
       plan: collarPlan,

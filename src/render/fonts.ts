@@ -2,12 +2,16 @@
 import { cssFontFamily } from '../fonts/fonts';
 import { collarTextStyle } from '../collar/defaults';
 import type { Design } from '../model/schema';
+import { collarTemplateElements } from '../collar/seal';
 
 /** CSS font shorthands (for document.fonts.load) of all fonts used by text elements. */
 export function designFontSpecs(design: Design): string[] {
   const specs = new Set<string>();
   const template = design.collar.enabled ? design.collar.template : undefined;
-  for (const element of [...design.elements, ...(template?.elements ?? [])]) {
+  for (const element of [
+    ...design.elements,
+    ...(template ? collarTemplateElements(template) : []),
+  ]) {
     if (element.type !== 'text') continue;
     const { fontStyle, fontWeight, fontFamily } = element.style;
     specs.add(`${fontStyle} ${fontWeight} 16px ${cssFontFamily(fontFamily)}`);

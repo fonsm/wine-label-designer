@@ -23,6 +23,8 @@ import type { LabelSize } from '../print/geometry';
 import { radiusAt, type BottleShape } from '../templates/bottles';
 import foilNormalUrl from '../assets/textures/foil-normal.jpg?url';
 import { COLLAR_GAP_MM, collarBand } from '../collar/geometry';
+import { sealDiameterMm } from '../collar/seal';
+import { sealGeometry } from './seal';
 import { labelWrap } from './wrap';
 
 /** The rendered label: a canvas the label renderer draws into. */
@@ -105,6 +107,9 @@ export const PAPER_FINISHES: Readonly<Record<PaperFinish, PaperLook>> = {
   glossy: { roughness: 0.4, envMapIntensity: 1.7, clearcoat: 1, clearcoatRoughness: 0.05 },
 };
 
+/** How much further off the glass the seal lies than the band (it covers the band's middle). */
+const SEAL_LIFT_MM = 0.3;
+
 /** The collar label's own matt paper (a little smoother than the label's). */
 const COLLAR_MATT: PaperLook = { ...PAPER_FINISHES.matt, roughness: 0.6 };
 
@@ -116,12 +121,16 @@ export interface BottleScene {
   label: BottleMesh;
   /** The collar label (neck band), if the bottle has one. */
   collar: BottleMesh | null;
+  /** A collar template's seal on the band's middle (src/preview/seal.ts), if the bottle has a collar. */
+  seal: Mesh<BufferGeometry, MeshPhysicalMaterial> | null;
   /** All meshes (glass, capsule, label). Each owns its geometry and material. */
   meshes: readonly BottleMesh[];
   /** Shows a newly drawn label. Cheap when only the content changed. */
   setLabel(image: LabelImage, size: LabelSize): void;
   /** Shows the collar label's picture on its band (src/collar/render.ts), or hides it (null). */
   setCollar(image: LabelImage | null): void;
+  /** Shows the seal's picture (its circle, transparent outside it), or hides it (null). */
+  setSeal(image: LabelImage | null): void;
   /**
    * Sets the reflected surroundings. Per material, not scene.environment: Three.js ignores a
    * material's envMapIntensity for scene.environment, and the paper must reflect less.
@@ -228,6 +237,7 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
   // The collar label: matt paper over the capsule's lower edge, following the bottle's cone.
   // Hidden until the shopper switches it on (the design's collar).
   let collar: BottleMesh | null = null;
+  let seal: Mesh<BufferGeometry, MeshPhysicalMaterial> | null = null;
   const band = collarBand(bottle);
   if (band) {
     const outline = splitAt(splitAt(bottle.profile, band.topMm).below, band.bottomMm).above.map(
@@ -244,10 +254,18 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
     uv.needsUpdate = true;
     collar = new Mesh(bandGeometry, paper);
     collar.visible = false;
+    // The seal lies on the band where they overlap, so a little further off the glass.
+    seal = new Mesh(
+      sealGeometry(bottle, sealDiameterMm(bottle), COLLAR_GAP_MM + SEAL_LIFT_MM),
+      // Transparent outside its circle: cut out (alphaTest), not blended, so no sorting issues.
+      new MeshPhysicalMaterial({ ...COLLAR_MATT, metalness: 0, alphaTest: 0.5 }),
+    );
+    seal.visible = false;
   }
 
   scene.add(glass, ...capsules, label, sky, sun);
   if (collar) scene.add(collar);
+  if (seal) scene.add(seal);
 
   let texture: CanvasTexture | null = null;
   let shownSize: LabelSize | null = null;
@@ -267,12 +285,13 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
     labelMaterial.needsUpdate = true;
   }
 
-  const meshes = [glass, ...capsules, label, ...(collar ? [collar] : [])];
+  const meshes = [glass, ...capsules, label, ...(collar ? [collar] : []), ...(seal ? [seal] : [])];
   return {
     scene,
     glass,
     label,
     collar,
+    seal,
     meshes,
     labelTexture: () => texture,
     setCollar(image) {
@@ -301,13 +320,37 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
       }
       collar.visible = true;
     },
+    setSeal(image) {
+      if (!seal) return;
+      const material = seal.material;
+      const current = material.map;
+      if (!image) {
+        current?.dispose();
+        material.map = null;
+        material.needsUpdate = true;
+        seal.visible = false;
+        return;
+      }
+      if (current?.image === image && current instanceof CanvasTexture) {
+        current.needsUpdate = true;
+      } else {
+        current?.dispose();
+        const picture = new CanvasTexture(image);
+        picture.colorSpace = SRGBColorSpace;
+        picture.anisotropy = options.anisotropy ?? 1;
+        material.map = picture;
+        material.needsUpdate = true;
+      }
+      seal.visible = true;
+    },
     setFinish(finish) {
       const glossy = finish === 'glossy';
       labelMaterial.setValues(PAPER_FINISHES[finish]);
       labelMaterial.needsUpdate = true;
-      if (collar) {
-        collar.material.setValues(glossy ? PAPER_FINISHES.glossy : COLLAR_MATT);
-        collar.material.needsUpdate = true;
+      for (const paper of [collar, seal]) {
+        if (!paper) continue;
+        paper.material.setValues(glossy ? PAPER_FINISHES.glossy : COLLAR_MATT);
+        paper.material.needsUpdate = true;
       }
     },
     setEnvironment(environment) {

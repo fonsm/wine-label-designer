@@ -285,7 +285,7 @@ describe('editorReducer: the collar label', () => {
 describe('editorReducer: collar templates (the shop popup)', () => {
   const goldBand = {
     id: 'gold-band',
-    seal: false,
+    seal: null,
     widthMm: 50,
     heightMm: 16,
     elements: [

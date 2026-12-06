@@ -207,6 +207,32 @@ describe('createBottleScene', () => {
     expect(spy.disposed).toBe(true);
   });
 
+  it("shows a collar template's seal on the band, hidden without one", () => {
+    const champagne = bottleShape('champagne-750');
+    const view = createBottleScene(champagne, { loadTexture: () => new Texture() });
+    const seal = view.seal;
+    const collar = view.collar;
+    if (!seal || !collar) throw new Error('no seal');
+    expect(seal.visible).toBe(false);
+    const picture = fakeCanvas(256, 256);
+    view.setSeal(picture);
+    expect(seal.visible).toBe(true);
+    expect(seal.material.map?.image).toBe(picture);
+    expect(seal.material.map?.colorSpace).toBe(SRGBColorSpace);
+    // Transparent outside its circle, without blending (drawn in any order).
+    expect(seal.material.alphaTest).toBeGreaterThan(0);
+    expect(seal.material.transparent).toBe(false);
+    // On the paper of the collar: matt, glossy when the label is glossy.
+    view.setFinish('glossy');
+    expect(seal.material.clearcoat).toBe(PAPER_FINISHES.glossy.clearcoat);
+    expect(view.meshes).toContain(seal);
+
+    const spy = disposeSpy(seal.material.map as Texture);
+    view.setSeal(null);
+    expect(seal.visible).toBe(false);
+    expect(spy.disposed).toBe(true);
+  });
+
   it('has a matt paper collar band below the capsule, hidden until the shopper switches it on', () => {
     const champagne = bottleShape('champagne-750');
     const view = createBottleScene(champagne, { loadTexture: () => new Texture() });
@@ -267,9 +293,9 @@ describe('createBottleScene', () => {
     const texture = view.labelTexture();
     if (!texture) throw new Error('no texture');
     spies.push(disposeSpy(texture));
-    // Glass, capsule, label and collar band: a geometry and a material each, plus the label
-    // texture.
-    expect(spies.length).toBe(9);
+    // Glass, capsule, label, collar band and seal: a geometry and a material each, plus the
+    // label texture.
+    expect(spies.length).toBe(11);
 
     view.dispose();
     expect(spies.every((spy) => spy.disposed)).toBe(true);

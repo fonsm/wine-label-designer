@@ -17,6 +17,7 @@ import {
   type CollarPattern,
   type Point,
 } from '../collar/geometry';
+import { outlineWithSeal, sealCentre, sealDiameterMm } from '../collar/seal';
 import { imagePlacement } from '../render/elementNodes';
 import type { BottleShape } from '../templates/bottles';
 
@@ -243,6 +244,11 @@ export interface CollarPlan {
    * A4, to cut by hand. "die": for a print shop, the die line in its own spot colour.
    */
   cutLineStyle: 'print' | 'die';
+  /**
+   * The seal of the chosen collar template, if it has one: its centre in the pattern's own
+   * coordinates (src/collar/seal.ts) and its diameter on this bottle. Cut out with the band.
+   */
+  seal: { centre: Point; diameterMm: number } | null;
   /** The collar's picture covers the printed area's box... */
   picture: Rect;
   /** ...at the export resolution. */
@@ -268,7 +274,12 @@ export function planCollarExport(
   if (!band) return null;
   const pattern = collarPattern(band);
   const bleed = options.bleed ? BLEED_MM : 0;
-  const grown = patternOutline(pattern, bleed);
+  const diameterMm = design.collar.template?.seal ? sealDiameterMm(bottle) : 0;
+  const seal = diameterMm > 0 ? { centre: sealCentre(pattern), diameterMm } : null;
+  // The band's outline, with the seal if there is one (cut out as one piece).
+  const outline = (grow: number) =>
+    seal ? outlineWithSeal(pattern, grow, diameterMm) : patternOutline(pattern, grow);
+  const grown = outline(bleed);
   const minX = Math.min(...grown.map((point) => point.x));
   const minY = Math.min(...grown.map((point) => point.y));
   const width = Math.max(...grown.map((point) => point.x)) - minX;
@@ -287,9 +298,10 @@ export function planCollarExport(
     page,
     pattern,
     origin,
-    cutLine: shift(patternOutline(pattern, 0), origin.x, origin.y),
+    cutLine: shift(outline(0), origin.x, origin.y),
     printArea: shift(grown, origin.x, origin.y),
     cutLineStyle: options.layout === 'printer' ? 'print' : 'die',
+    seal,
     picture,
     pixelWidth: mmToPx(width, EXPORT_DPI),
     pixelHeight: mmToPx(height, EXPORT_DPI),

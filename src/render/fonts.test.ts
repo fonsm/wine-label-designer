@@ -41,7 +41,7 @@ describe('designFontSpecs', () => {
         background: '#ffffff',
         template: {
           id: 'gold',
-          seal: false,
+          seal: null,
           widthMm: 50,
           heightMm: 18,
           elements: [
@@ -59,6 +59,33 @@ describe('designFontSpecs', () => {
       },
     } satisfies Design;
     expect(designFontSpecs(design)).toEqual(['normal normal 16px "Cinzel", serif']);
+  });
+
+  it("with a seal: the seal's fonts too", () => {
+    const title = sampleDesign().elements.find((element) => element.type === 'text') as TextElement;
+    const text = (fontFamily: string, id: string): TextElement => ({
+      ...title,
+      id,
+      style: { ...title.style, fontFamily, fontStyle: 'normal', fontWeight: 'normal' },
+    });
+    const design = {
+      ...createEmptyDesign(),
+      collar: {
+        enabled: true,
+        text: '',
+        background: '#ffffff',
+        template: {
+          id: 'gold',
+          seal: { diameterMm: 36, photo: false, elements: [text('Lora', 'year')] },
+          widthMm: 50,
+          heightMm: 18,
+          elements: [text('Cinzel', 'name')],
+        },
+      },
+    } satisfies Design;
+    expect(designFontSpecs(design).sort()).toEqual(
+      ['normal normal 16px "Cinzel", serif', `normal normal 16px ${cssFontFamily('Lora')}`].sort(),
+    );
   });
 
   it('is empty without text elements', () => {
