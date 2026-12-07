@@ -151,7 +151,7 @@ The shop owner manages the label templates in an admin page of the Shopify app (
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on every pull request. It runs lint, the type check, unit tests, the dependency audit, the license scan, the build with the static-output check, and the Playwright tests.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on every pull request. It runs lint, the type check, unit tests, the dependency audit, the license scan and the build with the static-output check. The Playwright tests run on pull requests only, in three parts on three machines at the same time (`--shard`), about a third of the waiting time on GitHub's small machines for private repositories; after a merge, `main` does not run the same browser tests again, to save the repository's minutes (both decided by the project owner on 2026-12-07). A failed part uploads its report as `playwright-report-1` to `-3`.
 
 ## Project structure
 
