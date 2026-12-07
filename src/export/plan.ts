@@ -10,14 +10,8 @@ import {
   TEXT_EXPORT_DPI,
   mmToPx,
 } from '../print/geometry';
-import {
-  collarBand,
-  collarPattern,
-  patternOutline,
-  type CollarPattern,
-  type Point,
-} from '../collar/geometry';
-import { outlineWithSeal, sealCentre, sealDiameterMm } from '../collar/seal';
+import type { Point } from '../collar/geometry';
+import { collarSheet, type CollarSheet } from '../collar/sheet';
 import { imagePlacement } from '../render/elementNodes';
 import type { BottleShape } from '../templates/bottles';
 
@@ -232,9 +226,8 @@ export function planLabelExport(
 
 export interface CollarPlan {
   page: { widthMm: number; heightMm: number };
-  pattern: CollarPattern;
-  /** Where the pattern's own coordinates (patternOutline, box from 0, 0) start on the page. */
-  origin: { x: number; y: number };
+  /** The bottle's collar sheet (src/collar/sheet.ts): band and seal as printed and cut. */
+  sheet: CollarSheet;
   /** The shape's outline on the page: where it is cut. */
   cutLine: Point[];
   /** The printed area (the shape plus the bleed): the picture is cut off outside it. */
@@ -244,13 +237,10 @@ export interface CollarPlan {
    * A4, to cut by hand. "die": for a print shop, the die line in its own spot colour.
    */
   cutLineStyle: 'print' | 'die';
-  /**
-   * The seal of the chosen collar template, if it has one: its centre in the pattern's own
-   * coordinates (src/collar/seal.ts) and its diameter on this bottle. Cut out with the band.
-   */
-  seal: { centre: Point; diameterMm: number } | null;
-  /** The collar's picture covers the printed area's box... */
+  /** The collar's picture covers the printed area's box on the page... */
   picture: Rect;
+  /** ...which is this area of the sheet (in the sheet's coordinates, mm)... */
+  frame: Rect;
   /** ...at the export resolution. */
   pixelWidth: number;
   pixelHeight: number;
@@ -262,7 +252,7 @@ const shift = (points: Point[], dx: number, dy: number) =>
 /**
  * Page 2 of the label PDF: the collar label, if it is switched on and the bottle has a collar
  * position. The shop layout's page is the shape plus the bleed; the printer layout puts it on
- * A4 with its cut line.
+ * A4 with its cut line. A chosen template's seal is cut out with the band.
  */
 export function planCollarExport(
   design: Design,
@@ -270,16 +260,11 @@ export function planCollarExport(
   options: ExportOptions,
 ): CollarPlan | null {
   if (!design.collar.enabled) return null;
-  const band = collarBand(bottle);
-  if (!band) return null;
-  const pattern = collarPattern(band);
+  const sheet = collarSheet(bottle);
+  if (!sheet) return null;
   const bleed = options.bleed ? BLEED_MM : 0;
-  const diameterMm = design.collar.template?.seal ? sealDiameterMm(bottle) : 0;
-  const seal = diameterMm > 0 ? { centre: sealCentre(pattern), diameterMm } : null;
-  // The band's outline, with the seal if there is one (cut out as one piece).
-  const outline = (grow: number) =>
-    seal ? outlineWithSeal(pattern, grow, diameterMm) : patternOutline(pattern, grow);
-  const grown = outline(bleed);
+  const withSeal = Boolean(design.collar.template?.seal);
+  const grown = sheet.outline(withSeal, bleed);
   const minX = Math.min(...grown.map((point) => point.x));
   const minY = Math.min(...grown.map((point) => point.y));
   const width = Math.max(...grown.map((point) => point.x)) - minX;
@@ -292,17 +277,17 @@ export function planCollarExport(
           { widthMm: width, heightMm: height },
           0,
         );
-  const origin = { x: (page.widthMm - width) / 2 - minX, y: (page.heightMm - height) / 2 - minY };
-  const picture = { x: origin.x + minX, y: origin.y + minY, width, height };
+  // Where the sheet's 0, 0 lies on the page: the printed area centred.
+  const dx = (page.widthMm - width) / 2 - minX;
+  const dy = (page.heightMm - height) / 2 - minY;
   return {
     page,
-    pattern,
-    origin,
-    cutLine: shift(outline(0), origin.x, origin.y),
-    printArea: shift(grown, origin.x, origin.y),
+    sheet,
+    cutLine: shift(sheet.outline(withSeal, 0), dx, dy),
+    printArea: shift(grown, dx, dy),
     cutLineStyle: options.layout === 'printer' ? 'print' : 'die',
-    seal,
-    picture,
+    picture: { x: dx + minX, y: dy + minY, width, height },
+    frame: { x: minX, y: minY, width, height },
     pixelWidth: mmToPx(width, EXPORT_DPI),
     pixelHeight: mmToPx(height, EXPORT_DPI),
   };

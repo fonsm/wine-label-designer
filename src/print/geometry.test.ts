@@ -16,6 +16,8 @@ import {
   TEXT_EXPORT_DPI,
   CALIBRATION_SQUARE_MM,
   CALIBRATION_RULER_MM,
+  COLLAR_SAFE_MARGIN_MM,
+  SEAL_PHOTO_FRAME_MM,
 } from './geometry';
 
 describe('print geometry', () => {
@@ -25,6 +27,11 @@ describe('print geometry', () => {
     expect(EXPORT_DPI).toBe(300);
     expect(BLEED_MM).toBe(3);
     expect(SAFE_MARGIN_MM).toBe(3);
+  });
+
+  it("holds the collar's measures (the owner's decisions of 2026-12-07)", () => {
+    expect(COLLAR_SAFE_MARGIN_MM).toBe(1.5);
+    expect(SEAL_PHOTO_FRAME_MM).toBe(2);
   });
 
   it('converts millimetres to pixels at a given DPI', () => {
