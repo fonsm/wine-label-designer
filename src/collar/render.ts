@@ -4,7 +4,7 @@
 import { cssFontFamily } from '../fonts/fonts';
 import type { Design } from '../model/schema';
 import { collarTextStyle } from './defaults';
-import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand, type CollarPattern } from './geometry';
+import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand } from './geometry';
 import type { CollarSheet } from './sheet';
 import { wrapSheetOntoBand } from './wrap';
 
@@ -95,7 +95,7 @@ export function drawCollarPicture(
   return canvas;
 }
 
-/** Where the collar's print picture lies, in the pattern's own coordinates (patternOutline). */
+/** Where the collar's print picture lies on the collar sheet, in the sheet's coordinates. */
 export interface PictureFrame {
   /** The picture's top-left corner and size in mm. */
   x: number;
@@ -113,7 +113,7 @@ export interface PictureFrame {
 export function drawCollarArtwork(
   canvas: HTMLCanvasElement,
   design: Design,
-  pattern: CollarPattern,
+  sheet: CollarSheet,
   frame: PictureFrame,
   pixelWidth: number,
   pixelHeight: number,
@@ -136,9 +136,10 @@ export function drawCollarArtwork(
   }
   const { text } = design.collar;
   if (text.trim() === '') return canvas;
-  // From here on in the pattern's millimetres.
+  // From here on in the pattern's millimetres (patternOutline): the sheet's 0, 0 lies at its origin.
+  const { pattern } = sheet;
   context.scale(pxPerMm, pxPerMm);
-  context.translate(-frame.x, -frame.y);
+  context.translate(-(frame.x + sheet.origin.x), -(frame.y + sheet.origin.y));
   context.fillStyle = collarTextStyle(design, design.collar.background).color;
   context.textAlign = 'center';
   context.textBaseline = 'middle';

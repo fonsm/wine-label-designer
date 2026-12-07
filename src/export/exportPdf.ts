@@ -6,7 +6,7 @@ import { CALIBRATION_RULER_MM, CALIBRATION_SQUARE_MM, EXPORT_DPI } from '../prin
 import { cachedImage } from '../render/images';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import { drawCollarArtwork } from '../collar/render';
-import { collarSheet } from '../collar/sheet';
+import type { CollarSheet } from '../collar/sheet';
 import { bottleShape } from '../templates/catalog';
 import { writeCalibrationPdf, writeLabelPdf, type CollarPage, type RasterImage } from './pdf';
 import { planCollarExport, planLabelExport, type ExportOptions, type PlacedItem } from './plan';
@@ -85,25 +85,20 @@ function copyOf(drawn: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 /**
- * A chosen collar template's sheet for page 2: `frame` in the pattern's coordinates (the
- * picture's area), at print resolution; printed as designed. Null without a template.
+ * A chosen collar template's sheet for page 2: `frame` (the picture's area on the sheet), at
+ * print resolution; printed as designed. Null without a template.
  */
 function collarSheetPicture(
   design: Design,
+  sheet: CollarSheet,
   frame: { x: number; y: number; width: number; height: number },
   pxPerMm: number,
 ): HTMLCanvasElement | null {
   const { template } = design.collar;
-  const sheet = template ? collarSheet(bottleShape(design.bottleId)) : null;
-  if (!template || !sheet) return null;
+  if (!template) return null;
   const renderer = new LabelRenderer();
   try {
-    const sheetFrame = {
-      ...frame,
-      x: frame.x - sheet.origin.x,
-      y: frame.y - sheet.origin.y,
-    };
-    return copyOf(renderer.drawCollarSheet(design, template, sheet, sheetFrame, pxPerMm));
+    return copyOf(renderer.drawCollarSheet(design, template, sheet, frame, pxPerMm));
   } finally {
     renderer.dispose();
   }
@@ -138,21 +133,16 @@ export async function createLabelPdf(
   const collarPlan = planCollarExport(design, bottleShape(design.bottleId), options);
   let collar: CollarPage | null = null;
   if (collarPlan) {
-    const pxPerMm = collarPlan.pixelWidth / collarPlan.picture.width;
-    const frame = {
-      x: collarPlan.picture.x - collarPlan.origin.x,
-      y: collarPlan.picture.y - collarPlan.origin.y,
-      width: collarPlan.picture.width,
-      height: collarPlan.picture.height,
-    };
+    const { sheet, frame, pixelWidth, pixelHeight } = collarPlan;
+    const pxPerMm = pixelWidth / frame.width;
     const canvas = drawCollarArtwork(
       document.createElement('canvas'),
       design,
-      collarPlan.pattern,
+      sheet,
       frame,
-      collarPlan.pixelWidth,
-      collarPlan.pixelHeight,
-      collarSheetPicture(design, frame, pxPerMm),
+      pixelWidth,
+      pixelHeight,
+      collarSheetPicture(design, sheet, frame, pxPerMm),
     );
     collar = {
       plan: collarPlan,
