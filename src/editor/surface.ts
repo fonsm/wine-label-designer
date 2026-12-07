@@ -18,6 +18,12 @@ export interface EditSurface {
    * itself (the cut) is not drawn.
    */
   shape?: { outline: readonly Point[]; safe: readonly Point[] };
+  /**
+   * Never shown larger than printed (the owner's decision of 2026-12-07, for the collar: so the
+   * shop owner does not take it for larger than it is): the canvas is at most as wide as the
+   * design in CSS millimetres (96 px per inch, about real size on a screen).
+   */
+  atMostPrintSize?: boolean;
 }
 
 export const LABEL_SURFACE: EditSurface = {
