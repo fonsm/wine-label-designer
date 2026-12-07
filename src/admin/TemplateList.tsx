@@ -2,7 +2,9 @@
 // label on it, its collar templates. Each with a drawn preview, edit, remove from the bottle
 // (after a confirmation; the template itself stays), a new template, and adding an existing one.
 import { useEffect, useId, useMemo, useState } from 'react';
-import { collarPreviewDesign, parseCollarTemplateFile } from '../collar/templateFile';
+import { collarSheet } from '../collar/sheet';
+import { parseCollarTemplateFile } from '../collar/templateFile';
+import { useCollarThumbnail } from '../collar/thumbnail';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
@@ -33,20 +35,47 @@ export function storedDesign(template: AdminTemplate): Design | null {
   return loaded.ok ? loaded.design : null;
 }
 
-/** A template's drawn preview: a label, or a collar template on its background colour. */
+/**
+ * A template's drawn preview: a label, or a collar template as printed on the bottle's collar
+ * sheet (src/collar/thumbnail.ts).
+ */
 export function TemplatePreview({
   template,
   kind = 'label',
+  bottle,
 }: {
   template: AdminTemplate;
   kind?: TemplateKind;
+  /** The bottle (for a collar template: its sheet). */
+  bottle: AdminBottle;
 }) {
-  const design = useMemo(() => {
-    if (kind === 'label') return storedDesign(template);
-    const collar = parseCollarTemplateFile(template.design);
-    return collar && collarPreviewDesign(collar);
-  }, [template, kind]);
+  const design = useMemo(
+    () => (kind === 'label' ? storedDesign(template) : null),
+    [template, kind],
+  );
+  if (kind === 'collar') return <CollarPreview template={template} bottle={bottle} />;
   return design ? <DrawnPreview design={design} /> : <span className="admin-preview" />;
+}
+
+function CollarPreview({ template, bottle }: { template: AdminTemplate; bottle: AdminBottle }) {
+  const shape = useMemo(() => collarBottle(bottle), [bottle]);
+  const sheet = useMemo(() => (shape ? collarSheet(shape) : null), [shape]);
+  const content = useMemo(
+    () => (shape ? parseCollarTemplateFile(template.design, shape) : null),
+    [template, shape],
+  );
+  const stored = useMemo(() => (content ? { ...content, id: 'preview' } : null), [content]);
+  const src = useCollarThumbnail(stored, content?.background ?? '#ffffff', sheet);
+  return (
+    <span
+      className="admin-preview"
+      style={
+        sheet ? { aspectRatio: `${String(sheet.widthMm)} / ${String(sheet.heightMm)}` } : undefined
+      }
+    >
+      {src && <img src={src} alt="" />}
+    </span>
+  );
 }
 
 function DrawnPreview({ design }: { design: Design }) {
@@ -176,7 +205,7 @@ function TemplateSection({
         <ul className="admin-templates" aria-labelledby={listId}>
           {templates.map((template) => (
             <li key={template.id}>
-              <TemplatePreview template={template} kind={kind} />
+              <TemplatePreview template={template} kind={kind} bottle={bottle} />
               {/* The name is the shop's own text. */}
               <strong>{template.name}</strong>
               <span className="admin-actions">

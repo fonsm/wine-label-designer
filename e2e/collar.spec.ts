@@ -117,10 +117,14 @@ test('the label PDF has the collar on page 2, cut to its shape', async ({ page }
   expect(await inspectPdf((await download(page, t('export:download'))).bytes)).toHaveLength(1);
 });
 
-/** A design whose collar uses a collar template: a red bar and a text on a cream band. */
+/**
+ * A design whose collar uses a collar template: a red bar on a cream band. Saved as version 7
+ * (a front area and a separate seal), so it is converted onto the collar sheet when opened.
+ */
 function withCollarTemplate(bottleId: string) {
   return {
     ...classicTemplate,
+    schemaVersion: 7,
     bottleId,
     collar: {
       enabled: true,

@@ -5,7 +5,8 @@ import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { parseCollarTemplateFile } from '../collar/templateFile';
 import { listAllTemplates, type AdminBottle, type AdminTemplate, type TemplateKind } from './api';
-import { collarArea, collarBottle } from './collar';
+import { collarBottle } from './collar';
+import { collarSheet } from '../collar/sheet';
 import { TemplatePreview, storedDesign } from './TemplateList';
 import { errorText } from './errorText';
 
@@ -20,19 +21,26 @@ interface AddTemplateProps {
 
 type Size = { widthMm: number; heightMm: number };
 
-const sizeText = (size: Size) => `${String(size.widthMm)} × ${String(size.heightMm)} mm`;
+const tenth = (mm: number) => String(Math.round(mm * 10) / 10);
+const sizeText = (size: Size) => `${tenth(size.widthMm)} × ${tenth(size.heightMm)} mm`;
 
-/** The size a template was made for: a label's, or a collar template's front area. */
-function templateSize(kind: TemplateKind, template: AdminTemplate): Size | null {
+/** The size a template was made for: a label's, or a collar template's sheet. */
+function templateSize(
+  kind: TemplateKind,
+  template: AdminTemplate,
+  bottle: AdminBottle,
+): Size | null {
   if (kind === 'label') return storedDesign(template)?.labelSize ?? null;
-  return parseCollarTemplateFile(template.design);
+  const shape = collarBottle(bottle);
+  return shape && parseCollarTemplateFile(template.design, shape);
 }
 
 /** The bottle's size for templates of a kind. */
 function bottleSize(kind: TemplateKind, bottle: AdminBottle): Size | null {
   if (kind === 'label') return bottle.labelSize;
   const shape = collarBottle(bottle);
-  return shape && collarArea(shape);
+  const sheet = shape && collarSheet(shape);
+  return sheet && { widthMm: sheet.widthMm, heightMm: sheet.heightMm };
 }
 
 const TEXTS = {
@@ -66,7 +74,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
   /** The size a template was made for, if it differs from the bottle's. */
   const wanted = bottleSize(kind, bottle);
   function otherSize(template: AdminTemplate): string | null {
-    const size = templateSize(kind, template);
+    const size = templateSize(kind, template, bottle);
     if (!size || !wanted) return null;
     const same =
       Math.abs(size.widthMm - wanted.widthMm) < 0.05 &&
@@ -127,7 +135,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
             const size = otherSize(template);
             return (
               <li key={template.id}>
-                <TemplatePreview template={template} kind={kind} />
+                <TemplatePreview template={template} kind={kind} bottle={bottle} />
                 {/* The name is the shop's own text. */}
                 <strong>{template.name}</strong>
                 <span className="admin-actions">

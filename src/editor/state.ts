@@ -216,9 +216,7 @@ function reduce(
     }
     case 'setCollarTemplateText': {
       const template = design.collar.template;
-      // A text of the band or of the seal (their ids are unique across both).
-      const all = [...(template?.elements ?? []), ...(template?.seal?.elements ?? [])];
-      const target = all.find((each) => each.id === action.elementId);
+      const target = template?.elements.find((each) => each.id === action.elementId);
       if (!template || target?.type !== 'text') return state;
       const retext = (elements: typeof template.elements) =>
         elements.map((each) =>
@@ -226,12 +224,11 @@ function reduce(
             ? { ...each, text: action.text }
             : each,
         );
-      const seal = template.seal && { ...template.seal, elements: retext(template.seal.elements) };
       const next = {
         ...design,
         collar: {
           ...design.collar,
-          template: { ...template, elements: retext(template.elements), seal },
+          template: { ...template, elements: retext(template.elements) },
         },
       };
       if (!schema.safeParse(next).success) return state;

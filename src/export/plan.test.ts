@@ -319,7 +319,7 @@ describe('planCollarExport (page 2: the collar label)', () => {
         ...plain,
         collar: {
           ...plain.collar,
-          template: { ...template, seal: { diameterMm: 30, photo: false, elements: [] } },
+          template: { ...template, seal: { photo: false } },
         },
       };
       const options = { layout: 'shop', bleed: true } as const;

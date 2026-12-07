@@ -6,7 +6,7 @@ import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { collarBand } from '../collar/geometry';
 import { drawCollarPicture, drawSealPicture } from '../collar/render';
-import { sealDiameterMm } from '../collar/seal';
+import { collarSheet } from '../collar/sheet';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import type { BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
@@ -134,6 +134,20 @@ export default function BottlePreview({
         viewer.setFinish(paperRef.current);
         viewer.setLabel(image, next.labelSize);
         const band = next.collar.enabled ? collarBand(bottle) : null;
+        // A collar template: its whole sheet once, wrapped around the neck for the band and cut
+        // out for the seal (one picture, so band and seal match).
+        const template = band ? next.collar.template : undefined;
+        const sheet = template ? collarSheet(bottle) : null;
+        const sheetPicture =
+          template && sheet
+            ? collarRenderer.drawCollarSheet(
+                next,
+                template,
+                sheet,
+                { x: 0, y: 0, width: sheet.widthMm, height: sheet.heightMm },
+                COLLAR_TEXTURE_PX_PER_MM,
+              )
+            : null;
         viewer.setCollar(
           band
             ? drawCollarPicture(
@@ -141,28 +155,18 @@ export default function BottlePreview({
                 next,
                 band,
                 COLLAR_TEXTURE_PX_PER_MM,
-                next.collar.template
-                  ? collarRenderer.drawCollarTemplate(
-                      next,
-                      next.collar.template,
-                      COLLAR_TEXTURE_PX_PER_MM,
-                    )
-                  : null,
+                sheetPicture && sheet ? { picture: sheetPicture, sheet } : null,
               )
             : null,
         );
-        const seal = band && next.collar.template?.seal;
         viewer.setSeal(
-          seal
+          template?.seal && sheet && sheetPicture
             ? drawSealPicture(
                 sealCanvas,
                 next.collar.background,
-                collarRenderer.drawCollarSeal(
-                  next,
-                  seal,
-                  sealDiameterMm(bottle),
-                  COLLAR_TEXTURE_PX_PER_MM,
-                ),
+                sheetPicture,
+                sheet,
+                COLLAR_TEXTURE_PX_PER_MM,
               )
             : null,
         );

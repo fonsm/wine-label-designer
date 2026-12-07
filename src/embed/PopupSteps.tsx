@@ -24,6 +24,7 @@ import { TemplateThumbnail } from '../templates/GalleryPanel';
 import { DEFAULT_PAPER, PAPERS, type Paper } from './paper';
 import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
 import './steps.css';
+import { collarSheet } from '../collar/sheet';
 
 type Step = 1 | 2 | 3;
 
@@ -225,7 +226,12 @@ function FinishStep({
       <div className="steps-finish-panel">
         <PaperPanel paper={paper} onChange={onPaper} />
         {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length > 0 && (
-          <CollarChoice collar={design.collar} templates={collarTemplates} dispatch={dispatch} />
+          <CollarChoice
+            collar={design.collar}
+            templates={collarTemplates}
+            dispatch={dispatch}
+            sheet={collarSheet(bottleShape(design.bottleId))}
+          />
         )}
         {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length === 0 && (
           <CollarPanel

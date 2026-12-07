@@ -412,12 +412,13 @@ describe('editorReducer: the seal of a collar template (the shop popup)', () => 
       curveDeg: 0,
     },
   });
+  // Version 8: one design on the sheet; the year lies on the seal, the name on the band.
   const sealed = (photo: boolean): CollarTemplate => ({
     id: 'gold-seal',
-    seal: { diameterMm: 36, photo, elements: [text('year', '2024')] },
-    widthMm: 40,
-    heightMm: 18,
-    elements: [text('name', 'WEINGUT')],
+    seal: { photo },
+    widthMm: 150,
+    heightMm: 55,
+    elements: [text('name', 'WEINGUT'), text('year', '2024')],
   });
   const chosen = (photo = true) =>
     run(createEditorState(createEmptyDesign()), {
@@ -426,11 +427,11 @@ describe('editorReducer: the seal of a collar template (the shop popup)', () => 
       background: '#f2ede4',
     });
 
-  it("changes the seal's texts like the band's", () => {
+  it('changes one text, and only that one', () => {
     const typed = run(chosen(), { type: 'setCollarTemplateText', elementId: 'year', text: '2025' });
-    const seal = design(typed).collar.template?.seal;
-    expect(seal?.elements[0]).toMatchObject({ text: '2025' });
-    expect(design(typed).collar.template?.elements[0]).toMatchObject({ text: 'WEINGUT' });
+    const elements = design(typed).collar.template?.elements;
+    expect(elements?.[1]).toMatchObject({ text: '2025' });
+    expect(elements?.[0]).toMatchObject({ text: 'WEINGUT' });
   });
 
   it("adds the shopper's photo to a seal with a photo spot, as one of the design's images", () => {

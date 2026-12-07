@@ -4,14 +4,9 @@
 import { cssFontFamily } from '../fonts/fonts';
 import type { Design } from '../model/schema';
 import { collarTextStyle } from './defaults';
-import {
-  COLLAR_FRONT_DEGREES,
-  arcApex,
-  type CollarBand,
-  type CollarPattern,
-  type Point,
-} from './geometry';
-import { bendOntoArc } from './template';
+import { COLLAR_FRONT_DEGREES, arcApex, type CollarBand, type CollarPattern } from './geometry';
+import type { CollarSheet } from './sheet';
+import { wrapSheetOntoBand } from './wrap';
 
 /** The text is at most this share of the band's height... */
 export const COLLAR_TEXT_HEIGHT_SHARE = 0.55;
@@ -61,8 +56,11 @@ export function drawCollarPicture(
   design: Design,
   band: CollarBand,
   pxPerMm: number,
-  /** A collar template's picture (RenderLabel.drawCollarTemplate) at pxPerMm, if one is chosen. */
-  templatePicture: HTMLCanvasElement | null = null,
+  /**
+   * A collar template's whole sheet (RenderLabel.drawCollarSheet, at pxPerMm) and the sheet, if
+   * one is chosen: wrapped around the neck (src/collar/wrap.ts).
+   */
+  sheetPicture: { picture: HTMLCanvasElement; sheet: CollarSheet } | null = null,
 ): HTMLCanvasElement {
   const aroundMm = Math.PI * (band.bottomRadiusMm + band.topRadiusMm);
   const heightMm = band.topMm - band.bottomMm;
@@ -74,19 +72,13 @@ export function drawCollarPicture(
   context.fillRect(0, 0, canvas.width, canvas.height);
   const { template } = design.collar;
   if (template) {
-    if (!templatePicture) return canvas;
-    // Designed along the paper (on a cone slightly longer than the band is high): fitted to the
-    // band's height, centred on the front.
-    const slant = Math.hypot(band.bottomRadiusMm - band.topRadiusMm, heightMm);
-    const width = template.widthMm * pxPerMm;
-    const height = template.heightMm * (heightMm / slant) * pxPerMm;
-    context.drawImage(
-      templatePicture,
-      (canvas.width - width) / 2,
-      (canvas.height - height) / 2,
-      width,
-      height,
-    );
+    if (!sheetPicture) return canvas;
+    const { picture, sheet } = sheetPicture;
+    const source = picture.getContext('2d')?.getImageData(0, 0, picture.width, picture.height);
+    if (!source) return canvas;
+    const target = context.getImageData(0, 0, canvas.width, canvas.height);
+    wrapSheetOntoBand(target, source, { sheet, band, pxPerMm });
+    context.putImageData(target, 0, 0);
     return canvas;
   }
   const { text } = design.collar;
@@ -114,8 +106,9 @@ export interface PictureFrame {
 
 /**
  * The collar for print (page 2 of the label PDF): its background over the whole picture (which
- * the PDF cuts to the shape plus bleed), and the text centred on the front. On a ring segment
- * the text follows the arc, so it stands straight on the bottle's cone.
+ * the PDF cuts to the shape plus bleed), and a collar template's sheet as designed, or the
+ * automatic collar's text centred on the front. On a ring segment that text follows the arc, so
+ * it stands straight on the bottle's cone.
  */
 export function drawCollarArtwork(
   canvas: HTMLCanvasElement,
@@ -125,15 +118,10 @@ export function drawCollarArtwork(
   pixelWidth: number,
   pixelHeight: number,
   /**
-   * A collar template's picture (RenderLabel.drawCollarTemplate) at this drawing's scale
-   * (pixelWidth / frame.width), if one is chosen.
+   * A collar template's sheet (RenderLabel.drawCollarSheet) for exactly this picture's frame and
+   * scale, if one is chosen: printed as designed.
    */
-  templatePicture: HTMLCanvasElement | null = null,
-  /**
-   * The template's seal (RenderLabel.drawCollarSeal, at this drawing's scale) and its centre in
-   * the pattern's coordinates (src/collar/seal.ts), if it has one. Drawn flat, not bent.
-   */
-  seal: { picture: HTMLCanvasElement; centre: Point } | null = null,
+  sheetPicture: HTMLCanvasElement | null = null,
 ): HTMLCanvasElement {
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
@@ -143,19 +131,7 @@ export function drawCollarArtwork(
   context.fillStyle = design.collar.background;
   context.fillRect(0, 0, pixelWidth, pixelHeight);
   if (design.collar.template) {
-    if (templatePicture) drawTemplate(context, templatePicture, pattern, frame, pxPerMm);
-    if (seal) {
-      // The seal lies on the band: its circle in the background colour covers the band's
-      // content there, then the seal is drawn on it (as in 3D, drawSealPicture).
-      const { picture, centre } = seal;
-      const x = (centre.x - frame.x) * pxPerMm;
-      const y = (centre.y - frame.y) * pxPerMm;
-      context.fillStyle = design.collar.background;
-      context.beginPath();
-      context.arc(x, y, picture.width / 2, 0, 2 * Math.PI);
-      context.fill();
-      context.drawImage(picture, x - picture.width / 2, y - picture.height / 2);
-    }
+    if (sheetPicture) context.drawImage(sheetPicture, 0, 0);
     return canvas;
   }
   const { text } = design.collar;
@@ -209,48 +185,33 @@ export function drawCollarArtwork(
 }
 
 /**
- * A collar template for print: centred on the front of a straight strip, or bent onto a ring
- * segment (src/collar/template.ts), over the background already drawn.
- */
-function drawTemplate(
-  context: CanvasRenderingContext2D,
-  picture: HTMLCanvasElement,
-  pattern: CollarPattern,
-  frame: PictureFrame,
-  pxPerMm: number,
-): void {
-  if (pattern.kind === 'strip') {
-    const x = (pattern.widthMm / 2 - frame.x) * pxPerMm - picture.width / 2;
-    const y = (pattern.heightMm / 2 - frame.y) * pxPerMm - picture.height / 2;
-    context.drawImage(picture, x, y);
-    return;
-  }
-  const source = picture.getContext('2d')?.getImageData(0, 0, picture.width, picture.height);
-  if (!source) return;
-  const target = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
-  bendOntoArc(target, source, { pattern, apex: arcApex(pattern), frame, pxPerMm });
-  context.putImageData(target, 0, 0);
-}
-
-/**
- * The seal's picture for the 3D preview: its circle in the collar's background colour, the
- * seal (RenderLabel.drawCollarSeal) on it, and transparent outside the circle.
+ * The seal's picture for the 3D preview: its circle in the collar's background colour with the
+ * sheet's picture over it (the template's elements there, and the shopper's photo), transparent
+ * outside the circle. `sheetPicture` is the whole sheet at pxPerMm.
  */
 export function drawSealPicture(
   canvas: HTMLCanvasElement,
   background: string,
-  seal: HTMLCanvasElement,
+  sheetPicture: HTMLCanvasElement,
+  sheet: CollarSheet,
+  pxPerMm: number,
 ): HTMLCanvasElement {
-  canvas.width = seal.width;
-  canvas.height = seal.height;
+  const size = Math.max(1, Math.round(sheet.seal.diameterMm * pxPerMm));
+  canvas.width = size;
+  canvas.height = size;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('no 2d context');
-  const radius = seal.width / 2;
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = background;
+  const radius = size / 2;
+  context.clearRect(0, 0, size, size);
+  context.save();
   context.beginPath();
   context.arc(radius, radius, radius, 0, 2 * Math.PI);
-  context.fill();
-  context.drawImage(seal, 0, 0);
+  context.clip();
+  context.fillStyle = background;
+  context.fillRect(0, 0, size, size);
+  const left = (sheet.seal.centre.x - sheet.seal.diameterMm / 2) * pxPerMm;
+  const top = (sheet.seal.centre.y - sheet.seal.diameterMm / 2) * pxPerMm;
+  context.drawImage(sheetPicture, left, top, size, size, 0, 0, size, size);
+  context.restore();
   return canvas;
 }

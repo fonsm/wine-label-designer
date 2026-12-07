@@ -2,14 +2,15 @@
 // area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
 import Konva from 'konva';
 import { toNodePosition } from '../editor/units';
-import type { CollarSeal, CollarTemplate, Design, DesignElement } from '../model/schema';
+import type { CollarTemplate, Design, DesignElement } from '../model/schema';
+import type { CollarSheet } from '../collar/sheet';
 import { PAPER_COLOR, elementNode, type ElementNode } from './elementNodes';
 import { designFontSpecs, loadFonts } from './fonts';
 import { cachedImage, loadImage } from './images';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 import { renderSizePx } from './resolution';
 import { shortenToFit } from './shortenText';
-import { collarTemplateElements, sealPhotoUrl } from '../collar/seal';
+import { sealPhotoUrl } from '../collar/seal';
 
 /**
  * A collar template's text, shortened if it does not fit its box (the owner's rule: the last
@@ -56,7 +57,7 @@ export async function prepareDesign(design: Design): Promise<void> {
     template ? (sealPhotoUrl(design) ?? '') : '',
   ];
   // The label's graphics, and those of a collar template (its band and its seal).
-  const collarElements = template ? collarTemplateElements(template) : [];
+  const collarElements = template?.elements ?? [];
   const graphics = [...design.elements, ...collarElements].flatMap((element) =>
     element.type === 'graphic' ? [element] : [],
   );
@@ -125,77 +126,71 @@ export class LabelRenderer {
   }
 
   /**
-   * A collar template's elements on a transparent picture of its size (the collar's background
-   * is drawn under it): for the 3D preview's collar and, bent, for print.
+   * A part of a collar template's sheet (src/collar/sheet.ts) on a transparent picture: `frame`
+   * in the sheet's coordinates (mm), at pxPerMm. First the shopper's photo, filling the seal's
+   * circle (if the seal has a photo spot and a photo), then the template's elements as designed
+   * (texts shortened if they do not fit). A template made for another bottle's sheet is centred
+   * on this one. The background colour is the caller's.
    */
-  drawCollarTemplate(design: Design, template: CollarTemplate, pxPerMm: number) {
-    const width = Math.max(1, Math.round(template.widthMm * pxPerMm));
-    const height = Math.max(1, Math.round(template.heightMm * pxPerMm));
+  drawCollarSheet(
+    design: Design,
+    template: CollarTemplate,
+    sheet: CollarSheet,
+    frame: { x: number; y: number; width: number; height: number },
+    pxPerMm: number,
+  ) {
+    const width = Math.max(1, Math.round(frame.width * pxPerMm));
+    const height = Math.max(1, Math.round(frame.height * pxPerMm));
     this.stage.size({ width, height });
     this.layer.destroyChildren();
-    for (const element of template.elements) {
-      const drawn = elementNode(element, design, pxPerMm, cachedImage);
-      if (!drawn) continue;
-      const node = fittedCollarText(drawn);
-      const group = new Konva.Group({
-        ...toNodePosition(element, pxPerMm),
-        rotation: element.rotation,
-        opacity: element.opacity,
-      });
-      group.add(createNode(node));
-      this.layer.add(group);
-    }
-    this.layer.draw();
-    return this.layer.getNativeCanvasElement();
-  }
-
-  /**
-   * A collar template's seal at its size on this bottle (`diameterMm`), on a transparent picture
-   * cut to the circle: the shopper's photo filling it (if the seal has a photo spot and a photo),
-   * then the seal's elements on top. A seal designed for another size is centred on this one.
-   */
-  drawCollarSeal(design: Design, seal: CollarSeal, diameterMm: number, pxPerMm: number) {
-    const size = Math.max(1, Math.round(diameterMm * pxPerMm));
-    this.stage.size({ width: size, height: size });
-    this.layer.destroyChildren();
-    const radius = size / 2;
-    const circle = new Konva.Group({
-      clipFunc: (context) => {
-        context.arc(radius, radius, radius, 0, 2 * Math.PI);
-      },
+    const toPx = (point: { x: number; y: number }) => ({
+      x: (point.x - frame.x) * pxPerMm,
+      y: (point.y - frame.y) * pxPerMm,
     });
-    const photoUrl = sealPhotoUrl(design);
+    const photoUrl = template.seal?.photo ? sealPhotoUrl(design) : null;
     const photo = photoUrl ? cachedImage(photoUrl) : null;
     if (photo) {
+      const centre = toPx(sheet.seal.centre);
+      const radius = (sheet.seal.diameterMm / 2) * pxPerMm;
+      const circle = new Konva.Group({
+        clipFunc: (context) => {
+          context.arc(centre.x, centre.y, radius, 0, 2 * Math.PI);
+        },
+      });
       // Fills the circle, cropped like "cover".
+      const size = 2 * radius;
       const scale = Math.max(size / photo.naturalWidth, size / photo.naturalHeight);
-      const width = photo.naturalWidth * scale;
-      const height = photo.naturalHeight * scale;
+      const photoWidth = photo.naturalWidth * scale;
+      const photoHeight = photo.naturalHeight * scale;
       circle.add(
         new Konva.Image({
           image: photo,
-          x: (size - width) / 2,
-          y: (size - height) / 2,
-          width,
-          height,
+          x: centre.x - photoWidth / 2,
+          y: centre.y - photoHeight / 2,
+          width: photoWidth,
+          height: photoHeight,
         }),
       );
+      this.layer.add(circle);
     }
-    const offset = ((diameterMm - seal.diameterMm) / 2) * pxPerMm;
-    for (const element of seal.elements) {
+    // The sheet's 0, 0 on the picture, and a template made for another sheet centred on this one.
+    const origin = toPx({
+      x: (sheet.widthMm - template.widthMm) / 2,
+      y: (sheet.heightMm - template.heightMm) / 2,
+    });
+    for (const element of template.elements) {
       const drawn = elementNode(element, design, pxPerMm, cachedImage);
       if (!drawn) continue;
       const position = toNodePosition(element, pxPerMm);
       const group = new Konva.Group({
-        x: position.x + offset,
-        y: position.y + offset,
+        x: position.x + origin.x,
+        y: position.y + origin.y,
         rotation: element.rotation,
         opacity: element.opacity,
       });
       group.add(createNode(fittedCollarText(drawn)));
-      circle.add(group);
+      this.layer.add(group);
     }
-    this.layer.add(circle);
     this.layer.draw();
     return this.layer.getNativeCanvasElement();
   }

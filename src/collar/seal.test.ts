@@ -136,7 +136,7 @@ describe('sealPhotoUrl', () => {
       background: '#ffffff',
       template: {
         id: 'gold',
-        seal: { diameterMm: 36, photo: photoSpot, elements: [] },
+        seal: { photo: photoSpot },
         widthMm: 40,
         heightMm: 15,
         elements: [],

@@ -1,3 +1,6 @@
+import { sheetTemplateFromV7 } from '../collar/convert';
+import { collarSheet } from '../collar/sheet';
+import { bottleShape } from '../templates/bottleCatalog';
 import { CURRENT_SCHEMA_VERSION } from './schema';
 
 export type RawDesign = Record<string, unknown>;
@@ -34,6 +37,21 @@ export const MIGRATIONS: Migrations = {
     const collar = raw.collar;
     if (!isRecord(collar) || !isRecord(collar.template)) return raw;
     return { ...raw, collar: { ...collar, template: { ...collar.template, seal: null } } };
+  },
+  // Version 8 designs a collar template on the collar sheet, band and seal as one (the owner's
+  // decisions of 2026-12-07): the front area's and the seal's elements move onto the sheet of
+  // the design's bottle. A bottle without a collar keeps no template.
+  7: (raw) => {
+    const collar = raw.collar;
+    if (!isRecord(collar) || !isRecord(collar.template)) return raw;
+    const sheet = collarSheet(bottleShape(typeof raw.bottleId === 'string' ? raw.bottleId : ''));
+    if (!sheet) {
+      const rest = { ...collar };
+      delete rest.template;
+      delete rest.sealPhoto;
+      return { ...raw, collar: rest };
+    }
+    return { ...raw, collar: { ...collar, template: sheetTemplateFromV7(collar.template, sheet) } };
   },
 };
 

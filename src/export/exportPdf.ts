@@ -6,6 +6,7 @@ import { CALIBRATION_RULER_MM, CALIBRATION_SQUARE_MM, EXPORT_DPI } from '../prin
 import { cachedImage } from '../render/images';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import { drawCollarArtwork } from '../collar/render';
+import { collarSheet } from '../collar/sheet';
 import { bottleShape } from '../templates/catalog';
 import { writeCalibrationPdf, writeLabelPdf, type CollarPage, type RasterImage } from './pdf';
 import { planCollarExport, planLabelExport, type ExportOptions, type PlacedItem } from './plan';
@@ -84,24 +85,25 @@ function copyOf(drawn: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 /**
- * A chosen collar template's pictures at print resolution (pixels per mm): its band, and its
- * seal at `sealDiameterMm` (the bottle's) if it has one.
+ * A chosen collar template's sheet for page 2: `frame` in the pattern's coordinates (the
+ * picture's area), at print resolution; printed as designed. Null without a template.
  */
-function collarTemplatePictures(
+function collarSheetPicture(
   design: Design,
+  frame: { x: number; y: number; width: number; height: number },
   pxPerMm: number,
-  sealDiameterMm: number,
-): { band: HTMLCanvasElement | null; seal: HTMLCanvasElement | null } {
+): HTMLCanvasElement | null {
   const { template } = design.collar;
-  if (!template) return { band: null, seal: null };
+  const sheet = template ? collarSheet(bottleShape(design.bottleId)) : null;
+  if (!template || !sheet) return null;
   const renderer = new LabelRenderer();
   try {
-    const band = copyOf(renderer.drawCollarTemplate(design, template, pxPerMm));
-    const seal =
-      template.seal && sealDiameterMm > 0
-        ? copyOf(renderer.drawCollarSeal(design, template.seal, sealDiameterMm, pxPerMm))
-        : null;
-    return { band, seal };
+    const sheetFrame = {
+      ...frame,
+      x: frame.x - sheet.origin.x,
+      y: frame.y - sheet.origin.y,
+    };
+    return copyOf(renderer.drawCollarSheet(design, template, sheet, sheetFrame, pxPerMm));
   } finally {
     renderer.dispose();
   }
@@ -137,23 +139,20 @@ export async function createLabelPdf(
   let collar: CollarPage | null = null;
   if (collarPlan) {
     const pxPerMm = collarPlan.pixelWidth / collarPlan.picture.width;
-    const pictures = collarTemplatePictures(design, pxPerMm, collarPlan.seal?.diameterMm ?? 0);
+    const frame = {
+      x: collarPlan.picture.x - collarPlan.origin.x,
+      y: collarPlan.picture.y - collarPlan.origin.y,
+      width: collarPlan.picture.width,
+      height: collarPlan.picture.height,
+    };
     const canvas = drawCollarArtwork(
       document.createElement('canvas'),
       design,
       collarPlan.pattern,
-      {
-        x: collarPlan.picture.x - collarPlan.origin.x,
-        y: collarPlan.picture.y - collarPlan.origin.y,
-        width: collarPlan.picture.width,
-        height: collarPlan.picture.height,
-      },
+      frame,
       collarPlan.pixelWidth,
       collarPlan.pixelHeight,
-      pictures.band,
-      pictures.seal && collarPlan.seal
-        ? { picture: pictures.seal, centre: collarPlan.seal.centre }
-        : null,
+      collarSheetPicture(design, frame, pxPerMm),
     );
     collar = {
       plan: collarPlan,
