@@ -12,7 +12,8 @@ import {
 } from '../print/geometry';
 import { planCollarExport, planLabelExport, type ImageSizeLookup, type PlacedItem } from './plan';
 import { collarBand, collarPattern } from '../collar/geometry';
-import { sealCentre, sealDiameterMm } from '../collar/seal';
+import { sealDiameterMm } from '../collar/seal';
+import { collarSheet, type CollarSheet } from '../collar/sheet';
 import { bottleShape } from '../templates/catalog';
 import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
@@ -331,17 +332,13 @@ describe('planCollarExport (page 2: the collar label)', () => {
       const withSeal = planCollarExport(sealed, bottle, options);
       if (!without || !withSeal) throw new Error('no plan');
       const diameter = sealDiameterMm(bottle);
-      expect(without.seal).toBeNull();
-      expect(withSeal.seal).toEqual({
-        centre: sealCentre(withSeal.pattern),
-        diameterMm: diameter,
-      });
-      // The cut runs around the seal: its lowest point is the seal's, on the page.
-      const centre = withSeal.seal?.centre ?? { x: 0, y: 0 };
-      expect(box(withSeal.cutLine).maxY).toBeCloseTo(
-        withSeal.origin.y + centre.y + diameter / 2,
-        1,
-      );
+      expect(withSeal.sheet.seal.diameterMm).toBeCloseTo(diameter, 6);
+      // The cut runs around the seal: its lowest point is the seal's, on the page; without a
+      // seal the cut stays above it.
+      const sealBottom = (plan: typeof withSeal) =>
+        plan.picture.y - plan.frame.y + plan.sheet.seal.centre.y + diameter / 2;
+      expect(box(withSeal.cutLine).maxY).toBeCloseTo(sealBottom(withSeal), 1);
+      expect(box(without.cutLine).maxY).toBeLessThan(sealBottom(without) - 1);
       expect(withSeal.page.heightMm).toBeGreaterThan(without.page.heightMm);
       expect(withSeal.page.widthMm).toBeCloseTo(without.page.widthMm, 6);
       expect(box(withSeal.printArea).maxY).toBeCloseTo(withSeal.page.heightMm, 6);
@@ -362,8 +359,76 @@ describe('planCollarExport (page 2: the collar label)', () => {
     });
     expect(plan.pixelWidth).toBe(mmToPx(plan.picture.width, EXPORT_DPI));
     expect(plan.pixelHeight).toBe(mmToPx(plan.picture.height, EXPORT_DPI));
-    expect(plan.pattern.kind).toBe('strip');
+    expect(plan.sheet.pattern.kind).toBe('strip');
   });
+
+  // The plan lies on the bottle's collar sheet (src/collar/sheet.ts), as the template is designed.
+  for (const [bottleId, shape] of [
+    ['champagne-750', () => bottleShape('champagne-750')],
+    ['schlegel-750', () => bottleShape('schlegel-750')],
+    ['reference-bordeaux', () => referenceBordeaux()],
+  ] as const) {
+    for (const seal of [false, true]) {
+      for (const options of [
+        { layout: 'shop', bleed: true },
+        { layout: 'shop', bleed: false },
+        { layout: 'printer', bleed: true },
+        { layout: 'printer', bleed: false },
+      ] as const) {
+        it(`${bottleId}, seal ${seal ? 'on' : 'off'}, ${options.layout} layout, bleed ${options.bleed ? 'on' : 'off'}: the sheet's outline, placed on the page`, () => {
+          const bottle = shape();
+          const plain = withCollar(bottleId);
+          const design: Design = {
+            ...plain,
+            collar: {
+              ...plain.collar,
+              template: {
+                id: 'gold',
+                widthMm: 40,
+                heightMm: 15,
+                elements: [],
+                seal: seal ? { photo: false } : null,
+              },
+            },
+          };
+          const plan = planCollarExport(design, bottle, options);
+          const sheet = collarSheet(bottle);
+          if (!plan || !sheet) throw new Error('no plan');
+          // The bottle's own sheet (its outlines are functions, compared below by their points).
+          const measures = (each: CollarSheet) => ({
+            pattern: each.pattern,
+            origin: each.origin,
+            widthMm: each.widthMm,
+            heightMm: each.heightMm,
+            seal: each.seal,
+            frontTop: each.frontTop,
+          });
+          expect(measures(plan.sheet)).toEqual(measures(sheet));
+          // The picture's frame is its area in the sheet's coordinates, at the same size.
+          expect(plan.frame.width).toBeCloseTo(plan.picture.width, 9);
+          expect(plan.frame.height).toBeCloseTo(plan.picture.height, 9);
+          const onPage = (points: { x: number; y: number }[]) =>
+            points.map((point) => ({
+              x: point.x - plan.frame.x + plan.picture.x,
+              y: point.y - plan.frame.y + plan.picture.y,
+            }));
+          const close = (actual: { x: number; y: number }[], expected: typeof actual) => {
+            expect(actual).toHaveLength(expected.length);
+            actual.forEach((point, index) => {
+              expect(point.x).toBeCloseTo(expected[index]?.x ?? NaN, 9);
+              expect(point.y).toBeCloseTo(expected[index]?.y ?? NaN, 9);
+            });
+          };
+          close(plan.cutLine, onPage(sheet.outline(seal, 0)));
+          close(plan.printArea, onPage(sheet.outline(seal, options.bleed ? BLEED_MM : 0)));
+          // The frame is the printed area's box on the sheet.
+          const area = box(sheet.outline(seal, options.bleed ? BLEED_MM : 0));
+          expect(plan.frame.x).toBeCloseTo(area.minX, 9);
+          expect(plan.frame.y).toBeCloseTo(area.minY, 9);
+        });
+      }
+    }
+  }
 });
 
 describe('planLabelExport: graphics', () => {
