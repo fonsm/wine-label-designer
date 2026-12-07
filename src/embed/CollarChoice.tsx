@@ -2,12 +2,12 @@
 // owner's plan, 2026-12-05): "No collar label" (preselected) or one of the templates, each shown
 // drawn. A chosen template's texts (at most 120 characters each) and its background colour can
 // be changed; the rest of the template stays as the shop owner made it.
-import { useId, useMemo, useState } from 'react';
-import { collarPreviewDesign } from '../collar/templateFile';
+import { useId, useState } from 'react';
+import type { CollarSheet } from '../collar/sheet';
+import { useCollarThumbnail } from '../collar/thumbnail';
 import type { EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { MAX_COLLAR_TEXT_LENGTH, type CollarTemplate, type Design } from '../model/schema';
-import { useLiveThumbnail } from '../templates/liveThumbnail';
 import { blobToDataUrl, newId } from '../editor/ids';
 import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
@@ -17,11 +17,13 @@ interface CollarChoiceProps {
   collar: Design['collar'];
   templates: readonly ShopCollarTemplate[];
   dispatch: EditorDispatch;
+  /** The bottle's collar sheet (the cards' shape, the seal's size). */
+  sheet: CollarSheet | null;
 }
 
 const NONE = '';
 
-export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps) {
+export function CollarChoice({ collar, templates, dispatch, sheet }: CollarChoiceProps) {
   const t = useT();
   const titleId = useId();
   const hintId = useId();
@@ -30,9 +32,9 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
   const chosen = collar.enabled ? (collar.template ?? null) : null;
   // A design opened from a file may hold a collar the bottle no longer offers: it stays a choice.
   const own = chosen && !templates.some((each) => each.template.id === chosen.id) ? chosen : null;
+  // One field per text of the template (on the band, the seal or across both).
   const texts = chosen?.elements.filter((element) => element.type === 'text') ?? [];
   const seal = chosen?.seal ?? null;
-  const sealTexts = seal?.elements.filter((element) => element.type === 'text') ?? [];
   // After "Remove photo", the upload field starts afresh (no old file name or preview).
   const [uploads, setUploads] = useState(0);
 
@@ -77,7 +79,7 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
                   });
                 }}
               />
-              <CollarPicture template={each.template} background={each.background} />
+              <CollarPicture template={each.template} background={each.background} sheet={sheet} />
               {/* The name is the shop's own text. */}
               <span className="collar-card-name">{each.name}</span>
             </label>
@@ -85,7 +87,7 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
           {own && (
             <label className="collar-card">
               <input type="radio" name={name} value={own.id} checked readOnly />
-              <CollarPicture template={own} background={collar.background} />
+              <CollarPicture template={own} background={collar.background} sheet={sheet} />
               <span className="collar-card-name">{t('editor:collar.saved')}</span>
             </label>
           )}
@@ -107,27 +109,13 @@ export function CollarChoice({ collar, templates, dispatch }: CollarChoiceProps)
               }}
             />
           ))}
-          {sealTexts.map((element, index) => (
-            <CollarText
-              key={element.id}
-              label={
-                sealTexts.length === 1
-                  ? t('editor:collar.sealText')
-                  : t('editor:collar.sealTextNumber', { number: index + 1 })
-              }
-              value={element.text}
-              onChange={(text) => {
-                dispatch({ type: 'setCollarTemplateText', elementId: element.id, text });
-              }}
-            />
-          ))}
-          {seal?.photo && (
+          {seal?.photo && sheet && (
             <div className="collar-seal-photo">
               <UploadField
                 key={uploads}
                 label={t('editor:collar.sealPhoto')}
                 target="seal"
-                labelSize={{ widthMm: seal.diameterMm, heightMm: seal.diameterMm }}
+                labelSize={{ widthMm: sheet.seal.diameterMm, heightMm: sheet.seal.diameterMm }}
                 onImage={(image) => void addSealPhoto(image)}
               />
               <p className="editor-hint">{t('editor:collar.sealPhotoHint')}</p>
@@ -191,19 +179,23 @@ function CollarText({
   );
 }
 
-/** The template drawn on its background colour, as on the card. */
-function CollarPicture({ template, background }: { template: CollarTemplate; background: string }) {
-  const design = useMemo(
-    () => collarPreviewDesign({ ...template, background }),
-    [template, background],
-  );
-  const src = useLiveThumbnail(design, true);
+/** The template as printed on the bottle's collar sheet, as on the card. */
+function CollarPicture({
+  template,
+  background,
+  sheet,
+}: {
+  template: CollarTemplate;
+  background: string;
+  sheet: CollarSheet | null;
+}) {
+  const src = useCollarThumbnail(template, background, sheet);
   return (
     <span
       className="collar-card-picture"
-      style={{
-        aspectRatio: `${String(design.labelSize.widthMm)} / ${String(design.labelSize.heightMm)}`,
-      }}
+      style={
+        sheet ? { aspectRatio: `${String(sheet.widthMm)} / ${String(sheet.heightMm)}` } : undefined
+      }
     >
       {src && <img src={src} alt="" />}
     </span>

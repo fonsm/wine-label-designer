@@ -1,6 +1,6 @@
 {
   "format": "fonsultancy-wine-label",
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "labelSize": {
     "widthMm": 90,
     "heightMm": 120

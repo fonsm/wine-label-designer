@@ -68,16 +68,12 @@ export interface AdminMessages {
   otherCollarTemplates: string;
   noOtherCollarTemplates: string;
   collarBackground: string;
-  collarArea: string;
+  collarSheet: string;
   brokenCollar: string;
   collarInvalid: string;
   notLinked: string;
   withSeal: string;
   sealPhoto: string;
-  editPart: string;
-  editBand: string;
-  editSeal: string;
-  sealArea: string;
 }
 
 const en: AdminMessages = {
@@ -156,8 +152,8 @@ const en: AdminMessages = {
   otherCollarTemplates: 'Collar templates in your shop',
   noOtherCollarTemplates: 'Every collar template of your shop is already on this bottle.',
   collarBackground: 'Background colour',
-  collarArea:
-    'The front of the collar, {{size}}, fixed by the bottle. The background colour fills the rest of the band. Shoppers can change the texts and the background colour.',
+  collarSheet:
+    'The collar as it is printed and cut, {{size}} with the seal’s room, fixed by the bottle. Texts and graphics may lie on the band, on the seal or across both. The dashed line is the safety margin: keep texts inside it. The background colour fills the whole collar; shoppers can change the texts and the background colour.',
   brokenCollar: 'This collar template cannot be read. Make a new one, or ask your developer.',
   collarInvalid:
     'A collar template holds no photos, and texts of at most 120 characters. Please change it and save again.',
@@ -165,11 +161,6 @@ const en: AdminMessages = {
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
   withSeal: 'With a seal on the band',
   sealPhoto: 'Shoppers can fill the seal with their own photo',
-  editPart: 'Design',
-  editBand: 'Neck band',
-  editSeal: 'Seal',
-  sealArea:
-    "The seal, {{size}} across, fixed by the bottle. The band runs through its middle, and it is cut out with the band. Its background is the band's colour; with a photo spot, the shopper's photo fills the circle behind your design.",
 };
 
 const de: AdminMessages = {
@@ -249,8 +240,8 @@ const de: AdminMessages = {
   otherCollarTemplates: 'Halsetikett-Vorlagen in Ihrem Shop',
   noOtherCollarTemplates: 'Alle Halsetikett-Vorlagen Ihres Shops sind bereits an dieser Flasche.',
   collarBackground: 'Hintergrundfarbe',
-  collarArea:
-    'Die Vorderseite des Halsetiketts, {{size}}, durch die Flasche festgelegt. Die Hintergrundfarbe füllt den Rest des Bands. Kunden können die Texte und die Hintergrundfarbe ändern.',
+  collarSheet:
+    'Das Halsetikett so, wie es gedruckt und ausgeschnitten wird, {{size}} mit Platz für das Siegel, durch die Flasche festgelegt. Texte und Grafiken dürfen auf dem Band, auf dem Siegel oder über beiden liegen. Die gestrichelte Linie ist der Sicherheitsabstand: Texte bitte innerhalb halten. Die Hintergrundfarbe füllt das ganze Halsetikett; Kunden können die Texte und die Hintergrundfarbe ändern.',
   brokenCollar:
     'Diese Halsetikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
   collarInvalid:
@@ -259,11 +250,6 @@ const de: AdminMessages = {
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
   withSeal: 'Mit Siegel auf dem Band',
   sealPhoto: 'Kunden können das Siegel mit ihrem eigenen Foto füllen',
-  editPart: 'Gestalten',
-  editBand: 'Halsband',
-  editSeal: 'Siegel',
-  sealArea:
-    'Das Siegel, {{size}} breit, durch die Flasche festgelegt. Das Band läuft durch seine Mitte, und es wird mit dem Band ausgeschnitten. Sein Hintergrund ist die Farbe des Bands; mit Fotofeld füllt das Foto des Kunden den Kreis hinter Ihrer Gestaltung.',
 };
 
 export const adminMessages = { en, de } as const;

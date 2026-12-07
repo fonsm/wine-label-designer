@@ -208,9 +208,11 @@ export interface ShopCollarTemplate {
 function shopCollarTemplates(
   json: string | null | undefined,
   warnings: string[],
+  /** The product's bottle: older collar templates are converted onto its sheet. */
+  bottle: BottleShape,
 ): ShopCollarTemplate[] {
   return shopTemplateEntries(json, 'collar template', warnings).flatMap(({ id, name, design }) => {
-    const content = parseCollarTemplateFile(design);
+    const content = parseCollarTemplateFile(design, bottle);
     if (!content) {
       warnings.push(
         `The bottle's collar template "${id}" is not a valid collar template; left out.`,
@@ -280,7 +282,7 @@ export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
   const templates = shopTemplates(input.templatesJson, labelSize, warnings);
   const graphics = shopGraphicList(input.graphicsJson, warnings);
   const collarTemplates = collarAllowed
-    ? shopCollarTemplates(input.collarTemplatesJson, warnings)
+    ? shopCollarTemplates(input.collarTemplatesJson, warnings, bottle)
     : [];
   return { bottle, collarAllowed, labelSize, templates, graphics, collarTemplates, warnings };
 }

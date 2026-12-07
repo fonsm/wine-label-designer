@@ -264,13 +264,8 @@ describe('collar templates (version 6)', () => {
     ...patch,
   });
 
-  /** A seal (version 7): its own round design, optionally with a photo spot. */
-  const seal = (patch: Record<string, unknown> = {}) => ({
-    diameterMm: 36,
-    photo: false,
-    elements: [text({ id: 'year', text: '2024', width: 30 })],
-    ...patch,
-  });
+  /** A seal (version 8): its photo spot (its place and size come from the bottle). */
+  const seal = (patch: Record<string, unknown> = {}) => ({ photo: false, ...patch });
 
   it('accepts a collar with a chosen template: its id, size, seal and elements', () => {
     expect(issuesOf(withTemplate(template()))).toEqual([]);
@@ -312,20 +307,7 @@ describe('collar templates (version 6)', () => {
     ['an id that is not a simple name', { id: 'Gold Seal!' }],
     ['no size', { widthMm: 0 }],
     ['the same element id twice', { elements: [text(), text()] }],
-    ['the same element id on the band and the seal', { seal: seal({ elements: [text()] }) }],
-    [
-      'a seal text over 120 characters',
-      { seal: seal({ elements: [text({ text: 'x'.repeat(121) })] }) },
-    ],
-    [
-      'a photo element in the seal',
-      {
-        seal: seal({
-          elements: [{ ...text(), type: 'image', assetId: 'logo', style: { fit: 'contain' } }],
-        }),
-      },
-    ],
-    ['a seal without its size', { seal: seal({ diameterMm: 0 }) }],
+    ['a seal with its own design (version 7)', { seal: seal({ diameterMm: 36, elements: [] }) }],
     ['the seal as yes/no (version 6)', { seal: true }],
   ])('refuses %s', (_, patch) => {
     expect(issuesOf(withTemplate(template(patch))).length).toBeGreaterThan(0);

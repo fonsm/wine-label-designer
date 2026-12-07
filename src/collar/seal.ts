@@ -3,7 +3,7 @@
 // reaches half a band height above and below the band). Band and seal are cut out as one piece:
 // the outline is the band's, with its edges replaced by the seal's circle where they overlap. The seal lies flat, so it is drawn straight (not bent),
 // on a strip and on a ring segment alike.
-import type { CollarTemplate, Design } from '../model/schema';
+import type { Design } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
 import { arcApex, patternOutline, type CollarPattern, type Point } from './geometry';
 
@@ -144,11 +144,6 @@ export function unionWithCircle(
     }
   });
   return result;
-}
-
-/** Everything a collar template draws: the band's elements, then the seal's. */
-export function collarTemplateElements(template: CollarTemplate): CollarTemplate['elements'] {
-  return [...template.elements, ...(template.seal?.elements ?? [])];
 }
 
 /** The shopper's photo in the chosen template's seal (a data URL), if it has a photo spot and one. */

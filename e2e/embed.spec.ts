@@ -1692,32 +1692,38 @@ test('without collar templates, step 3 keeps the automatic collar label', async 
   await expect(collarSection(page).getByRole('radio')).toHaveCount(0);
 });
 
-/** A collar template with a seal: its year, and a spot for the shopper's photo. */
+/** A collar template with a seal: a year (on the seal), and a spot for the shopper's photo. */
 const sealBand = {
   id: 'seal-band',
   name: 'Seal band',
   design: {
     ...goldBand.design,
-    seal: {
-      diameterMm: 36,
-      photo: true,
-      elements: [{ ...goldBand.design.elements[1], id: 'year', text: '2024', width: 30, x: 3 }],
-    },
+    seal: { photo: true },
+    elements: [
+      ...goldBand.design.elements,
+      { ...goldBand.design.elements[1], id: 'year', text: '2024', width: 30, x: 3 },
+    ],
   },
 };
 
-test("step 3: the seal's texts and the shopper's photo in the seal", async ({ page }) => {
+test("step 3: the template's texts (band and seal alike) and the shopper's photo in the seal", async ({
+  page,
+}) => {
   await captureDownloads(page);
   await openShop(page, { collar: true, collarTemplates: [sealBand] });
   await openPopup(page);
   await toStep(page, 'finish');
   const choices = collarSection(page).getByRole('group', { name: de('editor:collar.choices') });
   await choices.getByRole('radio', { name: 'Seal band' }).check();
-  // The band's text and the seal's.
+  // One field per text, wherever it lies on the collar: the band's, then the seal's.
   await expect(
-    collarSection(page).getByLabel(de('editor:collar.text'), { exact: true }),
+    collarSection(page).getByLabel(de('editor:collar.templateText', { number: 1 }), {
+      exact: true,
+    }),
   ).toHaveValue('WEINGUT SONNENHANG');
-  const year = collarSection(page).getByLabel(de('editor:collar.sealText'), { exact: true });
+  const year = collarSection(page).getByLabel(de('editor:collar.templateText', { number: 2 }), {
+    exact: true,
+  });
   await expect(year).toHaveValue('2024');
   await expect(year).toHaveAttribute('maxlength', '120');
   await year.fill('2025');
@@ -1737,12 +1743,12 @@ test("step 3: the seal's texts and the shopper's photo in the seal", async ({ pa
       assets: Record<string, { dataUrl: string }>;
       collar: {
         sealPhoto?: string;
-        template: { seal: { elements: { text?: string }[] } };
+        template: { elements: { text?: string }[] };
       };
     };
   };
   const withPhoto = await save();
-  expect(withPhoto.collar.template.seal.elements[0]?.text).toBe('2025');
+  expect(withPhoto.collar.template.elements[2]?.text).toBe('2025');
   const photoId = withPhoto.collar.sealPhoto ?? '';
   expect(withPhoto.assets[photoId]?.dataUrl).toMatch(/^data:image\/(png|jpeg|webp);base64,/);
 
@@ -1765,7 +1771,9 @@ test('a seal without a photo spot offers no photo upload', async ({ page }) => {
   const choices = collarSection(page).getByRole('group', { name: de('editor:collar.choices') });
   await choices.getByRole('radio', { name: 'Seal band' }).check();
   await expect(
-    collarSection(page).getByLabel(de('editor:collar.sealText'), { exact: true }),
+    collarSection(page).getByLabel(de('editor:collar.templateText', { number: 2 }), {
+      exact: true,
+    }),
   ).toHaveValue('2024');
   await expect(page.locator(IMAGE_INPUT)).toHaveCount(0);
 });

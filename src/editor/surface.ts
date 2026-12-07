@@ -1,8 +1,11 @@
 // What the editor's canvas shows around the design: the bleed, the safety margin and the paper.
-// Labels have the print geometry's (src/print/geometry.ts); a collar template's front area has
-// no bleed (its background colour fills the collar), its own margin and its background colour.
+// Labels have the print geometry's (src/print/geometry.ts); a collar template's sheet has its
+// own shape (band and seal as printed), no bleed, its background colour as the paper, and a
+// faint safety margin inside its cut, which itself is not drawn (the owner's decisions of
+// 2026-12-07).
 import { BLEED_MM, SAFE_MARGIN_MM } from '../print/geometry';
 import { PAPER_COLOR } from '../render/elementNodes';
+import type { Point } from '../collar/geometry';
 
 export interface EditSurface {
   bleedMm: number;
@@ -10,10 +13,11 @@ export interface EditSurface {
   /** The colour under the elements. */
   paper: string;
   /**
-   * A round surface (a collar template's seal): the design is cut to the circle that fills its
-   * square; outside it is shaded, and the trim and safety margin are circles.
+   * A shaped surface (a collar template's sheet), in the design's coordinates (mm): the paper is
+   * `outline`, outside it is shaded, and `safe` is the safety margin, drawn faintly. The outline
+   * itself (the cut) is not drawn.
    */
-  round?: boolean;
+  shape?: { outline: readonly Point[]; safe: readonly Point[] };
 }
 
 export const LABEL_SURFACE: EditSurface = {

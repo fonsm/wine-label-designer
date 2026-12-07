@@ -1,11 +1,57 @@
 import { describe, expect, it } from 'vitest';
 import { MIGRATIONS, migrateDesign, type Migrations } from './migrate';
-import { CURRENT_SCHEMA_VERSION } from './schema';
+import { sheetTemplateFromV7 } from '../collar/convert';
+import { collarSheet } from '../collar/sheet';
+import { bottleShape } from '../templates/catalog';
+import { CURRENT_SCHEMA_VERSION, DEFAULT_BOTTLE_ID } from './schema';
 
 describe('migrateDesign', () => {
-  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(7);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6']);
+  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal, 8 the collar sheet', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(8);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  });
+
+  it("a version 7 collar template moves onto the collar sheet of the design's bottle", () => {
+    const sheet = collarSheet(bottleShape('champagne-750'));
+    if (!sheet) throw new Error('no sheet');
+    const box = { id: 'bar', type: 'shape', x: 0, y: 0, width: 10, height: 4 };
+    const template = {
+      id: 'gold',
+      seal: { diameterMm: 44, photo: true, elements: [{ ...box, id: 'year' }] },
+      widthMm: 50,
+      heightMm: 16,
+      elements: [box],
+    };
+    const raw = {
+      schemaVersion: 7,
+      bottleId: 'champagne-750',
+      collar: { enabled: true, text: '', background: '#ffffff', template },
+    };
+    expect(migrateDesign(raw, 7)).toEqual({
+      ...raw,
+      schemaVersion: 8,
+      collar: { ...raw.collar, template: sheetTemplateFromV7(template, sheet) },
+    });
+  });
+
+  it('a version 7 collar template on an unknown bottle moves onto the standard bottle’s sheet', () => {
+    const sheet = collarSheet(bottleShape(DEFAULT_BOTTLE_ID));
+    if (!sheet) throw new Error('no sheet');
+    const template = { id: 'gold', seal: null, widthMm: 50, heightMm: 16, elements: [] };
+    const raw = {
+      schemaVersion: 7,
+      bottleId: 'no-such-bottle',
+      collar: { enabled: true, text: '', background: '#ffffff', template },
+    };
+    expect(migrateDesign(raw, 7).collar).toEqual({
+      ...raw.collar,
+      template: sheetTemplateFromV7(template, sheet),
+    });
+  });
+
+  it('a version 7 design without a collar template stays as it is', () => {
+    const raw = { schemaVersion: 7, collar: { enabled: false, text: '', background: '#ffffff' } };
+    expect(migrateDesign(raw, 7)).toEqual({ ...raw, schemaVersion: 8 });
   });
 
   it("a version 6 collar template's seal (yes/no, never drawn) becomes no seal", () => {
@@ -14,12 +60,12 @@ describe('migrateDesign', () => {
       schemaVersion: 6,
       collar: { enabled: true, text: '', background: '#ffffff', template },
     };
-    expect(migrateDesign(raw, 6)).toEqual({
+    expect(migrateDesign(raw, 6, MIGRATIONS, 7)).toEqual({
       schemaVersion: 7,
       collar: { ...raw.collar, template: { ...template, seal: null } },
     });
     const withSeal = { ...raw, collar: { ...raw.collar, template: { ...template, seal: true } } };
-    expect(migrateDesign(withSeal, 6)).toEqual({
+    expect(migrateDesign(withSeal, 6, MIGRATIONS, 7)).toEqual({
       schemaVersion: 7,
       collar: { ...raw.collar, template: { ...template, seal: null } },
     });
@@ -27,7 +73,7 @@ describe('migrateDesign', () => {
 
   it('a version 6 design without a collar template stays as it is', () => {
     const raw = { schemaVersion: 6, collar: { enabled: false, text: '', background: '#ffffff' } };
-    expect(migrateDesign(raw, 6)).toEqual({ ...raw, schemaVersion: 7 });
+    expect(migrateDesign(raw, 6, MIGRATIONS, 7)).toEqual({ ...raw, schemaVersion: 7 });
   });
 
   it('a version 5 design stays as it is: version 6 only adds collar templates', () => {

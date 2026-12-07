@@ -61,7 +61,7 @@ describe('designFontSpecs', () => {
     expect(designFontSpecs(design)).toEqual(['normal normal 16px "Cinzel", serif']);
   });
 
-  it("with a seal: the seal's fonts too", () => {
+  it('with several texts (on the band and on the seal): all their fonts', () => {
     const title = sampleDesign().elements.find((element) => element.type === 'text') as TextElement;
     const text = (fontFamily: string, id: string): TextElement => ({
       ...title,
@@ -76,10 +76,10 @@ describe('designFontSpecs', () => {
         background: '#ffffff',
         template: {
           id: 'gold',
-          seal: { diameterMm: 36, photo: false, elements: [text('Lora', 'year')] },
-          widthMm: 50,
-          heightMm: 18,
-          elements: [text('Cinzel', 'name')],
+          seal: { photo: false },
+          widthMm: 150,
+          heightMm: 55,
+          elements: [text('Cinzel', 'name'), text('Lora', 'year')],
         },
       },
     } satisfies Design;

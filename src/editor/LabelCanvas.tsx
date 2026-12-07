@@ -2,7 +2,6 @@ import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Circle,
   Ellipse,
   Group,
   Image as KonvaImage,
@@ -45,10 +44,17 @@ interface ActiveGuides {
   horizontal: number | null;
 }
 
+/** A shape's points (mm) as Konva's flat list of pixels, from `origin` (px). */
+function toPoints(points: readonly { x: number; y: number }[], origin: number, pxPerMm: number) {
+  return points.flatMap((point) => [origin + point.x * pxPerMm, origin + point.y * pxPerMm]);
+}
+
 const COLORS = {
   bleed: 'rgba(0, 0, 0, 0.07)',
-  /** Outside a round surface (cut away). */
+  /** Outside a shaped surface (cut away). */
   outside: 'rgba(240, 240, 240, 0.8)',
+  /** A shaped surface's safety margin: faint. */
+  safeFaint: 'rgba(0, 0, 0, 0.22)',
   trim: '#8a8a8a',
   safe: '#b8b8b8',
   guide: '#d6336c',
@@ -181,12 +187,11 @@ export function LabelCanvas({
           onTouchStart={handlePointerDownOnStage}
         >
           <Layer>
-            {surface.round ? (
-              <Circle
+            {surface.shape ? (
+              <Line
                 name="background"
-                x={(totalWidthMm * pxPerMm) / 2}
-                y={(totalHeightMm * pxPerMm) / 2}
-                radius={(Math.min(widthMm, heightMm) * pxPerMm) / 2}
+                points={toPoints(surface.shape.outline, origin, pxPerMm)}
+                closed
                 fill={surface.paper}
               />
             ) : (
@@ -307,28 +312,34 @@ function Overlay({
   const totalW = w + 2 * b;
   const totalH = h + 2 * b;
   const m = surface.safeMarginMm * s;
-  if (surface.round) {
-    const radius = Math.min(w, h) / 2;
+  if (surface.shape) {
+    const outline = toPoints(surface.shape.outline, b, s);
     return (
       <>
-        {/* Outside the circle is cut away: shaded over the elements. */}
+        {/* Outside the shape is cut away: shaded over the elements (the cut itself not drawn). */}
         <Shape
-          sceneFunc={(context, shape) => {
+          sceneFunc={(context) => {
             context.beginPath();
             context.rect(0, 0, totalW, totalH);
-            context.arc(b + w / 2, b + h / 2, radius, 0, 2 * Math.PI, true);
-            context.fillStrokeShape(shape);
+            for (let i = 0; i < outline.length; i += 2) {
+              const x = outline[i] ?? 0;
+              const y = outline[i + 1] ?? 0;
+              if (i === 0) context.moveTo(x, y);
+              else context.lineTo(x, y);
+            }
+            context.closePath();
+            context.setAttr('fillStyle', COLORS.outside);
+            context.fill('evenodd');
           }}
-          fill={COLORS.outside}
+          listening={false}
         />
-        <Circle x={b + w / 2} y={b + h / 2} radius={radius} stroke={COLORS.trim} strokeWidth={1} />
-        <Circle
-          x={b + w / 2}
-          y={b + h / 2}
-          radius={Math.max(radius - m, 0)}
-          stroke={COLORS.safe}
+        <Line
+          points={toPoints(surface.shape.safe, b, s)}
+          closed
+          stroke={COLORS.safeFaint}
           strokeWidth={1}
-          dash={[4, 4]}
+          dash={[3, 4]}
+          listening={false}
         />
         <GuideLines guides={guides} b={b} s={s} totalW={totalW} totalH={totalH} />
       </>

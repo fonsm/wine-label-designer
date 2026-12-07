@@ -612,9 +612,10 @@ test("creates a collar template on the bottle's front area, without photos, and 
   expect(stored.format).toBe('fonsultancy-wine-collar');
   expect(stored.background).toBe('#1d1a2b');
   expect(stored.seal).toBeNull();
-  // The Riesling bottle's front area (fixed by the bottle, not chosen).
-  expect(stored.widthMm).toBeGreaterThan(20);
-  expect(stored.heightMm).toBeGreaterThan(8);
+  // The Riesling bottle's whole collar sheet (fixed by the bottle, not chosen): about once
+  // around the neck, and tall enough for the seal (twice the 18 mm collar).
+  expect(stored.widthMm).toBeGreaterThan(80);
+  expect(stored.heightMm).toBeGreaterThanOrEqual(36);
   expect(stored.elements[0]?.text).toBe('WEINGUT SONNENHANG');
   const linked = calls.filter((call) => call.update).at(-1)?.update as {
     metaobject: { fields: { key: string; value: string }[] };
@@ -683,27 +684,22 @@ for (const kind of ['label', 'collar'] as const) {
   });
 }
 
-test('designs a collar template with a seal (its own round design) and a photo spot', async ({
+test('designs a collar template on the whole sheet: band and seal as one, with a photo spot', async ({
   page,
 }) => {
   await openCollarBottle(page, 'Riesling');
   await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Seal band');
-  // Without a seal, only the band.
-  await expect(page.getByRole('button', { name: t('admin:editSeal') })).toHaveCount(0);
+  // One designer for band and seal (no switch between them), on the sheet as printed.
+  await expect(page.getByText(t('admin:collarSheet', { size: '' }).slice(0, 30))).toBeVisible();
+  const paper = page.locator('.konvajs-content canvas').first();
   await page.getByLabel(t('admin:withSeal')).check();
   await page.getByLabel(t('admin:sealPhoto')).check();
-  await page.getByRole('button', { name: t('admin:editSeal') }).click();
-  await expect(page.getByRole('button', { name: t('admin:editSeal') })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await page.getByRole('button', { name: t('editor:addText') }).click();
-  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('2024');
-  // Back to the band: its own design.
-  await page.getByRole('button', { name: t('admin:editBand') }).click();
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('WEINGUT');
+  await page.getByRole('button', { name: t('editor:addText') }).click();
+  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('2024');
+  await expect(paper).toBeVisible();
   await page.getByRole('button', { name: t('admin:save') }).click();
   await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
 
@@ -716,14 +712,12 @@ test('designs a collar template with a seal (its own round design) and a photo s
   ) as {
     schemaVersion: number;
     elements: { text?: string }[];
-    seal: { diameterMm: number; photo: boolean; elements: { text?: string }[] } | null;
+    seal: unknown;
   };
-  expect(stored.schemaVersion).toBe(7);
-  expect(stored.elements.map((element) => element.text)).toEqual(['WEINGUT']);
-  // Schlegel: the collar is 18 mm high, the seal twice that across.
-  expect(stored.seal?.diameterMm).toBe(36);
-  expect(stored.seal?.photo).toBe(true);
-  expect(stored.seal?.elements.map((element) => element.text)).toEqual(['2024']);
+  expect(stored.schemaVersion).toBe(8);
+  // Both texts in the one design; the seal only says whether it has a photo spot.
+  expect(stored.elements.map((element) => element.text)).toEqual(['WEINGUT', '2024']);
+  expect(stored.seal).toEqual({ photo: true });
 });
 
 test('a collar template without a seal is stored with seal null; switching it off removes it', async ({
