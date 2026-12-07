@@ -10,6 +10,7 @@ import {
   maxCollarHeightMm,
   patternOutline,
 } from './geometry';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
 describe('collarBand (where the collar label sits on the bottle)', () => {
   it('lies just below the capsule and covers its lower edge', () => {
@@ -28,13 +29,13 @@ describe('collarBand (where the collar label sits on the bottle)', () => {
   });
 
   it('is null for a bottle without a collar position', () => {
-    expect(collarBand({ ...bottleShape('bordeaux-750'), collar: null })).toBeNull();
+    expect(collarBand({ ...referenceBordeaux(), collar: null })).toBeNull();
   });
 });
 
 describe('collarPattern (the flat shape that is printed and cut)', () => {
   it('is a straight strip on a cylindrical neck (Bordeaux)', () => {
-    const band = collarBand(bottleShape('bordeaux-750'));
+    const band = collarBand(referenceBordeaux());
     if (!band) throw new Error('no band');
     const pattern = collarPattern(band);
     expect(pattern.kind).toBe('strip');
@@ -87,7 +88,7 @@ describe('patternOutline (the cut line, or with bleed the printed area)', () => 
   });
 
   it("is the strip's rectangle, its top-left at 0, 0; grown by the bleed on all sides", () => {
-    const band = collarBand(bottleShape('bordeaux-750'));
+    const band = collarBand(referenceBordeaux());
     if (!band) throw new Error('no band');
     const pattern = collarPattern(band);
     const cut = bounds(patternOutline(pattern, 0));
@@ -135,7 +136,7 @@ describe('maxCollarHeightMm (how high a collar can be on this bottle and still l
 
   it('allows more on a long, even cone (Champagne) than on a short straight neck (Bordeaux)', () => {
     expect(maxCollarHeightMm(bottleShape('champagne-750'))).toBeGreaterThan(30);
-    expect(maxCollarHeightMm(bottleShape('bordeaux-750'))).toBeLessThan(20);
+    expect(maxCollarHeightMm(referenceBordeaux())).toBeLessThan(20);
   });
 
   it('keeps the band where it is a straight strip or a cone: within 0.8 mm of a straight line', () => {
@@ -159,6 +160,19 @@ describe('maxCollarHeightMm (how high a collar can be on this bottle and still l
   it('is between 8 mm and 50 mm (higher, a band would cover the shoulder)', () => {
     expect(MIN_COLLAR_HEIGHT_MM).toBe(8);
     expect(MAX_COLLAR_HEIGHT_MM).toBe(50);
-    expect(maxCollarHeightMm(bottleShape('sparkling-750'))).toBe(50);
+    // A test bottle whose long, straight neck would take any height: it stops at 50 mm.
+    const longNeck = {
+      ...referenceBordeaux(),
+      profile: [
+        { r: 0, y: 0 },
+        { r: 15, y: 0 },
+        { r: 15, y: 300 },
+        { r: 0, y: 300 },
+      ],
+      labelZone: { bottomMm: 10, topMm: 100 },
+      capsuleBottomMm: 260,
+    };
+    expect(maxCollarHeightMm(longNeck)).toBe(50);
+    expect(maxCollarHeightMm(bottleShape('champagne-750'))).toBeLessThan(50);
   });
 });

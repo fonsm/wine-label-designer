@@ -267,7 +267,7 @@ test('opening a design file for another bottle keeps the standard bottle', async
 
   // A design saved in the standalone app, for another bottle, opened in step 1: it continues
   // in step 2, on the standard bottle.
-  const design = { ...sampleDesign(), bottleId: 'schlegel-750' };
+  const design = { ...sampleDesign(), bottleId: 'champagne-750' };
   await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
     text: serializeDesign(design),
   });

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_BOTTLE_ID } from '../model/schema';
 import { bottleFromParams, bottleParamsSchema, radiusAt } from './bottles';
-import bordeaux from './data/bottles/bordeaux-750.json';
+import bordeaux from './testing/bordeaux-750.json';
 import schlegelParams from './data/bottles/schlegel-750.json';
 import champagneParams from './data/bottles/champagne-750.json';
-import sparklingParams from './data/bottles/sparkling-750.json';
+import bordeauxParams from './data/bottles/bordeaux-750.json';
+import { collarBand, collarPattern } from '../collar/geometry';
 import { loadBottles } from './catalog';
 import { ORIGINAL_BORDEAUX_PROFILE } from './testing/bordeauxProfile';
 import { BOTTLES, bottleShape } from './catalog';
@@ -43,10 +44,10 @@ describe('bottles', () => {
     });
   }
 
-  it('Bordeaux 750 ml: about 300 mm high and 76 mm wide', () => {
-    const bordeaux = bottleShape('bordeaux-750');
-    expect(bordeaux.heightMm).toBe(300);
-    expect(bordeaux.bodyRadiusMm * 2).toBe(76);
+  it('the reference Bordeaux (a test fixture): about 300 mm high and 76 mm wide', () => {
+    const reference = bottleFromParams(bordeaux);
+    expect(reference.heightMm).toBe(300);
+    expect(reference.bodyRadiusMm * 2).toBe(76);
   });
 });
 
@@ -62,18 +63,16 @@ describe('collar positions (every bottle can carry a collar label)', () => {
 });
 
 describe('bottle data files', () => {
-  it('offers five 750 ml bottles, the default first', () => {
+  it("offers three real 750 ml bottles, each from a glass maker's drawing (2026-12-07)", () => {
     expect(BOTTLES.map((bottle) => bottle.id)).toEqual([
       'bordeaux-750',
-      'burgundy-750',
       'champagne-750',
       'schlegel-750',
-      'sparkling-750',
     ]);
   });
 
-  it('keeps the Bordeaux shape exactly as before', () => {
-    const { profile } = bottleShape('bordeaux-750');
+  it('builds the reference Bordeaux (its parameters, a test fixture) exactly as the original shape', () => {
+    const { profile } = bottleFromParams(bordeaux);
     expect(profile).toHaveLength(ORIGINAL_BORDEAUX_PROFILE.length);
     profile.forEach((point, index) => {
       const original = ORIGINAL_BORDEAUX_PROFILE[index];
@@ -83,23 +82,17 @@ describe('bottle data files', () => {
   });
 
   it('has realistic proportions', () => {
-    const [bordeaux, burgundy, schlegel, sparkling] = [
-      'bordeaux-750',
-      'burgundy-750',
-      'schlegel-750',
-      'sparkling-750',
-    ].map(bottleShape);
-    if (!bordeaux || !burgundy || !schlegel || !sparkling) throw new Error('bottle missing');
+    const [champagne, schlegel] = ['champagne-750', 'schlegel-750'].map(bottleShape);
+    if (!champagne || !schlegel) throw new Error('bottle missing');
     for (const bottle of BOTTLES) {
       expect(bottle.heightMm).toBeGreaterThanOrEqual(280);
       expect(bottle.heightMm).toBeLessThanOrEqual(360);
       expect(bottle.bodyRadiusMm * 2).toBeGreaterThanOrEqual(70);
       expect(bottle.bodyRadiusMm * 2).toBeLessThanOrEqual(95);
     }
-    expect(schlegel.heightMm).toBeGreaterThan(bordeaux.heightMm);
-    expect(schlegel.bodyRadiusMm).toBeLessThan(bordeaux.bodyRadiusMm);
-    expect(burgundy.bodyRadiusMm).toBeGreaterThan(bordeaux.bodyRadiusMm);
-    expect(sparkling.bodyRadiusMm).toBeGreaterThan(burgundy.bodyRadiusMm);
+    // The slim Schlegel is taller; the Champagne bottle is wider.
+    expect(schlegel.heightMm).toBeGreaterThan(champagne.heightMm);
+    expect(champagne.bodyRadiusMm).toBeGreaterThan(schlegel.bodyRadiusMm);
   });
 });
 
@@ -306,56 +299,6 @@ describe("Schlegel 750 ml, as in the glass maker's technical drawing", () => {
   });
 });
 
-describe("Sparkling 750 ml, as in the glass maker's technical drawing (Sangina S-2)", () => {
-  const sparkling = bottleShape('sparkling-750');
-  const diameterAt = (y: number) => 2 * radiusAt(sparkling, y);
-  /** The glass is 297.6 mm high; the cork and its foil stand above it. */
-  const GLASS_TOP = 297.6;
-
-  it('has a measured outline', () => {
-    expect('outline' in sparklingParams).toBe(true);
-  });
-
-  it('is 83.05 mm wide, with the cork and foil about 18 mm above the 297.6 mm glass', () => {
-    expect(sparkling.bodyRadiusMm * 2).toBe(83.05);
-    expect(sparkling.heightMm - GLASS_TOP).toBeGreaterThan(12);
-    expect(sparkling.heightMm - GLASS_TOP).toBeLessThan(25);
-  });
-
-  it('has the straight body of the drawing as its label area: 18.6 mm to 127.2 mm', () => {
-    expect(sparkling.labelZone).toEqual({ bottomMm: 18.6, topMm: 127.2 });
-  });
-
-  it('stands on 77.6 mm, rounded up into the body', () => {
-    expect(diameterAt(0)).toBeCloseTo(77.6, 0);
-    expect(diameterAt(3)).toBeGreaterThan(80);
-  });
-
-  it('narrows from the body to the 29.8 mm neck, without getting wider on the way', () => {
-    // The drawing: a straight neck from 250.9 mm up to the rim.
-    for (const y of [252, 265, 278]) expect(diameterAt(y)).toBeCloseTo(29.8, -0.3);
-    for (let y = 128; y < 270; y += 2) {
-      expect(diameterAt(y + 2), `y = ${String(y)}`).toBeLessThanOrEqual(diameterAt(y) + 0.05);
-    }
-  });
-
-  it('has a shiny metal foil, unlike the satin capsules of the other bottles', () => {
-    expect(sparkling.capsuleFinish).toBe('foil');
-    expect(bottleShape('schlegel-750').capsuleFinish).toBe('satin');
-  });
-
-  it('has a foil like the photo: from the shoulder up, a wider ring over the rim, a rounded top', () => {
-    expect(sparkling.capsuleBottomMm).toBeGreaterThan(205);
-    expect(sparkling.capsuleBottomMm).toBeLessThan(235);
-    const neck = diameterAt(275);
-    const ring = diameterAt(GLASS_TOP - 8);
-    const cork = diameterAt(GLASS_TOP + 8);
-    expect(ring).toBeGreaterThan(neck + 2);
-    expect(cork).toBeLessThan(ring);
-    expect(diameterAt(sparkling.heightMm - 0.3)).toBeLessThan(cork - 3);
-  });
-});
-
 describe("Champagne 750 ml, as in the glass maker's technical drawing (Saverglass Champenoise Standard)", () => {
   const champagne = bottleShape('champagne-750');
   const diameterAt = (y: number) => 2 * radiusAt(champagne, y);
@@ -412,5 +355,42 @@ describe("Champagne 750 ml, as in the glass maker's technical drawing (Saverglas
       expect(radiusAt(champagne, y)).toBeCloseTo(champagne.bodyRadiusMm, 6);
     }
     expect(champagne.labelZone.topMm - champagne.labelZone.bottomMm).toBeGreaterThan(90);
+  });
+});
+
+describe("Bordeaux 750 ml, as in the glass maker's technical drawing (Saverglass Classic Bordelaise)", () => {
+  const bottle = bottleShape('bordeaux-750');
+  const diameterAt = (y: number) => 2 * radiusAt(bottle, y);
+
+  it('has a measured outline: 321.3 mm high, 75.6 mm wide', () => {
+    expect('outline' in bordeauxParams).toBe(true);
+    expect(bottle.heightMm).toBe(321.3);
+    expect(bottle.bodyRadiusMm * 2).toBe(75.6);
+    for (const y of [20, 100, 190]) expect(diameterAt(y)).toBeCloseTo(75.6, 0);
+  });
+
+  it('has its shoulder from about 197 mm to 250 mm, getting narrower all the way', () => {
+    expect(diameterAt(200)).toBeLessThan(75.6);
+    expect(diameterAt(250)).toBeCloseTo(31, 0);
+    for (let y = 197; y < 300; y += 1) {
+      expect(diameterAt(y + 1), `y = ${String(y)}`).toBeLessThanOrEqual(diameterAt(y) + 0.1);
+    }
+  });
+
+  it('has a neck that narrows slightly (31 to 27.7 mm), then the 29.4 mm lip ring', () => {
+    expect(diameterAt(260)).toBeCloseTo(30.1, 0);
+    expect(diameterAt(300)).toBeCloseTo(27.7, 0);
+    expect(diameterAt(308)).toBeCloseTo(29.4, 0);
+  });
+
+  it('carries its collar on the neck below the capsule, as a very slightly curved band', () => {
+    const band = collarBand(bottle);
+    if (!band) throw new Error('no collar');
+    // The neck narrows by about 0.6 mm over the band: a cone, but a very flat one.
+    expect(band.bottomRadiusMm - band.topRadiusMm).toBeGreaterThan(0.3);
+    expect(band.bottomRadiusMm - band.topRadiusMm).toBeLessThan(1);
+    const pattern = collarPattern(band);
+    expect(pattern.kind).toBe('arc');
+    if (pattern.kind === 'arc') expect(pattern.innerRadiusMm).toBeGreaterThan(300);
   });
 });

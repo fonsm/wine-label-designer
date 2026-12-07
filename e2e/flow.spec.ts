@@ -47,11 +47,11 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
 
       await page
         .getByRole('group', { name: t('templates:bottles') })
-        .getByRole('button', { name: t('templates:bottleNames.burgundy-750') })
+        .getByRole('button', { name: t('templates:bottleNames.champagne-750') })
         .click();
       await expect(page.getByTestId('bottle-preview')).toHaveAttribute(
         'data-bottle',
-        'burgundy-750',
+        'champagne-750',
       );
 
       await chooseFile(page, IMAGE_INPUT, 'vineyard.jpg', 'image/jpeg', {

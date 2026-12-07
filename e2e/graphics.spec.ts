@@ -45,11 +45,9 @@ test('choose a graphic: it lands in the middle, takes a colour, can become the b
   await expect(field(page, 'x')).toHaveValue('27');
   await expect.poll(async () => sameBytes(await screenshotBytes(canvas(page)), empty)).toBe(false);
 
-  const bordeaux = await screenshotBytes(canvas(page));
+  const before = await screenshotBytes(canvas(page));
   await field(page, 'color').fill('#2f5d3a');
-  await expect
-    .poll(async () => sameBytes(await screenshotBytes(canvas(page)), bordeaux))
-    .toBe(false);
+  await expect.poll(async () => sameBytes(await screenshotBytes(canvas(page)), before)).toBe(false);
 
   await page.getByRole('button', { name: t('editor:useAsBackground') }).click();
   await expect(field(page, 'x')).toHaveValue(String(-BLEED_MM));

@@ -81,13 +81,13 @@ On one printer, print the calibration page once **with "Fit to page" turned on**
 
 ## 7. Compare a printed label with the 3D preview
 
-You need a real **750 ml Bordeaux bottle** (straight sides, high shoulders) and, if available, a Burgundy, a Schlegel (Riesling) and a sparkling wine bottle. Clean, dry glass; a little tape.
+You need a real **750 ml Bordeaux bottle** (straight sides, high shoulders) and, if available, a Schlegel (Riesling) and a Champagne bottle. Clean, dry glass; a little tape.
 
 1. In the app, pick the **Classic** template and the **Bordeaux** bottle. Keep the label at **90 × 120 mm**.
 2. Print the label for your own printer (section 4: 100 %, bleed on) and cut it out along the crop marks.
-3. Stick it on the bottle, centred on the front, with its lower edge **about 44 mm above the base**. That is where the preview places a 120 mm label: centred on the straight part of the body, 12–196 mm above the base.
+3. Stick it on the bottle, centred on the front, with its lower edge **about 42 mm above the base**. That is where the preview places a 120 mm label: centred on the label area, 10–195 mm above the base.
 4. Turn the 3D preview to the front (drag sideways) and compare with the real bottle from the same angle, at arm's length:
-   - The label covers about the same part of the bottle's width: on a 76 mm Bordeaux, a 90 mm label wraps around a bit more than a third of the circumference (about 135°).
+   - The label covers about the same part of the bottle's width: on a 75.6 mm Bordeaux, a 90 mm label wraps around a bit more than a third of the circumference (about 136°).
    - The curve looks the same: the left and right edges of the label are squeezed in the same way on screen and on the glass.
    - The height on the bottle matches: the same gap to the base and to the shoulder.
    - Texts that are readable on the real bottle at arm's length are also clear in the preview (on a phone, zoom the page if needed).

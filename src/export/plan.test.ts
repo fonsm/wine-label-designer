@@ -14,6 +14,7 @@ import { planCollarExport, planLabelExport, type ImageSizeLookup, type PlacedIte
 import { collarBand, collarPattern } from '../collar/geometry';
 import { sealCentre, sealDiameterMm } from '../collar/seal';
 import { bottleShape } from '../templates/catalog';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
 const noImages: ImageSizeLookup = () => null;
 
@@ -305,9 +306,13 @@ describe('planCollarExport (page 2: the collar label)', () => {
     expect(plan.cutLineStyle).toBe('print');
   });
 
-  for (const bottleId of ['champagne-750', 'bordeaux-750']) {
+  // A cone (Champagne) and a straight neck (the reference Bordeaux, test data).
+  for (const [bottleId, shape] of [
+    ['champagne-750', () => bottleShape('champagne-750')],
+    ['reference-bordeaux', () => referenceBordeaux()],
+  ] as const) {
     it(`${bottleId}: a template with a seal adds the seal on the band to the page and the cut`, () => {
-      const bottle = bottleShape(bottleId);
+      const bottle = shape();
       const plain = withCollar(bottleId);
       const template = { id: 'gold', widthMm: 40, heightMm: 15, elements: [] };
       const sealed: Design = {
@@ -344,7 +349,8 @@ describe('planCollarExport (page 2: the collar label)', () => {
   }
 
   it('places the picture over the whole printed area, at the export resolution', () => {
-    const bottle = bottleShape('bordeaux-750');
+    // A straight, cylindrical neck: the reference Bordeaux (test data).
+    const bottle = referenceBordeaux();
     const plan = planCollarExport(withCollar(bottle.id), bottle, { layout: 'shop', bleed: true });
     if (!plan) throw new Error('no plan');
     const area = box(plan.printArea);

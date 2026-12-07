@@ -26,11 +26,9 @@ const en: TemplateMessages = {
     modern: 'Modern',
   },
   bottleNames: {
-    'bordeaux-750': 'Bordeaux',
-    'burgundy-750': 'Burgundy',
     'schlegel-750': 'Schlegel (Riesling)',
     'champagne-750': 'Champagne',
-    'sparkling-750': 'Sparkling wine',
+    'bordeaux-750': 'Bordeaux',
   },
 };
 
@@ -48,11 +46,9 @@ const de: TemplateMessages = {
     modern: 'Modern',
   },
   bottleNames: {
-    'bordeaux-750': 'Bordeaux',
-    'burgundy-750': 'Burgund',
     'schlegel-750': 'Schlegel (Riesling)',
     'champagne-750': 'Champagner',
-    'sparkling-750': 'Sekt',
+    'bordeaux-750': 'Bordeaux',
   },
 };
 
