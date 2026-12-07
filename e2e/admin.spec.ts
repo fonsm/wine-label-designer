@@ -6,6 +6,8 @@ import { chooseFile } from './helpers';
 import { adminMessages } from '../src/admin/messages';
 import { addMessages, createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
+import { collarSheet } from '../src/collar/sheet';
+import { bottleShape } from '../src/templates/bottleCatalog';
 
 addMessages('admin', adminMessages);
 const { t } = createI18n('en');
@@ -509,7 +511,10 @@ const goldBand = {
   ],
 };
 
-/** A shop whose Riesling bottle (Schlegel) offers a collar label with one collar template. */
+/**
+ * A shop whose Riesling bottle (Schlegel) and Champagner bottle offer a collar label with one
+ * collar template.
+ */
 const withCollars: Answers = {
   ...shop,
   definitions: {
@@ -541,6 +546,16 @@ const withCollars: Answers = {
           displayName: 'Riesling',
           fields: [
             { key: 'shape', value: 'schlegel-750' },
+            { key: 'collar', value: 'true' },
+            { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/4',
+          handle: 'champagne',
+          displayName: 'Champagner',
+          fields: [
+            { key: 'shape', value: 'champagne-750' },
             { key: 'collar', value: 'true' },
             { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
           ],
@@ -624,6 +639,45 @@ test("creates a collar template on the bottle's front area, without photos, and 
     key: 'collar_templates',
     value: JSON.stringify(['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/new']),
   });
+});
+
+/** One CSS millimetre in CSS pixels (96 per inch): about real size on a screen. */
+const CSS_PX_PER_MM = 96 / 25.4;
+
+test('on a desktop the collar is shown at most at its printed size, layers and properties left of it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2240, height: 1260 });
+  await openCollarBottle(page, 'Champagner');
+  await collarList(page)
+    .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
+    .click();
+  const canvas = page.locator('.label-canvas');
+  await expect(canvas).toBeVisible();
+  const sheet = collarSheet(bottleShape('champagne-750'));
+  const printed = (sheet?.widthMm ?? 0) * CSS_PX_PER_MM;
+  const box = await canvas.boundingBox();
+  expect(box?.width ?? 0).toBeLessThanOrEqual(printed + 1);
+  expect(box?.width ?? 0).toBeGreaterThan(printed - 2);
+  // The layers and the properties on the left, the 3D bottle below the collar.
+  for (const left of [page.locator('.editor-layers-area'), page.locator('.editor-panel')]) {
+    const area = await left.boundingBox();
+    expect((area?.x ?? 0) + (area?.width ?? 0)).toBeLessThanOrEqual(box?.x ?? 0);
+  }
+  const preview = await page.locator('.editor-preview').boundingBox();
+  expect(preview?.y ?? 0).toBeGreaterThanOrEqual((box?.y ?? 0) + (box?.height ?? 0));
+});
+
+test('on a phone the collar fills the width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openCollarBottle(page, 'Champagner');
+  await collarList(page)
+    .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
+    .click();
+  const canvas = page.locator('.label-canvas');
+  await expect(canvas).toBeVisible();
+  const editorWidth = (await page.locator('.editor').boundingBox())?.width ?? 0;
+  expect((await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(editorWidth - 2);
 });
 
 test('edits a collar template and saves it back', async ({ page }) => {

@@ -84,6 +84,11 @@ interface EditorProps {
   maxTextLength?: number;
   /** Bleed, safety margin and paper around the design (a collar template has its own). */
   surface?: EditSurface;
+  /**
+   * A long, low design (a collar template's sheet): from 900px wide, the layers and the
+   * properties left of the canvas, the preview below it.
+   */
+  sheetLayout?: boolean;
 }
 
 export function Editor({
@@ -100,6 +105,7 @@ export function Editor({
   photos = true,
   maxTextLength,
   surface,
+  sheetLayout = false,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -169,7 +175,10 @@ export function Editor({
   return (
     // Keyboard shortcuts for everything inside the editor (they bubble up to here).
     // The order of the parts is the focus order; it matches the layout (see editor.css).
-    <div className="editor" onKeyDown={handleKeyDown}>
+    <div
+      className={sheetLayout ? 'editor editor-sheet-layout' : 'editor'}
+      onKeyDown={handleKeyDown}
+    >
       <div className="editor-toolbar">
         <button
           type="button"

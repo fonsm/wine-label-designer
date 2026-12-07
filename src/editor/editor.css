@@ -46,6 +46,27 @@
   }
 }
 
+/* A long, low design (a collar template's sheet): from 900px the layers and the properties left
+   of the canvas, the preview below it; the canvas is never larger than printed (its maximum width
+   is set on it). On phones one column, the canvas full width. */
+@media (min-width: 900px) {
+  .editor.editor-sheet-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-areas:
+      'toolbar toolbar'
+      'layers stage'
+      'panel stage'
+      'panel preview'
+      'panel upload';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  .editor-sheet-layout .editor-preview .bottle-preview-stage {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+
 .editor-preview {
   grid-area: preview;
   min-width: 0;

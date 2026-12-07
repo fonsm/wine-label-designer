@@ -99,6 +99,7 @@ function CollarDesigner({
       safeMarginMm: 0,
       paper: background,
       shape: { outline: sheet.outline(withSeal, 0), safe: sheet.safeOutline(withSeal) },
+      atMostPrintSize: true,
     }),
     [background, sheet, withSeal],
   );
@@ -199,6 +200,7 @@ function CollarDesigner({
         photos={false}
         maxTextLength={MAX_COLLAR_TEXT_LENGTH}
         surface={surface}
+        sheetLayout
         preview={<LazyBottlePreview design={preview} bottle={shape} />}
       />
     </section>

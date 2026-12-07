@@ -156,6 +156,7 @@ export function LabelCanvas({
     <div
       ref={wrapperRef}
       className="label-canvas"
+      style={surface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : undefined}
       data-testid="label-canvas"
       role="application"
       aria-label={label}
