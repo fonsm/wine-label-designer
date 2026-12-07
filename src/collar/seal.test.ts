@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { bottleShape } from '../templates/catalog';
 import { arcApex, collarBand, collarPattern, patternOutline, type Point } from './geometry';
 import { createEmptyDesign, type Design } from '../model/schema';
-import { outlineWithSeal, sealCentre, sealDiameterMm, sealPhotoUrl, unionWithCircle } from './seal';
+import {
+  outlineWithSeal,
+  sealCentre,
+  sealDiameterMm,
+  sealPhotoDiameterMm,
+  sealPhotoUrl,
+  unionWithCircle,
+} from './seal';
 import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
 const bounds = (points: Point[]) => ({
@@ -24,6 +31,19 @@ describe('sealDiameterMm', () => {
 
   it('is 0 on a bottle without a collar', () => {
     expect(sealDiameterMm({ ...referenceBordeaux(), collar: null })).toBe(0);
+  });
+});
+
+describe("sealPhotoDiameterMm (the shopper's photo inside its frame)", () => {
+  it('is the seal less a 2 mm frame all round, on every bottle (the owner, 2026-12-07)', () => {
+    // Seals of 24 (Bordeaux), 36 (Schlegel) and 44 mm (Champagne).
+    expect(sealPhotoDiameterMm(24)).toBe(20);
+    expect(sealPhotoDiameterMm(36)).toBe(32);
+    expect(sealPhotoDiameterMm(44)).toBe(40);
+  });
+
+  it('is never below nothing', () => {
+    expect(sealPhotoDiameterMm(3)).toBe(0);
   });
 });
 

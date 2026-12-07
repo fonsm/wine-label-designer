@@ -6,11 +6,17 @@
 import type { Design } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
 import { arcApex, patternOutline, type CollarPattern, type Point } from './geometry';
+import { SEAL_PHOTO_FRAME_MM } from './template';
 
 /** Points on the seal's circle in the outline: smooth at print sizes. */
 const CIRCLE_STEPS = 96;
 /** Points checked along each way round the circle (see unionWithCircle). */
 const PROBES = 16;
+
+/** The shopper's photo in a seal of this diameter: inside its frame (SEAL_PHOTO_FRAME_MM). */
+export function sealPhotoDiameterMm(sealDiameterMm: number): number {
+  return Math.max(0, sealDiameterMm - 2 * SEAL_PHOTO_FRAME_MM);
+}
 
 /** The seal's diameter on this bottle: twice its collar's height; 0 without a collar. */
 export function sealDiameterMm(bottle: BottleShape): number {

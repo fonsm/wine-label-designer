@@ -12,6 +12,9 @@ import {
 } from './helpers';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
 import { inspectPdf } from '../src/export/testing/inspectPdf';
+import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
+import { collarSheet } from '../src/collar/sheet';
+import { bottleShape } from '../src/templates/bottleCatalog';
 
 const { t } = createI18n('en');
 
@@ -299,4 +302,82 @@ test('the seal shows on the band on the 3D bottle', async ({ page }) => {
   // With the seal: its red disc.
   await open(sealOnly(true));
   await expect.poll(() => redPixels(page), { timeout: 15_000 }).toBeGreaterThan(50);
+});
+
+/** The widest run of clearly red pixels in one row of page 2's picture, in mm. */
+async function widestRedRunMm(bytes: Uint8Array): Promise<number> {
+  const [, collar] = await inspectPdf(bytes);
+  const placed = collar?.images[0];
+  const pdf = await PDFDocument.load(bytes);
+  const page = pdf.getPages()[1];
+  const xObjects = page?.node.Resources()?.lookup(PDFName.of('XObject'), PDFDict);
+  for (const ref of xObjects?.values() ?? []) {
+    const stream = pdf.context.lookup(ref);
+    if (!(stream instanceof PDFRawStream)) continue;
+    if (stream.dict.get(PDFName.of('ColorSpace'))?.toString() !== '/DeviceRGB') continue;
+    const width = stream.dict.lookup(PDFName.of('Width'), PDFNumber).asNumber();
+    const height = stream.dict.lookup(PDFName.of('Height'), PDFNumber).asNumber();
+    const inflated = new Uint8Array(
+      await new Response(
+        new Blob([stream.contents as Uint8Array<ArrayBuffer>])
+          .stream()
+          .pipeThrough(new DecompressionStream('deflate')),
+      ).arrayBuffer(),
+    );
+    let widest = 0;
+    for (let y = 0; y < height; y++) {
+      let run = 0;
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 3;
+        const red =
+          (inflated[i] ?? 0) > 200 && (inflated[i + 1] ?? 0) < 60 && (inflated[i + 2] ?? 0) < 60;
+        run = red ? run + 1 : 0;
+        widest = Math.max(widest, run);
+      }
+    }
+    return (widest / width) * (placed?.widthMm ?? 0);
+  }
+  throw new Error('no picture on page 2');
+}
+
+test("the shopper's seal photo sits 2 mm inside the seal, framed by the background colour", async ({
+  page,
+}) => {
+  const bottleId = 'schlegel-750';
+  // A plain red photo, so its width can be measured in the print.
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 400;
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.fillStyle = '#ff0000';
+      context.fillRect(0, 0, 400, 400);
+    }
+    return canvas.toDataURL('image/png');
+  });
+  const design = withCollarTemplate(bottleId);
+  const withPhoto = {
+    ...design,
+    assets: { ...design.assets, me: { dataUrl: photo } },
+    collar: {
+      ...design.collar,
+      background: '#ffffff',
+      sealPhoto: 'me',
+      template: {
+        ...design.collar.template,
+        elements: [],
+        seal: { diameterMm: 36, photo: true, elements: [] },
+      },
+    },
+  };
+  await chooseFile(page, DESIGN_INPUT, 'collar.json', 'application/json', {
+    text: JSON.stringify(withPhoto),
+  });
+  await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-bottle', bottleId);
+  await page.getByRole('radio', { name: t('export:layout.shop') }).check();
+  const { bytes } = await download(page, t('export:download'));
+  // The owner's decision of 2026-12-07: a fixed 2 mm frame around the photo, on every bottle.
+  const seal = collarSheet(bottleShape(bottleId))?.seal.diameterMm ?? 0;
+  expect(await widestRedRunMm(bytes)).toBeCloseTo(seal - 2 * 2, 0);
 });

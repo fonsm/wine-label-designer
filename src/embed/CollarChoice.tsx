@@ -12,6 +12,7 @@ import { blobToDataUrl, newId } from '../editor/ids';
 import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
 import type { ShopCollarTemplate } from './config';
+import { sealPhotoDiameterMm } from '../collar/seal';
 
 interface CollarChoiceProps {
   collar: Design['collar'];
@@ -115,7 +116,11 @@ export function CollarChoice({ collar, templates, dispatch, sheet }: CollarChoic
                 key={uploads}
                 label={t('editor:collar.sealPhoto')}
                 target="seal"
-                labelSize={{ widthMm: sheet.seal.diameterMm, heightMm: sheet.seal.diameterMm }}
+                // The photo's printed size (inside its frame), for the low-resolution warning.
+                labelSize={{
+                  widthMm: sealPhotoDiameterMm(sheet.seal.diameterMm),
+                  heightMm: sealPhotoDiameterMm(sheet.seal.diameterMm),
+                }}
                 onImage={(image) => void addSealPhoto(image)}
               />
               <p className="editor-hint">{t('editor:collar.sealPhotoHint')}</p>
