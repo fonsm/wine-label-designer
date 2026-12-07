@@ -38,7 +38,7 @@ export const MAX_CURVE_DEG = 360;
 export const COLLAR_OFF = { enabled: false, text: '', background: '#ffffff' } as const;
 
 export const DEFAULT_TEMPLATE_ID = 'blank';
-export const DEFAULT_BOTTLE_ID = 'bordeaux-750';
+export const DEFAULT_BOTTLE_ID = 'schlegel-750';
 
 /** Coordinates and sizes beyond this are certainly broken files (the label is 90 × 120 mm). */
 const MAX_LENGTH_MM = 1000;

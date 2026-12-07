@@ -509,7 +509,7 @@ const goldBand = {
   ],
 };
 
-/** A shop whose Sekt bottle offers a collar label with one collar template. */
+/** A shop whose Riesling bottle (Schlegel) offers a collar label with one collar template. */
 const withCollars: Answers = {
   ...shop,
   definitions: {
@@ -538,9 +538,9 @@ const withCollars: Answers = {
         {
           id: 'gid://shopify/Metaobject/3',
           handle: 'sekt',
-          displayName: 'Sekt',
+          displayName: 'Riesling',
           fields: [
-            { key: 'shape', value: 'sparkling-750' },
+            { key: 'shape', value: 'schlegel-750' },
             { key: 'collar', value: 'true' },
             { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
           ],
@@ -569,7 +569,7 @@ async function openCollarBottle(page: Page, name: string) {
 test('a bottle with a collar label lists its collar templates with a drawn preview', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Sekt');
+  await openCollarBottle(page, 'Riesling');
   const item = collarList(page).getByRole('listitem').filter({ hasText: 'Gold band' });
   await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/png/, { timeout: 20_000 });
 });
@@ -586,7 +586,7 @@ test('a bottle without a collar label shows no collar templates, and says why', 
 test("creates a collar template on the bottle's front area, without photos, and links it", async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Sekt');
+  await openCollarBottle(page, 'Riesling');
   await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Cream band');
   await page.getByLabel(t('admin:collarBackground'), { exact: true }).fill('#1d1a2b');
@@ -612,7 +612,7 @@ test("creates a collar template on the bottle's front area, without photos, and 
   expect(stored.format).toBe('fonsultancy-wine-collar');
   expect(stored.background).toBe('#1d1a2b');
   expect(stored.seal).toBeNull();
-  // The Sekt bottle's front area (fixed by the bottle, not chosen).
+  // The Riesling bottle's front area (fixed by the bottle, not chosen).
   expect(stored.widthMm).toBeGreaterThan(20);
   expect(stored.heightMm).toBeGreaterThan(8);
   expect(stored.elements[0]?.text).toBe('WEINGUT SONNENHANG');
@@ -626,7 +626,7 @@ test("creates a collar template on the bottle's front area, without photos, and 
 });
 
 test('edits a collar template and saves it back', async ({ page }) => {
-  await openCollarBottle(page, 'Sekt');
+  await openCollarBottle(page, 'Riesling');
   await collarList(page)
     .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
     .click();
@@ -649,7 +649,7 @@ for (const kind of ['label', 'collar'] as const) {
     await openAdmin(page, { ...withCollars, refuseLinks: 2 });
     await page
       .getByRole('list', { name: t('admin:bottles') })
-      .getByRole('button', { name: /Sekt/ })
+      .getByRole('button', { name: /Riesling/ })
       .click();
     await page
       .getByRole('button', {
@@ -686,7 +686,7 @@ for (const kind of ['label', 'collar'] as const) {
 test('designs a collar template with a seal (its own round design) and a photo spot', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Sekt');
+  await openCollarBottle(page, 'Riesling');
   await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Seal band');
   // Without a seal, only the band.
@@ -720,7 +720,7 @@ test('designs a collar template with a seal (its own round design) and a photo s
   };
   expect(stored.schemaVersion).toBe(7);
   expect(stored.elements.map((element) => element.text)).toEqual(['WEINGUT']);
-  // Sekt: the collar is 18 mm high, the seal twice that across.
+  // Schlegel: the collar is 18 mm high, the seal twice that across.
   expect(stored.seal?.diameterMm).toBe(36);
   expect(stored.seal?.photo).toBe(true);
   expect(stored.seal?.elements.map((element) => element.text)).toEqual(['2024']);
@@ -729,7 +729,7 @@ test('designs a collar template with a seal (its own round design) and a photo s
 test('a collar template without a seal is stored with seal null; switching it off removes it', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Sekt');
+  await openCollarBottle(page, 'Riesling');
   await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:withSeal')).check();
   await page.getByLabel(t('admin:withSeal')).uncheck();

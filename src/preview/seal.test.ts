@@ -4,10 +4,11 @@ import { collarBand } from '../collar/geometry';
 import { radiusAt, type BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
 import { pointBelow, sealGeometry } from './seal';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
 /** A bottle that is a straight cylinder of radius 15 from y 0 to 100, then a cone to r 10 at 120. */
 const simple = {
-  ...bottleShape('bordeaux-750'),
+  ...referenceBordeaux(),
   profile: [
     { r: 0, y: 0 },
     { r: 15, y: 0 },
@@ -49,9 +50,13 @@ describe('pointBelow, upwards (a negative distance)', () => {
 });
 
 describe('sealGeometry', () => {
-  for (const id of ['bordeaux-750', 'champagne-750']) {
+  // A straight neck (the reference Bordeaux, test data) and a cone (Champagne).
+  for (const [id, shape] of [
+    ['reference-bordeaux', () => referenceBordeaux()],
+    ['champagne-750', () => bottleShape('champagne-750')],
+  ] as const) {
     it(`${id}: the seal on the front, centred on the band's middle, just off the bottle`, () => {
-      const bottle = bottleShape(id);
+      const bottle = shape();
       const band = collarBand(bottle);
       if (!band) throw new Error('no collar');
       const middle = (band.topMm + band.bottomMm) / 2;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_BOTTLE_ID } from '../model/schema';
-import bordeaux from './data/bottles/bordeaux-750.json';
+import bordeaux from './testing/bordeaux-750.json';
 import { bottleFromParams } from './bottles';
 import {
   BOTTLES,

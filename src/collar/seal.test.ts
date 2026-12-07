@@ -5,6 +5,7 @@ import { bottleShape } from '../templates/catalog';
 import { arcApex, collarBand, collarPattern, patternOutline, type Point } from './geometry';
 import { createEmptyDesign, type Design } from '../model/schema';
 import { outlineWithSeal, sealCentre, sealDiameterMm, sealPhotoUrl, unionWithCircle } from './seal';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
 const bounds = (points: Point[]) => ({
   minX: Math.min(...points.map((p) => p.x)),
@@ -15,14 +16,14 @@ const bounds = (points: Point[]) => ({
 
 describe('sealDiameterMm', () => {
   it("is twice the collar's height, fixed per bottle", () => {
-    expect(sealDiameterMm(bottleShape('bordeaux-750'))).toBe(20);
-    expect(sealDiameterMm(bottleShape('sparkling-750'))).toBe(36);
+    expect(sealDiameterMm(referenceBordeaux())).toBe(20);
+    expect(sealDiameterMm(bottleShape('schlegel-750'))).toBe(36);
     expect(sealDiameterMm(bottleShape('champagne-750'))).toBe(44);
-    expect(sealDiameterMm({ ...bottleShape('sparkling-750'), collar: { heightMm: 25 } })).toBe(50);
+    expect(sealDiameterMm({ ...bottleShape('schlegel-750'), collar: { heightMm: 25 } })).toBe(50);
   });
 
   it('is 0 on a bottle without a collar', () => {
-    expect(sealDiameterMm({ ...bottleShape('bordeaux-750'), collar: null })).toBe(0);
+    expect(sealDiameterMm({ ...referenceBordeaux(), collar: null })).toBe(0);
   });
 });
 
@@ -91,9 +92,14 @@ describe('unionWithCircle', () => {
 });
 
 describe('outlineWithSeal', () => {
-  for (const id of ['sparkling-750', 'champagne-750', 'bordeaux-750']) {
+  // The two cones (Schlegel, Champagne) and a straight neck (the reference Bordeaux, test data).
+  for (const [id, shape] of [
+    ['schlegel-750', () => bottleShape('schlegel-750')],
+    ['champagne-750', () => bottleShape('champagne-750')],
+    ['reference-bordeaux', () => referenceBordeaux()],
+  ] as const) {
     it(`${id}: the band's outline plus the seal around its middle, also grown by the bleed`, () => {
-      const bottle = bottleShape(id);
+      const bottle = shape();
       const band = collarBand(bottle);
       if (!band) throw new Error('no collar');
       const pattern = collarPattern(band);

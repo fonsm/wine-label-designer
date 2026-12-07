@@ -31,8 +31,8 @@ export const bottleParamsSchema = z
     /** Where the shoulder ends and the straight neck starts. */
     neckBottomMm: length,
     /**
-     * Shape of the shoulder, 0 to 1: 0 slopes evenly from the body top (Burgundy, Schlegel),
-     * 1 stays wide and turns in late (Bordeaux).
+     * Shape of the shoulder, 0 to 1: 0 slopes evenly from the body top (a Burgundy-style
+     * shape), 1 stays wide and turns in late (a Bordeaux-style shape).
      */
     shoulderCurve: z.number().min(0).max(1),
     /** Height range on the straight body that labels may cover. */

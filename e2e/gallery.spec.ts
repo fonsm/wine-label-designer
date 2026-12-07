@@ -34,7 +34,7 @@ test('offers all templates and bottles, with the current ones marked', async ({ 
     templates(page).getByRole('button', { name: t('templates:templateNames.blank') }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(
-    bottles(page).getByRole('button', { name: t('templates:bottleNames.bordeaux-750') }),
+    bottles(page).getByRole('button', { name: t('templates:bottleNames.schlegel-750') }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
 

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createI18n, type Language } from '../i18n';
 import { I18nProvider } from '../i18n/I18nContext';
 import { createEmptyDesign } from '../model/schema';
-import bordeaux from './data/bottles/bordeaux-750.json';
+import bordeaux from './testing/bordeaux-750.json';
 import { bottleFromParams } from './bottles';
 import {
   BOTTLES,
@@ -53,7 +53,7 @@ describe('GalleryPanel', () => {
     const html = render('de', { ...createEmptyDesign(), bottleId: 'rose' });
     expect(html).toContain('Riesling-Flasche');
     expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Rosé-Flasche/);
-    expect(html).not.toContain(createI18n('de').t('templates:bottleNames.bordeaux-750'));
+    expect(html).not.toContain(createI18n('de').t('templates:bottleNames.schlegel-750'));
     expect(html.match(/<button/g)).toHaveLength(TEMPLATES.length + 2);
   });
 
@@ -68,7 +68,7 @@ describe('GalleryPanel', () => {
   });
 
   it('marks the template and bottle the design uses', () => {
-    const design = { ...templateDesign('modern'), bottleId: 'sparkling-750' };
+    const design = { ...templateDesign('modern'), bottleId: 'champagne-750' };
     const html = render('en', design);
     const { t } = createI18n('en');
     const pressed = [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>(.*?)<\/button>/g)].map(
@@ -76,7 +76,7 @@ describe('GalleryPanel', () => {
     );
     expect(pressed).toHaveLength(2);
     expect(pressed.some((inner) => inner.includes(t('templates:templateNames.modern')))).toBe(true);
-    expect(pressed.some((inner) => inner.includes(t('templates:bottleNames.sparkling-750')))).toBe(
+    expect(pressed.some((inner) => inner.includes(t('templates:bottleNames.champagne-750')))).toBe(
       true,
     );
   });

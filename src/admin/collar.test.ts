@@ -7,11 +7,11 @@ import { bottleShape } from '../templates/catalog';
 import type { AdminBottle } from './api';
 import { collarArea, collarBottle, collarDesign, collarElements } from './collar';
 
-const sekt: AdminBottle = {
+const riesling: AdminBottle = {
   id: 'gid://shopify/Metaobject/3',
-  handle: 'sekt',
-  name: 'Sekt',
-  shape: 'sparkling-750',
+  handle: 'riesling',
+  name: 'Riesling',
+  shape: 'schlegel-750',
   labelSize: null,
   templateIds: [],
   collar: true,
@@ -34,21 +34,21 @@ const bar = {
 
 describe('collarBottle', () => {
   it('is null when the shop does not offer the collar label on the bottle', () => {
-    expect(collarBottle({ ...sekt, collar: false })).toBeNull();
+    expect(collarBottle({ ...riesling, collar: false })).toBeNull();
   });
 
   it("uses the bottle's built-in collar height, or the shop's when it fits", () => {
-    const builtIn = bottleShape('sparkling-750');
-    expect(collarBottle(sekt)?.collar).toEqual(builtIn.collar);
-    expect(collarBottle({ ...sekt, collarHeightMm: 30 })?.collar).toEqual({ heightMm: 30 });
+    const builtIn = bottleShape('schlegel-750');
+    expect(collarBottle(riesling)?.collar).toEqual(builtIn.collar);
+    expect(collarBottle({ ...riesling, collarHeightMm: 30 })?.collar).toEqual({ heightMm: 30 });
     // Too high to lie flat: the built-in height, as in the shop.
-    expect(collarBottle({ ...sekt, collarHeightMm: 500 })?.collar).toEqual(builtIn.collar);
+    expect(collarBottle({ ...riesling, collarHeightMm: 500 })?.collar).toEqual(builtIn.collar);
   });
 });
 
 describe('collarArea', () => {
   it("is the collar's front area, to a tenth of a millimetre", () => {
-    const bottle = collarBottle(sekt);
+    const bottle = collarBottle(riesling);
     if (!bottle) throw new Error('no collar');
     const band = collarBand(bottle);
     if (!band) throw new Error('no band');
@@ -64,9 +64,9 @@ describe('collarDesign (the designer works on the front area)', () => {
   const area = { widthMm: 60, heightMm: 20 };
 
   it('a new template: an empty front area on the bottle', () => {
-    const design = collarDesign(null, area, 'sparkling-750');
+    const design = collarDesign(null, area, 'schlegel-750');
     expect(design.labelSize).toEqual(area);
-    expect(design.bottleId).toBe('sparkling-750');
+    expect(design.bottleId).toBe('schlegel-750');
     expect(design.elements).toEqual([]);
   });
 
@@ -74,7 +74,7 @@ describe('collarDesign (the designer works on the front area)', () => {
     const design = collarDesign(
       { background: '#ffffff', seal: null, widthMm: 50, heightMm: 16, elements: [bar] },
       area,
-      'sparkling-750',
+      'schlegel-750',
     );
     expect(design.elements[0]).toMatchObject({ x: 10, y: 5, width: 40, height: 10 });
   });

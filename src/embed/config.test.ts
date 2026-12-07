@@ -49,7 +49,7 @@ describe("parseEmbedConfig: the product's bottle (a built-in bottle chosen in th
   });
 
   it('ignores spaces around the name', () => {
-    expect(parse({ bottleId: '  burgundy-750 ' }).bottle?.id).toBe('burgundy-750');
+    expect(parse({ bottleId: '  champagne-750 ' }).bottle?.id).toBe('champagne-750');
   });
 
   it('uses the standard bottle, with a warning, when the product has none', () => {
@@ -157,12 +157,13 @@ describe("parseEmbedConfig: the collar's height (the shop's Bottle entry)", () =
   });
 
   it('keeps the built-in height when the collar would not lie flat, and names the most that fits', () => {
-    const bordeaux = bottleShape('bordeaux-750');
-    const config = parse({ bottleId: 'bordeaux-750', collarHeight: '30' });
-    expect(config.bottle?.collar).toEqual(bordeaux.collar);
+    // Schlegel takes at most about 34 mm.
+    const schlegel = bottleShape('schlegel-750');
+    const config = parse({ bottleId: 'schlegel-750', collarHeight: '45' });
+    expect(config.bottle?.collar).toEqual(schlegel.collar);
     const warning = config.warnings.join('\n');
     expect(warning).toContain('collar height');
-    expect(warning).toContain(String(Math.floor(maxCollarHeightMm(bordeaux) * 10) / 10));
+    expect(warning).toContain(String(Math.floor(maxCollarHeightMm(schlegel) * 10) / 10));
   });
 });
 
@@ -284,7 +285,7 @@ describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's co
   };
   const parseCollar = (templates: unknown, collar = 'true') =>
     parse({
-      bottleId: 'sparkling-750',
+      bottleId: 'schlegel-750',
       collar,
       collarTemplatesJson: JSON.stringify(templates),
     });
@@ -325,11 +326,11 @@ describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's co
       parseCollar([{ id: 'gold-band', name: 'Gold band', design: goldBand }], '').collarTemplates,
     ).toEqual([]);
     for (const collarTemplatesJson of [undefined, null, '', '[]']) {
-      const config = parse({ bottleId: 'sparkling-750', collar: 'true', collarTemplatesJson });
+      const config = parse({ bottleId: 'schlegel-750', collar: 'true', collarTemplatesJson });
       expect(config.collarTemplates).toEqual([]);
       expect(config.warnings).toEqual([]);
     }
-    const wrong = parse({ bottleId: 'sparkling-750', collar: 'true', collarTemplatesJson: '{' });
+    const wrong = parse({ bottleId: 'schlegel-750', collar: 'true', collarTemplatesJson: '{' });
     expect(wrong.warnings.join('\n')).toContain('collar templates');
   });
 });

@@ -267,13 +267,13 @@ test('opening a design file for another bottle keeps the standard bottle', async
 
   // A design saved in the standalone app, for another bottle, opened in step 1: it continues
   // in step 2, on the standard bottle.
-  const design = { ...sampleDesign(), bottleId: 'schlegel-750' };
+  const design = { ...sampleDesign(), bottleId: 'champagne-750' };
   await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
     text: serializeDesign(design),
   });
   await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
   const preview = page.getByTestId('bottle-preview');
-  await expect(preview).toHaveAttribute('data-bottle', 'bordeaux-750');
+  await expect(preview).toHaveAttribute('data-bottle', 'schlegel-750');
 });
 
 test("uses the bottle's label size from the shop, which the shopper does not change", async ({

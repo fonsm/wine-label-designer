@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bottleShape } from '../templates/catalog';
 import { LABEL_GAP_MM, labelWrap } from './wrap';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
-const bottle = bottleShape('bordeaux-750');
+const bottle = referenceBordeaux();
 const radius = bottle.bodyRadiusMm + LABEL_GAP_MM;
 const zoneHeight = bottle.labelZone.topMm - bottle.labelZone.bottomMm;
 

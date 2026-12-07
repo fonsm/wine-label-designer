@@ -191,7 +191,7 @@ describe('templates and bottles', () => {
   const template = (): Design => ({
     ...sampleDesign(),
     templateId: 'classic',
-    bottleId: 'bordeaux-750',
+    bottleId: 'schlegel-750',
     labelSize: { widthMm: 100, heightMm: 100 },
   });
 
@@ -210,8 +210,8 @@ describe('templates and bottles', () => {
 
   it('picking a bottle changes only the bottle and can be undone', () => {
     const start = run(createEditorState(createEmptyDesign()), addText);
-    const picked = run(start, { type: 'setBottle', bottleId: 'sparkling-750' });
-    expect(design(picked)).toEqual({ ...design(start), bottleId: 'sparkling-750' });
+    const picked = run(start, { type: 'setBottle', bottleId: 'champagne-750' });
+    expect(design(picked)).toEqual({ ...design(start), bottleId: 'champagne-750' });
     expect(picked.selectedId).toBe('t1');
     expect(design(run(picked, { type: 'undo' })).bottleId).toBe(design(start).bottleId);
   });

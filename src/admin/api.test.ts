@@ -148,10 +148,10 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
           nodes: [
             {
               id: 'gid://shopify/Metaobject/3',
-              handle: 'sekt',
-              displayName: 'Sekt',
+              handle: 'riesling',
+              displayName: 'Riesling',
               fields: [
-                { key: 'shape', value: 'sparkling-750' },
+                { key: 'shape', value: 'schlegel-750' },
                 { key: 'collar', value: 'true' },
                 { key: 'collar_height', value: '22' },
                 { key: 'collar_templates', value: '["gid://shopify/Metaobject/70"]' },
@@ -705,9 +705,9 @@ describe('collar templates: the same as label templates, with their own definiti
 describe('storeTemplate (the editors\' "Save in the shop", for both kinds)', () => {
   const bottle: AdminBottle = {
     id: 'gid://shopify/Metaobject/3',
-    handle: 'sekt',
-    name: 'Sekt',
-    shape: 'sparkling-750',
+    handle: 'riesling',
+    name: 'Riesling',
+    shape: 'schlegel-750',
     labelSize: null,
     templateIds: ['gid://shopify/Metaobject/10'],
     collar: true,

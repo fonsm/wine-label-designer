@@ -10,8 +10,9 @@ import { describe, expect, it } from 'vitest';
 import { bottleShape } from '../templates/catalog';
 import { PAPER_FINISHES, createBottleScene, type LabelImage } from './scene';
 import { labelWrap } from './wrap';
+import { referenceBordeaux } from '../templates/testing/referenceBottle';
 
-const bottle = bottleShape('bordeaux-750');
+const bottle = referenceBordeaux();
 const fakeCanvas = (width: number, height: number) => ({ width, height }) as unknown as LabelImage;
 
 function disposeSpy(target: { addEventListener(type: 'dispose', listener: () => void): void }) {
@@ -98,7 +99,7 @@ describe('createBottleScene', () => {
   });
 
   it('a metal foil capsule is shiny metal', () => {
-    const foil = createBottleScene(bottleShape('sparkling-750'), {
+    const foil = createBottleScene(bottleShape('champagne-750'), {
       loadTexture: () => new Texture(),
     }).meshes[1]?.material;
     expect(foil?.metalness).toBeGreaterThan(0.7);
@@ -106,7 +107,7 @@ describe('createBottleScene', () => {
   });
 
   describe('a metal foil (sparkling wine): smooth sleeve, crumpled over the cork', () => {
-    const sparkling = bottleShape('sparkling-750');
+    const sparkling = bottleShape('champagne-750');
     const textures: { url: string; texture: Texture }[] = [];
     const loadTexture = (url: string) => {
       const texture = new Texture();
