@@ -25,6 +25,7 @@ import { DEFAULT_PAPER, PAPERS, type Paper } from './paper';
 import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
 import './steps.css';
 import { collarSheet } from '../collar/sheet';
+import { sealPhotoUrl } from '../collar/seal';
 
 type Step = 1 | 2 | 3;
 
@@ -231,6 +232,7 @@ function FinishStep({
             templates={collarTemplates}
             dispatch={dispatch}
             sheet={collarSheet(bottleShape(design.bottleId))}
+            sealPhotoUrl={sealPhotoUrl(design)}
           />
         )}
         {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length === 0 && (
