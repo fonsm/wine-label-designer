@@ -10,7 +10,7 @@ import { cachedImage, loadImage } from './images';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 import { renderSizePx } from './resolution';
 import { shortenToFit } from './shortenText';
-import { sealPhotoUrl } from '../collar/seal';
+import { sealPhotoDiameterMm, sealPhotoUrl } from '../collar/seal';
 
 /**
  * A collar template's text, shortened if it does not fit its box (the owner's rule: the last
@@ -151,7 +151,8 @@ export class LabelRenderer {
     const photo = photoUrl ? cachedImage(photoUrl) : null;
     if (photo) {
       const centre = toPx(sheet.seal.centre);
-      const radius = (sheet.seal.diameterMm / 2) * pxPerMm;
+      // Inside its frame: the background colour shows in the ring around it.
+      const radius = (sealPhotoDiameterMm(sheet.seal.diameterMm) / 2) * pxPerMm;
       const circle = new Konva.Group({
         clipFunc: (context) => {
           context.arc(centre.x, centre.y, radius, 0, 2 * Math.PI);
