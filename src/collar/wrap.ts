@@ -6,7 +6,13 @@
 import type { CollarBand } from './geometry';
 import { arcApex } from './geometry';
 import type { CollarSheet } from './sheet';
-import type { Raster } from './template';
+
+/** Pixels as in ImageData: RGBA, rows top to bottom. */
+export interface Raster {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
 
 /**
  * Draws the sheet's picture (`source`, the whole sheet at pxPerMm) onto the band's texture
