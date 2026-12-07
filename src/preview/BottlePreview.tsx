@@ -14,6 +14,7 @@ import { drawFlatPreview } from './flat';
 import { chooseQuality } from './performance';
 import { PreviewSection, type PreviewMode } from './PreviewSection';
 import { createLatestRunner } from './schedule';
+import { keeps3dForTests } from './testSwitch';
 import { createViewer, supportsWebGL2, type Viewer } from './viewer';
 import { labelWrap } from './wrap';
 
@@ -63,6 +64,14 @@ export default function BottlePreview({
   const bottle = shape ?? bottleShape(design.bottleId);
   const [mode, setMode] = useState<PreviewMode>('loading');
   const [reason, setReason] = useState<FallbackReason | null>(null);
+  // A new bottle gets a new 3D view, measured again: until then the preview is loading, not
+  // still the old bottle's result (React's way to adjust state when a prop changes).
+  const [shownBottle, setShownBottle] = useState(bottle);
+  if (shownBottle !== bottle) {
+    setShownBottle(bottle);
+    setMode('loading');
+    setReason(null);
+  }
   const sectionRef = useRef<HTMLElement>(null);
   // Counts the drawn updates (data-revision, for the browser tests). It keeps counting when the
   // bottle changes and the 3D view is made anew, so a test never reads the old view's count as
@@ -171,7 +180,9 @@ export default function BottlePreview({
           );
           // Unmounted, or WebGL was lost during the pause (that path redraws on its own).
           if (!stillShowing(viewer)) return;
-          if (quality === 'flat') showFlat('slow');
+          // The browser tests' switch keeps 3D (src/preview/testSwitch.ts); the lower resolution
+          // the check chose on a slow machine stays.
+          if (quality === 'flat' && !keeps3dForTests()) showFlat('slow');
           else setMode('3d');
         }
       }
