@@ -1728,10 +1728,13 @@ test("step 3: the template's texts (band and seal alike) and the shopper's photo
   await expect(year).toHaveAttribute('maxlength', '120');
   await year.fill('2025');
 
-  // The photo: through the same checks as every upload.
+  // The photo: through the same checks as every upload, then cut to the circle ("Apply").
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 400, height: 400 },
   });
+  await collarSection(page)
+    .getByRole('button', { name: de('editor:collar.cropApply') })
+    .click();
   const remove = collarSection(page).getByRole('button', {
     name: de('editor:collar.removeSealPhoto'),
   });
@@ -1758,6 +1761,162 @@ test("step 3: the template's texts (band and seal alike) and the shopper's photo
   const without = await save();
   expect(without.collar.sealPhoto).toBeUndefined();
   expect(without.assets[photoId]).toBeUndefined();
+});
+
+/** A PNG, left half red and right half blue, as the bytes of a file. */
+async function halfRedHalfBlue(page: Page, width: number, height: number): Promise<number[]> {
+  return page.evaluate(
+    async ({ width, height }) => {
+      const canvas = new OffscreenCanvas(width, height);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no 2d context');
+      context.fillStyle = '#ff0000';
+      context.fillRect(0, 0, width / 2, height);
+      context.fillStyle = '#0000ff';
+      context.fillRect(width / 2, 0, width / 2, height);
+      const blob = await canvas.convertToBlob({ type: 'image/png' });
+      return [...new Uint8Array(await blob.arrayBuffer())];
+    },
+    { width, height },
+  );
+}
+
+/** The seal photo of the saved design: its size and colours ("red", "blue", or "other"). */
+async function savedSealPhoto(page: Page, points: { x: number; y: number }[]) {
+  const { bytes } = await download(page, de('design:save'));
+  const saved = JSON.parse(new TextDecoder().decode(bytes)) as {
+    assets: Record<string, { dataUrl: string }>;
+    collar: { sealPhoto?: string };
+  };
+  const dataUrl = saved.assets[saved.collar.sealPhoto ?? '']?.dataUrl ?? '';
+  return page.evaluate(
+    async ({ dataUrl, points }) => {
+      const image = new Image();
+      image.src = dataUrl;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no 2d context');
+      context.drawImage(image, 0, 0);
+      const colours = points.map(({ x, y }) => {
+        const [r = 0, g = 0, b = 0] = context.getImageData(
+          Math.floor(x * canvas.width),
+          Math.floor(y * canvas.height),
+          1,
+          1,
+        ).data;
+        if (r > 200 && g < 60 && b < 60) return 'red';
+        if (b > 200 && r < 60 && g < 60) return 'blue';
+        return 'other';
+      });
+      return { width: canvas.width, height: canvas.height, colours };
+    },
+    { dataUrl, points },
+  );
+}
+
+test('the seal photo is cut and turned before it is used, like a profile picture', async ({
+  page,
+}) => {
+  await captureDownloads(page);
+  await openShop(page, { collar: true, collarTemplates: [sealBand] });
+  await openPopup(page);
+  await toStep(page, 'finish');
+  const section = collarSection(page);
+  await section
+    .getByRole('group', { name: de('editor:collar.choices') })
+    .getByRole('radio', { name: 'Seal band' })
+    .check();
+  await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
+    bytes: await halfRedHalfBlue(page, 1200, 600),
+  });
+  const crop = section.getByRole('group', { name: de('editor:collar.cropTitle') });
+  await expect(crop).toBeVisible();
+  const remove = section.getByRole('button', { name: de('editor:collar.removeSealPhoto') });
+  // Not used before "Apply".
+  await expect(remove).toHaveCount(0);
+  // No accessibility problems in the window, on a desktop and on a small phone; it fits.
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 320, height: 640 },
+  ]) {
+    await page.setViewportSize(size);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('#wine-label-designer')
+      .analyze();
+    expect(
+      violations.map((violation) => violation.id),
+      `${String(size.width)} px`,
+    ).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      size.width,
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // Ready when the photo is shown ("Apply" waits for it).
+  await expect(crop.getByRole('button', { name: de('editor:collar.cropApply') })).toBeEnabled();
+
+  // Dragged to the right: the circle shows the photo's left, red half.
+  const circle = crop.getByRole('application', { name: de('editor:collar.cropCanvas') });
+  await circle.scrollIntoViewIfNeeded();
+  const box = await circle.boundingBox();
+  if (!box) throw new Error('no circle');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
+  await expect(crop).toHaveCount(0);
+  await expect(remove).toBeVisible();
+  const dragged = await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }]);
+  expect(dragged.colours).toEqual(['red']);
+  // The photo circle's size in print at 300 dpi (the 36 mm seal less its 2 mm frame: 32 mm,
+  // 378 px); the photo has the pixels for it.
+  expect(dragged.width).toBe(378);
+  expect(dragged.height).toBe(378);
+
+  // "Adjust photo" starts again from the uploaded photo; "Cancel" keeps the photo as it was.
+  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
+  await expect(crop).toBeVisible();
+  await crop.getByRole('button', { name: de('editor:collar.cropCancel') }).click();
+  await expect(crop).toHaveCount(0);
+  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).colours).toEqual(['red']);
+
+  // With the keyboard: arrow keys move the photo; to the left, the circle shows the blue half.
+  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
+  await circle.focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowLeft');
+  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
+  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).colours).toEqual(['blue']);
+
+  // A quarter turn clockwise: the photo's left (red) is at the top, its right (blue) below.
+  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
+  await crop.getByRole('button', { name: de('editor:collar.cropTurn90') }).click();
+  // Back to the middle (the keyboard moved it): along the photo's width, now up and down.
+  const turned = crop.getByLabel(de('editor:collar.cropTurn'));
+  await expect(turned).toHaveValue('0');
+  await crop.getByRole('button', { name: de('editor:collar.cropCentre') }).click();
+  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
+  expect(
+    (
+      await savedSealPhoto(page, [
+        { x: 0.5, y: 0.2 },
+        { x: 0.5, y: 0.8 },
+      ])
+    ).colours,
+  ).toEqual(['red', 'blue']);
+
+  // Zoomed in too far for print: the window says so, and the cut photo has only what it shows.
+  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
+  await expect(crop.getByText(de('editor:collar.cropBlurry'))).toHaveCount(0);
+  await crop.getByLabel(de('editor:collar.cropZoom')).fill('2');
+  await expect(crop.getByText(de('editor:collar.cropBlurry'))).toBeVisible();
+  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
+  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).width).toBe(300);
 });
 
 test('a seal without a photo spot offers no photo upload', async ({ page }) => {

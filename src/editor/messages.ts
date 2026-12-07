@@ -61,6 +61,17 @@ export interface EditorMessages {
     sealPhoto: string;
     sealPhotoHint: string;
     removeSealPhoto: string;
+    adjustSealPhoto: string;
+    cropTitle: string;
+    cropHelp: string;
+    cropCanvas: string;
+    cropZoom: string;
+    cropTurn: string;
+    cropTurn90: string;
+    cropCentre: string;
+    cropBlurry: string;
+    cropApply: string;
+    cropCancel: string;
   };
   licences: string;
   licencesTitle: string;
@@ -134,6 +145,18 @@ const en: EditorMessages = {
     sealPhoto: 'Photo in the seal',
     sealPhotoHint: 'Your photo fills the round seal; the shop’s design stays on top of it.',
     removeSealPhoto: 'Remove photo',
+    adjustSealPhoto: 'Adjust photo',
+    cropTitle: 'Fit the photo into the seal',
+    cropHelp:
+      'Drag the photo to move it (or use the arrow keys), zoom in and turn it. Only what lies inside the circle is printed.',
+    cropCanvas: 'The photo in the circle',
+    cropZoom: 'Zoom',
+    cropTurn: 'Turn (°)',
+    cropTurn90: 'Turn 90°',
+    cropCentre: 'Centre',
+    cropBlurry: 'At this zoom the photo may look blurry in print.',
+    cropApply: 'Apply',
+    cropCancel: 'Cancel',
   },
   fontGroups: { serif: 'Serif', 'sans-serif': 'Sans serif', cursive: 'Script and handwriting' },
   curveHint:
@@ -218,6 +241,18 @@ const de: EditorMessages = {
     sealPhoto: 'Foto im Siegel',
     sealPhotoHint: 'Ihr Foto füllt das runde Siegel; die Gestaltung des Shops liegt darüber.',
     removeSealPhoto: 'Foto entfernen',
+    adjustSealPhoto: 'Foto anpassen',
+    cropTitle: 'Foto in das Siegel einpassen',
+    cropHelp:
+      'Ziehen Sie das Foto, um es zu verschieben (oder mit den Pfeiltasten), vergrößern und drehen Sie es. Gedruckt wird nur, was im Kreis liegt.',
+    cropCanvas: 'Das Foto im Kreis',
+    cropZoom: 'Vergrößern',
+    cropTurn: 'Drehen (°)',
+    cropTurn90: 'Um 90° drehen',
+    cropCentre: 'Mittig',
+    cropBlurry: 'So stark vergrößert kann das Foto im Druck unscharf wirken.',
+    cropApply: 'Übernehmen',
+    cropCancel: 'Abbrechen',
   },
   fontGroups: {
     serif: 'Serifenschriften',
