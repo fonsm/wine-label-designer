@@ -2,18 +2,14 @@
 // owner's plan, 2026-12-05): "No collar label" (preselected) or one of the templates, each shown
 // drawn. A chosen template's texts (at most 120 characters each) and its background colour can
 // be changed; the rest of the template stays as the shop owner made it.
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { CollarSheet } from '../collar/sheet';
 import { useCollarThumbnail } from '../collar/thumbnail';
 import type { EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { MAX_COLLAR_TEXT_LENGTH, type CollarTemplate, type Design } from '../model/schema';
-import { blobToDataUrl, newId } from '../editor/ids';
-import { UploadField } from '../upload/UploadField';
-import type { CleanImage } from '../upload/types';
-import { INITIAL_CROP, type CropView } from '../upload/crop';
-import { SealPhotoCrop, type CropSource } from './SealPhotoCrop';
 import type { ShopCollarTemplate } from './config';
+import { SealPhotoField } from './SealPhotoField';
 import { sealPhotoDiameterMm } from '../collar/seal';
 
 interface CollarChoiceProps {
@@ -46,42 +42,6 @@ export function CollarChoice({
   // One field per text of the template (on the band, the seal or across both).
   const texts = chosen?.elements.filter((element) => element.type === 'text') ?? [];
   const seal = chosen?.seal ?? null;
-  // After "Remove photo", the upload field starts afresh (no old file name or preview).
-  const [uploads, setUploads] = useState(0);
-
-  // The photo being fitted into the seal, and where its window starts.
-  const [cropping, setCropping] = useState<{ source: CropSource; view: CropView } | null>(null);
-  // The uploaded photo behind the seal photo now in the design (while the popup is open), so
-  // "Adjust photo" starts again from all of it, not from the cut picture.
-  const [uploaded, setUploaded] = useState<{
-    source: CropSource;
-    view: CropView;
-    assetId: string;
-  } | null>(null);
-
-  async function startCropping(image: CleanImage) {
-    const dataUrl = await blobToDataUrl(image.blob);
-    setCropping({ source: { dataUrl, type: image.type }, view: INITIAL_CROP });
-  }
-
-  async function applyCrop(image: CleanImage, view: CropView) {
-    if (!cropping) return;
-    const assetId = newId();
-    const dataUrl = await blobToDataUrl(image.blob);
-    dispatch({ type: 'setSealPhoto', photo: { assetId, dataUrl } });
-    setUploaded({ source: cropping.source, view, assetId });
-    setCropping(null);
-  }
-
-  function adjust() {
-    if (uploaded && uploaded.assetId === collar.sealPhoto) {
-      setCropping({ source: uploaded.source, view: uploaded.view });
-    } else if (sealPhotoUrl) {
-      // A photo from a saved design: only the cut picture is there.
-      const type = sealPhotoUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
-      setCropping({ source: { dataUrl: sealPhotoUrl, type }, view: INITIAL_CROP });
-    }
-  }
 
   return (
     <section className="editor-section collar-panel" aria-labelledby={titleId}>
@@ -150,51 +110,12 @@ export function CollarChoice({
             />
           ))}
           {seal?.photo && sheet && (
-            <div className="collar-seal-photo">
-              <UploadField
-                key={uploads}
-                label={t('editor:collar.sealPhoto')}
-                target="seal"
-                // The photo's printed size (inside its frame), for the low-resolution warning.
-                labelSize={{
-                  widthMm: sealPhotoDiameterMm(sheet.seal.diameterMm),
-                  heightMm: sealPhotoDiameterMm(sheet.seal.diameterMm),
-                }}
-                onImage={(image) => void startCropping(image)}
-              />
-              <p className="editor-hint">{t('editor:collar.sealPhotoHint')}</p>
-              {cropping && (
-                <SealPhotoCrop
-                  source={cropping.source}
-                  view={cropping.view}
-                  // The photo's circle in print, inside its frame.
-                  diameterMm={sealPhotoDiameterMm(sheet.seal.diameterMm)}
-                  onApply={(image, view) => void applyCrop(image, view)}
-                  onCancel={() => {
-                    setCropping(null);
-                    // Nothing used: the upload field starts afresh.
-                    if (!collar.sealPhoto) setUploads((count) => count + 1);
-                  }}
-                />
-              )}
-              {collar.sealPhoto && !cropping && (
-                <div className="seal-crop-buttons">
-                  <button type="button" onClick={adjust}>
-                    {t('editor:collar.adjustSealPhoto')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dispatch({ type: 'setSealPhoto', photo: null });
-                      setUploaded(null);
-                      setUploads((count) => count + 1);
-                    }}
-                  >
-                    {t('editor:collar.removeSealPhoto')}
-                  </button>
-                </div>
-              )}
-            </div>
+            <SealPhotoField
+              diameterMm={sealPhotoDiameterMm(sheet.seal.diameterMm)}
+              photoId={collar.sealPhoto}
+              photoUrl={sealPhotoUrl}
+              dispatch={dispatch}
+            />
           )}
           <div className="editor-field">
             <label htmlFor={colorId}>{t('editor:collar.background')}</label>
