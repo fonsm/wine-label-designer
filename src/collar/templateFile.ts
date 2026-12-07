@@ -68,23 +68,54 @@ export function parseCollarTemplateFile(data: unknown): CollarTemplateContent | 
   return { background: header.data.background, seal, widthMm, heightMm, elements };
 }
 
-/** A collar template drawn alone (its preview): its elements on its background colour. */
+/**
+ * A collar template drawn alone (its preview, for the shop's lists and the popup's cards): its
+ * elements on its background colour, and its seal, if it has one, centred on the band as on the
+ * bottle (the picture made tall enough for it).
+ */
 export function collarPreviewDesign(template: CollarTemplateContent): Design {
-  const background: DesignElement = {
-    id: 'collar-background',
+  const { seal } = template;
+  const width = template.widthMm;
+  const band = template.heightMm;
+  const height = Math.max(band, seal?.diameterMm ?? 0);
+  // Everything moves down by what the seal reaches above the band.
+  const top = (height - band) / 2;
+  const shape = (
+    id: string,
+    kind: 'rect' | 'ellipse',
+    x: number,
+    y: number,
+    size: { w: number; h: number },
+  ): DesignElement => ({
+    id,
     type: 'shape',
-    shape: 'rect',
-    x: 0,
-    y: 0,
-    width: template.widthMm,
-    height: template.heightMm,
+    shape: kind,
+    x,
+    y,
+    width: size.w,
+    height: size.h,
     rotation: 0,
     opacity: 1,
     style: { fill: template.background, stroke: null, strokeWidthMm: 0, cornerRadiusMm: 0 },
-  };
+  });
+  const moved = (elements: readonly DesignElement[], dx: number, dy: number) =>
+    elements.map((element) => ({ ...element, x: element.x + dx, y: element.y + dy }));
+  const elements: DesignElement[] = [
+    shape('collar-background', 'rect', 0, top, { w: width, h: band }),
+    ...moved(template.elements, 0, top),
+  ];
+  if (seal) {
+    // The seal's square, centred on the band's middle.
+    const x = (width - seal.diameterMm) / 2;
+    const y = top + (band - seal.diameterMm) / 2;
+    elements.push(
+      shape('seal-background', 'ellipse', x, y, { w: seal.diameterMm, h: seal.diameterMm }),
+      ...moved(seal.elements, x, y),
+    );
+  }
   return {
     ...createEmptyDesign(),
-    labelSize: { widthMm: template.widthMm, heightMm: template.heightMm },
-    elements: [background, ...template.elements],
+    labelSize: { widthMm: width, heightMm: height },
+    elements,
   };
 }

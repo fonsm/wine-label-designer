@@ -136,4 +136,37 @@ describe('collarPreviewDesign (the template drawn alone, for its preview)', () =
     });
     expect(design.elements[1]).toEqual(bar);
   });
+
+  it('with a seal: the seal centred on the band, on its circle, the picture tall enough for it', () => {
+    const year = { ...bar, id: 'year', x: 6, y: 10, width: 24, height: 8 };
+    const design = collarPreviewDesign({
+      background: '#1d1a2b',
+      seal: { diameterMm: 36, photo: false, elements: [year] },
+      widthMm: 50,
+      heightMm: 16,
+      elements: [bar],
+    });
+    // The seal (36 mm) reaches 10 mm above and below the band (16 mm): everything moves down 10.
+    expect(design.labelSize).toEqual({ widthMm: 50, heightMm: 36 });
+    expect(design.elements.map((element) => element.id)).toEqual([
+      'collar-background',
+      'bar',
+      'seal-background',
+      'year',
+    ]);
+    expect(design.elements[0]).toMatchObject({ x: 0, y: 10, width: 50, height: 16 });
+    expect(design.elements[1]).toMatchObject({ x: 5, y: 13 });
+    // The seal's circle in the background colour, centred on the band's middle.
+    expect(design.elements[2]).toMatchObject({
+      type: 'shape',
+      shape: 'ellipse',
+      x: 7,
+      y: 0,
+      width: 36,
+      height: 36,
+      style: { fill: '#1d1a2b' },
+    });
+    // The seal's elements, from its square's corner.
+    expect(design.elements[3]).toMatchObject({ x: 7 + 6, y: 0 + 10 });
+  });
 });

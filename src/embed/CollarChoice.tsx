@@ -201,7 +201,9 @@ function CollarPicture({ template, background }: { template: CollarTemplate; bac
   return (
     <span
       className="collar-card-picture"
-      style={{ aspectRatio: `${String(template.widthMm)} / ${String(template.heightMm)}` }}
+      style={{
+        aspectRatio: `${String(design.labelSize.widthMm)} / ${String(design.labelSize.heightMm)}`,
+      }}
     >
       {src && <img src={src} alt="" />}
     </span>
