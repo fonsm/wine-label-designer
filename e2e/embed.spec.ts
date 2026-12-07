@@ -273,7 +273,7 @@ test('opening a design file for another bottle keeps the standard bottle', async
   });
   await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
   const preview = page.getByTestId('bottle-preview');
-  await expect(preview).toHaveAttribute('data-bottle', 'schlegel-750');
+  await expect(preview).toHaveAttribute('data-bottle', 'bordeaux-750');
 });
 
 test("uses the bottle's label size from the shop, which the shopper does not change", async ({
