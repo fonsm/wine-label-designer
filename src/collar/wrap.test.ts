@@ -4,8 +4,7 @@ import { bottleShape } from '../templates/catalog';
 import { referenceBordeaux } from '../templates/testing/referenceBottle';
 import { collarBand } from './geometry';
 import { collarSheet } from './sheet';
-import type { Raster } from './template';
-import { wrapSheetOntoBand } from './wrap';
+import { wrapSheetOntoBand, type Raster } from './wrap';
 
 const raster = (width: number, height: number): Raster => ({
   width,

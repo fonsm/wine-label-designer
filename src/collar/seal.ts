@@ -6,7 +6,7 @@
 import type { Design } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
 import { arcApex, patternOutline, type CollarPattern, type Point } from './geometry';
-import { SEAL_PHOTO_FRAME_MM } from './template';
+import { SEAL_PHOTO_FRAME_MM } from '../print/geometry';
 
 /** Points on the seal's circle in the outline: smooth at print sizes. */
 const CIRCLE_STEPS = 96;

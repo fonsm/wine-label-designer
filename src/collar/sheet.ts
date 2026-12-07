@@ -16,7 +16,7 @@ import {
   type Point,
 } from './geometry';
 import { outlineWithSeal, sealCentre, sealDiameterMm } from './seal';
-import { COLLAR_SAFE_MARGIN_MM } from './template';
+import { COLLAR_SAFE_MARGIN_MM } from '../print/geometry';
 
 export interface CollarSheet {
   pattern: CollarPattern;

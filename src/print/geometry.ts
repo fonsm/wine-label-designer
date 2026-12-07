@@ -1,5 +1,5 @@
 // The single source of truth for print geometry (AGENTS.md: "Print geometry").
-// All values are assumptions and are listed in README.md.
+// The values are assumptions, listed in README.md, unless a comment names the owner's decision.
 
 export const LABEL_WIDTH_MM = 90;
 export const LABEL_HEIGHT_MM = 120;
@@ -24,6 +24,19 @@ export const CROP_MARK_LINE_MM = 0.25;
 /** Calibration page: a square and a ruler of known size to check the printer's scale. */
 export const CALIBRATION_SQUARE_MM = 50;
 export const CALIBRATION_RULER_MM = 150;
+
+/**
+ * The collar sheet's safety margin (src/collar/sheet.ts; the owner's decisions of 2026-12-07): a
+ * collar template keeps this far from the collar's cut edge (the cut's tolerance).
+ */
+export const COLLAR_SAFE_MARGIN_MM = 1.5;
+
+/**
+ * The frame around the shopper's photo in the seal (the owner's decision of 2026-12-07): the photo
+ * keeps this far inside the seal's edge, the collar's background colour fills the ring, so the
+ * photo sits in a frame and the cut never touches it. The same on every bottle.
+ */
+export const SEAL_PHOTO_FRAME_MM = 2;
 
 /** Converts millimetres to PDF points (1/72 inch). */
 export function mmToPt(mm: number): number {
