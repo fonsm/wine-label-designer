@@ -4,6 +4,8 @@ import { bottleFromParams, bottleParamsSchema, radiusAt } from './bottles';
 import bordeaux from './testing/bordeaux-750.json';
 import schlegelParams from './data/bottles/schlegel-750.json';
 import champagneParams from './data/bottles/champagne-750.json';
+import bordeauxParams from './data/bottles/bordeaux-750.json';
+import { collarBand, collarPattern } from '../collar/geometry';
 import { loadBottles } from './catalog';
 import { ORIGINAL_BORDEAUX_PROFILE } from './testing/bordeauxProfile';
 import { BOTTLES, bottleShape } from './catalog';
@@ -61,8 +63,12 @@ describe('collar positions (every bottle can carry a collar label)', () => {
 });
 
 describe('bottle data files', () => {
-  it('offers the two real 750 ml bottles (the test bottles were removed on 2026-12-07)', () => {
-    expect(BOTTLES.map((bottle) => bottle.id)).toEqual(['champagne-750', 'schlegel-750']);
+  it("offers three real 750 ml bottles, each from a glass maker's drawing (2026-12-07)", () => {
+    expect(BOTTLES.map((bottle) => bottle.id)).toEqual([
+      'bordeaux-750',
+      'champagne-750',
+      'schlegel-750',
+    ]);
   });
 
   it('builds the reference Bordeaux (its parameters, a test fixture) exactly as the original shape', () => {
@@ -349,5 +355,42 @@ describe("Champagne 750 ml, as in the glass maker's technical drawing (Saverglas
       expect(radiusAt(champagne, y)).toBeCloseTo(champagne.bodyRadiusMm, 6);
     }
     expect(champagne.labelZone.topMm - champagne.labelZone.bottomMm).toBeGreaterThan(90);
+  });
+});
+
+describe("Bordeaux 750 ml, as in the glass maker's technical drawing (Saverglass Classic Bordelaise)", () => {
+  const bottle = bottleShape('bordeaux-750');
+  const diameterAt = (y: number) => 2 * radiusAt(bottle, y);
+
+  it('has a measured outline: 321.3 mm high, 75.6 mm wide', () => {
+    expect('outline' in bordeauxParams).toBe(true);
+    expect(bottle.heightMm).toBe(321.3);
+    expect(bottle.bodyRadiusMm * 2).toBe(75.6);
+    for (const y of [20, 100, 190]) expect(diameterAt(y)).toBeCloseTo(75.6, 0);
+  });
+
+  it('has its shoulder from about 197 mm to 250 mm, getting narrower all the way', () => {
+    expect(diameterAt(200)).toBeLessThan(75.6);
+    expect(diameterAt(250)).toBeCloseTo(31, 0);
+    for (let y = 197; y < 300; y += 1) {
+      expect(diameterAt(y + 1), `y = ${String(y)}`).toBeLessThanOrEqual(diameterAt(y) + 0.1);
+    }
+  });
+
+  it('has a neck that narrows slightly (31 to 27.7 mm), then the 29.4 mm lip ring', () => {
+    expect(diameterAt(260)).toBeCloseTo(30.1, 0);
+    expect(diameterAt(300)).toBeCloseTo(27.7, 0);
+    expect(diameterAt(308)).toBeCloseTo(29.4, 0);
+  });
+
+  it('carries its collar on the neck below the capsule, as a very slightly curved band', () => {
+    const band = collarBand(bottle);
+    if (!band) throw new Error('no collar');
+    // The neck narrows by about 0.6 mm over the band: a cone, but a very flat one.
+    expect(band.bottomRadiusMm - band.topRadiusMm).toBeGreaterThan(0.3);
+    expect(band.bottomRadiusMm - band.topRadiusMm).toBeLessThan(1);
+    const pattern = collarPattern(band);
+    expect(pattern.kind).toBe('arc');
+    if (pattern.kind === 'arc') expect(pattern.innerRadiusMm).toBeGreaterThan(300);
   });
 });

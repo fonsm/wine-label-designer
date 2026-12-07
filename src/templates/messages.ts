@@ -28,6 +28,7 @@ const en: TemplateMessages = {
   bottleNames: {
     'schlegel-750': 'Schlegel (Riesling)',
     'champagne-750': 'Champagne',
+    'bordeaux-750': 'Bordeaux',
   },
 };
 
@@ -47,6 +48,7 @@ const de: TemplateMessages = {
   bottleNames: {
     'schlegel-750': 'Schlegel (Riesling)',
     'champagne-750': 'Champagner',
+    'bordeaux-750': 'Bordeaux',
   },
 };
 

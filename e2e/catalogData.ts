@@ -1,6 +1,7 @@
 // The built-in templates and bottles for the Playwright tests. The app finds its data files with
 // Vite's import.meta.glob, which only works inside Vite, so the tests import the files directly.
 // Unit tests (src/templates) check that every file is valid; these lists must name each file.
+import bordeaux from '../src/templates/data/bottles/bordeaux-750.json' with { type: 'json' };
 import champagne from '../src/templates/data/bottles/champagne-750.json' with { type: 'json' };
 import schlegel from '../src/templates/data/bottles/schlegel-750.json' with { type: 'json' };
 import blank from '../src/templates/data/templates/blank.json' with { type: 'json' };
@@ -13,7 +14,7 @@ export const TEMPLATES = [blank, classic, elegant, modern].map((design) => ({
   elementCount: design.elements.length,
 }));
 
-export const BOTTLE_IDS = [champagne, schlegel].map((bottle) => bottle.id);
+export const BOTTLE_IDS = [bordeaux, champagne, schlegel].map((bottle) => bottle.id);
 
 export function template(id: string) {
   const found = TEMPLATES.find((each) => each.id === id);
