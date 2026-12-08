@@ -128,26 +128,35 @@ The file field works as for the PDF, which already worked in Atelier and Dwell. 
 
 Fill in during the test.
 
-| #   | Question                                                                     | Result |
-| --- | ---------------------------------------------------------------------------- | ------ |
-| 1   | Theme sends both files; shop's answer (HTTP status)                          |        |
-| 2   | Cart item has `design` (`…/uploads/….json`), `id` and `template`             |        |
-| 3   | Only if JSON failed: does `.txt` work?                                       |        |
-| 4   | Cart page / drawer shows the hidden properties?                              |        |
-| 5   | Checkout shows the hidden properties?                                        |        |
-| 6   | Thank-you page shows the hidden properties?                                  |        |
-| 7   | Order confirmation email shows the hidden properties? Label PDF?             |        |
-| 8   | Admin order shows all four properties                                        |        |
-| 9   | Customer account order page shows the hidden properties? (optional)          |        |
-| 10  | Original design link opens in a private window, starts with `"format"`       |        |
-| 11  | Flow offers the key `_Label design` in the condition                         |        |
-| 12  | Flow run succeeded; `order-<number>-design-<ID>.json` is in Files            |        |
-| 13  | The PDF workflow still copied the PDF                                        |        |
-| 14  | `wldCheckDesign` with the Files link: HTTP, type, wine name, or "could NOT"  |        |
-| 15  | `wldCheckDesign` with the original link                                      |        |
-| 16  | The Files copy opens in the designer with the test wine name                 |        |
-| 17  | Largest design file that works next to the PDF (optional): 10 MB? 19 MB?     |        |
-| 18  | Atelier / Dwell: both files in the cart, hidden properties hidden (optional) |        |
+| #   | Question                                                                     | Result                                                                                                    |
+| --- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | Theme sends both files; shop's answer (HTTP status)                          | Yes: the theme sent both files to `/cart/add`; HTTP 200 (test runs A and B)                               |
+| 2   | Cart item has `design` (`…/uploads/….json`), `id` and `template`             | Yes: `design` `…/uploads/….json`, `id` = the design ID, `template` `classic`                              |
+| 3   | Only if JSON failed: does `.txt` work?                                       | Not needed: JSON worked                                                                                   |
+| 4   | Cart page / drawer shows the hidden properties?                              | Cart page: Label PDF (and Papier) only, no hidden properties                                              |
+| 5   | Checkout shows the hidden properties?                                        | No                                                                                                        |
+| 6   | Thank-you page shows the hidden properties?                                  | No: Label PDF and Papier only                                                                             |
+| 7   | Order confirmation email shows the hidden properties? Label PDF?             | No hidden properties; Label PDF not shown either (only the variant name)                                  |
+| 8   | Admin order shows all four properties                                        | Yes (#1012): Label PDF, Papier, \_Label design, \_Design ID, \_Label template                             |
+| 9   | Customer account order page shows the hidden properties? (optional)          | Skipped                                                                                                   |
+| 10  | Original design link opens in a private window, starts with `"format"`       | Yes: downloads, HTTP 200, `application/json`, starts with `"format": "fonsultancy-wine-label"`, unchanged |
+| 11  | Flow offers the key `_Label design` in the condition                         | Not tested: both workflows run without a condition (see note 3)                                           |
+| 12  | Flow run succeeded; `order-<number>-design-<ID>.json` is in Files            | Yes (#1014): `order-1014-design-49fdd80d-….json` in Files                                                 |
+| 13  | The PDF workflow still copied the PDF                                        | Yes: `order-1014-label.pdf` in Files                                                                      |
+| 14  | `wldCheckDesign` with the Files link: HTTP, type, wine name, or "could NOT"  | HTTP 200, `application/json`, 4064 characters, wine name "Test 2026-12-08T09-08": readable                |
+| 15  | `wldCheckDesign` with the original link                                      | The same: HTTP 200, readable, identical to the Files copy                                                 |
+| 16  | The Files copy opens in the designer with the test wine name                 | Yes: opens with the test wine name                                                                        |
+| 17  | Largest design file that works next to the PDF (optional): 10 MB? 19 MB?     | Skipped                                                                                                   |
+| 18  | Atelier / Dwell: both files in the cart, hidden properties hidden (optional) | Skipped                                                                                                   |
+
+Tested by the project owner on 2026-12-08 in the development store (Horizon), with the test script and Flow workflow above.
+
+Notes on the results:
+
+1. **Test run A (#1011), variant "Original label":** the cart item had all four properties (HTTP 200), but the order arrived without their values: the admin showed none, and the PDF workflow failed with an empty `originalSource`. A label only ever comes with the personalised variant (the app leaves its field out for the original label, `src/embed/themeForm.ts`), so this does not affect the shop. The rows above come from the runs with **"Personalised label"**.
+2. **Test run B (#1012), "Personalised label":** rows 1 to 10. The app's own `Label PDF` and `Papier` and the script's three hidden properties reached the order. #1013 was placed without the script (no design, so the design workflow failed with an empty `originalSource`).
+3. **Test run C (#1014), "Personalised label":** rows 12 to 16 (design ID `49fdd80d-1e56-4a58-8e62-1ddf478fa3d1`, wine name "Test 2026-12-08T09-08"). The shop's PDF workflow has no condition, so the design workflow was made as a copy of it, also without one: both run on every order and fail harmlessly when the order has no label. The Flow setup in the README should get a condition (Key equal to `Label PDF` or `_Label design`).
+4. **Side observation:** before test run C the Wine Label Designer block had disappeared from the product template in the theme editor (cause unknown; nothing in the app or the test removes blocks). Adding it again fixed it.
 
 ## After the test
 
