@@ -56,7 +56,7 @@ export default defineConfig(
   },
   {
     // Manual test scripts that are pasted into the browser console of the shop.
-    files: ['docs/history/shopify-test/**/*.js'],
+    files: ['shopify-test/**/*.js', 'docs/history/shopify-test/**/*.js'],
     languageOptions: { globals: globals.browser },
   },
   prettier,
