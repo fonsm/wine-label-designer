@@ -1,0 +1,21 @@
+{%- comment -%}
+  Shopify Flow, workflow "Save label designs", action "Get metaobject entries"
+  (type Label template): the Query. SHOPIFY-SAVED-DESIGNS-TEST.md.
+  Paste everything from the line after this comment to the end.
+  Finds the Label template entries this order's labels started from (property _Label template,
+  the entry's handle). Without any, it asks for a handle that does not exist, so it finds none
+  (an empty query would find all of them).
+{%- endcomment -%}
+{%- assign query = "" -%}
+{%- for lineItems_item in order.lineItems -%}
+  {%- for customAttributes_item in lineItems_item.customAttributes -%}
+    {%- if customAttributes_item.key == "_Label template" and customAttributes_item.value != "" -%}
+      {%- assign term = "handle:" | append: customAttributes_item.value -%}
+      {%- unless query contains term -%}
+        {%- if query != "" -%}{%- assign query = query | append: " OR " -%}{%- endif -%}
+        {%- assign query = query | append: term -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if query == "" -%}handle:no-label-template-in-this-order{%- else -%}{{ query }}{%- endif -%}

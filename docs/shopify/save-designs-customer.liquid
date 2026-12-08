@@ -1,0 +1,40 @@
+{%- comment -%}
+  Shopify Flow, workflow "Save label designs", action "Update customer metafield"
+  (namespace wine_label, key designs, type JSON): the value. SHOPIFY-SAVED-DESIGNS-TEST.md.
+  Paste everything from the line after this comment to the end.
+  Adds one entry per labelled line item to the buyer's list of label designs. "file" is the
+  name of the design's copy in Content → Files, as the workflow "Copy label files" names it.
+{%- endcomment -%}
+{%- assign old = "" -%}
+{%- for metafields_item in order.customer.metafields -%}
+  {%- if metafields_item.namespace == "wine_label" and metafields_item.key == "designs" -%}
+    {%- assign old = metafields_item.value | strip -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- capture entries -%}
+{%- assign count = 0 -%}
+{%- for lineItems_item in order.lineItems -%}
+  {%- assign design_id = "" -%}
+  {%- assign template = "" -%}
+  {%- for customAttributes_item in lineItems_item.customAttributes -%}
+    {%- if customAttributes_item.key == "_Design ID" -%}
+      {%- assign design_id = customAttributes_item.value -%}
+    {%- endif -%}
+    {%- if customAttributes_item.key == "_Label template" -%}
+      {%- assign template = customAttributes_item.value -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if design_id != "" -%}
+    {%- assign count = count | plus: 1 -%}
+    {%- if count > 1 -%},{%- endif -%}
+    {"designId":{{ design_id | json }},"template":{{ template | json }},"product":{{ lineItems_item.title | json }},"order":{{ order.name | json }},"date":{{ order.createdAt | date: "%Y-%m-%d" | json }},"file":"order-{{ order.name | remove: '#' }}-design-{{ design_id }}.json"}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign size = old | size -%}
+{%- if size < 3 -%}
+[{{ entries }}]
+{%- else -%}
+{%- assign keep = size | minus: 1 -%}
+{{ old | slice: 0, keep }},{{ entries }}]
+{%- endif -%}
