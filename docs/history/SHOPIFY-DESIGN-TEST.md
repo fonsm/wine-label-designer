@@ -164,4 +164,4 @@ Notes on the results:
 - If the shop refuses the JSON file, or Flow cannot copy it: the alternatives are explained to the owner before any code is written (for example the `.txt` file, or the design carried inside the label PDF as an attachment).
 - The design file has the same known gap as the PDF: the original cart upload stays online behind its unguessable link (README, "Open issues").
 - Remove the test items from the cart. Keep the test orders until the erasure test (SHOPIFY-ORDER-TEST.md, Part 5) is finished.
-- Afterwards this file and its script move to `docs/history`, like the earlier tests.
+- Afterwards this file and its script move to `docs/history`, like the earlier tests (done on 2026-12-08).
