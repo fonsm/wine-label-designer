@@ -139,25 +139,36 @@ The designer's real PDFs (with fonts and a photo) can be several MB. In the scri
 
 Fill in during the test.
 
-| #   | Question                                                     | Result                                                                                                                                      |
-| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `/cart/add.js` with the PDF works (file URL or error)        | Yes (2026-11-29): `https://cdn.shopify.com/s/files/1/1011/5226/0416/uploads/<hash>.pdf`                                                     |
-| 2   | Cart shows the property and the file                         | Yes: link named `<hash>.pdf`; the original file name is not kept                                                                            |
-| 3   | Order shows **Label PDF** with a link                        | Yes: test order placed with the Bogus Gateway, link at the line item                                                                        |
-| 4   | File URL opens in a private window                           | Yes: anyone with the link can open it, without signing in                                                                                   |
-| 5   | Upload is listed in Content → Files by itself                | No: searched for the hash and `label-test`                                                                                                  |
-| 6   | Upload can be deleted (where, and does the URL stop?)        | No: only the property can be removed in the order. The file URL still opens after more than 30 minutes, so the original upload stays online |
-| 7   | Flow offers `fileCreate` in Send Admin API request           | Yes                                                                                                                                         |
-| 8   | Permissions Flow asked for                                   | Not written down                                                                                                                            |
-| 9   | Flow run succeeded, `order-<number>-label.pdf` is in Files   | Yes, after deleting Flow's example block from the field: `order-1006-label.pdf` is in Files and opens                                       |
-| 10  | Deleting the Files copy stops its URL                        | Yes: its URL stops working                                                                                                                  |
-| 11  | Original order URL still opens after deleting the copy       | Yes: deleting the Files copy does not delete the original upload                                                                            |
-| 12  | Largest PDF size that uploads (optional)                     | Not tested                                                                                                                                  |
-| 13  | What the erasure dialog says (when, what), date requested    |                                                                                                                                             |
-| 14  | Erasure done (date); customer data removed from the orders   |                                                                                                                                             |
-| 15  | **Label PDF** property still at the line items after erasure |                                                                                                                                             |
-| 16  | Original upload URLs still open after erasure                |                                                                                                                                             |
-| 17  | Shopify Support's answer on deleting cart uploads (optional) |                                                                                                                                             |
+| #   | Question                                                     | Result                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `/cart/add.js` with the PDF works (file URL or error)        | Yes (2026-11-29): `https://cdn.shopify.com/s/files/1/1011/5226/0416/uploads/<hash>.pdf`                                                                                                       |
+| 2   | Cart shows the property and the file                         | Yes: link named `<hash>.pdf`; the original file name is not kept                                                                                                                              |
+| 3   | Order shows **Label PDF** with a link                        | Yes: test order placed with the Bogus Gateway, link at the line item                                                                                                                          |
+| 4   | File URL opens in a private window                           | Yes: anyone with the link can open it, without signing in                                                                                                                                     |
+| 5   | Upload is listed in Content → Files by itself                | No: searched for the hash and `label-test`                                                                                                                                                    |
+| 6   | Upload can be deleted (where, and does the URL stop?)        | No: only the property can be removed in the order. The file URL still opens after more than 30 minutes, so the original upload stays online. Corrected on 2026-12-08: it can, see "Follow-up" |
+| 7   | Flow offers `fileCreate` in Send Admin API request           | Yes                                                                                                                                                                                           |
+| 8   | Permissions Flow asked for                                   | Not written down                                                                                                                                                                              |
+| 9   | Flow run succeeded, `order-<number>-label.pdf` is in Files   | Yes, after deleting Flow's example block from the field: `order-1006-label.pdf` is in Files and opens                                                                                         |
+| 10  | Deleting the Files copy stops its URL                        | Yes: its URL stops working                                                                                                                                                                    |
+| 11  | Original order URL still opens after deleting the copy       | Yes: deleting the Files copy does not delete the original upload                                                                                                                              |
+| 12  | Largest PDF size that uploads (optional)                     | Not tested                                                                                                                                                                                    |
+| 13  | What the erasure dialog says (when, what), date requested    |                                                                                                                                                                                               |
+| 14  | Erasure done (date); customer data removed from the orders   |                                                                                                                                                                                               |
+| 15  | **Label PDF** property still at the line items after erasure |                                                                                                                                                                                               |
+| 16  | Original upload URLs still open after erasure                |                                                                                                                                                                                               |
+| 17  | Shopify Support's answer on deleting cart uploads (optional) |                                                                                                                                                                                               |
+
+## Follow-up on 2026-12-08: deleting at the order
+
+Retested with the orders of the design upload test (SHOPIFY-DESIGN-TEST.md):
+
+- **#1014 (open order):** the owner clicked Shopify's **Delete** next to `Label PDF` and next to `_Label design`. At 18:54 UTC both uploads were still served (from the CDN cache); at 18:59 UTC both returned 404, the CDN copy too.
+- **#1015 (marked as fulfilled first):** Delete next to `Label PDF`. At 19:07 UTC still served from the cache; 404 at 19:12 UTC.
+- Each Delete removes one file. The order and its line item stay.
+- The first test PDF of row 6 (`…/uploads/223b55904332ac856c3fe64440fffd77.pdf`), whose property was removed on 2026-11-29, also returns 404 now; no erasure was requested. Row 6 had waited only 30 minutes.
+
+So row 6 is corrected: the shop **can** delete the original upload, and it is gone after a few minutes. Still open: Part 5 (erasure), row 17 (Shopify Support, a ticket is open), and uploads from carts that never became an order.
 
 ## After the test
 
