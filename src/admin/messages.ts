@@ -74,6 +74,16 @@ export interface AdminMessages {
   notLinked: string;
   withSeal: string;
   sealPhoto: string;
+  printTitle: string;
+  printHint: string;
+  printChoose: string;
+  printReady: string;
+  printNoId: string;
+  printOtherBottle: string;
+  printOtherSize: string;
+  printDownload: string;
+  printWorking: string;
+  printFailed: string;
 }
 
 const en: AdminMessages = {
@@ -161,6 +171,19 @@ const en: AdminMessages = {
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
   withSeal: 'With a seal on the band',
   sealPhoto: 'Shoppers can fill the seal with their own photo',
+  printTitle: 'Print from a design file',
+  printHint:
+    'Choose the design file of an order (Content → Files: order-…-design-….json). The print PDF is made here, from the design, with this bottle and its collar. Nothing is uploaded.',
+  printChoose: 'Design file',
+  printReady: 'Design {{id}}, template {{template}}',
+  printNoId: 'without a design ID',
+  printOtherBottle:
+    'This design was made for another bottle ({{bottle}}). The PDF uses this bottle’s collar.',
+  printOtherSize:
+    'Its label is {{width}} × {{height}} mm, not this bottle’s size. It is printed at its own size.',
+  printDownload: 'Download print PDF',
+  printWorking: 'Making the print PDF …',
+  printFailed: 'The print PDF could not be made. Please try again.',
 };
 
 const de: AdminMessages = {
@@ -250,6 +273,19 @@ const de: AdminMessages = {
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
   withSeal: 'Mit Siegel auf dem Band',
   sealPhoto: 'Kunden können das Siegel mit ihrem eigenen Foto füllen',
+  printTitle: 'Aus einer Design-Datei drucken',
+  printHint:
+    'Wählen Sie die Design-Datei einer Bestellung (Inhalte → Dateien: order-…-design-….json). Das Druck-PDF wird hier aus dem Design erstellt, mit dieser Flasche und ihrem Halsetikett. Es wird nichts hochgeladen.',
+  printChoose: 'Design-Datei',
+  printReady: 'Design {{id}}, Vorlage {{template}}',
+  printNoId: 'ohne Design-ID',
+  printOtherBottle:
+    'Dieses Design wurde für eine andere Flasche erstellt ({{bottle}}). Das PDF verwendet das Halsetikett dieser Flasche.',
+  printOtherSize:
+    'Sein Etikett ist {{width}} × {{height}} mm groß, nicht so groß wie bei dieser Flasche. Es wird in seiner eigenen Größe gedruckt.',
+  printDownload: 'Druck-PDF herunterladen',
+  printWorking: 'Das Druck-PDF wird erstellt …',
+  printFailed: 'Das Druck-PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
 };
 
 export const adminMessages = { en, de } as const;

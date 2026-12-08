@@ -7,6 +7,7 @@ import { cachedImage } from '../render/images';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import { drawCollarArtwork } from '../collar/render';
 import type { CollarSheet } from '../collar/sheet';
+import type { BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
 import { writeCalibrationPdf, writeLabelPdf, type CollarPage, type RasterImage } from './pdf';
 import { planCollarExport, planLabelExport, type ExportOptions, type PlacedItem } from './plan';
@@ -104,10 +105,16 @@ function collarSheetPicture(
   }
 }
 
+/**
+ * The print PDF of a design. `bottle` is the bottle whose collar page 2 uses: by default the
+ * design's own (from the bottle catalog); the admin's "Print from design file" passes the shop's
+ * bottle with its collar height.
+ */
 export async function createLabelPdf(
   design: Design,
   options: ExportOptions,
   title: string,
+  bottle: BottleShape = bottleShape(design.bottleId),
 ): Promise<LabelPdfResult> {
   await prepareDesign(design);
   const plan = planLabelExport(design, options, (assetId) => {
@@ -130,7 +137,7 @@ export async function createLabelPdf(
     (item) => item.kind === 'image' && Math.min(item.dpi.x, item.dpi.y) < EXPORT_DPI - 0.5,
   ).length;
   // Page 2: the collar label, if switched on (and the bottle has a collar position).
-  const collarPlan = planCollarExport(design, bottleShape(design.bottleId), options);
+  const collarPlan = planCollarExport(design, bottle, options);
   let collar: CollarPage | null = null;
   if (collarPlan) {
     const { sheet, frame, pixelWidth, pixelHeight } = collarPlan;
