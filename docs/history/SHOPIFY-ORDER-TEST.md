@@ -172,6 +172,13 @@ So row 6 is corrected: the shop **can** delete the original upload, and it is go
 
 Shopify's documentation, searched on 2026-12-08: no official page on how long these uploads are kept. A reply that speaks for Shopify on its [developer forum](https://community.shopify.dev/t/line-item-property-image-files-persistence/35939) (August 2026) says there is no lifetime or automatic deletion for files uploaded as line item properties, that deleting the property at the order removes the file (as found here), and that this does not cover uploads that never reach an order. So uploads from abandoned carts cannot be deleted. Shopify's [help page on customer data requests](https://help.shopify.com/en/manual/your-account/privacy/processing-customer-data-requests) says nothing about uploaded files or backups.
 
+Can a Flow workflow delete them? Searched on 2026-12-08: no.
+
+- **Seeing the abandonment:** Flow has abandonment triggers, for carts too according to community posts (Shopify's own page for the trigger was not found), but only for known customers (logged in or with an email address). An abandoned checkout's line items show their properties in the Admin API.
+- **Deleting the file:** nothing does it. [`fileDelete`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fileDelete) works only on files in the Files library, and cart uploads are not there. The order editing API cannot change or remove line item properties ([forum, Shopify staff](https://community.shopify.com/t/how-to-edit-remove-line-items-customattributes-of-existed-order-through-shopify-api/138928), older posts); setting a quantity to 0 removes the whole line, only on unfulfilled orders, and is not shown to delete the upload. The "Delete" link at the order exists only in the admin page.
+
+So uploads from abandoned carts cannot be deleted, by hand or automatically. The project owner noted on 2026-12-08 that the uploads will probably have to go to private storage of our own later; no priority now. That would need a server of our own and a change to AGENTS.md, decided by the owner.
+
 ## After the test
 
 - Delete the test orders (or archive them) and the test files, but only after Part 5 is finished.
