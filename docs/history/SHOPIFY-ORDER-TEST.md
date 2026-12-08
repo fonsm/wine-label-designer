@@ -168,7 +168,9 @@ Retested with the orders of the design upload test (SHOPIFY-DESIGN-TEST.md):
 - Each Delete removes one file. The order and its line item stay.
 - The first test PDF of row 6 (`…/uploads/223b55904332ac856c3fe64440fffd77.pdf`), whose property was removed on 2026-11-29, also returns 404 now; no erasure was requested. Row 6 had waited only 30 minutes.
 
-So row 6 is corrected: the shop **can** delete the original upload, and it is gone after a few minutes. Still open: Part 5 (erasure), row 17 (Shopify Support, a ticket is open), and uploads from carts that never became an order.
+So row 6 is corrected: the shop **can** delete the original upload, and it is gone after a few minutes. Still open: Part 5 (erasure) and row 17 (Shopify Support, a ticket is open).
+
+Shopify's documentation, searched on 2026-12-08: no official page on how long these uploads are kept. A reply that speaks for Shopify on its [developer forum](https://community.shopify.dev/t/line-item-property-image-files-persistence/35939) (August 2026) says there is no lifetime or automatic deletion for files uploaded as line item properties, that deleting the property at the order removes the file (as found here), and that this does not cover uploads that never reach an order. So uploads from abandoned carts cannot be deleted. Shopify's [help page on customer data requests](https://help.shopify.com/en/manual/your-account/privacy/processing-customer-data-requests) says nothing about uploaded files or backups.
 
 ## After the test
 
