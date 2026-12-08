@@ -1,9 +1,12 @@
 // "Save label" in the popup of a shop page (AGENTS.md, "Order upload"): creates the label's
-// print PDF and hands it to the page (LabelOption), which attaches it to the theme's product
-// form. Nothing is sent here. A notice before the button says what happens with the PDF.
+// print PDF and its design file, and hands both to the page (LabelOption), which attaches them
+// to the theme's product form. Nothing is sent here. A notice before the button says what
+// happens with them.
 import { useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { withDesignId, type DesignWithId } from '../model/designId';
 import type { Design } from '../model/schema';
+import { serializeDesign } from '../model/serialize';
 import type { ExportOptions } from '../export/plan';
 import { DEFAULT_PAPER, type Paper } from './paper';
 
@@ -18,11 +21,21 @@ const loadExport = () => import('../export/exportPdf');
 
 export interface LabelSave {
   /**
-   * Called when "Save label" is clicked. Returns what to call with the PDF and the design it was
-   * made from (for the small preview), once the PDF is ready; the page drops it if the popup was
-   * closed in the meantime.
+   * Called when "Save label" is clicked. Returns what to call with the label once its PDF is
+   * ready; the page drops it if the popup was closed in the meantime.
    */
-  start: () => (pdf: Uint8Array, design: Design, paper: Paper) => void;
+  start: () => (label: SavedLabel) => void;
+}
+
+/** A saved label, as it goes with the order. */
+export interface SavedLabel {
+  /** The print PDF ("Label PDF"). */
+  pdf: Uint8Array;
+  /** The design it was made from, with its design ID (also for the small preview). */
+  design: DesignWithId;
+  /** The design file ("_Label design"), as "Save design file" writes it. */
+  designFile: Uint8Array;
+  paper: Paper;
 }
 
 /**
@@ -30,6 +43,18 @@ export interface LabelSave {
  * megabytes, a little below 20 MiB, so it stays under the limit whichever Shopify means.
  */
 export const MAX_ORDER_PDF_BYTES = 20_000_000;
+
+/**
+ * Null if the PDF and the design file may be sent together: they count together against the
+ * limit, as it is not known whether Shopify's limit is per file or per order line (the owner's
+ * decision of 2026-12-08).
+ */
+export function orderTooLarge(
+  pdfBytes: number,
+  designBytes: number,
+): { sizeMb: string; maxMb: string } | null {
+  return orderPdfTooLarge(pdfBytes + designBytes);
+}
 
 /** Null if the PDF may be sent; otherwise its size and the limit in MB, for the message. */
 export function orderPdfTooLarge(bytes: number): { sizeMb: string; maxMb: string } | null {
@@ -63,16 +88,19 @@ export function SaveLabelPanel({
     const done = save.start();
     try {
       const { createLabelPdf } = await loadExport();
-      const pdf = await createLabelPdf(design, ORDER_PDF_OPTIONS, t('export:labelTitle'));
+      // The design keeps its ID (one ID per design); a design without one gets it now.
+      const saved = withDesignId(design);
+      const pdf = await createLabelPdf(saved, ORDER_PDF_OPTIONS, t('export:labelTitle'));
+      const designFile = new TextEncoder().encode(serializeDesign(saved));
       // Too large for the cart: not attached, and the shopper is told what helps.
-      const problem = orderPdfTooLarge(pdf.bytes.length);
+      const problem = orderTooLarge(pdf.bytes.length, designFile.length);
       if (problem) {
         setTooLarge(problem);
         setStatus('tooLarge');
         return;
       }
       setStatus('idle');
-      done(pdf.bytes, design, paper);
+      done({ pdf: pdf.bytes, design: saved, designFile, paper });
     } catch {
       setStatus('error');
     }

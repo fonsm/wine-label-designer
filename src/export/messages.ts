@@ -104,7 +104,8 @@ const en: ExportMessages = {
     finishTitle: 'Finish your label',
   },
   label: {
-    notice: 'Your label, including any photos, is sent to the shop with your order.',
+    notice:
+      'Your label and its design file, including any photos, are sent to the shop with your order.',
     design: 'Design label',
     saved: 'Your personalised label is saved.',
     edit: 'Edit label',
@@ -114,7 +115,7 @@ const en: ExportMessages = {
     close: 'Close',
     saveTitle: 'Save label',
     saveNotice:
-      'When you save, the label’s print PDF, including any photos, is attached to this product. It is sent to the shop and stored there when you add the product to the cart, so the shop can print your order.',
+      'When you save, the label’s print PDF and its design file, including any photos, are attached to this product. They are sent to the shop and stored there when you add the product to the cart, so the shop can print your order and open your design again.',
     save: 'Save label',
     saving: 'Saving the label …',
     failed: 'The label could not be saved. Please try again.',
@@ -174,7 +175,8 @@ const de: ExportMessages = {
     finishTitle: 'Ihr Etikett fertigstellen',
   },
   label: {
-    notice: 'Ihr Etikett wird mit allen Fotos zusammen mit Ihrer Bestellung an den Shop gesendet.',
+    notice:
+      'Ihr Etikett und seine Design-Datei werden mit allen Fotos zusammen mit Ihrer Bestellung an den Shop gesendet.',
     design: 'Etikett gestalten',
     saved: 'Ihr personalisiertes Etikett ist gespeichert.',
     edit: 'Etikett bearbeiten',
@@ -184,7 +186,7 @@ const de: ExportMessages = {
     close: 'Schließen',
     saveTitle: 'Etikett speichern',
     saveNotice:
-      'Beim Speichern wird das Druck-PDF des Etiketts mit allen Fotos an dieses Produkt angehängt. Wenn Sie das Produkt in den Warenkorb legen, wird es an den Shop gesendet und dort gespeichert, damit der Shop Ihre Bestellung drucken kann.',
+      'Beim Speichern werden das Druck-PDF des Etiketts und seine Design-Datei mit allen Fotos an dieses Produkt angehängt. Wenn Sie das Produkt in den Warenkorb legen, werden sie an den Shop gesendet und dort gespeichert, damit der Shop Ihre Bestellung drucken und Ihr Design wieder öffnen kann.',
     save: 'Etikett speichern',
     saving: 'Das Etikett wird gespeichert …',
     failed: 'Das Etikett konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',

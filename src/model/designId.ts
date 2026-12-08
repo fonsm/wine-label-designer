@@ -18,6 +18,13 @@ export function newDesignId(): string {
 }
 
 /** The design with an ID: its own if it has one (a saved design keeps it), otherwise a new one. */
-export function withDesignId(design: Design): Design {
-  return design.designId === undefined ? { ...design, designId: newDesignId() } : design;
+export function withDesignId(design: Design): DesignWithId {
+  return hasDesignId(design) ? design : { ...design, designId: newDesignId() };
 }
+
+function hasDesignId(design: Design): design is DesignWithId {
+  return design.designId !== undefined;
+}
+
+/** A design that has its ID. */
+export type DesignWithId = Design & { designId: string };
