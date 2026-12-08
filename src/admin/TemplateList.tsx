@@ -18,6 +18,7 @@ import {
   type TemplateKind,
 } from './api';
 import { collarBottle } from './collar';
+import { PrintFromDesign } from './PrintFromDesign';
 import { errorText } from './errorText';
 
 interface TemplateListProps {
@@ -121,6 +122,7 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
           <p className="editor-hint">{t('admin:collarNotOffered')}</p>
         </>
       )}
+      <PrintFromDesign bottle={bottle} />
     </section>
   );
 }

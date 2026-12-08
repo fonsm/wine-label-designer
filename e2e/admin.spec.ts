@@ -2,7 +2,8 @@
 // the built admin page (dist-admin, served here at a stand-in address), with a stand-in for
 // Shopify's App Bridge that answers the Admin API like a shop would.
 import { expect, test, type Page } from './fixtures';
-import { chooseFile } from './helpers';
+import { captureDownloads, chooseFile, download } from './helpers';
+import { inspectPdf } from '../src/export/testing/inspectPdf';
 import { adminMessages } from '../src/admin/messages';
 import { addMessages, createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
@@ -587,6 +588,75 @@ test('a bottle with a collar label lists its collar templates with a drawn previ
   await openCollarBottle(page, 'Riesling');
   const item = collarList(page).getByRole('listitem').filter({ hasText: 'Gold band' });
   await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/png/, { timeout: 20_000 });
+});
+
+/** A design file from an order (Content → Files), with the collar label switched on. */
+const ORDER_DESIGN_ID = '12340d09-06f2-4e7e-a292-555333ec0af6';
+const orderDesign = (patch: Record<string, unknown> = {}) => ({
+  ...classicTemplate,
+  designId: ORDER_DESIGN_ID,
+  bottleId: 'schlegel-750',
+  collar: { enabled: true, text: 'Riesling', background: '#ffffff' },
+  ...patch,
+});
+const ORDER_FILE = `order-1016-design-${ORDER_DESIGN_ID}.json`;
+
+async function chooseDesignFile(page: Page, name: string, content: unknown) {
+  const text = typeof content === 'string' ? content : JSON.stringify(content);
+  await chooseFile(page, '.admin-print input[type="file"]', name, 'application/json', { text });
+}
+
+test("prints an order's design file with this bottle: label and collar, made here, nothing sent", async ({
+  page,
+}) => {
+  await captureDownloads(page);
+  const requests = await openAdmin(page, withCollars);
+  await page
+    .getByRole('list', { name: t('admin:bottles') })
+    .getByRole('button', { name: /Riesling/ })
+    .click();
+  await expect(page.getByRole('heading', { name: t('admin:printTitle') })).toBeVisible();
+  const before = requests.length;
+  await chooseDesignFile(page, ORDER_FILE, orderDesign());
+  await expect(page.getByRole('status')).toContainText(ORDER_DESIGN_ID);
+  await expect(page.getByRole('status')).toContainText('classic');
+
+  const { name, bytes } = await download(page, t('admin:printDownload'));
+  expect(name).toBe(`order-1016-design-${ORDER_DESIGN_ID}-print.pdf`);
+  const pages = await inspectPdf(bytes);
+  // As the order PDF: the label with 3 mm bleed on each side, the collar on page 2.
+  expect(pages).toHaveLength(2);
+  expect(pages[0]?.widthMm).toBeCloseTo(96, 0);
+  expect(pages[0]?.heightMm).toBeCloseTo(126, 0);
+  // Read and made in the browser: at most the admin's own files (the PDF code) load.
+  expect(requests.slice(before).filter((url) => !url.startsWith(`${ADMIN}/`))).toEqual([]);
+});
+
+test('says when a design file was made for another bottle or label size, and still prints it', async ({
+  page,
+}) => {
+  await captureDownloads(page);
+  await openCollarBottle(page, 'Riesling');
+  await chooseDesignFile(
+    page,
+    ORDER_FILE,
+    orderDesign({ bottleId: 'champagne-750', labelSize: { widthMm: 100, heightMm: 80 } }),
+  );
+  await expect(
+    page.getByText(t('admin:printOtherBottle', { bottle: 'champagne-750' })),
+  ).toBeVisible();
+  await expect(
+    page.getByText(t('admin:printOtherSize', { width: '100', height: '80' })),
+  ).toBeVisible();
+  const { bytes } = await download(page, t('admin:printDownload'));
+  expect((await inspectPdf(bytes))[0]?.widthMm).toBeCloseTo(106, 0);
+});
+
+test('refuses a file that is not a valid design file, with the reason', async ({ page }) => {
+  await openCollarBottle(page, 'Riesling');
+  await chooseDesignFile(page, 'notes.json', '{ "hello": 1 }');
+  await expect(page.getByRole('alert')).toContainText('notes.json');
+  await expect(page.getByRole('button', { name: t('admin:printDownload') })).toHaveCount(0);
 });
 
 test('a bottle without a collar label shows no collar templates, and says why', async ({
