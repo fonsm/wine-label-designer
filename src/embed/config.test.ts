@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { maxCollarHeightMm } from '../collar/geometry';
 import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import { BOTTLES, bottleShape, templateDesign } from '../templates/catalog';
-import { CURRENT_SCHEMA_VERSION } from '../model/schema';
+import { COLLAR_TEMPLATE_VERSION } from '../collar/templateFile';
 import { parseEmbedConfig } from './config';
 
 const parse = (input: Partial<Parameters<typeof parseEmbedConfig>[0]>, preferred = ['en-US']) =>
@@ -276,7 +276,7 @@ describe("parseEmbedConfig: the bottle's collar templates (the Bottle entry's co
   };
   const goldBand = {
     format: 'fonsultancy-wine-collar',
-    schemaVersion: CURRENT_SCHEMA_VERSION,
+    schemaVersion: COLLAR_TEMPLATE_VERSION,
     background: '#f2ede4',
     seal: null,
     widthMm: 50,

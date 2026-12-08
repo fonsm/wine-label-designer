@@ -1,0 +1,53 @@
+{%- comment -%}
+  Shopify Flow, workflow "Copy label files": the Mutation inputs of the action
+  "Send Admin API request" → fileCreate (README.md, "Copy into the Files library").
+  Paste everything from the line after this comment to the last "}".
+  For each line item with a label: its PDF as order-<number>-label.pdf (-2, -3 … for further
+  labelled items) and, if it has one, its design as order-<number>-design-<design ID>.json.
+{%- endcomment -%}
+{%- assign count = 0 -%}
+{
+  "files": [
+{%- for lineItems_item in order.lineItems -%}
+  {%- assign pdf_url = "" -%}
+  {%- assign design_url = "" -%}
+  {%- assign design_id = "" -%}
+  {%- for customAttributes_item in lineItems_item.customAttributes -%}
+    {%- if customAttributes_item.key == "Label PDF" -%}
+      {%- assign pdf_url = customAttributes_item.value -%}
+    {%- endif -%}
+    {%- if customAttributes_item.key == "_Label design" -%}
+      {%- assign design_url = customAttributes_item.value -%}
+    {%- endif -%}
+    {%- if customAttributes_item.key == "_Design ID" -%}
+      {%- assign design_id = customAttributes_item.value -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if pdf_url != "" -%}
+    {%- assign count = count | plus: 1 -%}
+    {%- assign url_start = pdf_url | slice: 0, 2 -%}
+    {%- if url_start == "//" -%}{%- assign pdf_url = pdf_url | prepend: "https:" -%}{%- endif -%}
+    {%- assign suffix = "" -%}
+    {%- if count > 1 -%}{%- assign suffix = "-" | append: count -%}{%- endif -%}
+    {%- if count > 1 -%},{%- endif %}
+    {
+      "originalSource": "{{ pdf_url }}",
+      "contentType": "FILE",
+      "filename": "order-{{ order.name | remove: '#' }}-label{{ suffix }}.pdf",
+      "alt": "Label for order {{ order.name }}"
+    }
+    {%- if design_url != "" -%}
+      {%- assign url_start = design_url | slice: 0, 2 -%}
+      {%- if url_start == "//" -%}{%- assign design_url = design_url | prepend: "https:" -%}{%- endif -%}
+    ,
+    {
+      "originalSource": "{{ design_url }}",
+      "contentType": "FILE",
+      "filename": "order-{{ order.name | remove: '#' }}-design-{{ design_id }}.json",
+      "alt": "Label design {{ design_id }} for order {{ order.name }}"
+    }
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor %}
+  ]
+}

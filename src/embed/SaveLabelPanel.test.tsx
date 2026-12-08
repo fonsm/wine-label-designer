@@ -4,7 +4,12 @@ import { App } from '../App';
 import { createI18n, type Language } from '../i18n';
 import { I18nProvider } from '../i18n/I18nContext';
 import { createEmptyDesign } from '../model/schema';
-import { MAX_ORDER_PDF_BYTES, SaveLabelPanel, orderPdfTooLarge } from './SaveLabelPanel';
+import {
+  MAX_ORDER_PDF_BYTES,
+  SaveLabelPanel,
+  orderPdfTooLarge,
+  orderTooLarge,
+} from './SaveLabelPanel';
 
 const SAVE = { start: () => () => undefined };
 
@@ -32,6 +37,13 @@ describe('SaveLabelPanel', () => {
     for (const key of ['export:label.saveNotice', 'export:label.notice']) {
       expect(createI18n('en').t(key)).toMatch(/photos.*shop|shop.*photos/);
       expect(createI18n('de').t(key)).toMatch(/Fotos.*Shop|Shop.*Fotos/);
+    }
+  });
+
+  it('says that the design file goes with the label too (AGENTS.md, "Order upload")', () => {
+    for (const key of ['export:label.saveNotice', 'export:label.notice']) {
+      expect(createI18n('en').t(key)).toMatch(/design/);
+      expect(createI18n('de').t(key)).toMatch(/Design/);
     }
   });
 
@@ -64,6 +76,12 @@ describe('the order PDF size limit (Shopify accepts files up to 20 MB)', () => {
   it('stops a larger one, with its size in MB (rounded up, so it never reads as 20.0)', () => {
     expect(orderPdfTooLarge(MAX_ORDER_PDF_BYTES + 1)).toEqual({ sizeMb: '20.1', maxMb: '20' });
     expect(orderPdfTooLarge(23_456_789)).toEqual({ sizeMb: '23.5', maxMb: '20' });
+  });
+
+  it('counts the PDF and the design file together (the owner’s decision of 2026-12-08)', () => {
+    expect(orderTooLarge(15_000_000, 5_000_000)).toBeNull();
+    expect(orderTooLarge(15_000_000, 6_000_000)).toEqual({ sizeMb: '21.0', maxMb: '20' });
+    expect(orderTooLarge(19_000_000, 1_000_001)).toEqual({ sizeMb: '20.1', maxMb: '20' });
   });
 
   it('explains it in both languages: the size, the limit, and what helps', () => {

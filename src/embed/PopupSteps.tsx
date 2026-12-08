@@ -11,6 +11,7 @@ import { resizeLabel } from '../editor/operations';
 import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { DesignFileControls } from '../model/DesignFileControls';
+import { newDesignId, withDesignId } from '../model/designId';
 import { createEmptyDesign, type Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
@@ -55,8 +56,10 @@ export function PopupSteps({
   saves,
 }: PopupStepsProps) {
   const t = useT();
+  // Every design started here gets its own ID (one ID per design, src/model/designId.ts).
   const [state, dispatch] = useEditorState({
     ...createEmptyDesign(),
+    designId: newDesignId(),
     bottleId: initialBottleId ?? defaultBottleId(),
     labelSize,
   });
@@ -84,9 +87,9 @@ export function PopupSteps({
     go(2);
   }
 
-  /** A design from a file: the shop's bottle and label size stay. */
+  /** A design from a file: the shop's bottle and label size stay, and so does its ID. */
   function load(loaded: Design) {
-    const kept = { ...loaded, bottleId: design.bottleId };
+    const kept = { ...withDesignId(loaded), bottleId: design.bottleId };
     dispatch({ type: 'load', design: resizeLabel(kept, labelSize) });
     go(2);
   }
@@ -131,6 +134,7 @@ export function PopupSteps({
                   dispatch({
                     type: 'applyTemplate',
                     design: resizeLabel(templateDesign(template.id), labelSize),
+                    designId: newDesignId(),
                   });
                   go(2);
                 }}

@@ -13,6 +13,7 @@ import './label.css';
 import { ROOT_CLASS } from './shadowCss';
 import type { EmbedInput } from './blockConfig';
 import type { Paper } from './paper';
+import type { SavedLabel } from './SaveLabelPanel';
 import type { ThemeForm, ThemeFormState } from './themeForm';
 
 /** The designer, as its own file: the product page loads only this block (main.tsx). */
@@ -116,18 +117,23 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   /** Called when "Save label" is clicked: the save counts only for this opening of the popup. */
   function startSave() {
     const forOpening = currentOpening.current;
-    return (pdf: Uint8Array, design: Design, paper: Paper) => {
+    return (label: SavedLabel) => {
       if (forOpening !== currentOpening.current || !dialog.current?.open) return;
-      save(pdf, design, paper);
+      save(label);
     };
   }
 
-  function save(pdf: Uint8Array, design: Design, paper: Paper) {
+  function save({ pdf, design, designFile, paper }: SavedLabel) {
     // Only the first save: later, "Edit label" opened the popup and gets the focus back.
     focusEdit.current = !themeForm.state().saved;
     setSaved({ design, paper });
     setSaves((count) => count + 1);
     themeForm.setPaper(paper);
+    themeForm.setDesign({
+      file: designFile,
+      designId: design.designId,
+      templateId: design.templateId,
+    });
     themeForm.setPdf(pdf);
     themeForm.choose('personalised');
     dialog.current?.close();

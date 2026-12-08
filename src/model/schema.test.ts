@@ -186,6 +186,14 @@ describe('designSchema', () => {
     expect(issuesOf({ ...sampleDesign(), bottleId: '' })).toEqual(['bottleId']);
   });
 
+  it('accepts a design ID (version 9) as a UUID, and a design without one', () => {
+    const designId = '49fdd80d-1e56-4a58-8e62-1ddf478fa3d1';
+    expect(issuesOf({ ...sampleDesign(), designId })).toEqual([]);
+    expect(issuesOf(sampleDesign())).toEqual([]);
+    expect(issuesOf({ ...sampleDesign(), designId: 'my design' })).toEqual(['designId']);
+    expect(issuesOf({ ...sampleDesign(), designId: '' })).toEqual(['designId']);
+  });
+
   it('accepts label sizes from 30 to 300 mm only', () => {
     const size = (widthMm: number, heightMm: number) =>
       issuesOf({ ...sampleDesign(), labelSize: { widthMm, heightMm } });

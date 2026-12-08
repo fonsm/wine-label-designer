@@ -1,6 +1,7 @@
-// The label design data model and its saved-file format (schema version 6; version 2 added the
+// The label design data model and its saved-file format (schema version 9; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
-// built-in library, version 6 collar templates, see migrate.ts).
+// built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
+// version 9 the design ID, see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see README.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -25,7 +26,7 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
  * 2026-12-05). Files and shop templates saved under it are read as today's format.
  */
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 8;
+export const CURRENT_SCHEMA_VERSION = 9;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -212,6 +213,12 @@ const makeDesignSchema = (side: z.ZodNumber) =>
     .strictObject({
       format: z.literal(DESIGN_FILE_FORMAT),
       schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+      /**
+       * One ID per design (src/model/designId.ts), sent with the order as "_Design ID". Templates
+       * and designs saved before version 9 have none; a design gets one when it is started or
+       * saved.
+       */
+      designId: z.uuid().optional(),
       labelSize: z.strictObject({ widthMm: side, heightMm: side }),
       templateId: slug,
       bottleId: slug,

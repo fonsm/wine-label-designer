@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
-import { CURRENT_SCHEMA_VERSION } from '../src/model/schema';
+import { COLLAR_TEMPLATE_VERSION } from '../src/collar/templateFile';
 import { serializeDesign } from '../src/model/serialize';
 import { sampleDesign } from '../src/model/testing/fixtures';
 import {
@@ -652,7 +652,7 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
   await expect(popup(page)).toBeHidden({ timeout: 20_000 });
   expect(
     await page
-      .locator('#product-form-main input[type="file"]')
+      .locator('#product-form-main input[name="properties[Label PDF]"]')
       .evaluate((field: HTMLInputElement) => field.files?.[0]?.type ?? ''),
   ).toBe('application/pdf');
 
@@ -918,6 +918,8 @@ test('"Next" in step 1 keeps the label as it is (an empty label, or the one bein
 // theme's own picker (or "Design label" in the block) opens the designer in a popup; "Save
 // label" attaches the PDF to the theme's product forms. The theme's own button sends it.
 test.describe('personalised label in a popup', () => {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const DESIGN_ID = /name="properties\[_Design ID\]"\r\n\r\n([^\r]*)\r\n/;
   const themeAdd = (page: Page) => page.locator('#product-form-main button');
   const price = (page: Page) => page.locator('[data-theme-price]');
   const editButton = (page: Page) => page.getByRole('button', { name: de('export:label.edit') });
@@ -1048,7 +1050,7 @@ test.describe('personalised label in a popup', () => {
     await themeAdd(page).click();
     await expect(page.getByRole('alert')).toHaveText(de('export:label.required'));
     const message = await page
-      .locator('#product-form-main input[type="file"]')
+      .locator('#product-form-main input[name="properties[Label PDF]"]')
       .evaluate((field: HTMLInputElement) => field.validationMessage);
     expect(message).toBe(de('export:label.required'));
     await page.waitForTimeout(300);
@@ -1097,8 +1099,26 @@ test.describe('personalised label in a popup', () => {
     await themeAdd(page).click();
     await expect.poll(() => posts.length).toBe(1);
     const { names, body } = posts[0] ?? { names: [], body: '' };
-    expect(names).toEqual(['id', 'quantity', 'properties[Label PDF]', 'properties[Papier]']);
+    expect(names).toEqual([
+      'id',
+      'quantity',
+      'properties[Label PDF]',
+      'properties[Papier]',
+      'properties[_Label design]',
+      'properties[_Design ID]',
+      'properties[_Label template]',
+    ]);
     expect(body).toMatch(/name="properties\[Papier\]"\r\n\r\nMatt\r\n/);
+    // The design file goes with it (AGENTS.md, "Order upload"), with its ID and its template:
+    // names starting with "_" are hidden from the shopper by Shopify (SHOPIFY-DESIGN-TEST.md).
+    expect(body).toContain('filename="wine-label-design.json"');
+    expect(body).toContain('Content-Type: application/json');
+    expect(body).toContain('"format": "fonsultancy-wine-label"');
+    const designId = DESIGN_ID.exec(body)?.[1];
+    expect(designId).toMatch(UUID);
+    expect(body).toContain(`"designId": "${String(designId)}"`);
+    expect(body).toMatch(/name="properties\[_Label template\]"\r\n\r\nclassic\r\n/);
+    expect(body).toContain('"templateId": "classic"');
     expect(body).toMatch(/name="id"\r\n\r\n102\r\n/);
     expect(body).toContain('filename="wine-label.pdf"');
     expect(body).toContain('Content-Type: application/pdf');
@@ -1126,6 +1146,49 @@ test.describe('personalised label in a popup', () => {
     await expect(popup(page)).toBeHidden();
     await expect(radio(page, 'Personalised label')).toBeChecked();
     await expect(editButton(page)).toBeVisible();
+  });
+
+  test('one design ID per design: kept when the label is saved again, new with another template', async ({
+    page,
+  }) => {
+    await openShop(page);
+    await saveLabel(page);
+    const form = page.locator('#product-form-main');
+    const idField = form.locator('input[name="properties[_Design ID]"]');
+    const templateField = form.locator('input[name="properties[_Label template]"]');
+    const first = await idField.inputValue();
+    expect(first).toMatch(UUID);
+    // Both product forms carry the same design.
+    await expect(
+      page.locator('#product-form-sticky input[name="properties[_Design ID]"]'),
+    ).toHaveValue(first);
+
+    // Edited and saved again: the same design, the same ID.
+    await editButton(page).click();
+    await toStep(page, 'finish');
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 20_000 });
+    await expect(idField).toHaveValue(first);
+    await expect(templateField).toHaveValue('classic');
+
+    // Starting over with another template: a new design with a new ID.
+    await editButton(page).click();
+    await toStep(page, 'template');
+    await popup(page)
+      .getByRole('group', { name: de('templates:templates') })
+      .getByRole('button', { name: de('templates:templateNames.blank') })
+      .click();
+    await toStep(page, 'finish');
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 20_000 });
+    await expect(templateField).toHaveValue('blank');
+    const second = await idField.inputValue();
+    expect(second).toMatch(UUID);
+    expect(second).not.toBe(first);
   });
 
   test('a label PDF over 20 MB is not attached, and the shopper is told what helps', async ({
@@ -1179,7 +1242,7 @@ test.describe('personalised label in a popup', () => {
     await expect(editButton(page)).toHaveCount(0);
     expect(
       await page
-        .locator('#product-form-main input[type="file"]')
+        .locator('#product-form-main input[name="properties[Label PDF]"]')
         .evaluate((field: HTMLInputElement) => field.files?.length ?? 0),
     ).toBe(0);
   });
@@ -1211,7 +1274,7 @@ test.describe('personalised label in a popup', () => {
     await expect(editButton(page)).toHaveCount(0);
     expect(
       await page
-        .locator('#product-form-main input[type="file"]')
+        .locator('#product-form-main input[name="properties[Label PDF]"]')
         .evaluate((field: HTMLInputElement) => field.files?.length ?? 0),
     ).toBe(0);
   });
@@ -1316,8 +1379,12 @@ test.describe('personalised label in a popup', () => {
       'quantity',
       'properties[Label PDF]',
       'properties[Papier]',
+      'properties[_Label design]',
+      'properties[_Design ID]',
+      'properties[_Label template]',
     ]);
     expect(posts[1]?.body).toContain('%PDF-');
+    expect(posts[1]?.body).toContain('filename="wine-label-design.json"');
   });
 
   test('a form that changes to another product or another site loses the PDF', async ({ page }) => {
@@ -1370,6 +1437,9 @@ test.describe('personalised label in a popup', () => {
       'quantity',
       'properties[Label PDF]',
       'properties[Papier]',
+      'properties[_Label design]',
+      'properties[_Design ID]',
+      'properties[_Label template]',
     ]);
   });
 
@@ -1572,7 +1642,7 @@ const goldBand = {
   name: 'Gold band',
   design: {
     format: 'fonsultancy-wine-collar',
-    schemaVersion: CURRENT_SCHEMA_VERSION,
+    schemaVersion: COLLAR_TEMPLATE_VERSION,
     background: '#f2ede4',
     seal: null,
     widthMm: 40,

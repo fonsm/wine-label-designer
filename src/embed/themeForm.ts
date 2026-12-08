@@ -2,8 +2,9 @@
 // development store with SHOPIFY-FORM-TEST.md and SHOPIFY-VARIANT-TEST.md).
 //
 // The app sends nothing itself. "Save label" attaches the label's print PDF to every product
-// form of this product as a hidden file field, and selects the personalised variant in the
-// theme's own picker. The theme's "Add to cart" then sends both to the shop's own cart.
+// form of this product as a hidden file field, with its design file, design ID and template
+// (tested with SHOPIFY-DESIGN-TEST.md), and selects the personalised variant in the theme's own
+// picker. The theme's "Add to cart" then sends them to the shop's own cart.
 //
 // While the personalised variant is selected without a saved label, the field is required and
 // empty, so the browser refuses to send the form (the guard). With any other variant, the
@@ -23,6 +24,32 @@ export const UPLOAD_FILE_NAME = 'wine-label.pdf';
 const FIELD_ATTRIBUTE = 'data-wld-label-pdf';
 /** Marks the app's paper field ("Papier": Matt or Glänzend) in a theme form. */
 const PAPER_ATTRIBUTE = 'data-wld-paper';
+/**
+ * The design's line item properties. A name starting with "_" is hidden from the shopper by
+ * Shopify (cart, checkout, emails) and shown to the shop owner at the order. The shop's Flow
+ * workflow looks for exactly these names.
+ */
+export const DESIGN_PROPERTY = '_Label design';
+export const DESIGN_ID_PROPERTY = '_Design ID';
+export const TEMPLATE_PROPERTY = '_Label template';
+/** A fixed name, as for the PDF. */
+export const DESIGN_FILE_NAME = 'wine-label-design.json';
+/** Marks the app's design fields in a theme form; the value says which one. */
+const DESIGN_ATTRIBUTE = 'data-wld-design';
+type DesignField = 'file' | 'id' | 'template';
+const DESIGN_FIELDS: Readonly<Record<DesignField, string>> = {
+  file: DESIGN_PROPERTY,
+  id: DESIGN_ID_PROPERTY,
+  template: TEMPLATE_PROPERTY,
+};
+
+/** The saved label's design, as it goes with the order. */
+export interface OrderDesign {
+  /** The design file, as "Save design file" writes it. */
+  file: Uint8Array;
+  designId: string;
+  templateId: string;
+}
 /** Themes update the form after a picker change, some only after loading the new variant. */
 const RESYNC_DELAYS_MS = [0, 100, 500, 1500];
 /**
@@ -66,6 +93,7 @@ function setVariant(form: HTMLFormElement, variantId: string): void {
 export class ThemeForm {
   private pdf: File | null = null;
   private paper: Paper | null = null;
+  private design: { file: File; designId: string; templateId: string } | null = null;
   private last: ThemeFormState = { personalised: false, saved: false };
   private readonly listeners = new Set<(state: ThemeFormState) => void>();
   private readonly refusedListeners = new Set<() => void>();
@@ -219,6 +247,21 @@ export class ThemeForm {
     this.sync();
   }
 
+  /** The saved label's design, sent with its PDF; null for none. */
+  setDesign(design: OrderDesign | null): void {
+    this.design =
+      design === null
+        ? null
+        : {
+            file: new File([design.file as Uint8Array<ArrayBuffer>], DESIGN_FILE_NAME, {
+              type: 'application/json',
+            }),
+            designId: design.designId,
+            templateId: design.templateId,
+          };
+    this.sync();
+  }
+
   /** The saved label's paper, sent with it as the property "Papier"; null for none. */
   setPaper(paper: Paper | null): void {
     this.paper = paper;
@@ -267,7 +310,7 @@ export class ThemeForm {
     // A form the theme changed to another product or another destination loses the app's field
     // first, so the label is never sent with it.
     for (const field of this.doc.querySelectorAll<HTMLInputElement>(
-      `input[${FIELD_ATTRIBUTE}], input[${PAPER_ATTRIBUTE}]`,
+      `input[${FIELD_ATTRIBUTE}], input[${PAPER_ATTRIBUTE}], input[${DESIGN_ATTRIBUTE}]`,
     )) {
       if (!field.form || !forms.includes(field.form)) field.remove();
     }
@@ -294,12 +337,46 @@ export class ThemeForm {
       const paper = this.paperFieldIn(form);
       paper.value = this.paper ? PAPER_VALUES[this.paper] : '';
       paper.disabled = !this.paper || !this.pdf || !isPersonalised(this.config, variantOf(form));
+      // The design goes with the saved label only, as the paper does.
+      const withDesign = this.design !== null && this.pdf !== null;
+      const designOn = withDesign && isPersonalised(this.config, variantOf(form));
+      const file = this.designFieldIn(form, 'file');
+      const wanted = designOn ? (this.design?.file ?? null) : null;
+      if ((file.files?.[0] ?? null) !== wanted) {
+        const transfer = new DataTransfer();
+        if (wanted) transfer.items.add(wanted);
+        file.files = transfer.files;
+      }
+      file.disabled = !designOn;
+      for (const [key, value] of [
+        ['id', this.design?.designId],
+        ['template', this.design?.templateId],
+      ] as const) {
+        const field = this.designFieldIn(form, key);
+        field.value = value ?? '';
+        field.disabled = !designOn;
+      }
     }
     const next = this.state();
     if (next.personalised !== this.last.personalised || next.saved !== this.last.saved) {
       this.last = next;
       for (const listener of this.listeners) listener(next);
     }
+  }
+
+  private designFieldIn(form: HTMLFormElement, key: DesignField): HTMLInputElement {
+    const existing = form.querySelector<HTMLInputElement>(`input[${DESIGN_ATTRIBUTE}="${key}"]`);
+    if (existing) return existing;
+    const field = this.doc.createElement('input');
+    field.type = key === 'file' ? 'file' : 'hidden';
+    field.name = `properties[${DESIGN_FIELDS[key]}]`;
+    field.setAttribute(DESIGN_ATTRIBUTE, key);
+    if (key === 'file') {
+      field.hidden = true;
+      field.tabIndex = -1;
+    }
+    form.append(field);
+    return field;
   }
 
   private paperFieldIn(form: HTMLFormElement): HTMLInputElement {

@@ -53,6 +53,8 @@ export const MIGRATIONS: Migrations = {
     }
     return { ...raw, collar: { ...collar, template: sheetTemplateFromV7(collar.template, sheet) } };
   },
+  // Version 9 added the design ID (optional): an older design gets one when it is next saved.
+  8: (raw) => raw,
 };
 
 const isRecord = (value: unknown): value is RawDesign =>

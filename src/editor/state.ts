@@ -69,7 +69,8 @@ export type EditorAction =
   | { type: 'undo' }
   | { type: 'redo' }
   /** Replaces the label with a template (one undo step); the chosen bottle stays. */
-  | { type: 'applyTemplate'; design: Design }
+  /** A template starts a new design: with `designId`, its new ID (never the template's own). */
+  | { type: 'applyTemplate'; design: Design; designId?: string }
   | { type: 'setBottle'; bottleId: string }
   /** Switched on with no text yet, the collar starts with the label's text and colour. */
   | { type: 'switchCollar'; enabled: boolean }
@@ -185,7 +186,10 @@ function reduce(
     case 'redo':
       return withHistory(state, redo(state.history));
     case 'applyTemplate': {
-      const next = { ...action.design, bottleId: design.bottleId, collar: design.collar };
+      const next: Design = { ...action.design, bottleId: design.bottleId, collar: design.collar };
+      // A template never passes on an ID of its own: the new design gets its own, or none yet.
+      if (action.designId === undefined) delete next.designId;
+      else next.designId = action.designId;
       if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next), null);
     }

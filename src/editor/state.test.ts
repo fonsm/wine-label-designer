@@ -188,6 +188,8 @@ describe('editorReducer', () => {
 });
 
 describe('templates and bottles', () => {
+  const OLD_ID = '428b6b26-72d4-4010-bdb2-520e4c6802de';
+  const NEW_ID = 'db64c620-2540-49f3-8692-728486104d7a';
   const template = (): Design => ({
     ...sampleDesign(),
     templateId: 'classic',
@@ -229,6 +231,17 @@ describe('templates and bottles', () => {
     });
     const applied = run(start, { type: 'applyTemplate', design: template() });
     expect(design(applied).collar).toEqual(design(start).collar);
+  });
+
+  it('a template starts a new design: it gets the new design ID, never the template file’s own', () => {
+    const start = createEditorState({ ...createEmptyDesign(), designId: OLD_ID });
+    const fromFile = { ...template(), designId: OLD_ID };
+    const applied = run(start, { type: 'applyTemplate', design: fromFile, designId: NEW_ID });
+    expect(design(applied).designId).toBe(NEW_ID);
+    expect(design(run(applied, { type: 'undo' })).designId).toBe(OLD_ID);
+
+    const withoutId = run(start, { type: 'applyTemplate', design: fromFile });
+    expect(design(withoutId)).not.toHaveProperty('designId');
   });
 
   it('refuses a template that is not a valid design', () => {
