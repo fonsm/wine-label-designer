@@ -162,6 +162,6 @@ Notes on the results:
 
 - If the design reaches the order and Files: AGENTS.md ("Order upload") gets the approved wording, and step 1 is built (tests first): "Save label" attaches the design with its ID and template, the notice before "Save label" mentions the design, the design gets a stable ID (a new schema version), and the shop's Flow setup in the README gets the second workflow.
 - If the shop refuses the JSON file, or Flow cannot copy it: the alternatives are explained to the owner before any code is written (for example the `.txt` file, or the design carried inside the label PDF as an attachment).
-- The design file has the same known gap as the PDF: the original cart upload stays online behind its unguessable link (README, "Open issues").
+- The design file has the same known gap as the PDF: the original cart upload stays online behind its unguessable link (README, "Open issues"). Since 2026-12-08 the shop can delete both at the order (SHOPIFY-ORDER-TEST.md, "Follow-up").
 - Remove the test items from the cart. Keep the test orders until the erasure test (SHOPIFY-ORDER-TEST.md, Part 5) is finished.
 - Afterwards this file and its script move to `docs/history`, like the earlier tests (done on 2026-12-08).
