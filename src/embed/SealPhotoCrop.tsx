@@ -199,6 +199,8 @@ export function SealPhotoCrop({
           max={CROP_MAX_ZOOM}
           step={0.05}
           value={view.zoom}
+          // Until the photo is loaded a change would be lost (update() needs its size).
+          disabled={!photo}
           onChange={(event) => {
             const zoom = Number(event.target.value);
             update((current) => ({ ...current, zoom }));
@@ -214,6 +216,7 @@ export function SealPhotoCrop({
           max={CROP_MAX_TURN_DEG}
           step={1}
           value={view.fineDeg}
+          disabled={!photo}
           onChange={(event) => {
             const fineDeg = Number(event.target.value);
             update((current) => ({ ...current, fineDeg }));
@@ -224,6 +227,7 @@ export function SealPhotoCrop({
       <div className="seal-crop-buttons">
         <button
           type="button"
+          disabled={!photo}
           onClick={() => {
             update((current) => turnQuarter(current));
           }}
@@ -232,6 +236,7 @@ export function SealPhotoCrop({
         </button>
         <button
           type="button"
+          disabled={!photo}
           onClick={() => {
             update((current) => ({ ...current, panX: 0, panY: 0 }));
           }}
