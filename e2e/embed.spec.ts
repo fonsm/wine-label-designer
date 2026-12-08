@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
-import { CURRENT_SCHEMA_VERSION } from '../src/model/schema';
+import { COLLAR_TEMPLATE_VERSION } from '../src/collar/templateFile';
 import { serializeDesign } from '../src/model/serialize';
 import { sampleDesign } from '../src/model/testing/fixtures';
 import {
@@ -1572,7 +1572,7 @@ const goldBand = {
   name: 'Gold band',
   design: {
     format: 'fonsultancy-wine-collar',
-    schemaVersion: CURRENT_SCHEMA_VERSION,
+    schemaVersion: COLLAR_TEMPLATE_VERSION,
     background: '#f2ede4',
     seal: null,
     widthMm: 40,

@@ -3,7 +3,7 @@
 // for a collar template or the other way round. The background colour is the template's
 // default; the shopper may change it.
 import { z } from 'zod';
-import { CURRENT_SCHEMA_VERSION, collarTemplateSchema, type CollarTemplate } from '../model/schema';
+import { collarTemplateSchema, type CollarTemplate } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
 import { sheetTemplateFromV7 } from './convert';
 import { collarSheet } from './sheet';
@@ -11,6 +11,12 @@ import { collarSheet } from './sheet';
 export const COLLAR_TEMPLATE_FORMAT = 'fonsultancy-wine-collar';
 /** The name before the maker's name changed (2026-12-05); still read. */
 const FORMER_COLLAR_TEMPLATE_FORMAT = 'dl-school-wine-collar';
+/**
+ * The collar template format's own version. It followed the label design's version up to 8 (the
+ * collar sheet); label designs' version 9 (the design ID) changed nothing here, so it stays 8 and
+ * the templates shops already store are read as they are.
+ */
+export const COLLAR_TEMPLATE_VERSION = 8;
 
 /** What a collar template holds, without the shop's id (the entry's handle). */
 export type CollarTemplateContent = Omit<CollarTemplate, 'id'> & { background: string };
@@ -19,7 +25,7 @@ const headerSchema = z.object({
   format: z.union([z.literal(COLLAR_TEMPLATE_FORMAT), z.literal(FORMER_COLLAR_TEMPLATE_FORMAT)]),
   // Versions 6 and 7 (a front area and a separate seal) are still read and converted onto the
   // bottle's sheet; version 6's seal was a yes/no that was never drawn (no seal).
-  schemaVersion: z.union([z.literal(6), z.literal(7), z.literal(CURRENT_SCHEMA_VERSION)]),
+  schemaVersion: z.union([z.literal(6), z.literal(7), z.literal(COLLAR_TEMPLATE_VERSION)]),
   background: z.string().regex(/^#[0-9a-f]{6}$/i),
 });
 
@@ -27,7 +33,7 @@ const headerSchema = z.object({
 export function collarTemplateFile(content: CollarTemplateContent) {
   return {
     format: COLLAR_TEMPLATE_FORMAT,
-    schemaVersion: CURRENT_SCHEMA_VERSION,
+    schemaVersion: COLLAR_TEMPLATE_VERSION,
     background: content.background,
     seal: content.seal,
     widthMm: content.widthMm,
@@ -67,7 +73,7 @@ export function parseCollarTemplateFile(
     heightMm: record.heightMm,
     elements: record.elements,
   };
-  if (header.data.schemaVersion < CURRENT_SCHEMA_VERSION) {
+  if (header.data.schemaVersion < COLLAR_TEMPLATE_VERSION) {
     const sheet = collarSheet(bottle);
     if (!sheet) return null;
     raw = sheetTemplateFromV7(raw, sheet);

@@ -299,7 +299,7 @@ These were decided without confirmed requirements and can be changed:
   - The error code list from the requirements was extended by **`DIMENSIONS_TOO_LARGE`** for the maximum pixel size.
   - EXIF, GPS and all other metadata are removed by decoding and re-encoding the image on a canvas. The EXIF orientation is applied first, so photos stay upright. **JPEG stays JPEG** (quality 0.95). **PNG and WebP become PNG**, because pdf-lib can only embed PNG and JPEG.
   - Requires `OffscreenCanvas` and `createImageBitmap` (all current browsers; Safari 16.4 or later).
-- **Design files** (`src/model`, now schema version 8; see the collar label, letter spacing, curved text and the graphics library). The first three points were decided by the project owner:
+- **Design files** (`src/model`, now schema version 9; see the collar label, letter spacing, curved text, the graphics library and the design ID). The first three points were decided by the project owner:
   - All lengths are **millimetres**.
   - `x`/`y` is the **top-left corner of the unrotated element box**, measured from the label's trim corner (bleed lies at negative values). `rotation` is in degrees, clockwise, **around the box centre**, in the range 0 to under 360.
   - Images are stored **once in an `assets` list** as PNG or JPEG data URLs, and image elements refer to them by id. The data URL content must match its declared type (magic bytes).
@@ -309,6 +309,7 @@ These were decided without confirmed requirements and can be changed:
   - Maximum design file size: **50 MB**. Further limits: 500 elements, 100 images, 5000 characters per text, coordinates within ±1000 mm.
   - New designs use the template id `blank` and the bottle id `bordeaux-750`, the standard bottle (since 2026-12-07 the real Bordeaux from Saverglass's drawing).
   - The saved file is called `wine-label-design.json`.
+  - **The design ID** (schema version 9; the owner's decision of 2026-12-08): `designId`, a random UUID, one ID per design (`src/model/designId.ts`). A design gets it when it is started in the shop popup (a template or the empty label) and keeps it while it is edited, saved again or opened again from a file (for a reorder); starting over with a template gives a new ID, and a template never passes on an ID of its own. It is optional: templates and older files have none, and an older file gets one when the popup opens it. It goes with the order as `_Design ID` (see "Orders: the personalised label"). Version 8 files open unchanged.
 - **Editor** (`src/editor`):
   - **Fonts** (decided by the project owner): four bundled OFL fonts, Playfair Display (default), EB Garamond, Inter and Great Vibes. They are TTF files from the Google Fonts repository (upstream publishes no WOFF2). They add about 4.4 MB to the build, but the browser only downloads a font when a label uses it (tested in `e2e/first-load.spec.ts`). Designs that name another font (for example `serif`) still open and use a generic fallback.
   - The design is the editor's only document state. Selection is view state and is not saved or undone.

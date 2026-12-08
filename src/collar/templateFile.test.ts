@@ -2,11 +2,12 @@
 // version 8 it is one design on the collar sheet (the owner's decisions of 2026-12-07); stored
 // versions 6 and 7 are converted onto the bottle's sheet when read.
 import { describe, expect, it } from 'vitest';
-import { CURRENT_SCHEMA_VERSION, DESIGN_FILE_FORMAT } from '../model/schema';
+import { DESIGN_FILE_FORMAT } from '../model/schema';
 import { bottleShape } from '../templates/catalog';
 import { collarSheet } from './sheet';
 import {
   COLLAR_TEMPLATE_FORMAT,
+  COLLAR_TEMPLATE_VERSION,
   collarTemplateFile,
   parseCollarTemplateFile,
   type CollarTemplateContent,
@@ -43,7 +44,7 @@ describe('collar template files', () => {
     const file = collarTemplateFile(content({ seal: { photo: true } }));
     expect(file).toEqual({
       format: COLLAR_TEMPLATE_FORMAT,
-      schemaVersion: CURRENT_SCHEMA_VERSION,
+      schemaVersion: COLLAR_TEMPLATE_VERSION,
       background: '#f2ede4',
       seal: { photo: true },
       widthMm: sheet.widthMm,
@@ -58,7 +59,7 @@ describe('collar template files', () => {
   it.each([
     ['a label design', { format: DESIGN_FILE_FORMAT }],
     ['a label design (former name)', { format: 'dl-school-wine-label' }],
-    ['a newer version', { schemaVersion: CURRENT_SCHEMA_VERSION + 1 }],
+    ['a newer version', { schemaVersion: COLLAR_TEMPLATE_VERSION + 1 }],
     ['a background that is not #rrggbb', { background: 'red' }],
     ['a photo', { elements: [{ ...bar, type: 'image', assetId: 'a', style: { fit: 'cover' } }] }],
     ['an unknown field', { extra: true }],
@@ -69,6 +70,22 @@ describe('collar template files', () => {
   ])('refuses %s', (_, patch) => {
     const file = { ...collarTemplateFile(content()), ...patch };
     expect(parseCollarTemplateFile(file, bottle)).toBeNull();
+  });
+
+  it('keeps its own version 8: the design ID (label designs, version 9) changes nothing here', () => {
+    // As shops store them since 2026-12-07: read unchanged, never converted a second time.
+    const stored = {
+      format: COLLAR_TEMPLATE_FORMAT,
+      schemaVersion: 8,
+      background: '#f2ede4',
+      seal: { photo: true },
+      widthMm: sheet.widthMm,
+      heightMm: sheet.heightMm,
+      elements: [bar],
+    };
+    expect(parseCollarTemplateFile(stored, bottle)).toEqual(content({ seal: { photo: true } }));
+    expect(COLLAR_TEMPLATE_VERSION).toBe(8);
+    expect(collarTemplateFile(content()).schemaVersion).toBe(8);
   });
 
   it('is named after the maker (Fonsultancy); reads those saved under the former name', () => {
