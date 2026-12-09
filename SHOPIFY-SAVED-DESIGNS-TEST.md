@@ -26,11 +26,11 @@ No app code changes for this test: the app already sends `_Design ID` and `_Labe
 
 ## Part 1: the fields (about 5 minutes)
 
-1. **Settings** → **Custom data** → **Customers** → **Add definition**:
+1. **Settings** → **Metafields and metaobjects** (formerly "Custom data") → under **Metafield definitions**, **Customers** → **Add definition**:
    - Name **Label designs**, namespace and key **`wine_label.designs`**, type **JSON**.
    - Leave storefront and customer account access off for now (step 3 will need customer account access; that is decided then).
    - **Save**.
-2. **Settings** → **Custom data** → **Metaobject definitions** → **Label template** → **Add field**:
+2. **Settings** → **Metafields and metaobjects** → under **Metaobject definitions**, **Label template** → **Add field**:
    - **Times sold**, key **`times_sold`**, type **Integer**, minimum **0**.
    - **Last sold**, key **`last_sold`**, type **Date**.
    - **Save**. Check the keys: Shopify proposes them from the names and may write them differently.
@@ -52,11 +52,11 @@ No app code changes for this test: the app already sends `_Design ID` and `_Labe
    - **Query:** paste the content of `save-designs-query.liquid` from the line after `{%- endcomment -%}` to the end.
    - Maximum number of entries: **100** (or the highest Flow allows).
    - Write down every field the action shows, and its exact name in Flow.
-6. **After B:** **+** → **Action** → **For each** (it may be under "Flow" or "Logic"), over the entries action B found.
+6. **After B:** **+** → **Action** → **For each loop (iterate)**, over the entries action B found (the step then reads "item in getMetaobjectEntries"). It has two connectors: **After last item** and **Repeat for each item**.
    - Open the variable picker inside the loop and write down the name Flow gives one entry (for example `getMetaobjectEntriesForeachitem`).
-7. **Inside the loop:** **+** → **Action** → **Send Admin API request** → mutation **`metaobjectUpdate`**.
+7. **Inside the loop:** on the connector **Repeat for each item** (click or drag its tab): **Action** → **Send Admin API request** → mutation **`metaobjectUpdate`**.
    - **Mutation inputs:** select everything (**⌘ A**), delete it, including Flow's example block, and paste the content of `save-designs-count.liquid` from the line after `{%- endcomment -%}` to the last `}`.
-   - If the name from step 6 is not `getMetaobjectEntriesForeachitem`, replace it in the first line of what you pasted.
+   - If the name from step 6 is not `getMetaobjectEntriesForeachitem`, replace it everywhere in what you pasted.
 8. **Turn on workflow.** Write down any error or warning Flow shows while saving.
 
 ## Part 3: test orders
@@ -81,24 +81,30 @@ Only once the branch with "Best-selling templates" (`feature/template-ranking`) 
 
 ## Results
 
-| #   | Check                                                                      | Result |
-| --- | -------------------------------------------------------------------------- | ------ |
-| 1   | Fields created (customer `wine_label.designs`, `times_sold`, `last_sold`)  |        |
-| 2   | Condition "customer is set": what Flow offers                              |        |
-| 3   | Workflow saved and turned on without errors                                |        |
-| 4   | Name of the loop's entry in Flow                                           |        |
-| 5   | Order A: run succeeded; list has 1 entry; template 1 = 2                   |        |
-| 6   | Order B: run succeeded; list has 3 entries (A kept); template 2 = 2        |        |
-| 7   | Order C (guest): run stopped at the condition; nothing changed             |        |
-| 8   | Order D (no label): run stopped at the condition; nothing changed          |        |
-| 9   | "Last sold" is the order's date                                            |        |
-| 10  | The design's Files copy opens without `?v=`                                |        |
-| 11  | Optional: "Best-selling templates" in the admin page                       |        |
-| 12  | Anything unexpected (errors, warnings, Flow's names for fields or actions) |        |
+| #   | Check                                                                      | Result                                                                                                                                                                                                                                                                                                                                                |
+| --- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Fields created (customer `wine_label.designs`, `times_sold`, `last_sold`)  | Yes, all three. The menu is now **Settings → Metafields and metaobjects** (no longer "Custom data"). Label template has no "fields used as filters"; the search by handle does not need them                                                                                                                                                          |
+| 2   | Condition "customer is set": what Flow offers                              | `order.customer.id` → **Not empty and exists**, AND at least one line item → custom attributes → key equal to `_Design ID`                                                                                                                                                                                                                            |
+| 3   | Workflow saved and turned on without errors                                | Yes. Flow took the metafield as the definition "Label designs" and set the type JSON itself; all Liquid accepted without warnings                                                                                                                                                                                                                     |
+| 4   | Name of the loop's entry in Flow                                           | `getMetaobjectEntriesForeachitem`. Its fields come directly: `name`, `design`, `timesSold` (Int), `lastSold` (Date), `system.id`, `system.handle`; `save-designs-count.liquid` was changed to them during the test                                                                                                                                    |
+| 5   | Order A: run succeeded; list has 1 entry; template 1 = 2                   | Yes: #1018, "Classic" (handle `neue-vorlage-zdsezgpn`), quantity 2 → list 1 entry, Times sold **2**                                                                                                                                                                                                                                                   |
+| 6   | Order B: run succeeded; list has 3 entries (A kept); template 2 = 2        | Yes: #1019, two labels from "Elegant" → list 3 entries with #1018 kept, Elegant **2** (both added in one run), Classic still 2. Commas and parentheses in product names stay valid JSON                                                                                                                                                               |
+| 7   | Order C (guest): run stopped at the condition; nothing changed             | **Not as expected, but right:** #1020, checked out as a guest with the owner's email. Shopify links every order with an email to a customer (here the existing one), so the run went on: Elegant **3**, list **4** entries. Accepted: guest orders count for the ranking and belong to the customer of their email, as in Shopify's own order history |
+| 8   | Order D (no label): run stopped at the condition; nothing changed          | Skipped (the owner's checkout needs his own email). The criterion on `_Design ID` is the same kind as in "Copy label files"                                                                                                                                                                                                                           |
+| 9   | "Last sold" is the order's date                                            | Yes, 2026-12-09                                                                                                                                                                                                                                                                                                                                       |
+| 10  | The design's Files copy opens without `?v=`                                | Yes: `…/files/order-1018-design-845a3aa4-….json` → HTTP 200, `application/json`, the design with its ID                                                                                                                                                                                                                                               |
+| 11  | Optional: "Best-selling templates" in the admin page                       | Yes, after #72 and the deploy: Elegant 3, Classic 2                                                                                                                                                                                                                                                                                                   |
+| 12  | Anything unexpected (errors, warnings, Flow's names for fields or actions) | The menu name (row 1), the loop's fields (row 4), guests are customers (row 7). No failed run                                                                                                                                                                                                                                                         |
+
+Notes on the results (test run on 2026-12-09, development store):
+
+1. **The test customer's list after order C** (`wine_label.designs`): four entries, `#1018`, `#1019` twice and `#1020`, each with `designId`, `template` (the entry's handle), `product`, `order`, `date` and `file` (the name of the design's copy in Files).
+2. **Guest orders:** a "guest" checkout with an email address still has a customer in Shopify, so `order.customer.id` does not tell guests apart. The criterion stays as a safeguard for orders without any customer.
+3. **A template's handle is kept when it is renamed:** "Classic" still has the handle `neue-vorlage-zdsezgpn` from its first name in the admin page. The workflow and the list use the handle, so a rename changes nothing; the admin page shows the current name.
 
 ## After the test
 
-- If everything works: AGENTS.md ("Order upload") gets the sentence approved on 2026-12-08; the README gets the setup of the workflow (with the three files) and the fields; PRIVACY-NOTES.md the buyer's list and what is kept for reorders; GO-LIVE.md (app) the fields and the workflow.
+- If everything works: AGENTS.md ("Order upload") gets the sentence approved on 2026-12-08; the README gets the setup of the workflow (with the three files) and the fields; PRIVACY-NOTES.md the buyer's list and what is kept for reorders; GO-LIVE.md (app) the fields and the workflow. Done on 2026-12-09.
 - If Flow cannot append to the list or count by template: the alternatives are explained to the owner before anything is built on it.
 - Keep the test customer and orders A and B for step 3 ("My label designs").
 - Afterwards this file moves to `docs/history`, like the earlier tests.

@@ -1,33 +1,30 @@
 {%- comment -%}
-  Shopify Flow, workflow "Save label designs", inside "For each" over the found Label template
-  entries: the Mutation inputs of "Send Admin API request" → metaobjectUpdate.
-  SHOPIFY-SAVED-DESIGNS-TEST.md. Paste everything from the line after this comment to the last "}".
-  If Flow names the loop's entry differently, replace getMetaobjectEntriesForeachitem below.
+  Shopify Flow, workflow "Save label designs", inside "For each loop" → "Repeat for each item"
+  over the entries of "Get metaobject entries": the Mutation inputs of "Send Admin API request"
+  → metaobjectUpdate. SHOPIFY-SAVED-DESIGNS-TEST.md.
+  Paste everything from the line after this comment to the last "}".
+  Flow names the loop's entry getMetaobjectEntriesForeachitem and gives its fields directly
+  (timesSold, lastSold, system.id, system.handle). Always write the full path: Flow loads only
+  the fields the Liquid names.
   Adds the quantity of this order's labels made from the template to times_sold and sets
   last_sold to the order's date.
 {%- endcomment -%}
-{%- assign entry = getMetaobjectEntriesForeachitem -%}
 {%- assign quantity = 0 -%}
 {%- for lineItems_item in order.lineItems -%}
   {%- for customAttributes_item in lineItems_item.customAttributes -%}
-    {%- if customAttributes_item.key == "_Label template" and customAttributes_item.value == entry.handle -%}
+    {%- if customAttributes_item.key == "_Label template" and customAttributes_item.value == getMetaobjectEntriesForeachitem.system.handle -%}
       {%- assign quantity = quantity | plus: lineItems_item.quantity -%}
     {%- endif -%}
   {%- endfor -%}
 {%- endfor -%}
-{%- assign sold = 0 -%}
+{%- assign sold = getMetaobjectEntriesForeachitem.timesSold | plus: 0 -%}
 {%- assign last = "" -%}
-{%- for fields_item in entry.fields -%}
-  {%- if fields_item.key == "times_sold" and fields_item.value != blank -%}
-    {%- assign sold = fields_item.value | plus: 0 -%}
-  {%- endif -%}
-  {%- if fields_item.key == "last_sold" and fields_item.value != blank -%}
-    {%- assign last = fields_item.value -%}
-  {%- endif -%}
-{%- endfor -%}
+{%- if getMetaobjectEntriesForeachitem.lastSold != blank -%}
+  {%- assign last = getMetaobjectEntriesForeachitem.lastSold | date: "%Y-%m-%d" -%}
+{%- endif -%}
 {%- if quantity > 0 -%}{%- assign last = order.createdAt | date: "%Y-%m-%d" -%}{%- endif -%}
 {
-  "id": "{{ entry.id }}",
+  "id": "{{ getMetaobjectEntriesForeachitem.system.id }}",
   "metaobject": {
     "fields": [
       { "key": "times_sold", "value": "{{ sold | plus: quantity }}" }
