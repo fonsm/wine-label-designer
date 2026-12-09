@@ -4,6 +4,7 @@
 // our own. Only used in the admin page, never in the shop's storefront.
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
+import { parseTemplateSales, type TemplateSales } from './ranking';
 import { checkSvg } from '../graphics/check';
 import { errorText } from './errorText';
 
@@ -310,6 +311,53 @@ export async function listAllTemplates(
       ),
     );
   return data.metaobjects.nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const fieldValue = z.object({ value: z.string().nullable() }).nullable();
+
+/**
+ * Every Label template with the sales counters the order workflow keeps (`times_sold`,
+ * `last_sold`), for "Best-selling templates". Only these fields are read, not the designs.
+ */
+export async function listTemplateSales(fetchFn?: Fetch): Promise<TemplateSales[]> {
+  const type = await definitionType(TEMPLATE_KINDS.label.definition, fetchFn);
+  const data = z
+    .object({
+      metaobjects: z.object({
+        nodes: z.array(
+          z.object({
+            id: z.string(),
+            handle: z.string(),
+            name: fieldValue,
+            timesSold: fieldValue,
+            lastSold: fieldValue,
+          }),
+        ),
+      }),
+    })
+    .parse(
+      await adminQuery(
+        `query TemplateSales($type: String!) {
+          metaobjects(type: $type, first: 250) {
+            nodes {
+              id
+              handle
+              name: field(key: "name") { value }
+              timesSold: field(key: "times_sold") { value }
+              lastSold: field(key: "last_sold") { value }
+            }
+          }
+        }`,
+        { type },
+        fetchFn,
+      ),
+    );
+  return data.metaobjects.nodes.map((node) => ({
+    id: node.id,
+    handle: node.handle,
+    name: node.name?.value ?? node.handle,
+    ...parseTemplateSales(node.timesSold?.value ?? null, node.lastSold?.value ?? null),
+  }));
 }
 
 const mutationSchema = z.object({

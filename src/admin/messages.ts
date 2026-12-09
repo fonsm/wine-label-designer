@@ -42,6 +42,17 @@ export interface AdminMessages {
   graphics: string;
   graphicsIntro: string;
   manageGraphics: string;
+  rankingTitle: string;
+  rankingIntro: string;
+  rankingRank: string;
+  rankingTemplate: string;
+  rankingBottles: string;
+  rankingSold: string;
+  rankingLastSold: string;
+  rankingNever: string;
+  rankingNone: string;
+  rankingLoading: string;
+  rankingFailed: string;
   loadingGraphics: string;
   noGraphics: string;
   graphicsMissing: string;
@@ -131,6 +142,19 @@ const en: AdminMessages = {
   graphicsIntro:
     'Your own drawings for labels (SVG). Shoppers and the template editor find them in the designer under "From the shop".',
   manageGraphics: 'Manage graphics',
+  rankingTitle: 'Best-selling templates',
+  rankingIntro:
+    'How often each label template was ordered, counted by the shop’s Flow workflow "Save label designs" from the day it was switched on.',
+  rankingRank: 'Place',
+  rankingTemplate: 'Template',
+  rankingBottles: 'Bottles',
+  rankingSold: 'Labels sold',
+  rankingLastSold: 'Last sold',
+  rankingNever: 'not yet',
+  rankingNone:
+    'No sales counted yet. The counts come from the Flow workflow "Save label designs" (README, "Saved designs").',
+  rankingLoading: 'Loading the sales …',
+  rankingFailed: 'The sales could not be loaded: {{details}}',
   loadingGraphics: 'Loading the graphics…',
   noGraphics: 'No graphics yet.',
   graphicsMissing:
@@ -232,6 +256,19 @@ const de: AdminMessages = {
   graphicsIntro:
     'Ihre eigenen Zeichnungen für Etiketten (SVG). Kunden und der Vorlagen-Editor finden sie im Designer unter „Aus dem Shop“.',
   manageGraphics: 'Grafiken verwalten',
+  rankingTitle: 'Meistverkaufte Vorlagen',
+  rankingIntro:
+    'Wie oft jede Etikettenvorlage bestellt wurde, gezählt vom Flow-Workflow „Save label designs“ des Shops, ab dem Tag, an dem er eingeschaltet wurde.',
+  rankingRank: 'Platz',
+  rankingTemplate: 'Vorlage',
+  rankingBottles: 'Flaschen',
+  rankingSold: 'Verkaufte Etiketten',
+  rankingLastSold: 'Zuletzt verkauft',
+  rankingNever: 'noch nicht',
+  rankingNone:
+    'Noch keine Verkäufe gezählt. Die Zahlen kommen vom Flow-Workflow „Save label designs“ (README, „Saved designs“).',
+  rankingLoading: 'Die Verkäufe werden geladen …',
+  rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
   loadingGraphics: 'Die Grafiken werden geladen …',
   noGraphics: 'Noch keine Grafiken.',
   graphicsMissing:

@@ -111,6 +111,26 @@ async function openAdmin(page: Page, answers: Answers | null) {
           data = { fileCreate: { files: [{ id: 'gid://shopify/GenericFile/7' }], userErrors: [] } };
         } else if (query.includes('node(id')) {
           data = { node: { fileStatus: 'READY', url: `${files}/divider.svg?v=9` } };
+        } else if (query.includes('times_sold')) {
+          const value = (entry: unknown, key: string) => {
+            const field = (entry as { fields: { key: string; value: string }[] }).fields.find(
+              (each) => each.key === key,
+            );
+            return field ? { value: field.value } : null;
+          };
+          data = {
+            metaobjects: {
+              nodes: Object.values(shop.templates ?? {})
+                .filter((entry) => !JSON.stringify(entry).includes('fonsultancy-wine-collar'))
+                .map((entry) => ({
+                  id: (entry as { id: string }).id,
+                  handle: (entry as { handle: string }).handle,
+                  name: value(entry, 'name'),
+                  timesSold: value(entry, 'times_sold'),
+                  lastSold: value(entry, 'last_sold'),
+                })),
+            },
+          };
         } else if (query.includes('metaobjects(type') && variables.type === 'label_template') {
           data = {
             metaobjects: {
@@ -219,6 +239,59 @@ test("lists the shop's bottles with their shape and label size", async ({ page }
   await expect(bottles.nth(0)).toContainText('schlegel-750');
   await expect(bottles.nth(0)).toContainText('90 × 120 mm');
   await expect(bottles.nth(1)).toContainText(t('admin:sizeMissing'));
+});
+
+/** The shop above, with the counters the order workflow keeps on each Label template. */
+const withSales: Answers = {
+  ...shop,
+  templates: {
+    'gid://shopify/Metaobject/20': {
+      id: 'gid://shopify/Metaobject/20',
+      handle: 'silver-wide',
+      fields: [
+        { key: 'name', value: 'Silver wide' },
+        { key: 'times_sold', value: '3' },
+        { key: 'last_sold', value: '2026-12-01' },
+      ],
+    },
+    'gid://shopify/Metaobject/10': {
+      id: 'gid://shopify/Metaobject/10',
+      handle: 'gold-classic',
+      fields: [
+        { key: 'name', value: 'Gold classic' },
+        { key: 'times_sold', value: '12' },
+        { key: 'last_sold', value: '2026-12-08' },
+      ],
+    },
+    'gid://shopify/Metaobject/30': {
+      id: 'gid://shopify/Metaobject/30',
+      handle: 'unused',
+      fields: [{ key: 'name', value: 'Never ordered' }],
+    },
+  },
+};
+
+test('ranks the templates by sales, with the bottles that offer them', async ({ page }) => {
+  await openAdmin(page, withSales);
+  const table = page.getByRole('table', { name: t('admin:rankingTitle') });
+  await expect(table).toBeVisible();
+  const rows = table.getByRole('row');
+  // The header, then best-selling first; a template never sold is listed last.
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(1)).toContainText('Gold classic');
+  await expect(rows.nth(1)).toContainText('12');
+  await expect(rows.nth(1)).toContainText('2026-12-08');
+  await expect(rows.nth(1)).toContainText('Schlegel olive');
+  await expect(rows.nth(2)).toContainText('Silver wide');
+  await expect(rows.nth(3)).toContainText('Never ordered');
+  await expect(rows.nth(3)).toContainText(t('admin:rankingNever'));
+});
+
+test('says when no sales are counted yet, and where the counts come from', async ({ page }) => {
+  await openAdmin(page, shop);
+  await expect(page.getByRole('heading', { name: t('admin:rankingTitle') })).toBeVisible();
+  await expect(page.getByText(t('admin:rankingNone'))).toBeVisible();
+  await expect(page.getByRole('table', { name: t('admin:rankingTitle') })).toHaveCount(0);
 });
 
 test('says what is wrong when it runs outside the Shopify admin', async ({ page }) => {

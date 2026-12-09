@@ -16,6 +16,7 @@ import { CollarTemplateEditor } from './CollarTemplateEditor';
 import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
+import { TemplateRanking } from './TemplateRanking';
 import './admin.css';
 import { errorText } from './errorText';
 
@@ -229,6 +230,7 @@ export function AdminApp() {
               </li>
             ))}
           </ul>
+          <TemplateRanking bottles={state.bottles} />
           <h2>{t('admin:graphics')}</h2>
           <p>{t('admin:graphicsIntro')}</p>
           <button

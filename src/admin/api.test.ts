@@ -8,6 +8,7 @@ import {
   adminQuery,
   createTemplate,
   listAllTemplates,
+  listTemplateSales,
   listBottles,
   TemplateNotLinkedError,
   listShopGraphics,
@@ -378,6 +379,59 @@ describe("listAllTemplates (the shop's templates, to add one to a bottle)", () =
       { id: 'gid://shopify/Metaobject/20', handle: 'silver', name: 'Silver', design },
     ]);
     expect(sent(calls[1]).variables).toEqual({ type: 'label_template' });
+  });
+});
+
+describe('listTemplateSales (the counters the order workflow keeps, for the ranking)', () => {
+  it("reads each Label template's times_sold and last_sold", async () => {
+    const { fetch, calls } = fakeFetch(
+      {
+        data: {
+          metaobjectDefinitions: { nodes: [{ type: 'label_template', name: 'Label template' }] },
+        },
+      },
+      {
+        data: {
+          metaobjects: {
+            nodes: [
+              {
+                id: 'gid://shopify/Metaobject/20',
+                handle: 'silver',
+                name: { value: 'Silver' },
+                timesSold: { value: '12' },
+                lastSold: { value: '2026-12-08' },
+              },
+              {
+                id: 'gid://shopify/Metaobject/21',
+                handle: 'gold',
+                name: null,
+                timesSold: null,
+                lastSold: null,
+              },
+            ],
+          },
+        },
+      },
+    );
+    expect(await listTemplateSales(fetch)).toEqual([
+      {
+        id: 'gid://shopify/Metaobject/20',
+        handle: 'silver',
+        name: 'Silver',
+        timesSold: 12,
+        lastSold: '2026-12-08',
+      },
+      {
+        id: 'gid://shopify/Metaobject/21',
+        handle: 'gold',
+        name: 'gold',
+        timesSold: 0,
+        lastSold: null,
+      },
+    ]);
+    expect(sent(calls[1]).variables).toEqual({ type: 'label_template' });
+    // Only the fields it needs: not the designs (up to 128 kB each).
+    expect(sent(calls[1]).query).not.toContain('design');
   });
 });
 
