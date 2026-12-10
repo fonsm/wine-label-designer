@@ -1,0 +1,36 @@
+{%- comment -%}
+  Shopify Flow, workflow "Save label designs", inside "For each loop" → "Repeat for each item"
+  over the entries of "Get metaobject entries": the Mutation inputs of "Send Admin API request"
+  → metaobjectUpdate. SHOPIFY-SAVED-DESIGNS-TEST.md.
+  Paste everything from the line after this comment to the last "}".
+  Flow names the loop's entry getMetaobjectEntriesForeachitem and gives its fields directly
+  (timesSold, lastSold, system.id, system.handle). Always write the full path: Flow loads only
+  the fields the Liquid names.
+  Adds the quantity of this order's labels made from the template to times_sold and sets
+  last_sold to the order's date.
+{%- endcomment -%}
+{%- assign quantity = 0 -%}
+{%- for lineItems_item in order.lineItems -%}
+  {%- for customAttributes_item in lineItems_item.customAttributes -%}
+    {%- if customAttributes_item.key == "_Label template" and customAttributes_item.value == getMetaobjectEntriesForeachitem.system.handle -%}
+      {%- assign quantity = quantity | plus: lineItems_item.quantity -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign sold = getMetaobjectEntriesForeachitem.timesSold | plus: 0 -%}
+{%- assign last = "" -%}
+{%- if getMetaobjectEntriesForeachitem.lastSold != blank -%}
+  {%- assign last = getMetaobjectEntriesForeachitem.lastSold | date: "%Y-%m-%d" -%}
+{%- endif -%}
+{%- if quantity > 0 -%}{%- assign last = order.createdAt | date: "%Y-%m-%d" -%}{%- endif -%}
+{
+  "id": "{{ getMetaobjectEntriesForeachitem.system.id }}",
+  "metaobject": {
+    "fields": [
+      { "key": "times_sold", "value": "{{ sold | plus: quantity }}" }
+      {%- if last != "" -%},
+      { "key": "last_sold", "value": "{{ last }}" }
+      {%- endif %}
+    ]
+  }
+}

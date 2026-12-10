@@ -248,6 +248,27 @@ Orders placed before the design file came with the label get only their PDF copi
 
 **Deleting a label's files** (tested on 2026-12-08, on an open and on a fulfilled order): at the order, each file property has Shopify's **Delete** link. Click it next to **Label PDF** and next to **\_Label design**: each Delete removes one file. Within about 5 minutes the upload and its CDN copy are gone (the link returns 404); the order and its line item stay. Then delete the two copies in Content → Files (`order-<number>-label.pdf`, `order-<number>-design-<design ID>.json`). Until they are deleted, the files open for anyone who has the link (see "Open issues" and PRIVACY-NOTES.md, "Risk: public links").
 
+### Saved designs: the buyer's list and the template counts
+
+The saved designs plan, step 2 (decided by the project owner on 2026-12-08, tested on 2026-12-09: [SHOPIFY-SAVED-DESIGNS-TEST.md](SHOPIFY-SAVED-DESIGNS-TEST.md); AGENTS.md, "Order upload"). With each order, a second Flow workflow, **"Save label designs"**, adds the order's label designs to the buyer's list and counts the labels sold per template. Step 3 will show the list in the customer account ("My label designs", with "Order again" and "Edit"); the admin page shows the counts as "Best-selling templates" (see "Template editor in the Shopify admin").
+
+- **The designs belong to the buyer** (the customer), not to a B2B company. A guest checkout with an email address has a customer in Shopify too (tested: it goes to the customer of that email), so its designs are in that customer's list, as the order is in Shopify's own order history.
+- **The list** is the customer metafield `wine_label.designs` (JSON): one entry per labelled line item, `{"designId", "template", "product", "order", "date", "file"}`; `template` is the Label template entry's handle (it stays when the template is renamed), `file` the name of the design's copy in Content → Files (`order-<number>-design-<design ID>.json`, made by "Copy label files"). It opens by its name alone (`…/files/<name>`), as step 3 will need. A design ordered again gets a new entry with the new order.
+- **The counts** are the Label template fields `times_sold` (integer: the labels sold, quantities included) and `last_sold` (date of the last order). They start when the workflow is switched on. Two orders in the same second could, rarely, both read the old count and lose one sale.
+- **Kept for reorders** (the owner's decision of 2026-12-08): the design's copy in Files, while the buyer has an account or until they ask for deletion. The PDF and both cart uploads are deleted after printing (see "Deleting a label's files").
+
+**Set up** (in this order; Shopify's menu is now **Settings → Metafields and metaobjects**, formerly "Custom data"):
+
+1. **Customer field:** under **Metafield definitions** → **Customers** → **Add definition**: name **Label designs**, namespace and key **`wine_label.designs`** (overwrite what Shopify proposes), type **JSON**, storefront and customer account access off → **Save**.
+2. **Counter fields:** under **Metaobject definitions** → **Label template** → **Add field**: **Times sold** (key **`times_sold`**, Integer, minimum 0) and **Last sold** (key **`last_sold`**, Date) → **Save**. Check both keys.
+3. **Flow** → **Create workflow**, name **Save label designs**, trigger **Order created**.
+4. **Condition**, two criteria with **AND**: `order.customer.id` **Not empty and exists**; and **At least one of** order / line items → **At least one of** custom attributes → **key** **Equal to** `_Design ID`.
+5. On the **Then** path: **Update customer metafield**: customer `order.customer.id`, metafield **Label designs** (`wine_label.designs`); **Value:** the Liquid from [docs/shopify/save-designs-customer.liquid](docs/shopify/save-designs-customer.liquid) (from the line after the comment).
+6. Below it: **Get metaobject entries**: type **Label template**; **Query:** the Liquid from [docs/shopify/save-designs-query.liquid](docs/shopify/save-designs-query.liquid).
+7. Below it: **For each loop (iterate)** over its entries ("item in getMetaobjectEntries").
+8. On the loop's connector **Repeat for each item** (not "After last item"): **Send Admin API request** → mutation **`metaobjectUpdate`**. In **Mutation inputs**, select everything (⌘ A) and delete it, including Flow's example, then paste the Liquid from [docs/shopify/save-designs-count.liquid](docs/shopify/save-designs-count.liquid). Flow names the loop's entry `getMetaobjectEntriesForeachitem`; if it is named differently, replace that name everywhere.
+9. **Turn on workflow.** After the next labelled order: its **Recent runs** succeeded, the customer's **Label designs** has the new entries, and the template's **Times sold** went up.
+
 ## Graphics library
 
 Built-in drawings for labels (decided by the project owner on 2026-12-04): frames, ornaments, seals, nature and animals, occasions, backgrounds. They ship with the app as SVG files in `src/graphics/svg/`, listed in `src/graphics/library.ts`. **There is no SVG upload** (AGENTS.md); shoppers and shop owners choose from this library only.
