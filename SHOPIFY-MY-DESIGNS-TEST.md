@@ -93,24 +93,24 @@ Open **Flow** → **Create workflow** (do not turn it on; delete it afterwards).
 
 ## Results
 
-| #   | Check                                                                    | Result |
-| --- | ------------------------------------------------------------------------ | ------ |
-| 1   | New customer accounts on (or switched on)                                |        |
-| 2   | Field access set; second field `wine_label.removed` created              |        |
-| 3   | Protected customer data: what the form asked; review needed?             |        |
-| 4   | `npm run dev` started; new access approved (Shopify's wording)           |        |
-| 5   | The page in the account menu: where it is added                          |        |
-| 6   | The page loads the list; each design once; storefront URL shown          |        |
-| 7   | Product page: signed in? list readable in Liquid? file loaded? (B or A)  |        |
-| 8   | Storefronts access needed for Liquid?                                    |        |
-| 9   | Forwarded link in a private window: nothing loaded                       |        |
-| 10  | Workflow stores `productHandle`; "Use this design" opens the product     |        |
-| 11  | "Remove": answer, list and `wine_label.removed` as expected              |        |
-| 12  | Flow: trigger on a field change? Scheduled time?                         |        |
-| 13  | Flow: Get customer data by `wine_label.removed`?                         |        |
-| 14  | Flow: a way to get a file's ID (Get file data, or the request's answer)? |        |
-| 15  | Flow: orders fulfilled more than 30 days ago, with the date?             |        |
-| 16  | Anything unexpected                                                      |        |
+| #   | Check                                                                    | Result                                                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | New customer accounts on (or switched on)                                | Yes, already on (sign-in by email code); **Customize** is on the same page                                                                                                                                                                                  |
+| 2   | Field access set; second field `wine_label.removed` created              | `wine_label.designs`: **Customer Account API access** set to **Read and write**; **Storefront API access** was already on (switch only, no other options); `wine_label.removed` (JSON) created: Customer Account API **Read and write**, Storefront API off |
+| 3   | Protected customer data: what the form asked; review needed?             |                                                                                                                                                                                                                                                             |
+| 4   | `npm run dev` started; new access approved (Shopify's wording)           |                                                                                                                                                                                                                                                             |
+| 5   | The page in the account menu: where it is added                          |                                                                                                                                                                                                                                                             |
+| 6   | The page loads the list; each design once; storefront URL shown          |                                                                                                                                                                                                                                                             |
+| 7   | Product page: signed in? list readable in Liquid? file loaded? (B or A)  |                                                                                                                                                                                                                                                             |
+| 8   | Storefronts access needed for Liquid?                                    |                                                                                                                                                                                                                                                             |
+| 9   | Forwarded link in a private window: nothing loaded                       |                                                                                                                                                                                                                                                             |
+| 10  | Workflow stores `productHandle`; "Use this design" opens the product     |                                                                                                                                                                                                                                                             |
+| 11  | "Remove": answer, list and `wine_label.removed` as expected              |                                                                                                                                                                                                                                                             |
+| 12  | Flow: trigger on a field change? Scheduled time?                         |                                                                                                                                                                                                                                                             |
+| 13  | Flow: Get customer data by `wine_label.removed`?                         |                                                                                                                                                                                                                                                             |
+| 14  | Flow: a way to get a file's ID (Get file data, or the request's answer)? |                                                                                                                                                                                                                                                             |
+| 15  | Flow: orders fulfilled more than 30 days ago, with the date?             |                                                                                                                                                                                                                                                             |
+| 16  | Anything unexpected                                                      |                                                                                                                                                                                                                                                             |
 
 ## After the test
 
