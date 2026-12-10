@@ -36,12 +36,34 @@ jobs:
       - name: Build (static output check included)
         run: npm run build
 
+  changes:
+    name: Changed files
+    # Does the pull request need the browser tests? Not if it changes only documentation (the
+    # owner's decision of 2026-12-10; the rule and its tests: scripts/browser-tests.mjs).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: files
+        name: Only documentation?
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE...$HEAD" | tee changed-files.txt
+          node scripts/browser-tests.mjs < changed-files.txt | tee -a "$GITHUB_OUTPUT"
+
   e2e:
     name: Playwright (${{ matrix.shard }}/3)
     # The pull request runs the browser tests; after the merge, main gets the checks above but
     # not the same browser tests again (the owner's decision of 2026-12-07, to save the private
-    # repository's minutes).
-    if: github.event_name == 'pull_request'
+    # repository's minutes). A pull request with only documentation skips them (2026-12-10).
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # Three parts on three machines at the same time (Playwright spreads the tests evenly,
     # fullyParallel): about a third of the waiting time on GitHub's small machines.
