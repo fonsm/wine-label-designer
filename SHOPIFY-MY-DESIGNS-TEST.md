@@ -116,6 +116,6 @@ Open **Flow** → **Create workflow** (do not turn it on; delete it afterwards).
 
 - **The theme editor:** remove the **Design link test** block from the product template. Stop `npm run dev`. The test branch in the app repository is not merged; the finished feature is built new, tests first.
 - **If B works** (rows 7 to 9): the designer opens a design from the signed-in buyer's list. **If not:** A, with the file name in the link.
-- **If Flow can find files' IDs** (row 14): the workflows "Delete removed designs" and "Delete older versions" are built in Flow. **If not:** the fallbacks are explained to the owner before anything is built (for example "Designs removed by customers" in the app's admin page, which needs another scope).
+- **Flow cannot find files' IDs** (row 14). The owner's decision (2026-12-14): Flow collects the removed designs (and, daily, the older versions) into a shop-wide list "Designs to delete" and emails the shop owner; the app's admin page finds the files by their exact name, checks the order number and design ID, and deletes them with one click. The page says: "Removed. Your design will be deleted from our shop within a few days." A fully automatic way (Flow's "Send HTTP request" to the shop's own Admin API, with an access token in the workflow) was not chosen.
 - The exact AGENTS.md wording (both repositories) for the two exceptions, shown to the owner for approval; README, PRIVACY-NOTES.md, GO-LIVE.md and SETUP.md (app) after that.
 - Afterwards this file moves to `docs/history`, like the earlier tests.
