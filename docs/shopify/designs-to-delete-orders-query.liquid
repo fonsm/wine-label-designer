@@ -1,0 +1,8 @@
+{%- comment -%}
+  Shopify Flow, workflow "Collect older versions" (trigger Scheduled time, daily), action
+  "Get order data": the Query. SHOPIFY-DELETE-FLOW-TEST.md.
+  Paste everything from the line after this comment to the end.
+  Fulfilled orders changed in the last 40 days: every order fulfilled 30 to 33 days ago is
+  among them (its last change is at least its fulfilment). The next step picks those.
+{%- endcomment -%}
+fulfillment_status:shipped AND updated_at:>={{ "now" | date: "%s" | minus: 3456000 | date: "%Y-%m-%d" }}
