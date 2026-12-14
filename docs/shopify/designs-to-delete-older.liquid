@@ -10,6 +10,8 @@
   page drops names whose file is already gone). The latest version is always kept.
   Before it: "Get order data" (getOrderData, query designs-to-delete-orders-query.liquid) and
   "Get metaobject entries" (getMetaobjectEntries, the list "Designs to delete").
+  Filters (parts | size, parts | last), not parts.size or parts.last: Flow reads those as
+  fields of the order and refuses them.
 {%- endcomment -%}
 {%- assign old = "" -%}
 {%- for getMetaobjectEntries_item in getMetaobjectEntries -%}
@@ -47,8 +49,9 @@
           {%- assign number = getOrderData_item.name | remove: "#" -%}
           {%- assign file = "order-" | append: number | append: "-design-" | append: design_id | append: ".json" -%}
           {%- assign parts = list | split: file -%}
+          {%- assign part_count = parts | size -%}
           {%- assign after = "" -%}
-          {%- if parts.size > 1 -%}{%- assign after = parts.last -%}{%- endif -%}
+          {%- if part_count > 1 -%}{%- assign after = parts | last -%}{%- endif -%}
           {%- assign needle = '"designId":"' | append: design_id | append: '"' -%}
           {%- if after contains needle -%}
             {%- unless old contains file or added contains file -%}
