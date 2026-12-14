@@ -8,17 +8,14 @@
   designs-to-delete, JSON field files), one entry {"file", "reason", "date"} per file, and
   skips names already on the list. The admin page finds the files by these names and deletes
   them. The step "Get metaobject entries" before it reads the list (getMetaobjectEntries).
+  Flow offers the field "Removed label designs" as customer.removedLabelDesigns (the definition's
+  name in camel case); if it is named differently, replace that name.
 {%- endcomment -%}
 {%- assign old = "" -%}
 {%- for getMetaobjectEntries_item in getMetaobjectEntries -%}
   {%- assign old = getMetaobjectEntries_item.files | strip -%}
 {%- endfor -%}
-{%- assign removed = "" -%}
-{%- for metafields_item in customer.metafields -%}
-  {%- if metafields_item.namespace == "wine_label" and metafields_item.key == "removed" -%}
-    {%- assign removed = metafields_item.value -%}
-  {%- endif -%}
-{%- endfor -%}
+{%- assign removed = customer.removedLabelDesigns.value | default: "" -%}
 {%- assign today = "now" | date: "%Y-%m-%d" -%}
 {%- assign names = removed | remove: "[" | remove: "]" | remove: '"' | split: "," -%}
 {%- capture entries -%}

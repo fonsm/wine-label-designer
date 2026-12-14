@@ -26,10 +26,10 @@ The workflow code is in `docs/shopify/designs-to-delete-*.liquid`.
 
 1. **Flow** → **Create workflow**, name **Collect removed designs**.
 2. **Trigger:** **Customer updated**; under "Fields changed" choose **`metafield(key: 'removed', namespace: 'wine_label').value`** (as in the step 3 test).
-3. **Condition:** **At least one of** customer / **metafields** matches all of: **namespace** **Equal to** `wine_label`; **key** **Equal to** `removed`; **value** **Includes** (or "Contains") `.json`. (When the workflow empties the field, it starts again; this condition stops it.)
+3. **Condition:** **customer** → **removedLabelDesigns** (Flow offers the field by its name) → **value** · **Includes** · `.json`. (When the workflow empties the field, it starts again; this condition stops it.)
 4. On the **Then** path: **Get metaobject entries**: type **Designs to delete**; query **`handle:designs-to-delete`**.
 5. Below it: **Send Admin API request** → mutation **`metaobjectUpsert`**. In **Mutation inputs**, delete everything (⌘ A) and paste the code from `docs/shopify/designs-to-delete-removed.liquid` (from the line after the comment).
-6. Below it: **Send internal email** to the shop's address. Subject: `Label designs to delete`. Body: `A customer removed label designs. Delete their files in the app's admin page (Apps → Wine Label Designer → Designs to delete) within a few days: {% for metafields_item in customer.metafields %}{% if metafields_item.namespace == "wine_label" and metafields_item.key == "removed" %}{{ metafields_item.value }}{% endif %}{% endfor %}`
+6. Below it: **Send internal email** to the shop's address. Subject: `Label designs to delete`. Body: `A customer removed label designs. Delete their files in the app's admin page (Apps → Wine Label Designer → Designs to delete) within a few days: {{ customer.removedLabelDesigns.value }}`
 7. Below it: **Update customer metafield**: customer `customer.id`; metafield **Removed label designs** (`wine_label.removed`); value **`[]`**.
 8. **Turn on workflow.**
 
