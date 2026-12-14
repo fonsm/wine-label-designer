@@ -10,4 +10,5 @@ and the project owner's decisions that followed. The decisions themselves are bi
 - [SHOPIFY-FORM-TEST.md](SHOPIFY-FORM-TEST.md): the theme's own product form with a file field.
 - [SHOPIFY-VARIANT-TEST.md](SHOPIFY-VARIANT-TEST.md): the label variant (Original or Personalised label).
 - [SHOPIFY-DESIGN-TEST.md](SHOPIFY-DESIGN-TEST.md): the label's design file, design ID and template with the order, and Flow copying it into Files (December 2026).
+- [SHOPIFY-MY-DESIGNS-TEST.md](SHOPIFY-MY-DESIGNS-TEST.md): "My label designs" in the customer account, the design link to the product page, "Remove", and what Flow can do for deleting (December 2026).
 - [`shopify-test/`](shopify-test/): the scripts these tests pasted into the browser console.
