@@ -1,0 +1,48 @@
+{%- comment -%}
+  Shopify Flow, workflow "Collect removed designs" (trigger Customer updated on the customer
+  metafield wine_label.removed): the Mutation inputs of "Send Admin API request" →
+  metaobjectUpsert. SHOPIFY-DELETE-FLOW-TEST.md.
+  Paste everything from the line after this comment to the last "}".
+  Adds the file names the buyer removed ("My label designs" → Remove) to the shop-wide list
+  "Designs to delete" (metaobject type designs_to_delete, one entry with the handle
+  designs-to-delete, JSON field files), one entry {"file", "reason", "date"} per file, and
+  skips names already on the list. The admin page finds the files by these names and deletes
+  them. The step "Get metaobject entries" before it reads the list (getMetaobjectEntries).
+  Flow offers the field "Removed label designs" as customer.removedLabelDesigns (the definition's
+  name in camel case); if it is named differently, replace that name.
+{%- endcomment -%}
+{%- assign old = "" -%}
+{%- for getMetaobjectEntries_item in getMetaobjectEntries -%}
+  {%- assign old = getMetaobjectEntries_item.files | strip -%}
+{%- endfor -%}
+{%- assign removed = customer.removedLabelDesigns.value | default: "" -%}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign names = removed | remove: "[" | remove: "]" | remove: '"' | split: "," -%}
+{%- capture entries -%}
+{%- assign count = 0 -%}
+{%- for name in names -%}
+  {%- assign file = name | strip -%}
+  {%- if file contains ".json" -%}
+    {%- unless old contains file -%}
+      {%- assign count = count | plus: 1 -%}
+      {%- if count > 1 -%},{%- endif -%}
+      {"file":{{ file | json }},"reason":"removed","date":{{ today | json }}}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign size = old | size -%}
+{%- if entries == "" -%}
+  {%- if size < 3 -%}{%- assign merged = "[]" -%}{%- else -%}{%- assign merged = old -%}{%- endif -%}
+{%- elsif size < 3 -%}
+  {%- assign merged = "[" | append: entries | append: "]" -%}
+{%- else -%}
+  {%- assign keep = size | minus: 1 -%}
+  {%- assign merged = old | slice: 0, keep | append: "," | append: entries | append: "]" -%}
+{%- endif -%}
+{
+  "handle": { "type": "designs_to_delete", "handle": "designs-to-delete" },
+  "metaobject": {
+    "fields": [{ "key": "files", "value": {{ merged | json }} }]
+  }
+}

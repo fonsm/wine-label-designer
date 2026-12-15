@@ -1,0 +1,87 @@
+{%- comment -%}
+  Shopify Flow, workflow "Collect older versions" (trigger Scheduled time, daily): the Mutation
+  inputs of "Send Admin API request" → metaobjectUpsert. SHOPIFY-DELETE-FLOW-TEST.md.
+  Paste everything from the line after this comment to the last "}".
+  An older version is a design file whose design was ordered again later: the buyer's list
+  (customer metafield wine_label.designs) has another entry with the same design ID after the
+  file's own entry (the list grows at the end). Its file goes to the list "Designs to delete"
+  30 days after its order was fulfilled (the order's last fulfilment), within a window of
+  3 days, so a missed day is caught and a deleted file is not added again for long (the admin
+  page drops names whose file is already gone). The latest version is always kept.
+  Before it: "Get order data" (getOrderData, query designs-to-delete-orders-query.liquid) and
+  "Get metaobject entries" (getMetaobjectEntries, the list "Designs to delete").
+  The buyer's list is copied with capture (list_text) before split, and the part after the file
+  name is found with a loop (forloop.last): otherwise Flow traces the list back to the order and
+  refuses it ("getOrderData.customer.metafields.value.size is invalid").
+{%- endcomment -%}
+{%- assign old = "" -%}
+{%- for getMetaobjectEntries_item in getMetaobjectEntries -%}
+  {%- assign old = getMetaobjectEntries_item.files | strip -%}
+{%- endfor -%}
+{%- assign now_s = "now" | date: "%s" | plus: 0 -%}
+{%- assign latest_s = now_s | minus: 2592000 -%}
+{%- assign earliest_s = now_s | minus: 2851200 -%}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign added = "" -%}
+{%- capture entries -%}
+{%- assign count = 0 -%}
+{%- for getOrderData_item in getOrderData -%}
+  {%- assign fulfilled = "" -%}
+  {%- for fulfillments_item in getOrderData_item.fulfillments -%}
+    {%- assign fulfilled = fulfillments_item.createdAt -%}
+  {%- endfor -%}
+  {%- if fulfilled != "" -%}
+    {%- assign fulfilled_s = fulfilled | date: "%s" | plus: 0 -%}
+    {%- if fulfilled_s <= latest_s and fulfilled_s > earliest_s -%}
+      {%- assign list = "" -%}
+      {%- for metafields_item in getOrderData_item.customer.metafields -%}
+        {%- if metafields_item.namespace == "wine_label" and metafields_item.key == "designs" -%}
+          {%- assign list = metafields_item.value -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for lineItems_item in getOrderData_item.lineItems -%}
+        {%- assign design_id = "" -%}
+        {%- for customAttributes_item in lineItems_item.customAttributes -%}
+          {%- if customAttributes_item.key == "_Design ID" -%}
+            {%- assign design_id = customAttributes_item.value -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if design_id != "" -%}
+          {%- assign number = getOrderData_item.name | remove: "#" -%}
+          {%- assign file = "order-" | append: number | append: "-design-" | append: design_id | append: ".json" -%}
+          {%- capture list_text -%}{{ list }}{%- endcapture -%}
+          {%- assign parts = list_text | split: file -%}
+          {%- assign after = "" -%}
+          {%- for part in parts -%}
+            {%- if forloop.last and forloop.length > 1 -%}{%- assign after = part -%}{%- endif -%}
+          {%- endfor -%}
+          {%- assign needle = '"designId":"' | append: design_id | append: '"' -%}
+          {%- if after contains needle -%}
+            {%- unless old contains file or added contains file -%}
+              {%- assign added = added | append: file | append: " " -%}
+              {%- assign count = count | plus: 1 -%}
+              {%- if count > 1 -%},{%- endif -%}
+              {"file":{{ file | json }},"reason":"older version","date":{{ today | json }}}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign size = old | size -%}
+{%- if entries == "" -%}
+  {%- if size < 3 -%}{%- assign merged = "[]" -%}{%- else -%}{%- assign merged = old -%}{%- endif -%}
+{%- elsif size < 3 -%}
+  {%- assign merged = "[" | append: entries | append: "]" -%}
+{%- else -%}
+  {%- assign keep = size | minus: 1 -%}
+  {%- assign merged = old | slice: 0, keep | append: "," | append: entries | append: "]" -%}
+{%- endif -%}
+{
+  "handle": { "type": "designs_to_delete", "handle": "designs-to-delete" },
+  "metaobject": {
+    "fields": [{ "key": "files", "value": {{ merged | json }} }]
+  }
+}
