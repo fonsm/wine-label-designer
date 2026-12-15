@@ -37,6 +37,7 @@ export interface EditorMessages {
     width: string;
     height: string;
     rotation: string;
+    opacity: string;
   };
   align: { left: string; center: string; right: string };
   textToolbar: {
@@ -49,6 +50,14 @@ export interface EditorMessages {
     boldLetter: string;
     italicLetter: string;
     colorLetter: string;
+  };
+  objectToolbar: {
+    graphic: string;
+    photo: string;
+    opacity: string;
+    keepRatio: string;
+    fit: string;
+    fits: { cover: string; contain: string; stretch: string };
   };
   order: { title: string; forward: string; backward: string; front: string; back: string };
   labelSize: {
@@ -125,6 +134,7 @@ const en: EditorMessages = {
     width: 'Width (mm)',
     height: 'Height (mm)',
     rotation: 'Rotation (°)',
+    opacity: 'Opacity (%)',
   },
   align: { left: 'Left', center: 'Centre', right: 'Right' },
   textToolbar: {
@@ -136,6 +146,14 @@ const en: EditorMessages = {
     boldLetter: 'B',
     italicLetter: 'I',
     colorLetter: 'A',
+  },
+  objectToolbar: {
+    graphic: 'Graphic',
+    photo: 'Photo',
+    opacity: 'Opacity',
+    keepRatio: 'Keep proportions',
+    fit: 'Fit in its box',
+    fits: { cover: 'Fill the box (crop)', contain: 'Show all of it', stretch: 'Stretch' },
   },
   order: {
     title: 'Layer order',
@@ -233,6 +251,7 @@ const de: EditorMessages = {
     width: 'Breite (mm)',
     height: 'Höhe (mm)',
     rotation: 'Drehung (°)',
+    opacity: 'Deckkraft (%)',
   },
   align: { left: 'Links', center: 'Zentriert', right: 'Rechts' },
   textToolbar: {
@@ -244,6 +263,14 @@ const de: EditorMessages = {
     boldLetter: 'F',
     italicLetter: 'K',
     colorLetter: 'A',
+  },
+  objectToolbar: {
+    graphic: 'Grafik',
+    photo: 'Foto',
+    opacity: 'Deckkraft',
+    keepRatio: 'Seitenverhältnis beibehalten',
+    fit: 'Einpassen in den Rahmen',
+    fits: { cover: 'Rahmen füllen (zuschneiden)', contain: 'Ganz zeigen', stretch: 'Strecken' },
   },
   order: {
     title: 'Ebenenreihenfolge',

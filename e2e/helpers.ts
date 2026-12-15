@@ -107,7 +107,7 @@ export async function screenshotBytes(target: Locator, path?: string): Promise<U
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const image: Uint8Array = await target.screenshot({
     path,
-    style: '.text-toolbar { visibility: hidden !important; }',
+    style: '.floating-toolbar { visibility: hidden !important; }',
   });
   return image;
 }

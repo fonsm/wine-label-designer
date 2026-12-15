@@ -6,6 +6,7 @@ import {
   type Design,
   type DesignElement,
   type GraphicElement,
+  type ImageElement,
   type TextElement,
 } from '../model/schema';
 import { BLEED_MM, SAFE_MARGIN_MM, isValidLabelSize, type LabelSize } from '../print/geometry';
@@ -47,6 +48,8 @@ export interface ElementPatch {
   style?: Partial<TextElement['style']>;
   /** Graphic elements only. */
   graphicStyle?: Partial<GraphicElement['style']>;
+  /** Image elements only. */
+  imageStyle?: Partial<ImageElement['style']>;
 }
 
 export function normalizeRotation(degrees: number): number {
@@ -144,6 +147,9 @@ export function updateElement(design: Design, id: string, patch: ElementPatch): 
       ...(patch.text !== undefined ? { text: patch.text } : {}),
       style: { ...next.style, ...patch.style },
     };
+  }
+  if (next.type === 'image' && patch.imageStyle) {
+    next = { ...next, style: { ...next.style, ...patch.imageStyle } };
   }
   if (next.type === 'graphic' && patch.graphicStyle) {
     next = { ...next, style: { ...next.style, ...patch.graphicStyle } };
