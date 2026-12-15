@@ -123,6 +123,26 @@ export function Editor({
   const design = state.history.present;
   const selected = selectedElement(state);
   const textFieldRef = useRef<HTMLTextAreaElement>(null);
+  // The properties panel: hidden until the toolbar's "Position" button opens it; it closes with
+  // its cross or when the selection ends (decided by the project owner, 2026-12-15).
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
+  const propertiesId = useId();
+  const positionButtonRef = useRef<HTMLButtonElement>(null);
+  if (!selected && propertiesOpen) setPropertiesOpen(false);
+  const position = {
+    open: propertiesOpen,
+    panelId: propertiesId,
+    onToggle: () => {
+      setPropertiesOpen((open) => !open);
+    },
+    setButton: (button: HTMLButtonElement | null) => {
+      positionButtonRef.current = button;
+    },
+  };
+  const closeProperties = () => {
+    setPropertiesOpen(false);
+    positionButtonRef.current?.focus();
+  };
   const helpId = useId();
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const activeSurface = surface ?? LABEL_SURFACE;
@@ -259,20 +279,39 @@ export function Editor({
         </button>
       </div>
 
-      <div className="editor-layers-area">
-        <LayersPanel
-          design={design}
-          selectedId={state.selectedId}
-          onSelect={(id) => {
-            dispatch({ type: 'select', id });
-          }}
-          onMove={(id, index) => {
-            dispatch({ type: 'moveLayer', id, index });
-          }}
-          onReorder={(id, direction) => {
-            dispatch({ type: 'reorder', id, direction });
-          }}
-        />
+      {/* The left column: the layers and, below them, the properties (on phones, these go below
+          the label: see editor.css). */}
+      <div className="editor-side">
+        <div className="editor-layers-area">
+          <LayersPanel
+            design={design}
+            selectedId={state.selectedId}
+            onSelect={(id) => {
+              dispatch({ type: 'select', id });
+            }}
+            onMove={(id, index) => {
+              dispatch({ type: 'moveLayer', id, index });
+            }}
+            onReorder={(id, direction) => {
+              dispatch({ type: 'reorder', id, direction });
+            }}
+          />
+        </div>
+        {selected && propertiesOpen && (
+          <div className="editor-properties-area">
+            <PropertiesPanel
+              id={propertiesId}
+              element={selected}
+              maxTextLength={maxTextLength}
+              textFieldRef={textFieldRef}
+              onChange={update}
+              onReorder={(direction) => {
+                dispatch({ type: 'reorder', id: selected.id, direction });
+              }}
+              onClose={closeProperties}
+            />
+          </div>
+        )}
       </div>
 
       <div className="editor-stage">
@@ -321,6 +360,7 @@ export function Editor({
               areaRef={canvasAreaRef}
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
+              position={position}
             />
           )}
           {selected?.type === 'shape' && (
@@ -334,6 +374,7 @@ export function Editor({
               areaRef={canvasAreaRef}
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
+              position={position}
             />
           )}
           {(selected?.type === 'graphic' || selected?.type === 'image') && (
@@ -347,6 +388,7 @@ export function Editor({
               areaRef={canvasAreaRef}
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
+              position={position}
             />
           )}
         </div>
@@ -411,15 +453,6 @@ export function Editor({
             }}
           />
         )}
-        <PropertiesPanel
-          element={selected}
-          maxTextLength={maxTextLength}
-          textFieldRef={textFieldRef}
-          onChange={update}
-          onReorder={(direction) => {
-            if (selected) dispatch({ type: 'reorder', id: selected.id, direction });
-          }}
-        />
         {labelSave && <SaveLabelPanel design={design} save={labelSave} />}
         {printDownload && (
           <Suspense fallback={null}>

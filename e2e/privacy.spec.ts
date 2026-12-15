@@ -7,6 +7,7 @@ import {
   chooseFile,
   download,
   openLayers,
+  openProperties,
 } from './helpers';
 import { appSources, privacyProblems, recordRequests, type RecordedRequest } from './privacy';
 
@@ -195,6 +196,7 @@ test("full flow: only the app's own files are loaded, nothing about the user is 
   await openLayers(page);
   const layers = page.getByRole('list', { name: t('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
+  await openProperties(page);
   await page.getByLabel(t('editor:fields.text'), { exact: true }).fill(USER_TEXT);
   await page
     .getByRole('group', { name: t('templates:bottles') })

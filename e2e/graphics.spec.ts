@@ -13,6 +13,7 @@ import {
   recordNetworkRequests,
   sameBytes,
   screenshotBytes,
+  openProperties,
 } from './helpers';
 
 const { t } = createI18n('en');
@@ -42,6 +43,7 @@ test('choose a graphic: it lands in the middle, takes a colour, can become the b
   await graphic(page, 'grapes').click();
   const layer = layers(page).getByRole('button', { name: t('graphics:names.grapes') });
   await expect(layer).toHaveAttribute('aria-pressed', 'true');
+  await openProperties(page);
   // 40 % of the 90 mm label, in the middle.
   await expect(field(page, 'width')).toHaveValue('36');
   await expect(field(page, 'x')).toHaveValue('27');
@@ -76,6 +78,7 @@ test('drag a graphic onto the label: it lands where it is dropped', async ({ pag
   await expect(
     layers(page).getByRole('button', { name: t('graphics:names.seal-ring') }),
   ).toBeVisible();
+  await openProperties(page);
   // 36 mm wide and high, centred on the drop point (25, 30).
   await expect.poll(async () => Number(await field(page, 'x').inputValue())).toBeCloseTo(7, 0);
   expect(Number(await field(page, 'y').inputValue())).toBeCloseTo(12, 0);
@@ -92,6 +95,7 @@ test('a multi-colour graphic keeps its own colours', async ({ page }) => {
 
 test('a frame fits the label, and graphics are in the PDF as sharp pictures', async ({ page }) => {
   await graphic(page, 'frame-classic').click();
+  await openProperties(page);
   await expect(field(page, 'x')).toHaveValue('3');
   await expect(field(page, 'width')).toHaveValue('84');
   await page.getByRole('radio', { name: t('export:layout.shop') }).check();
@@ -126,6 +130,11 @@ test.describe('the toolbar over the label for graphics and photos', () => {
     await expect(
       properties(page).getByRole('button', { name: t('editor:useAsBackground') }),
     ).toHaveCount(0);
+    // Its place is behind "Position", as for texts.
+    await expect(properties(page)).toHaveCount(0);
+    await toolbar(page, 'graphic')
+      .getByRole('button', { name: t('editor:position'), exact: true })
+      .click();
     await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
 
     // Transparency, in a pop-up.
@@ -149,6 +158,7 @@ test.describe('the toolbar over the label for graphics and photos', () => {
     const keep = tool(page, 'graphic', 'keepRatio');
     // A frame stretches with its box: here a narrower one.
     await expect(keep).toHaveAttribute('aria-pressed', 'false');
+    await openProperties(page);
     await field(page, 'width').fill('40');
     await field(page, 'width').press('Tab');
     const stretched = await screenshotBytes(canvas(page));

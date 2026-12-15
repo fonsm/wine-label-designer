@@ -16,7 +16,8 @@ export interface EditorMessages {
   shapeLayer: string;
   emptyText: string;
   properties: string;
-  noSelection: string;
+  position: string;
+  closeProperties: string;
   fontGroups: { serif: string; 'sans-serif': string; cursive: string };
   curveHint: string;
   graphicLayer: string;
@@ -131,7 +132,8 @@ const en: EditorMessages = {
   shapeLayer: 'Shape',
   emptyText: 'Empty text',
   properties: 'Properties',
-  noSelection: 'Select an element on the label or in the layer list to edit it.',
+  position: 'Position',
+  closeProperties: 'Close the properties',
   fields: {
     text: 'Text',
     font: 'Font',
@@ -260,8 +262,8 @@ const de: EditorMessages = {
   shapeLayer: 'Form',
   emptyText: 'Leerer Text',
   properties: 'Eigenschaften',
-  noSelection:
-    'Wählen Sie ein Element auf dem Etikett oder in der Ebenenliste aus, um es zu bearbeiten.',
+  position: 'Position',
+  closeProperties: 'Eigenschaften schließen',
   fields: {
     text: 'Text',
     font: 'Schriftart',

@@ -9,9 +9,21 @@
     'toolbar'
     'layers'
     'stage'
+    'properties'
     'upload'
     'panel'
     'preview';
+}
+
+/* The layers and the properties: on phones each in its own row (the properties below the label,
+   so the label does not move when they open); from 900px together in the left column. */
+.editor-side {
+  display: contents;
+}
+
+.editor-properties-area {
+  grid-area: properties;
+  min-width: 0;
 }
 
 @media (min-width: 900px) {
@@ -24,6 +36,41 @@
       'layers stage panel';
     grid-template-rows: auto auto auto 1fr;
     align-items: start;
+  }
+
+  .editor-side {
+    display: grid;
+    grid-area: layers;
+    gap: var(--gap);
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* (Over the layers' and properties' own grid areas, which are for phones.) */
+  .editor .editor-side > * {
+    grid-area: auto;
+  }
+
+  /* Compact, in the narrow column, like the layers panel. */
+  .properties-panel {
+    padding: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .properties-panel .editor-fields,
+  .properties-panel .editor-grid {
+    gap: 8px;
+  }
+
+  .properties-panel .editor-field label,
+  .properties-panel .editor-order legend {
+    font-size: 0.75rem;
+  }
+
+  .properties-panel .editor-field input:not([type='checkbox']):not([type='color']),
+  .properties-panel .editor-field textarea {
+    min-height: 32px;
+    padding: 4px 6px;
   }
 
   .editor-preview .bottle-preview-stage {
@@ -467,6 +514,60 @@
   margin: 0;
   padding: 8px 0 0;
   border: 0;
+}
+
+/* The panel's heading with its cross on the right. */
+.properties-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.properties-heading h2 {
+  margin: 0;
+}
+
+.properties-panel .properties-close {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.properties-panel .properties-close:hover {
+  border-color: var(--color-border);
+}
+
+.properties-close svg,
+.properties-order-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.properties-panel:focus {
+  outline: none;
+}
+
+/* The layer order: four arrows in a row. */
+.properties-panel .editor-order {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.properties-panel .editor-order button {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0;
 }
 
 .editor-order legend {

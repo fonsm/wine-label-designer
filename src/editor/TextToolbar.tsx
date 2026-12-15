@@ -10,7 +10,7 @@ import {
 import { formatNumber } from '../util/numbers';
 import { NumberField } from './NumberField';
 import type { ElementPatch } from './operations';
-import { ColorTool, FloatingToolbar, ToolIcon } from './FloatingToolbar';
+import { ColorTool, FloatingToolbar, ToolIcon, type PositionControl } from './FloatingToolbar';
 
 const FONT_GROUPS: readonly FontInfo['fallback'][] = ['serif', 'sans-serif', 'cursive'];
 const ALIGN_ORDER: readonly TextElement['style']['align'][] = ['left', 'center', 'right'];
@@ -26,6 +26,8 @@ interface TextToolbarProps {
   /** The design's bleed and its whole width with bleed (mm), to place the toolbar. */
   bleedMm: number;
   totalWidthMm: number;
+  /** The "Position" button's state: the properties panel. */
+  position: PositionControl;
 }
 
 /**
@@ -40,6 +42,7 @@ export function TextToolbar({
   areaRef,
   bleedMm,
   totalWidthMm,
+  position,
 }: TextToolbarProps) {
   const t = useT();
   const curveHintId = useId();
@@ -58,6 +61,7 @@ export function TextToolbar({
       areaRef={areaRef}
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
+      position={position}
       popupLabels={{
         spacing: t('editor:textToolbar.spacing'),
         curve: t('editor:textToolbar.curve'),

@@ -1,7 +1,14 @@
 import { expect, test, type Page, type TestInfo } from './fixtures';
 import { createI18n } from '../src/i18n';
 import { BLEED_MM, LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../src/print/geometry';
-import { IMAGE_INPUT, chooseFile, openLayers, sameBytes, screenshotBytes } from './helpers';
+import {
+  IMAGE_INPUT,
+  chooseFile,
+  openLayers,
+  openProperties,
+  sameBytes,
+  screenshotBytes,
+} from './helpers';
 
 const { t } = createI18n('en');
 
@@ -110,6 +117,7 @@ for (const { name, use, touch } of viewports) {
       // Add and edit text.
       await page.getByRole('button', { name: t('editor:addText') }).click();
       await expect(layers(page).getByRole('button')).toHaveCount(1);
+      await openProperties(page);
       await field(page, 'text').fill('Riesling 2024');
       await field(page, 'font').selectOption('Great Vibes');
       await field(page, 'fontSize').fill('28');
@@ -168,6 +176,10 @@ test('works with the keyboard only', async ({ page }) => {
   await page.getByRole('button', { name: t('editor:addText') }).focus();
   await page.keyboard.press('Enter');
   await expect(layers(page).getByRole('button')).toHaveCount(1);
+  // "Position" in the toolbar opens the properties, and they take the focus.
+  await page.getByRole('button', { name: t('editor:position'), exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: t('editor:properties') })).toBeFocused();
   const x0 = await readMm(page, 'x');
 
   // Arrow keys move the selected element while the canvas has focus.
@@ -199,6 +211,7 @@ test('layer order buttons move the selected element', async ({ page }) => {
   await page.goto('/');
   await openLayers(page);
   await page.getByRole('button', { name: t('editor:addText') }).click();
+  await openProperties(page);
   await field(page, 'text').fill('First');
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await field(page, 'text').fill('Second');
@@ -224,6 +237,7 @@ test('label size: switch to a custom size and back, elements stay centred', asyn
   };
 
   await page.getByRole('button', { name: t('editor:addText') }).click();
+  await openProperties(page);
   const x0 = await readMm(page, 'x');
   expect(await aspect()).toBeCloseTo(
     (LABEL_HEIGHT_MM + 2 * BLEED_MM) / (LABEL_WIDTH_MM + 2 * BLEED_MM),
@@ -266,6 +280,7 @@ test('label size: switch to a custom size and back, elements stay centred', asyn
 test('letter spacing widens a text on the label, and undo takes it back', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: t('editor:addText') }).click();
+  await openProperties(page);
   await field(page, 'text').fill('RIESLING');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
@@ -304,6 +319,7 @@ test('every font in the font list loads and draws (no fallback font)', async ({ 
 test('a curve bends a text on the label, on one line, and undo takes it back', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: t('editor:addText') }).click();
+  await openProperties(page);
   await field(page, 'text').fill('WEINGUT SONNENHANG');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
@@ -325,6 +341,7 @@ test.describe('typing a text directly on the label', () => {
   async function addText(page: Page, value: string) {
     await page.goto('/');
     await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
     await field(page, 'text').fill(value);
   }
 
@@ -381,6 +398,8 @@ test.describe('typing a text directly on the label', () => {
     await expect(field(page, 'text')).toBeHidden();
 
     await page.mouse.click(centre.x, centre.y);
+    // Selected (the properties start hidden again after the selection ended).
+    await openProperties(page);
     await expect(field(page, 'text')).toHaveValue('Riesling');
     await expect(onLabel(page)).toBeHidden();
 
@@ -405,6 +424,7 @@ test.describe('typing a text directly on the label', () => {
     await page.mouse.click(outside.x, outside.y);
     await expect(onLabel(page)).toBeHidden();
     await page.mouse.click(centre.x, centre.y);
+    await openProperties(page);
     await expect(field(page, 'text')).toHaveValue('Riesling!');
   });
 
@@ -460,6 +480,8 @@ test.describe('typing a text directly on the label', () => {
       await page.touchscreen.tap(outside.x, outside.y);
       await expect(field(page, 'text')).toBeHidden();
       await page.touchscreen.tap(centre.x, centre.y);
+      await expect(onLabel(page)).toBeHidden();
+      await openProperties(page);
       await expect(field(page, 'text')).toHaveValue('Riesling');
       await expect(onLabel(page)).toBeHidden();
 
@@ -506,8 +528,10 @@ test.describe('the text toolbar over the label', () => {
     expect(bar.x).toBeGreaterThanOrEqual(box.x);
     expect(bar.x + bar.width).toBeLessThanOrEqual(box.x + box.width);
 
-    // The styles moved to the toolbar; the text and its place stay in the properties.
+    // The styles moved to the toolbar; the text and its place are in the properties, behind
+    // "Position".
     await expect(toolbar(page).getByLabel(t('editor:fields.font'), { exact: true })).toBeVisible();
+    await openProperties(page);
     await expect(properties(page).getByLabel(t('editor:fields.font'), { exact: true })).toHaveCount(
       0,
     );
@@ -519,7 +543,7 @@ test.describe('the text toolbar over the label', () => {
     // A click elsewhere on the page ends the selection, and the toolbar goes.
     await page.getByTestId('bottle-preview').click();
     await expect(toolbar(page)).toBeHidden();
-    await expect(properties(page).getByText(t('editor:noSelection'))).toBeVisible();
+    await expect(properties(page)).toHaveCount(0);
 
     // So does a click on the empty label.
     await layersOpenAndSelectText(page);
@@ -589,6 +613,7 @@ test.describe('the text toolbar over the label', () => {
   test('letter spacing and curve open as small pop-ups', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
     const spacing = button(page, 'spacing');
     const curve = button(page, 'curve');
     await expect(field(page, 'letterSpacing')).toBeHidden();
@@ -616,6 +641,7 @@ test.describe('the text toolbar over the label', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
     await field(page, 'y').fill('0');
     const box = await canvasBox(page);
     await expect
@@ -754,6 +780,7 @@ test.describe('the toolbar over the label for shapes', () => {
     await toolbar(page)
       .getByRole('button', { name: t('editor:useAsBackground') })
       .click();
+    await openProperties(page);
     await expect(field(page, 'x')).toHaveValue('-3');
   });
 
@@ -768,5 +795,115 @@ test.describe('the toolbar over the label for shapes', () => {
     await expect(
       page.getByRole('checkbox', { name: t('editor:shapeToolbar.strokeOn') }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe('the properties behind the "Position" button', () => {
+  const properties = (page: Page) => page.getByRole('region', { name: t('editor:properties') });
+  const positionButton = (page: Page) =>
+    page.getByRole('button', { name: t('editor:position'), exact: true });
+  const closeButton = (page: Page) =>
+    properties(page).getByRole('button', { name: t('editor:closeProperties'), exact: true });
+
+  test('hidden at first; "Position" opens them below the layers, the cross closes them', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await expect(page.getByRole('toolbar', { name: t('editor:textToolbar.label') })).toBeVisible();
+    await expect(properties(page)).toHaveCount(0);
+
+    await expect(positionButton(page)).toHaveAttribute('aria-expanded', 'false');
+    await positionButton(page).click();
+    await expect(positionButton(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(properties(page)).toBeVisible();
+    await expect(
+      properties(page).getByLabel(t('editor:fields.text'), { exact: true }),
+    ).toBeVisible();
+    await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
+
+    // In the left column, just below the layers, and never wider than it.
+    const layersBox = await page.locator('.editor-layers-area .layers-panel').boundingBox();
+    const panelBox = await properties(page).boundingBox();
+    const canvasBox = await page.getByTestId('label-canvas').boundingBox();
+    if (!layersBox || !panelBox || !canvasBox) throw new Error('not visible');
+    expect(panelBox.y).toBeGreaterThanOrEqual(layersBox.y + layersBox.height);
+    expect(panelBox.y).toBeLessThan(layersBox.y + layersBox.height + 40);
+    expect(panelBox.x + panelBox.width).toBeLessThan(canvasBox.x);
+
+    // The fields work there.
+    await field(page, 'x').fill('12');
+    await field(page, 'x').press('Enter');
+    await expect(field(page, 'x')).toHaveValue('12');
+
+    // The cross closes them, and the focus goes back to "Position".
+    await closeButton(page).click();
+    await expect(properties(page)).toHaveCount(0);
+    await expect(positionButton(page)).toBeFocused();
+    await expect(positionButton(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('they stay open for another element, and close when the selection ends', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page
+      .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
+      .click();
+    await openLayers(page);
+    await layers(page).getByRole('button').first().click();
+    await positionButton(page).click();
+    await expect(properties(page)).toBeVisible();
+    const firstX = await readMm(page, 'x');
+
+    // Another element (a shape, with its own toolbar): the properties follow it.
+    await layers(page).getByRole('button').last().click();
+    await expect(properties(page)).toBeVisible();
+    await expect.poll(() => readMm(page, 'x')).not.toBe(firstX);
+    await expect(positionButton(page)).toHaveAttribute('aria-expanded', 'true');
+
+    // A click elsewhere ends the selection; the next one starts with them hidden.
+    await page.getByTestId('bottle-preview').click();
+    await expect(properties(page)).toHaveCount(0);
+    await layers(page).getByRole('button').first().click();
+    await expect(positionButton(page)).toBeVisible();
+    await expect(properties(page)).toHaveCount(0);
+  });
+
+  test('every toolbar has "Position": texts, shapes, graphics and photos', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
+      .click();
+    await openLayers(page);
+    for (const toolbarName of ['editor:textToolbar.label', 'editor:shapeToolbar.label']) {
+      const index = toolbarName.startsWith('editor:text') ? 0 : -1;
+      await layers(page).getByRole('button').nth(index).click();
+      const toolbar = page.getByRole('toolbar', { name: t(toolbarName) });
+      await expect(
+        toolbar.getByRole('button', { name: t('editor:position'), exact: true }),
+      ).toBeVisible();
+    }
+    await uploadPhoto(page, 400, 300);
+    await expect(
+      page
+        .getByRole('toolbar', { name: t('editor:objectToolbar.photo') })
+        .getByRole('button', { name: t('editor:position'), exact: true }),
+    ).toBeVisible();
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('they open below the label', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: t('editor:addText') }).click();
+      await positionButton(page).click();
+      await expect(properties(page)).toBeVisible();
+      const panelBox = await properties(page).boundingBox();
+      const canvasBox = await page.getByTestId('label-canvas').boundingBox();
+      if (!panelBox || !canvasBox) throw new Error('not visible');
+      expect(panelBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);
+    });
   });
 });

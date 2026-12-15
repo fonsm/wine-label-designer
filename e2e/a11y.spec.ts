@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n, type Language } from '../src/i18n';
-import { IMAGE_INPUT, chooseFile, openLayers } from './helpers';
+import { IMAGE_INPUT, chooseFile, openLayers, openProperties } from './helpers';
 
 /** WCAG 2.2 level A and AA rules. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -65,6 +65,8 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
           .getByRole('button')
           .first()
           .click();
+        // With the properties open, so they are checked too.
+        await openProperties(page);
         await expect(page.getByLabel(t('editor:fields.text'), { exact: true })).toBeVisible();
         await expectNoViolations(page, 'template applied, text selected');
 

@@ -15,6 +15,7 @@ import {
   chooseFile,
   download,
   openLayers,
+  openProperties,
 } from './helpers';
 import { privacyProblems, recordRequests, type AllowedSource } from './privacy';
 
@@ -420,8 +421,9 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
       };
     });
   const targets = (target: Page) => [
-    // A panel heading in both (the popup's editor step has no templates panel).
-    target.getByRole('heading', { name: de('editor:properties'), exact: true }),
+    // A panel heading in both (the popup's editor step has no templates panel; the properties
+    // are hidden until "Position").
+    target.getByRole('heading', { name: de('preview:title'), exact: true }),
     target.getByRole('button', { name: de('editor:addText') }),
     // A form field in both (the shop has neither the label size nor the print download).
     target.getByLabel(de('upload:label')),
@@ -430,14 +432,19 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
   // The same elements in the standalone app, in German.
   await page.goto('/');
   await page.getByRole('button', { name: 'Deutsch (DE)' }).click();
+  // The preview's heading is drawn again when the 3D preview is ready: measure it after that.
+  const previewReady = () =>
+    expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+      timeout: 20_000,
+    });
+  await previewReady();
   const standalone = await Promise.all(targets(page).map(look));
 
   await openShop(page);
   await openPopup(page);
   await toStep(page, 'design');
-  await expect(
-    page.getByRole('heading', { name: de('editor:properties'), exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: de('preview:title'), exact: true })).toBeVisible();
+  await previewReady();
   expect(await Promise.all(targets(page).map(look))).toEqual(standalone);
 });
 
@@ -453,13 +460,16 @@ test('in the popup on a wide screen, and on a right-to-left page, the layout hol
   await openPopup(page);
   await toStep(page, 'design');
   const stage = page.getByTestId('label-canvas');
-  const panel = page.getByRole('heading', { name: de('editor:properties'), exact: true });
+  // The properties, opened for a new text: in the left column, below the layers.
+  await page.getByRole('button', { name: de('editor:addText') }).click();
+  await openProperties(page);
+  const panel = page.getByRole('region', { name: de('editor:properties'), exact: true });
   await expect(panel).toBeVisible();
 
-  // The popup is wide: the panel is next to the label, inside the popup.
+  // The popup is wide: the panel is next to the label, on its left, inside the popup.
   const box = await popup(page).boundingBox();
   const wide = { stage: await stage.boundingBox(), panel: await panel.boundingBox() };
-  expect(wide.panel?.x).toBeGreaterThan((wide.stage?.x ?? 0) + (wide.stage?.width ?? 0) - 1);
+  expect((wide.panel?.x ?? 0) + (wide.panel?.width ?? 0)).toBeLessThan((wide.stage?.x ?? 0) + 1);
   for (const target of [stage, panel, page.getByRole('button', { name: de('editor:addText') })]) {
     const inner = await target.boundingBox();
     expect(inner?.x ?? -1).toBeGreaterThanOrEqual((box?.x ?? 0) - 1);
@@ -668,6 +678,7 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
+  await openProperties(page);
   await page.getByLabel(de('editor:fields.text'), { exact: true }).fill(USER_TEXT);
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
@@ -744,6 +755,7 @@ async function makeLabel(page: Page) {
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
+  await openProperties(page);
   await page.getByLabel(de('editor:fields.text'), { exact: true }).fill(USER_TEXT);
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
