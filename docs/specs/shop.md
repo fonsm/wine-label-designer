@@ -1,0 +1,93 @@
+# The designer in the shop
+
+The designer embedded on a Shopify product page: the block, the popup and how it loads.
+
+## Embedding in a shop page (Shopify test)
+
+For the Shopify test (a theme app extension on a product page), the app can run inside another page. `dist-embed/` is one flat folder, as a theme extension's `assets/` folder needs: `wine-label-designer.js`, `wine-label-designer.css`, and the chunks, fonts and thumbnails (`wld-*`). It contains only file types a theme app extension accepts (`.js`, `.css`, `.png` and a few more; checked on every build), so the fonts are built as scripts, see below. The script finds all other files next to itself, so they can be served from Shopify's CDN.
+
+The shop's product page needs one element, directly below the theme's variant picker, and the script:
+
+```html
+<div
+  data-wine-label-designer
+  data-language="de"
+  data-label-option="Label"
+  data-label-value="Personalised label"
+  data-original-value="Original label"
+  data-bottle="schlegel-750"
+  data-glass-color="#3d4019"
+  data-capsule-color="#ecebe7"
+  data-collar="true"
+  data-collar-height="22"
+  data-label-width="90"
+  data-label-height="120"
+>
+  <script type="application/json" data-product>
+    { "options": ["Label"], "variants": [{ "id": 101, "options": ["Original label"] }, …] }
+  </script>
+</div>
+<script type="module" src="…/wine-label-designer.js"></script>
+```
+
+- `data-language`: the shop's language (`de`, `de-DE`, `en`, …). Other languages fall back to the browser language, then English.
+- `data-label-option`, `data-label-value`, `data-original-value` and the `data-product` script: the product option for the label, its values with and without a personalised label, and the product's options and variants (see "Orders" below). Required: without them, or if they do not fit the product (no such option, or no variant with one of the values), the block shows nothing and logs a console warning.
+- `data-bottle`: **the product's bottle**, one of the app's built-in bottles by its id: `bordeaux-750`, `champagne-750` or `schlegel-750` (the files in `src/templates/data/bottles/`; on 2026-12-07 the project owner replaced the test bottles Bordeaux, Burgundy and Sekt by a real Bordeaux, more real bottles follow). It comes from the shop's **Bottle** entry that the product's metafield `custom.bottle` links to: its field `shape`, a single line text with one of these ids, typed exactly (Shopify offers no preset choices in a metaobject; the app checks the id). So the shop shows exactly the bottle of the standalone app, including measured outlines (decided by the project owner on 2026-12-01; until then the shop typed its bottles into a `bottle` metaobject). A new bottle is added to the app, ideally from the glass maker's technical drawing. The bottle is chosen on the product in the shop admin, so the popup offers **no bottle choice** (decided by the project owner on 2026-11-30; the standalone app keeps it). Without a bottle, or with an unknown id, the app uses the standard bottle and logs a console warning that lists the valid ids.
+- `data-glass-color`, `data-capsule-color` (optional): the bottle's colours as `#rrggbb`, from the same Bottle entry, so one shape serves products in several colours (decided by the project owner on 2026-12-01). The shape always stays the built-in one. An empty colour keeps the built-in colour; an invalid one too, with a console warning.
+- `data-collar` (optional): `true` offers the shopper a collar label for this product (the Bottle entry's yes/no field `collar`, decided by the project owner on 2026-12-02). Anything else, or a missing or unknown bottle, offers none.
+- `data-label-width`, `data-label-height`: **the label's size** in mm, from the Bottle entry (`label_width_mm`, `label_height_mm`), because it depends on the bottle (decided by the project owner on 2026-12-02). The popup has no "Label size" section: the label starts in this size, and a template or an opened design file is fitted to it (elements keep their place relative to the centre). Without both, or outside 30 to 300 mm: 90 × 120 mm and a console warning. The standalone app keeps its size choice.
+- The `data-templates` script (optional): **the bottle's label templates**, a JSON list of `{ "id", "name", "design" }` from the Bottle entry's `templates` (metaobject "Label template", decided by the project owner on 2026-12-04). In the shop the gallery offers "Empty label" and these templates instead of the built-in ones; each is checked like a design file (older versions are upgraded), fitted to the label size and given its id as `templateId`; a broken one is left out with a console warning. Their previews are drawn by the designer. Without any: only "Empty label". The standalone app keeps its built-in templates.
+- The `data-collar-templates` script (optional): **the bottle's collar templates**, a JSON list of `{ "id", "name", "design" }` from the Bottle entry's `collar_templates` (metaobject "Collar template"; the owner's plan of 2026-12-05). Only read when the bottle offers the collar label (`data-collar`). Each `design` must be a collar template (`fonsultancy-wine-collar`, see "Collar label"); a broken one is left out with a console warning.
+- `data-collar-height` (optional): the collar's height in mm (the Bottle entry's field `collar_height`, decided by the project owner on 2026-12-02). Its position stays the bottle's (right below the capsule). It must lie flat: 8 to 50 mm, and within the part of the neck that is straight or an even cone (`maxCollarHeightMm`: Bordeaux 19.2, Schlegel 34.2, Champagne 40.5 mm). Empty: the built-in height; not a number, or too high: the built-in height and a console warning naming the most that fits.
+
+In a theme app extension, the block's Liquid writes this from the product and its metafields. A short sketch below; the working block, with the field keys of the test store, is `extensions/wine-label-designer/blocks/wine_label_designer.liquid` in the Shopify app repository [`wine-label-wizard-shopify`](https://github.com/fonsm/wine-label-wizard-shopify):
+
+```liquid
+{%- assign bottle = product.metafields.custom.bottle.value -%}
+<div data-wine-label-designer
+     data-language="{{ request.locale.iso_code }}"
+     data-label-option="{{ block.settings.label_option }}"
+     data-label-value="{{ block.settings.label_value }}"
+     data-original-value="{{ block.settings.original_value }}"
+     data-bottle="{{ bottle.shape.value | escape }}"
+     data-glass-color="{{ bottle.glass_color.value | escape }}"
+     data-capsule-color="{{ bottle.capsule_color.value | escape }}"
+     data-collar="{{ bottle.collar.value | escape }}"
+     data-collar-height="{{ bottle.collar_height.value | escape }}"
+     data-label-width="{{ bottle.label_width_mm.value | escape }}"
+     data-label-height="{{ bottle.label_height_mm.value | escape }}">
+  <script type="application/json" data-product>
+    {"options": {{ product.options | json }}, "variants": [{%- for v in product.variants -%}
+      {"id": {{ v.id }}, "options": {{ v.options | json }}}{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}]}
+  </script>
+</div>
+<script type="module" src="{{ 'wine-label-designer.js' | asset_url }}"></script>
+```
+
+How the embedded app behaves:
+
+- The element shows a short notice and **"Design label"** (after saving: **"Edit label"**); the designer opens in a **popup** (a modal `<dialog>`, the full window on phones, at most 1200 px wide on large screens). See "Orders" below.
+- It lives in a **shadow root** on that element, so the theme's CSS does not reach it and its CSS does not reach the theme. Inherited styles are reset (including the text direction, so a right-to-left shop page does not mirror the app), and `rem` sizes are turned into `px`, because themes change the page's root font size. The layout breakpoints follow the app's own width (container queries), not the window's (`src/embed/shadowCss.ts`); in the popup, the app has its own root, so they follow the popup's width.
+- **Width of the block:** it takes the full width the theme gives the block. Where a theme sizes blocks by their content (an inline-block, a grid `auto` column), it is 320 px wide at most and shrinks to a narrower, padded phone section instead of sticking out. The theme's CSS on the element itself beats the app's `:host` rule, so the shop's block repeats the layout inline: `style="display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; max-width: 100%"` (`e2e/embed.spec.ts` checks the block in five theme layouts at 1280 px and on a padded 320 px phone).
+- It has **no "Print PDF" section** (download for one's own printer or a print shop, calibration page): in the shop, "Save label" makes the PDF for the order (decided by the project owner on 2026-12-03). The standalone app keeps it.
+- It has **no page title, no `<main>` and no language switch**, follows the shop's language, and never changes the shop's document (title, `lang`) or stores anything, not even the language. Outside its element, it only adds its PDF field to the theme's product forms and selects the label in the theme's variant picker (`src/embed/themeForm.ts`).
+- The label fonts are added to the page with the FontFace API (font rules inside a shadow root are ignored), from the same rules as `src/fonts/fonts.css`, under **the app's own names** (for example "WLD Playfair Display"). A theme can have a font with the same name, hosted elsewhere; the app must never make the browser load it. For the same reason, a font name the app does not know (for example from a design file) is shown in a generic font instead of being looked up on the page, and the interface itself uses only generic fonts (`system-ui, sans-serif`), in the standalone app too. Shopify accepts no font files in an extension, so each font is built into its own script that holds the unchanged font as a `data:` URL. The app loads that script the first time a label uses the font, then adds the font to the page (`src/embed/fontFaces.ts`). So, like before, a font loads only when a label uses it; it is about a third larger (about 7.4 MB for the whole folder instead of 6 MB), and less after compression.
+- **Network rule** (decided by the project owner, see AGENTS.md): embedded, the app's files may come from the shop's domain and Shopify's CDN, still only `GET` and never with user data. The app itself sends nothing; the theme's "Add to cart" sends the label (the order upload below).
+- `e2e/embed.spec.ts` checks all this, and the order upload, in a fake product page (`e2e/shop/product.html`) with deliberately hostile theme CSS, a variant picker, two product forms and another product's form, like the themes tested in the development store, with the page and the app's files on two different origins, like a shop and its CDN.
+
+## Product page and popup loading
+
+On a shop's product page, `wine-label-designer.js` holds only the block ("Design label", its notice and the bridge to the theme's product form; `main.tsx`, `blockConfig.ts`, `LabelOption.tsx`): about 95 kB gzipped. The designer itself (`Designer.tsx`: the editor, its settings from the page, fonts, templates, graphics) is a file of its own. It is loaded when the browser is idle after the page has loaded, or at the latest when the shopper opens the popup; until then the popup says "Der Designer wird geladen …". The build checks the product page's size (`scripts/check-embed-size.mjs`, limit 100 kB).
+
+## The popup's three steps
+
+In a shop's popup the designer guides through three steps (decided by the project owner on 2026-12-04; only the popup: the workshop and the template editor in the admin keep the plain editor), `src/embed/PopupSteps.tsx`:
+
+1. **Vorlage wählen (Pick a template):** the bottle's templates from the shop and the empty label as large cards, and "open a saved design". Picking one (or opening a file) leads to step 2; "Weiter" keeps the label as it is. Picking another template later replaces the label (undo brings it back).
+2. **Design bearbeiten (Edit design):** the editor, without the templates, the collar label and saving.
+3. **Fertigstellen (Finish):** the paper, the collar label (if the shop offers it for the bottle), "Save label" (the order PDF), saving the design as a file, and the bottle preview.
+
+**Paper** (decided by the project owner on 2026-12-04; `src/embed/paper.ts`): matt (preselected) or glossy, no extra charge. The 3D bottle shows it: glossy paper gets a clear varnish that reflects the studio lights (`PAPER_FINISHES` in `src/preview/scene.ts`), on the label and the collar label. "Save label" sends it with the label as the line item property **"Papier: Matt"** or **"Papier: Glänzend"**, in German whatever the shop's language (the owner's decision), only for the personalised variant and only once the label is saved. It is an order setting, not part of the design file.
+
+A step bar at the top ("1 Vorlage wählen · 2 Design bearbeiten · 3 Fertigstellen") opens every step already reached; "Zurück" and "Weiter" are at the bottom. Each step starts with the focus on its title (keyboards, screen readers). Closing the popup keeps the label and the step; once the label is saved, "Edit label" opens it at step 2.

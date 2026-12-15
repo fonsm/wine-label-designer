@@ -122,7 +122,7 @@ export function findNonStaticFiles(
 
 /**
  * Size limits for the build (bytes; kB = 1000 bytes). Regression guards, set a little above the
- * sizes at the time (see README). Gzip sizes, because static hosts compress JS and CSS.
+ * sizes at the time (see docs/specs/quality.md). Gzip sizes, because static hosts compress JS and CSS.
  */
 export const BUNDLE_BUDGETS = {
   /** Everything index.html loads before the editor works. */

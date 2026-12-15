@@ -3,7 +3,7 @@
 The Wine Label Designer started as a test: could it run inside a Shopify shop? These records are
 from that phase (November and December 2026). Each describes a test in the development store, what it found,
 and the project owner's decisions that followed. The decisions themselves are binding through
-[AGENTS.md](../../AGENTS.md); the README describes how the app works today.
+[AGENTS.md](../../AGENTS.md); the README and docs/specs/ describe how the app works today. Older entries here name README sections that are now in docs/specs/ (index: docs/specs/README.md).
 
 - [SHOPIFY-TEST.md](SHOPIFY-TEST.md): the first test in a development store, its findings and decisions.
 - [SHOPIFY-ORDER-TEST.md](SHOPIFY-ORDER-TEST.md): the order flow (the label PDF through the cart into Files).

@@ -3,7 +3,7 @@
 // built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
 // version 9 the design ID, see migrate.ts).
 //
-// Units and geometry (decided with the project owner, see README.md):
+// Units and geometry (decided with the project owner, see docs/specs/design-files-and-uploads.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
 // - x/y is the top-left corner of the unrotated element box, measured from the label's trim
 //   corner. Bleed lies outside the trim box (for example x = -3).

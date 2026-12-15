@@ -92,4 +92,4 @@ These npm packages end up in the built JavaScript (`dist/assets/*.js`). All depe
 | pako (used by pdf-lib)                          | 1.0.11                  | Compression in PDFs          | MIT and Zlib |
 | tslib (used by pdf-lib)                         | 1.14.1                  | TypeScript helpers           | 0BSD         |
 
-The MIT, Zlib and BSD-style licences ask that their copyright and licence notices are included with copies of the software. The build does not ship these notices yet; see "Open issues" in README.md.
+The MIT, Zlib and BSD-style licences ask that their copyright and licence notices are included with copies of the software. The build does not ship these notices yet; see docs/open-issues.md.

@@ -63,7 +63,7 @@ Label size, resolution, margins and bleed are **named constants** in one module.
 | Bleed        | 3 mm   | Assumption (common print default) |
 | Safe margin  | 3 mm   | Assumption (common print default) |
 
-All assumptions must also be listed in `README.md`.
+All assumptions must also be listed in `docs/specs/print-and-pdf.md`.
 
 ## Fonts and assets
 
@@ -77,5 +77,6 @@ All assumptions must also be listed in `README.md`.
 2. **Never delete, skip or weaken a test to make CI pass.** Fix the code instead. If a test itself is wrong, explain why and get approval before changing it.
 3. **Ask before adding any dependency** that is not listed in the Tech stack. This includes dev dependencies.
 4. **One small commit per feature.** Keep each commit focused, buildable and passing tests.
-5. **State assumptions and keep going.** Write each assumption in `README.md` and continue. Stop and ask first only when a decision would be expensive to reverse (for example data formats, architecture, licensing, or anything affecting privacy).
+5. **State assumptions and keep going.** Write each assumption in the spec of its area (`docs/specs/`, see below) and continue. Stop and ask first only when a decision would be expensive to reverse (for example data formats, architecture, licensing, or anything affecting privacy).
 6. Keep ESLint and Prettier clean. TypeScript strict mode stays on, and `any` needs a written reason.
+7. **Specs per area** (decided by the project owner, 2026-12-15). How each area of the app works is written in `docs/specs/`, one file per area (index: `docs/specs/README.md`): the owner's decisions with their dates, what the app does and which tests check it, the assumptions still to confirm, and open questions. Read the spec of an area before working on it. A pull request that changes how an area works updates its spec in the same pull request. The README keeps only how to run, test and build the app, and the success criteria.

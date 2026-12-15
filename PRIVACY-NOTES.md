@@ -47,7 +47,7 @@ Images the user adds and files the user downloads use `data:` and `blob:` URLs. 
 
 ## Embedded in a shop (Shopify)
 
-When the app is embedded in a shop page (see README, "Embedding in a shop page"), the same guarantees hold, with one difference decided by the project owner (AGENTS.md): the app's own files may come from the **shop's domain** and from **Shopify's CDN**, which hosts the files of the app's theme extension. Still only `GET` requests for the app's files, and never any user data. `e2e/embed.spec.ts` checks this with a fake shop and CDN.
+When the app is embedded in a shop page (see docs/specs/shop.md, "Embedding in a shop page"), the same guarantees hold, with one difference decided by the project owner (AGENTS.md): the app's own files may come from the **shop's domain** and from **Shopify's CDN**, which hosts the files of the app's theme extension. Still only `GET` requests for the app's files, and never any user data. `e2e/embed.spec.ts` checks this with a fake shop and CDN.
 
 - The app reads its settings (language, bottles, the product's bottle) from the page itself. It sends nothing back.
 - It does not change the shop page's title or language, and it **stores nothing**, not even the language (it follows the shop's language).

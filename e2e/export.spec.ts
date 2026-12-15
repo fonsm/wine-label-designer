@@ -45,7 +45,7 @@ test('label PDF for my printer: A4, label with text and photo at true size', asy
   expect(pdfPage?.widthMm).toBeCloseTo(A4_PAPER.widthMm, 2);
   expect(pdfPage?.heightMm).toBeCloseTo(A4_PAPER.heightMm, 2);
   expect(pdfPage?.images).toHaveLength(2);
-  // New text: 80 % of the 90 mm label width (see README).
+  // New text: 80 % of the 90 mm label width (see docs/specs/editor.md).
   expect(pdfPage?.images[0]?.widthMm).toBeCloseTo(72, 2);
   const origin = new URL(page.url()).origin;
   expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);

@@ -1,4 +1,4 @@
-// Settings the shop page gives the embedded app (Shopify integration, see README):
+// Settings the shop page gives the embedded app (Shopify integration, see docs/specs/shop.md):
 //   <div data-wine-label-designer data-language="de" data-bottle="schlegel-750"
 //        data-glass-color="#3d4019" data-capsule-color="#ecebe7"></div>
 // For the personalised label (a variant of the product), also data-label-option="Label",
