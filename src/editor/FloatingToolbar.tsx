@@ -9,6 +9,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { useT } from '../i18n/I18nContext';
+import { NumberField } from './NumberField';
+import type { ElementPatch } from './operations';
 import { textBoundsPx, toolbarSide } from './toolbarPlacement';
 
 interface Box {
@@ -199,5 +202,38 @@ export function ToolIcon({ children }: { children: ReactNode }) {
     >
       {children}
     </svg>
+  );
+}
+
+/** Transparency ("Deckkraft") in percent, for a pop-up: 100 % is fully opaque. */
+export function OpacityField({
+  opacity,
+  onChange,
+}: {
+  opacity: number;
+  onChange: (patch: ElementPatch, merge: boolean) => void;
+}) {
+  const t = useT();
+  return (
+    <NumberField
+      label={t('editor:fields.opacity')}
+      value={Math.round(opacity * 100)}
+      step={5}
+      min={0}
+      max={100}
+      onCommit={(percent) => {
+        if (percent >= 0 && percent <= 100) onChange({ opacity: percent / 100 }, true);
+      }}
+    />
+  );
+}
+
+/** A square of light and dark checks, as transparency is often shown. */
+export function OpacityIcon() {
+  return (
+    <ToolIcon>
+      <rect x="3" y="3" width="14" height="14" rx="1.5" />
+      <path d="M3 10h7V3M10 17v-7h7" fill="currentColor" stroke="none" opacity="0.45" />
+    </ToolIcon>
   );
 }
