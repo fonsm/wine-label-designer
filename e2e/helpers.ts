@@ -103,8 +103,12 @@ export function recordNetworkRequests(page: Page): string[] {
 export async function screenshotBytes(target: Locator, path?: string): Promise<Uint8Array> {
   // Playwright declares the result as Node's Buffer (a Uint8Array). Without Node types in this
   // project that type is unresolved, so it is narrowed to Uint8Array here, in one place.
+  // The text toolbar floats over the label; hidden here, so a screenshot shows the label only.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const image: Uint8Array = await target.screenshot({ path });
+  const image: Uint8Array = await target.screenshot({
+    path,
+    style: '.text-toolbar { visibility: hidden !important; }',
+  });
   return image;
 }
 

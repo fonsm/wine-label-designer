@@ -66,6 +66,8 @@ export type EditorAction =
   /** `merge`: typing a size into the fields becomes one undo step. */
   | { type: 'resizeLabel'; size: LabelSize; merge?: boolean }
   | { type: 'select'; id: string | null }
+  /** Ends the selection, if this element is still the selected one (a click outside, after it). */
+  | { type: 'deselect'; id: string }
   /** The next change starts a new undo step, even if it could be merged (typing on the label). */
   | { type: 'newUndoStep' }
   | { type: 'undo' }
@@ -183,6 +185,8 @@ function reduce(
       return action.id === null || hasElement(design, action.id)
         ? { ...state, selectedId: action.id }
         : state;
+    case 'deselect':
+      return state.selectedId === action.id ? { ...state, selectedId: null } : state;
     case 'newUndoStep':
       return state.history.mergeKey === null
         ? state

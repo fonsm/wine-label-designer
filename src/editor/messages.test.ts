@@ -37,6 +37,8 @@ describe('editor messages', () => {
       'layers',
       'properties',
       'fields.font',
+      'textToolbar.label',
+      'textToolbar.larger',
     ]) {
       expect(de(`editor:${key}`)).not.toBe(en(`editor:${key}`));
     }

@@ -39,6 +39,17 @@ export interface EditorMessages {
     rotation: string;
   };
   align: { left: string; center: string; right: string };
+  textToolbar: {
+    label: string;
+    smaller: string;
+    larger: string;
+    spacing: string;
+    curve: string;
+    /** The letters on the bold, italic and colour buttons (in German F and K, as in Word). */
+    boldLetter: string;
+    italicLetter: string;
+    colorLetter: string;
+  };
   order: { title: string; forward: string; backward: string; front: string; back: string };
   labelSize: {
     title: string;
@@ -116,6 +127,16 @@ const en: EditorMessages = {
     rotation: 'Rotation (°)',
   },
   align: { left: 'Left', center: 'Centre', right: 'Right' },
+  textToolbar: {
+    label: 'Text format',
+    smaller: 'Smaller',
+    larger: 'Larger',
+    spacing: 'Letter spacing',
+    curve: 'Curve',
+    boldLetter: 'B',
+    italicLetter: 'I',
+    colorLetter: 'A',
+  },
   order: {
     title: 'Layer order',
     forward: 'Forward',
@@ -214,6 +235,16 @@ const de: EditorMessages = {
     rotation: 'Drehung (°)',
   },
   align: { left: 'Links', center: 'Zentriert', right: 'Rechts' },
+  textToolbar: {
+    label: 'Textformat',
+    smaller: 'Kleiner',
+    larger: 'Größer',
+    spacing: 'Laufweite',
+    curve: 'Bogen',
+    boldLetter: 'F',
+    italicLetter: 'K',
+    colorLetter: 'A',
+  },
   order: {
     title: 'Ebenenreihenfolge',
     forward: 'Nach vorne',
