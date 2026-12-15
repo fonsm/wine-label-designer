@@ -1,4 +1,4 @@
-// Upload limits. All values are assumptions and are listed in README.md.
+// Upload limits. All values are assumptions and are listed in docs/specs/design-files-and-uploads.md.
 import { EXPORT_DPI, labelSizeWithBleedPx } from '../print/geometry';
 
 export const MAX_FILE_SIZE_MB = 10;

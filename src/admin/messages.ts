@@ -174,7 +174,7 @@ const en: AdminMessages = {
   rankingLastSold: 'Last sold',
   rankingNever: 'not yet',
   rankingNone:
-    'No sales counted yet. The counts come from the Flow workflow "Save label designs" (README, "Saved designs").',
+    'No sales counted yet. The counts come from the Flow workflow "Save label designs" (docs/specs/orders-and-designs.md, "Saved designs").',
   rankingLoading: 'Loading the sales …',
   rankingFailed: 'The sales could not be loaded: {{details}}',
   deletionTitle: 'Designs to delete',
@@ -312,7 +312,7 @@ const de: AdminMessages = {
   rankingLastSold: 'Zuletzt verkauft',
   rankingNever: 'noch nicht',
   rankingNone:
-    'Noch keine Verkäufe gezählt. Die Zahlen kommen vom Flow-Workflow „Save label designs“ (README, „Saved designs“).',
+    'Noch keine Verkäufe gezählt. Die Zahlen kommen vom Flow-Workflow „Save label designs“ (docs/specs/orders-and-designs.md, „Saved designs“).',
   rankingLoading: 'Die Verkäufe werden geladen …',
   rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
   deletionTitle: 'Zu löschende Designs',

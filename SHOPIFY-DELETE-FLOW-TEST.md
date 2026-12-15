@@ -1,6 +1,6 @@
 # Shopify "Designs to delete" test (step 3, part 1)
 
-The first part of "My label designs" (AGENTS.md, "My label designs", point 3; README, "My label designs"): two Flow workflows collect the design files that must be deleted on a shop-wide list, **"Designs to delete"**. The app's admin page will delete them later (part 2); this test only checks that the list fills correctly. Flow cannot delete files itself (docs/history/SHOPIFY-MY-DESIGNS-TEST.md, row 14).
+The first part of "My label designs" (AGENTS.md, "My label designs", point 3; docs/specs/orders-and-designs.md, "My label designs"): two Flow workflows collect the design files that must be deleted on a shop-wide list, **"Designs to delete"**. The app's admin page will delete them later (part 2); this test only checks that the list fills correctly. Flow cannot delete files itself (docs/history/SHOPIFY-MY-DESIGNS-TEST.md, row 14).
 
 - **"Collect removed designs":** when a buyer removes a design in "My label designs", its file names land in the customer field `wine_label.removed`. The workflow adds them to the list, emails the shop owner and empties the field.
 - **"Collect older versions":** daily. A design ordered again has an older file; it goes on the list 30 days after its order was fulfilled. The latest version always stays.
@@ -77,7 +77,7 @@ Check:
 
 Built after Parts 1 to 3 (`src/admin/DesignsToDelete.tsx`). The list holds #1022 and #1021 (removed) and #1020 (older version) from Parts 2 and 3.
 
-1. **The new admin page:** in the designer repository on the branch `feature/designs-to-delete-admin`: `npm run build:admin`, then upload the folder `dist-admin` to the Cloudflare Pages project `wine-label-admin` (as in README, "Template editor in the Shopify admin").
+1. **The new admin page:** in the designer repository on the branch `feature/designs-to-delete-admin`: `npm run build:admin`, then upload the folder `dist-admin` to the Cloudflare Pages project `wine-label-admin` (as in docs/specs/admin.md, "Template editor in the Shopify admin").
 2. **Before:** **Content** → **Files**: search `order-102`. Write down which of `order-1020-design-…`, `order-1021-design-…` and `order-1022-design-…` are there (and any other file whose name starts alike).
 3. Admin → **Apps** → **Wine Label Designer**: below "Best-selling templates", the box **Designs to delete** lists the three files with their reason and date.
 4. **Delete 3 files** → it asks first → **Delete permanently**.

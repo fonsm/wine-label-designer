@@ -1,5 +1,5 @@
-// "My label designs" in the shop's customer account (AGENTS.md, "My label designs"; README,
-// "My label designs"): the page's logic, tested here and copied into the Shopify app's Customer
+// "My label designs" in the shop's customer account (AGENTS.md, "My label designs";
+// docs/specs/orders-and-designs.md, "My label designs"): the page's logic, tested here and copied into the Shopify app's Customer
 // Account extension by its `npm run sync-designer` (the app repo's AGENTS.md). It imports nothing,
 // so it runs there as it is. It only reads and changes the signed-in buyer's own fields
 // wine_label.designs and wine_label.removed; it sends nothing itself.

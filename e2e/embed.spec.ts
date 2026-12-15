@@ -1,4 +1,4 @@
-// The app embedded in a shop page, as in Shopify (see README, "Shopify"): the page comes from
+// The app embedded in a shop page, as in Shopify (see docs/specs/shop.md): the page comes from
 // the shop's domain, the app's files from a CDN. Both are simulated here; Playwright answers
 // every request itself, so nothing reaches the internet.
 import AxeBuilder from '@axe-core/playwright';

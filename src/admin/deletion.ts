@@ -1,7 +1,7 @@
 // "Designs to delete" in the admin page (AGENTS.md, "My label designs", point 3): two Flow
 // workflows put design files on a shop-wide list, the metaobject entry designs-to-delete with the
 // JSON field files: files buyers removed in "My label designs", and older versions of a design 30
-// days after their order was fulfilled (README, "My label designs"; docs/shopify/designs-to-delete-*).
+// days after their order was fulfilled (docs/specs/orders-and-designs.md, "My label designs"; docs/shopify/designs-to-delete-*).
 // Flow cannot delete files itself; the shop owner deletes them here. Only files whose name is
 // exactly order-<number>-design-<design ID>.json are ever touched.
 import { z } from 'zod';

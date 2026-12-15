@@ -24,7 +24,7 @@ const FALLBACK_WIDTH_PX = 320;
 // The host is a one-column grid with a minmax(0, 1fr) column: its widest content size is that
 // phone width, but its narrowest is zero, so a layout that sizes it by its content (a grid
 // auto column, an inline-block) gives it at most 320 px and less in a padded phone section,
-// instead of letting it stick out. The shop's block repeats this inline (see README).
+// instead of letting it stick out. The shop's block repeats this inline (see docs/specs/shop.md).
 const RESET =
   `.${ROOT_CLASS}{all:initial;display:block;width:100%;direction:ltr;` +
   `container:${CONTAINER_NAME}/inline-size;` +

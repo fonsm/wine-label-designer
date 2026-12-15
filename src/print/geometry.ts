@@ -1,5 +1,5 @@
 // The single source of truth for print geometry (AGENTS.md: "Print geometry").
-// The values are assumptions, listed in README.md, unless a comment names the owner's decision.
+// The values are assumptions, listed in docs/specs/print-and-pdf.md, unless a comment names the owner's decision.
 
 export const LABEL_WIDTH_MM = 90;
 export const LABEL_HEIGHT_MM = 120;

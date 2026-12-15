@@ -12,7 +12,7 @@ import { DEFAULT_PAPER, type Paper } from './paper';
 
 /**
  * The PDF the shop prints from: the page is the label size, with bleed (as for a print shop).
- * An assumption in README.md.
+ * An assumption in docs/specs/orders-and-designs.md.
  */
 export const ORDER_PDF_OPTIONS: ExportOptions = { layout: 'shop', bleed: true };
 

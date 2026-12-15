@@ -3,7 +3,7 @@ import { expect, test, type Page } from './fixtures';
 
 const { t } = createI18n('en');
 
-/** Limits for the first visit on a slow phone connection (see README, "First load"). */
+/** Limits for the first visit on a slow phone connection (see docs/specs/quality.md, "First load"). */
 const INTERACTIVE_LIMIT_MS = 5000;
 const FIRST_LOAD_LIMIT_BYTES = 500_000;
 
