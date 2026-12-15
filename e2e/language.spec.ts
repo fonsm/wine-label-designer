@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { createI18n } from '../src/i18n';
 import { formatDesignFileError } from '../src/model/format';
-import { DESIGN_INPUT, chooseFile, openLayers, openProperties } from './helpers';
+import { DESIGN_INPUT, chooseFile, openLayers, typeOnLabel } from './helpers';
 
 const en = createI18n('en').t;
 const de = createI18n('de').t;
@@ -17,8 +17,7 @@ test('switches between English and German without losing the design', async ({ p
   );
 
   await page.getByRole('button', { name: en('editor:addText') }).click();
-  await openProperties(page);
-  await page.getByLabel(en('editor:fields.text'), { exact: true }).fill('Grauburgunder');
+  await typeOnLabel(page, 'Grauburgunder');
 
   await page.getByRole('button', { name: 'Deutsch (DE)' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(de('app:title'));
@@ -36,9 +35,9 @@ test('switches between English and German without losing the design', async ({ p
     page.getByRole('list', { name: de('editor:layers') }).getByRole('button'),
   ).toHaveText(['Grauburgunder']);
   await page.getByRole('button', { name: de('editor:undo') }).click();
-  await expect(page.getByLabel(de('editor:fields.text'), { exact: true })).toHaveValue(
-    en('editor:defaultText'),
-  );
+  await expect(
+    page.getByRole('list', { name: de('editor:layers') }).getByRole('button'),
+  ).toHaveText([en('editor:defaultText')]);
 
   await page.getByRole('button', { name: 'English (EN)' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(en('app:title'));

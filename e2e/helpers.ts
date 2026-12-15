@@ -1,5 +1,6 @@
 // Shared helpers for the Playwright tests.
 import { expect, type Locator, type Page } from '@playwright/test';
+import { createI18n } from '../src/i18n';
 
 export const IMAGE_INPUT = 'input[type="file"][accept^="image/"]';
 export const DESIGN_INPUT = 'input[type="file"][accept=".json,application/json"]';
@@ -170,4 +171,24 @@ export async function openProperties(root: Page | Locator): Promise<void> {
   await button.waitFor();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
+}
+
+const typingLabels = (['en', 'de'] as const).map((language) =>
+  createI18n(language).t('editor:textOnLabel'),
+);
+
+/**
+ * Replaces the selected text by typing on the label, as a user does: Enter on the label starts
+ * typing, Escape ends it. (The properties have no Text field since 2026-12-15.)
+ */
+export async function typeOnLabel(page: Page, text: string): Promise<void> {
+  await page.getByTestId('label-canvas').focus();
+  await page.keyboard.press('Enter');
+  const box = page.getByRole('textbox', {
+    name: new RegExp(`^(${typingLabels.join('|')})$`),
+  });
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await box.press('Escape');
+  await expect(box).toBeHidden();
 }

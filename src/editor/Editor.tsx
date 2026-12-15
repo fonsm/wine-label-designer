@@ -122,7 +122,6 @@ export function Editor({
   const t = useT();
   const design = state.history.present;
   const selected = selectedElement(state);
-  const textFieldRef = useRef<HTMLTextAreaElement>(null);
   // The properties panel: hidden until the toolbar's "Position" button opens it; it closes with
   // its cross or when the selection ends (decided by the project owner, 2026-12-15).
   const [propertiesOpen, setPropertiesOpen] = useState(false);
@@ -302,8 +301,6 @@ export function Editor({
             <PropertiesPanel
               id={propertiesId}
               element={selected}
-              maxTextLength={maxTextLength}
-              textFieldRef={textFieldRef}
               onChange={update}
               onReorder={(direction) => {
                 dispatch({ type: 'reorder', id: selected.id, direction });

@@ -2,7 +2,7 @@
 // the built admin page (dist-admin, served here at a stand-in address), with a stand-in for
 // Shopify's App Bridge that answers the Admin API like a shop would.
 import { expect, test, type Page } from './fixtures';
-import { captureDownloads, chooseFile, download, openProperties } from './helpers';
+import { captureDownloads, chooseFile, download, typeOnLabel } from './helpers';
 import { inspectPdf } from '../src/export/testing/inspectPdf';
 import { adminMessages } from '../src/admin/messages';
 import { addMessages, createI18n } from '../src/i18n';
@@ -783,12 +783,14 @@ test("creates a collar template on the bottle's front area, without photos, and 
   // No photos on a collar template; texts at most 120 characters.
   await expect(page.locator('input[type="file"][accept*="image"]')).toHaveCount(0);
   await page.getByRole('button', { name: t('editor:addText') }).click();
-  await openProperties(page);
-  await expect(page.getByLabel(t('editor:fields.text'), { exact: true })).toHaveAttribute(
+  await page.getByTestId('label-canvas').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('textbox', { name: t('editor:textOnLabel') })).toHaveAttribute(
     'maxlength',
     '120',
   );
-  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('WEINGUT SONNENHANG');
+  await page.keyboard.press('Escape');
+  await typeOnLabel(page, 'WEINGUT SONNENHANG');
   await page.getByRole('button', { name: t('admin:save') }).click();
   await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
 
@@ -926,10 +928,9 @@ test('designs a collar template on the whole sheet: band and seal as one, with a
   await page.getByLabel(t('admin:withSeal')).check();
   await page.getByLabel(t('admin:sealPhoto')).check();
   await page.getByRole('button', { name: t('editor:addText') }).click();
-  await openProperties(page);
-  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('WEINGUT');
+  await typeOnLabel(page, 'WEINGUT');
   await page.getByRole('button', { name: t('editor:addText') }).click();
-  await page.getByLabel(t('editor:fields.text'), { exact: true }).fill('2024');
+  await typeOnLabel(page, '2024');
   await expect(paper).toBeVisible();
   await page.getByRole('button', { name: t('admin:save') }).click();
   await expect(page.getByRole('status')).toHaveText(t('admin:saved'));

@@ -116,7 +116,7 @@ On each device, open the deployed site (or the dev server on your network: `npm 
 | 3   | Switch DE ↔ EN                                                                                                 | All texts change; the design stays. After a reload the chosen language stays.                                                                    |
 | 4   | Pick the **Modern** template, then **Undo**                                                                    | The label changes; Undo brings the previous label back.                                                                                          |
 | 5   | On a phone: drag, resize (corner handle) and rotate (round handle) an element with one finger                  | Works smoothly; the page does not scroll while dragging an element; scrolling and pinch-zoom still work on empty areas.                          |
-| 6   | Select a text and change it in **Properties**                                                                  | The label and the 3D bottle show the new text within about a second.                                                                             |
+| 6   | Select a text, click it again and type a new text on the label                                                 | The label and the 3D bottle show the new text within about a second.                                                                             |
 | 7   | Pick each bottle                                                                                               | The 3D preview shows that bottle. Drag sideways on it: it turns; a vertical swipe on a phone scrolls the page.                                   |
 | 8   | Upload a photo from the photo library. **On iPhone, use a photo taken with the camera** (often HEIC)           | Accepted (the browser converts HEIC to JPEG) or refused with a clear message. Note which. A photo taken in portrait orientation appears upright. |
 | 9   | Upload a screenshot (PNG) and, if you have one, a WebP image                                                   | Accepted.                                                                                                                                        |
@@ -134,7 +134,7 @@ On each device, open the deployed site (or the dev server on your network: `npm 
 
 1. Go through the page with the screen reader's next-element command. Every button, field and list has a sensible name in the current language; the label canvas is announced as "Label" / "Etikett" with its help text.
 2. Pick a template and a bottle: the selected ones are announced as selected (pressed).
-3. Select a text in the layer list, change it in Properties, and listen to the field names.
+3. Select a text in the layer list, press Enter and type on the label (the field is announced as "Text on the label"); then open "Position" in the toolbar and listen to the field names.
 4. Upload an invalid file (for example a PDF renamed to `.jpg`): the error message is read out.
 5. Download a PDF: the status "The PDF was created." is read out.
 

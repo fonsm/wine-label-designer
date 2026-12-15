@@ -67,7 +67,7 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
           .click();
         // With the properties open, so they are checked too.
         await openProperties(page);
-        await expect(page.getByLabel(t('editor:fields.text'), { exact: true })).toBeVisible();
+        await expect(page.getByRole('region', { name: t('editor:properties') })).toBeVisible();
         await expectNoViolations(page, 'template applied, text selected');
 
         await chooseFile(page, IMAGE_INPUT, 'vineyard.jpg', 'image/jpeg', {

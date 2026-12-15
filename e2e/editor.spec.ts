@@ -7,6 +7,7 @@ import {
   openLayers,
   openProperties,
   sameBytes,
+  typeOnLabel,
   screenshotBytes,
 } from './helpers';
 
@@ -23,6 +24,8 @@ const field = (page: Page, key: string) =>
   page.getByLabel(t(`editor:fields.${key}`), { exact: true });
 const readMm = async (page: Page, key: string) => Number(await field(page, key).inputValue());
 const layers = (page: Page) => page.getByRole('list', { name: t('editor:layers') });
+/** The selected element's name in the layer list: a text's text, spaces and line breaks as one. */
+const selectedLayer = (page: Page) => layers(page).locator('[aria-pressed="true"] .layer-name');
 
 /** Opens a pop-up of the text toolbar: letter spacing or curve. */
 async function openToolbarPopup(page: Page, key: 'spacing' | 'curve') {
@@ -118,7 +121,7 @@ for (const { name, use, touch } of viewports) {
       await page.getByRole('button', { name: t('editor:addText') }).click();
       await expect(layers(page).getByRole('button')).toHaveCount(1);
       await openProperties(page);
-      await field(page, 'text').fill('Riesling 2024');
+      await typeOnLabel(page, 'Riesling 2024');
       await field(page, 'font').selectOption('Great Vibes');
       await field(page, 'fontSize').fill('28');
       await field(page, 'color').fill('#7b1e3a');
@@ -212,9 +215,9 @@ test('layer order buttons move the selected element', async ({ page }) => {
   await openLayers(page);
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await openProperties(page);
-  await field(page, 'text').fill('First');
+  await typeOnLabel(page, 'First');
   await page.getByRole('button', { name: t('editor:addText') }).click();
-  await field(page, 'text').fill('Second');
+  await typeOnLabel(page, 'Second');
 
   // The list shows the front-most element first.
   await expect(layers(page).getByRole('button')).toHaveText([/Second/, /First/]);
@@ -281,7 +284,7 @@ test('letter spacing widens a text on the label, and undo takes it back', async 
   await page.goto('/');
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await openProperties(page);
-  await field(page, 'text').fill('RIESLING');
+  await typeOnLabel(page, 'RIESLING');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
   await openToolbarPopup(page, 'spacing');
@@ -320,7 +323,7 @@ test('a curve bends a text on the label, on one line, and undo takes it back', a
   await page.goto('/');
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await openProperties(page);
-  await field(page, 'text').fill('WEINGUT SONNENHANG');
+  await typeOnLabel(page, 'WEINGUT SONNENHANG');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
   await openToolbarPopup(page, 'curve');
@@ -341,8 +344,9 @@ test.describe('typing a text directly on the label', () => {
   async function addText(page: Page, value: string) {
     await page.goto('/');
     await page.getByRole('button', { name: t('editor:addText') }).click();
+    await typeOnLabel(page, value);
+    await openLayers(page);
     await openProperties(page);
-    await field(page, 'text').fill(value);
   }
 
   /** The selected element's centre on screen. */
@@ -363,29 +367,28 @@ test.describe('typing a text directly on the label', () => {
     page,
   }) => {
     await addText(page, 'Riesling');
-    await openLayers(page);
     const centre = await selectedCentre(page);
     await page.mouse.click(centre.x, centre.y);
     await expect(onLabel(page)).toBeFocused();
     await expect(onLabel(page)).toHaveValue('Riesling');
 
-    // The caret is at the end; the label, its layer and the side field follow while typing.
+    // The caret is at the end; the label and its layer follow while typing.
     await page.keyboard.type(' 2024');
-    await expect(field(page, 'text')).toHaveValue('Riesling 2024');
+    await expect(onLabel(page)).toHaveValue('Riesling 2024');
     await expect(layers(page).getByRole('button', { name: /Riesling 2024/ })).toBeVisible();
     // Enter starts a new line, as label texts often have several.
     await page.keyboard.press('Enter');
     await page.keyboard.type('Pfalz');
-    await expect(field(page, 'text')).toHaveValue('Riesling 2024\nPfalz');
+    await expect(onLabel(page)).toHaveValue('Riesling 2024\nPfalz');
 
     await page.keyboard.press('Escape');
     await expect(onLabel(page)).toBeHidden();
-    await expect(field(page, 'text')).toHaveValue('Riesling 2024\nPfalz');
+    await expect(selectedLayer(page)).toHaveText('Riesling 2024 Pfalz');
     // The text stays selected, so it can be moved or typed into again.
     await expect(page.getByTestId('label-canvas')).toBeFocused();
 
     await page.getByRole('button', { name: t('editor:undo') }).click();
-    await expect(field(page, 'text')).toHaveValue('Riesling');
+    await expect(selectedLayer(page)).toHaveText('Riesling');
   });
 
   test('the first click only selects; dragging moves the text and does not start typing', async ({
@@ -395,12 +398,12 @@ test.describe('typing a text directly on the label', () => {
     const centre = await selectedCentre(page);
     const outside = await background(page);
     await page.mouse.click(outside.x, outside.y);
-    await expect(field(page, 'text')).toBeHidden();
+    await expect(selectedLayer(page)).toHaveCount(0);
 
     await page.mouse.click(centre.x, centre.y);
-    // Selected (the properties start hidden again after the selection ended).
+    await expect(selectedLayer(page)).toHaveText('Riesling');
+    // (The properties start hidden again after the selection ended.)
     await openProperties(page);
-    await expect(field(page, 'text')).toHaveValue('Riesling');
     await expect(onLabel(page)).toBeHidden();
 
     // Down, away from the label's edges and centre, where the text would snap.
@@ -424,8 +427,7 @@ test.describe('typing a text directly on the label', () => {
     await page.mouse.click(outside.x, outside.y);
     await expect(onLabel(page)).toBeHidden();
     await page.mouse.click(centre.x, centre.y);
-    await openProperties(page);
-    await expect(field(page, 'text')).toHaveValue('Riesling!');
+    await expect(selectedLayer(page)).toHaveText('Riesling!');
   });
 
   test('a text that wraps grows its box, so no line is cut off', async ({ page }) => {
@@ -439,7 +441,7 @@ test.describe('typing a text directly on the label', () => {
     expect(await readMm(page, 'height')).toBeGreaterThan(height + 5);
     // Text and height are one undo step.
     await page.getByRole('button', { name: t('editor:undo') }).click();
-    await expect(field(page, 'text')).toHaveValue('Riesling');
+    await expect(selectedLayer(page)).toHaveText('Riesling');
     await expect(field(page, 'height')).toHaveValue(String(height));
   });
 
@@ -450,7 +452,7 @@ test.describe('typing a text directly on the label', () => {
     await expect(onLabel(page)).toBeFocused();
     await page.keyboard.type(' trocken');
     await page.keyboard.press('Escape');
-    await expect(field(page, 'text')).toHaveValue('Riesling trocken');
+    await expect(selectedLayer(page)).toHaveText('Riesling trocken');
   });
 
   test('a curved text is typed straight, on one line; Enter ends typing', async ({ page }) => {
@@ -465,7 +467,7 @@ test.describe('typing a text directly on the label', () => {
     await page.keyboard.type(' SONNENHANG');
     await page.keyboard.press('Enter');
     await expect(onLabel(page)).toBeHidden();
-    await expect(field(page, 'text')).toHaveValue('WEINGUT SONNENHANG');
+    await expect(selectedLayer(page)).toHaveText('WEINGUT SONNENHANG');
     await openToolbarPopup(page, 'curve');
     await expect(field(page, 'curve')).toHaveValue('120');
   });
@@ -478,11 +480,10 @@ test.describe('typing a text directly on the label', () => {
       const centre = await selectedCentre(page);
       const outside = await background(page);
       await page.touchscreen.tap(outside.x, outside.y);
-      await expect(field(page, 'text')).toBeHidden();
+      await expect(selectedLayer(page)).toHaveCount(0);
       await page.touchscreen.tap(centre.x, centre.y);
-      await expect(onLabel(page)).toBeHidden();
+      await expect(selectedLayer(page)).toHaveText('Riesling');
       await openProperties(page);
-      await expect(field(page, 'text')).toHaveValue('Riesling');
       await expect(onLabel(page)).toBeHidden();
 
       const selected = await selectedCentre(page);
@@ -535,9 +536,10 @@ test.describe('the text toolbar over the label', () => {
     await expect(properties(page).getByLabel(t('editor:fields.font'), { exact: true })).toHaveCount(
       0,
     );
-    await expect(
-      properties(page).getByLabel(t('editor:fields.text'), { exact: true }),
-    ).toBeVisible();
+    // The text itself is typed on the label: no Text field.
+    await expect(properties(page).getByLabel(t('editor:fields.text'), { exact: true })).toHaveCount(
+      0,
+    );
     await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
 
     // A click elsewhere on the page ends the selection, and the toolbar goes.
@@ -817,9 +819,13 @@ test.describe('the properties behind the "Position" button', () => {
     await positionButton(page).click();
     await expect(positionButton(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(properties(page)).toBeVisible();
+    // Named "Position", like its button; the text itself is typed on the label.
     await expect(
-      properties(page).getByLabel(t('editor:fields.text'), { exact: true }),
-    ).toBeVisible();
+      properties(page).getByRole('heading', { name: t('editor:properties'), exact: true }),
+    ).toHaveText('Position');
+    await expect(properties(page).getByLabel(t('editor:fields.text'), { exact: true })).toHaveCount(
+      0,
+    );
     await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
 
     // In the left column, just below the layers, and never wider than it.
