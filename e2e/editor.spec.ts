@@ -291,3 +291,157 @@ test('a curve bends a text on the label, on one line, and undo takes it back', a
   await page.getByRole('button', { name: t('editor:undo') }).click();
   await expect(field(page, 'curve')).toHaveValue('0');
 });
+
+test.describe('typing a text directly on the label', () => {
+  const onLabel = (page: Page) => page.getByRole('textbox', { name: t('editor:textOnLabel') });
+
+  /** Adds a text with this content; it is then selected. */
+  async function addText(page: Page, value: string) {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await field(page, 'text').fill(value);
+  }
+
+  /** The selected element's centre on screen. */
+  async function selectedCentre(page: Page) {
+    const x = await readMm(page, 'x');
+    const y = await readMm(page, 'y');
+    return screenPoint(
+      page,
+      x + (await readMm(page, 'width')) / 2,
+      y + (await readMm(page, 'height')) / 2,
+    );
+  }
+
+  /** A point on the label's bleed, outside every element: clicking it clears the selection. */
+  const background = (page: Page) => screenPoint(page, -1.5, -1.5);
+
+  test('a click on the selected text types on the label; one undo takes it all back', async ({
+    page,
+  }) => {
+    await addText(page, 'Riesling');
+    await openLayers(page);
+    const centre = await selectedCentre(page);
+    await page.mouse.click(centre.x, centre.y);
+    await expect(onLabel(page)).toBeFocused();
+    await expect(onLabel(page)).toHaveValue('Riesling');
+
+    // The caret is at the end; the label, its layer and the side field follow while typing.
+    await page.keyboard.type(' 2024');
+    await expect(field(page, 'text')).toHaveValue('Riesling 2024');
+    await expect(layers(page).getByRole('button', { name: /Riesling 2024/ })).toBeVisible();
+    // Enter starts a new line, as label texts often have several.
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Pfalz');
+    await expect(field(page, 'text')).toHaveValue('Riesling 2024\nPfalz');
+
+    await page.keyboard.press('Escape');
+    await expect(onLabel(page)).toBeHidden();
+    await expect(field(page, 'text')).toHaveValue('Riesling 2024\nPfalz');
+    // The text stays selected, so it can be moved or typed into again.
+    await expect(page.getByTestId('label-canvas')).toBeFocused();
+
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(field(page, 'text')).toHaveValue('Riesling');
+  });
+
+  test('the first click only selects; dragging moves the text and does not start typing', async ({
+    page,
+  }) => {
+    await addText(page, 'Riesling');
+    const centre = await selectedCentre(page);
+    const outside = await background(page);
+    await page.mouse.click(outside.x, outside.y);
+    await expect(field(page, 'text')).toBeHidden();
+
+    await page.mouse.click(centre.x, centre.y);
+    await expect(field(page, 'text')).toHaveValue('Riesling');
+    await expect(onLabel(page)).toBeHidden();
+
+    // Down, away from the label's edges and centre, where the text would snap.
+    const y0 = await readMm(page, 'y');
+    await dragWithMouse(page, centre, 0, 20 * centre.pxPerMm);
+    await expect.poll(() => readMm(page, 'y')).toBeGreaterThan(y0 + 15);
+    await expect(onLabel(page)).toBeHidden();
+  });
+
+  test('a double-click types on a text that was not selected; a click elsewhere ends it', async ({
+    page,
+  }) => {
+    await addText(page, 'Riesling');
+    const centre = await selectedCentre(page);
+    const outside = await background(page);
+    await page.mouse.click(outside.x, outside.y);
+
+    await page.mouse.dblclick(centre.x, centre.y);
+    await expect(onLabel(page)).toBeFocused();
+    await page.keyboard.type('!');
+    await page.mouse.click(outside.x, outside.y);
+    await expect(onLabel(page)).toBeHidden();
+    await page.mouse.click(centre.x, centre.y);
+    await expect(field(page, 'text')).toHaveValue('Riesling!');
+  });
+
+  test('a text that wraps grows its box, so no line is cut off', async ({ page }) => {
+    await addText(page, 'Riesling');
+    const height = await readMm(page, 'height');
+    const centre = await selectedCentre(page);
+    await page.mouse.click(centre.x, centre.y);
+    await expect(onLabel(page)).toBeFocused();
+    await page.keyboard.type(' Spätlese trocken aus dem Weingut Sonnenhang');
+    await page.keyboard.press('Escape');
+    expect(await readMm(page, 'height')).toBeGreaterThan(height + 5);
+    // Text and height are one undo step.
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(field(page, 'text')).toHaveValue('Riesling');
+    await expect(field(page, 'height')).toHaveValue(String(height));
+  });
+
+  test('Enter on the selected text starts typing (keyboard only)', async ({ page }) => {
+    await addText(page, 'Riesling');
+    await page.getByTestId('label-canvas').focus();
+    await page.keyboard.press('Enter');
+    await expect(onLabel(page)).toBeFocused();
+    await page.keyboard.type(' trocken');
+    await page.keyboard.press('Escape');
+    await expect(field(page, 'text')).toHaveValue('Riesling trocken');
+  });
+
+  test('a curved text is typed straight, on one line; Enter ends typing', async ({ page }) => {
+    await addText(page, 'WEINGUT');
+    await field(page, 'curve').fill('120');
+    await field(page, 'curve').press('Tab');
+    const centre = await selectedCentre(page);
+    await page.mouse.click(centre.x, centre.y);
+    await expect(onLabel(page)).toBeFocused();
+    await page.keyboard.type(' SONNENHANG');
+    await page.keyboard.press('Enter');
+    await expect(onLabel(page)).toBeHidden();
+    await expect(field(page, 'text')).toHaveValue('WEINGUT SONNENHANG');
+    await expect(field(page, 'curve')).toHaveValue('120');
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('tap to select, tap again to type, without the page zooming in', async ({ page }) => {
+      await addText(page, 'Riesling');
+      const centre = await selectedCentre(page);
+      const outside = await background(page);
+      await page.touchscreen.tap(outside.x, outside.y);
+      await expect(field(page, 'text')).toBeHidden();
+      await page.touchscreen.tap(centre.x, centre.y);
+      await expect(field(page, 'text')).toHaveValue('Riesling');
+      await expect(onLabel(page)).toBeHidden();
+
+      const selected = await selectedCentre(page);
+      await page.touchscreen.tap(selected.x, selected.y);
+      await expect(onLabel(page)).toBeFocused();
+      // Phones zoom into fields with text smaller than 16 px; the box types at 16 px at least.
+      const fontSize = await onLabel(page).evaluate((box) =>
+        Number.parseFloat(getComputedStyle(box).fontSize),
+      );
+      expect(fontSize).toBeGreaterThanOrEqual(16);
+    });
+  });
+});

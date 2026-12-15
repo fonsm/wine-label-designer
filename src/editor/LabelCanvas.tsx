@@ -14,7 +14,7 @@ import {
   TextPath,
   Transformer,
 } from 'react-konva';
-import type { Design, DesignElement } from '../model/schema';
+import type { Design, DesignElement, TextElement } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { designFontSpecs, loadFonts } from '../render/fonts';
@@ -23,6 +23,7 @@ import { MIN_ELEMENT_SIZE_MM, type ElementPatch } from './operations';
 import { SNAP_THRESHOLD_PX, snapBox, snapGuides, type Guides } from './snap';
 import { fromNodePosition, toNodePosition } from './units';
 import { GRAPHIC_DRAG_TYPE } from '../graphics/library';
+import { grownHeightMm, textEditBox } from './textEditBox';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 
 interface LabelCanvasProps {
@@ -32,7 +33,15 @@ interface LabelCanvasProps {
   helpId: string;
   onSelect: (id: string | null) => void;
   onChange: (id: string, patch: ElementPatch) => void;
-  onEditText: (id: string) => void;
+  /** The text being typed directly on the label, or null. */
+  typingId?: string | null;
+  /** Start or end typing on the label (null: end). */
+  onTyping?: (id: string | null) => void;
+  /** A text typed on the label, with its box's height (grown for more lines): one undo step. */
+  onTypeText?: (id: string, text: string, height: number) => void;
+  /** The text's accessible name while it is typed on the label. */
+  typingLabel?: string;
+  maxTextLength?: number;
   /** Bleed, safety margin and paper colour around the design (a collar template has its own). */
   surface?: EditSurface;
   /** A graphic from the gallery dropped on the label, at this point (label mm). */
@@ -69,7 +78,11 @@ export function LabelCanvas({
   helpId,
   onSelect,
   onChange,
-  onEditText,
+  typingId = null,
+  onTyping,
+  onTypeText,
+  typingLabel = '',
+  maxTextLength,
   onDropGraphic,
   surface = LABEL_SURFACE,
 }: LabelCanvasProps) {
@@ -77,6 +90,8 @@ export function LabelCanvas({
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const dragGuides = useRef<Guides>({ vertical: [], horizontal: [] });
+  // Whether the element pressed was already selected: a click on it then starts typing.
+  const pressedSelected = useRef(false);
   const [width, setWidth] = useState(0);
   const [guides, setGuides] = useState<ActiveGuides | null>(null);
   const fontsVersion = useFontsVersion(design);
@@ -105,18 +120,33 @@ export function LabelCanvas({
   const pxPerMm = width / totalWidthMm;
   const origin = surface.bleedMm * pxPerMm;
   const selected = design.elements.find((element) => element.id === selectedId) ?? null;
+  const typing = design.elements.find(
+    (element): element is TextElement => element.id === typingId && element.type === 'text',
+  );
 
   // Attach the resize/rotate handles to the selected element.
   useEffect(() => {
     const transformer = transformerRef.current;
     const stage = stageRef.current;
     if (!transformer || !stage) return;
-    const node = selectedId
-      ? stage.findOne((candidate: Konva.Node) => candidate.id() === selectedId)
-      : undefined;
+    // No handles while typing on the label: the typing box is there.
+    const node =
+      selectedId && selectedId !== typingId
+        ? stage.findOne((candidate: Konva.Node) => candidate.id() === selectedId)
+        : undefined;
     transformer.nodes(node ? [node] : []);
     transformer.getLayer()?.batchDraw();
-  }, [selectedId, design, pxPerMm, fontsVersion]);
+  }, [selectedId, typingId, design, pxPerMm, fontsVersion]);
+
+  function press(element: DesignElement) {
+    pressedSelected.current = element.id === selectedId;
+    onSelect(element.id);
+  }
+
+  /** A click or tap without a drag: on a text that was already selected, start typing. */
+  function release(element: DesignElement) {
+    if (element.type === 'text' && pressedSelected.current) onTyping?.(element.id);
+  }
 
   function handlePointerDownOnStage(event: KonvaEventObject<MouseEvent | TouchEvent>) {
     if (event.target === event.target.getStage() || event.target.name() === 'background')
@@ -215,16 +245,22 @@ export function LabelCanvas({
                   opacity={element.opacity}
                   draggable
                   onMouseDown={() => {
-                    onSelect(element.id);
+                    press(element);
                   }}
                   onTouchStart={() => {
-                    onSelect(element.id);
+                    press(element);
+                  }}
+                  onClick={() => {
+                    release(element);
+                  }}
+                  onTap={() => {
+                    release(element);
                   }}
                   onDblClick={() => {
-                    if (element.type === 'text') onEditText(element.id);
+                    if (element.type === 'text') onTyping?.(element.id);
                   }}
                   onDblTap={() => {
-                    if (element.type === 'text') onEditText(element.id);
+                    if (element.type === 'text') onTyping?.(element.id);
                   }}
                   onDragStart={() => {
                     dragGuides.current = snapGuides(design, element.id, surface);
@@ -246,12 +282,15 @@ export function LabelCanvas({
                     height={element.height * pxPerMm}
                     fill="rgba(0,0,0,0)"
                   />
-                  <ElementContent
-                    element={element}
-                    design={design}
-                    pxPerMm={pxPerMm}
-                    fontsVersion={fontsVersion}
-                  />
+                  {/* While it is typed on the label, the typing box shows the text instead. */}
+                  {element.id !== typingId && (
+                    <ElementContent
+                      element={element}
+                      design={design}
+                      pxPerMm={pxPerMm}
+                      fontsVersion={fontsVersion}
+                    />
+                  )}
                 </Group>
               ))}
             </Group>
@@ -288,7 +327,100 @@ export function LabelCanvas({
           </Layer>
         </Stage>
       )}
+      {typing && width > 0 && (
+        <TypingBox
+          element={typing}
+          pxPerMm={pxPerMm}
+          origin={origin}
+          label={typingLabel}
+          maxLength={maxTextLength}
+          onType={(text, height) => onTypeText?.(typing.id, text, height)}
+          onDone={(refocus) => {
+            onTyping?.(null);
+            if (refocus) wrapperRef.current?.focus();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * The box for typing a text directly on the label (textEditBox.ts): over the text, in its look.
+ * Escape ends typing (and does not close a popup around the editor); so does Enter for a curved
+ * text, which has one line; a click elsewhere ends it too.
+ */
+function TypingBox({
+  element,
+  pxPerMm,
+  origin,
+  label,
+  maxLength,
+  onType,
+  onDone,
+}: {
+  element: TextElement;
+  pxPerMm: number;
+  origin: number;
+  label: string;
+  maxLength: number | undefined;
+  onType: (text: string, height: number) => void;
+  onDone: (refocus: boolean) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const box = textEditBox(element, pxPerMm, origin);
+  const value = box.singleLine ? element.text.replace(/\s*\n\s*/g, ' ') : element.text;
+  // Opened: the caret goes to the end of the text.
+  useEffect(() => {
+    const field = ref.current;
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, []);
+  return (
+    <textarea
+      ref={ref}
+      className="label-canvas-typing"
+      aria-label={label}
+      value={value}
+      maxLength={maxLength}
+      spellCheck={false}
+      style={{
+        left: box.centreX - box.width / 2,
+        top: box.centreY - box.height / 2,
+        width: box.width,
+        height: box.height,
+        transform: `rotate(${String(box.rotation)}deg) scale(${String(box.scale)})`,
+        fontFamily: box.fontFamily,
+        fontSize: box.fontSize,
+        fontWeight: box.fontWeight,
+        fontStyle: box.fontStyle,
+        color: box.color,
+        caretColor: box.color,
+        textAlign: box.align,
+        lineHeight: box.lineHeight,
+        letterSpacing: box.letterSpacing,
+        whiteSpace: box.singleLine ? 'nowrap' : 'pre-wrap',
+      }}
+      onChange={(event) => {
+        const field = event.target;
+        // Grow the box at once, so the new line shows while typing.
+        const grown = grownHeightMm(box, field.scrollHeight, pxPerMm);
+        if (grown !== null) field.style.height = `${String((grown * pxPerMm) / box.scale)}px`;
+        onType(field.value, grown ?? element.height);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' || (event.key === 'Enter' && box.singleLine)) {
+          // Not the popup's Escape: only typing ends.
+          event.preventDefault();
+          event.stopPropagation();
+          onDone(true);
+        }
+      }}
+      onBlur={() => {
+        onDone(false);
+      }}
+    />
   );
 }
 

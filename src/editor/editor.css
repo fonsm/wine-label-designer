@@ -128,6 +128,7 @@
 }
 
 .label-canvas {
+  position: relative;
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
@@ -136,6 +137,21 @@
   overflow: hidden;
   /* No touch-action override: Konva prevents scrolling only when a touch starts on an element,
      so the page still scrolls and pinch-zooms from the empty label area. */
+}
+
+/* Typing a text directly on the label (LabelCanvas.tsx, TypingBox): exactly over the text. */
+.label-canvas-typing {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: 1px dashed #2563eb;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  transform-origin: center;
 }
 
 .label-canvas:focus-visible {
