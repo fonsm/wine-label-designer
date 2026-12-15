@@ -234,6 +234,10 @@
   font-weight: 600;
 }
 
+.admin-deletion {
+  margin-bottom: 24px;
+}
+
 .admin-deletion .admin-confirm {
   display: flex;
   flex-wrap: wrap;

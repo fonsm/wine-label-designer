@@ -81,6 +81,9 @@ export function DesignsToDelete() {
       <h2 id={headingId}>{t('admin:deletionTitle')}</h2>
       <p>{t('admin:deletionIntro')}</p>
       {state.kind === 'loading' && <p role="status">{t('admin:deletionLoading')}</p>}
+      {step.kind === 'done' && (
+        <p role="status">{t('admin:deletionDone', { count: step.deleted })}</p>
+      )}
       {/* Shopify's message is plain text. */}
       {state.kind === 'failed' && (
         <p role="alert" className="admin-error">
@@ -113,9 +116,6 @@ export function DesignsToDelete() {
             ))}
           </tbody>
         </table>
-      )}
-      {step.kind === 'done' && (
-        <p role="status">{t('admin:deletionDone', { count: step.deleted })}</p>
       )}
       {step.kind === 'working' && <p role="status">{t('admin:deletionWorking')}</p>}
       {step.kind === 'error' && (
