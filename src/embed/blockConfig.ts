@@ -27,6 +27,11 @@ export interface EmbedInput {
   graphicsJson?: string | null;
   /** The bottle's collar templates (the Bottle entry's collar_templates), a JSON list. */
   collarTemplatesJson?: string | null | undefined;
+  /**
+   * The signed-in buyer's own designs (designId, order, url), a JSON list, or none (signed
+   * out): for "Use this design" (linkedDesign.ts).
+   */
+  myDesignsJson?: string | null;
   /** data-label-option: the product option for the label, for example "Label". */
   labelOption: string | undefined;
   /** data-label-value: its value for a personalised label, for example "Personalised label". */

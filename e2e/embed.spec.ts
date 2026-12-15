@@ -44,6 +44,8 @@ async function openShop(
     collar = false,
     collarTemplates = null,
     graphics = null,
+    myDesigns = null,
+    search = '',
     beforeOpening,
     labelSize = null,
     // Like a real shop, the bottle has a template: the Classic one, by its German name.
@@ -58,6 +60,10 @@ async function openShop(
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
     graphics?: unknown[] | null;
+    /** The signed-in buyer's own designs, as the block writes them; null when signed out. */
+    myDesigns?: unknown[] | null;
+    /** The page address's query, for example "?design=<ID>" ("Use this design"). */
+    search?: string;
     /** The bottle's collar templates, as the block writes them (a JSON list); null for none. */
     collarTemplates?: unknown[] | null;
     /** Runs after the stand-in routes are set, before the page is opened. */
@@ -85,10 +91,13 @@ async function openShop(
   // The shop's own files (Shopify serves them from the shop's domain, too).
   await page.route(`${SHOP}/cdn/shop/files/**`, (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop() ?? '';
-    const body = SHOP_FILES[name];
-    return body
-      ? route.fulfill({ body, contentType: 'image/svg+xml' })
-      : route.fulfill({ status: 404 });
+    const body = SHOP_FILES[name] ?? designFiles[name];
+    if (!body) return route.fulfill({ status: 404 });
+    return route.fulfill({
+      body,
+      contentType: name.endsWith('.json') ? 'application/json' : 'image/svg+xml',
+      headers: { 'access-control-allow-origin': '*' },
+    });
   });
   await page.route(`${CDN}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
@@ -154,6 +163,19 @@ async function openShop(
       });
     }, JSON.stringify(graphics));
   }
+  if (myDesigns) {
+    await page.addInitScript((json) => {
+      document.addEventListener('readystatechange', () => {
+        const host = document.querySelector('[data-wine-label-designer]');
+        if (document.readyState !== 'interactive' || !host) return;
+        const script = document.createElement('script');
+        script.type = 'application/json';
+        script.dataset.myDesigns = '';
+        script.textContent = json;
+        host.append(script);
+      });
+    }, JSON.stringify(myDesigns));
+  }
   if (collarTemplates) {
     await page.addInitScript((json) => {
       document.addEventListener('readystatechange', () => {
@@ -177,7 +199,7 @@ async function openShop(
     });
   }
   await beforeOpening?.(page);
-  await page.goto(`${SHOP}${PRODUCT_PATH}`);
+  await page.goto(`${SHOP}${PRODUCT_PATH}${search}`);
   return recorder;
 }
 
@@ -189,8 +211,16 @@ const SHOP_FILES: Record<string, string> = {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>',
 };
 
+/** The shop's copies of ordered designs ("My label designs"), by their file names. */
+const designFiles: Record<string, string> = {};
+
 const SOURCES: AllowedSource[] = [
-  { origin: SHOP, paths: new RegExp(`^${PRODUCT_PATH}$`) },
+  { origin: SHOP, paths: new RegExp(`^${PRODUCT_PATH}$`), query: /^(\?design=[0-9a-f-]{36})?$/ },
+  {
+    origin: SHOP,
+    paths: /^\/cdn\/shop\/files\/order-\d+-design-[0-9a-f-]{36}\.json$/,
+    query: /^(\?v=\d+)?$/,
+  },
   { origin: SHOP, paths: /^\/cdn\/shop\/files\/[\w.-]+\.svg$/, query: /^\?v=\d+$/ },
   { origin: CDN, paths: new RegExp(`^${ASSETS}[\\w.-]+$`) },
 ];
@@ -2005,4 +2035,86 @@ test('a seal without a photo spot offers no photo upload', async ({ page }) => {
     }),
   ).toHaveValue('2024');
   await expect(page.locator(IMAGE_INPUT)).toHaveCount(0);
+});
+
+test.describe('"Use this design" from "My label designs" (?design=<ID>)', () => {
+  const ID = 'fd9edc93-8b9d-441a-b08f-740fa215677b';
+  const OTHER = 'aa0a2223-4174-41a2-8129-6b243b6f77ac';
+  const fileOf = (order: number, id: string) => `order-${String(order)}-design-${id}.json`;
+  const entry = (order: number, id: string) => ({
+    designId: id,
+    order: `#${String(order)}`,
+    url: `//wine-shop.example/cdn/shop/files/${fileOf(order, id)}?v=1`,
+  });
+  const designRequests = (requests: readonly { url: string }[]) =>
+    requests.map((request) => request.url).filter((url) => url.includes('-design-'));
+  const useButton = (page: Page, order: string) =>
+    page.getByRole('button', { name: de('export:label.useDesign', { order }) });
+  const layer = (page: Page, name: string) =>
+    popup(page)
+      .getByRole('list', { name: de('editor:layers') })
+      .getByRole('button', { name: new RegExp(name) });
+
+  test.beforeEach(() => {
+    const ordered = (id: string, text: string) => {
+      const design = sampleDesign();
+      const elements = design.elements.map((element) =>
+        element.type === 'text' ? { ...element, text } : element,
+      );
+      return serializeDesign({ ...design, designId: id, elements });
+    };
+    designFiles[fileOf(1020, ID)] = ordered(ID, 'Erste Version V1');
+    designFiles[fileOf(1024, ID)] = ordered(ID, 'Neueste Version V2');
+    designFiles[fileOf(1021, OTHER)] = ordered(OTHER, 'Anderes Design');
+    // A file under this design's name that holds another design: never used.
+    designFiles[fileOf(1030, ID)] = ordered(OTHER, 'Untergeschoben');
+  });
+
+  test("opens the latest version from the buyer's own list at step 2, after a click", async ({
+    page,
+  }) => {
+    const recorder = await openShop(page, {
+      myDesigns: [entry(1020, ID), entry(1021, OTHER), entry(1024, ID)],
+      search: `?design=${ID}`,
+    });
+    // The popup does not open by itself: the block offers the design instead of "Design label".
+    await expect(useButton(page, '#1024')).toBeVisible();
+    await expect(popup(page)).toBeHidden();
+    await useButton(page, '#1024').click();
+    await expect(popup(page)).toBeVisible();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+    await expect(radio(page, 'Personalised label')).toBeChecked();
+    await openLayers(page);
+    await expect(layer(page, 'Neueste Version V2')).toBeVisible();
+
+    const requests = await recorder.requests();
+    expect(designRequests(requests)).toEqual([`${SHOP}/cdn/shop/files/${fileOf(1024, ID)}?v=1`]);
+    expect(privacyProblems(requests, { sources: SOURCES, userData: [] })).toEqual([]);
+  });
+
+  test('loads nothing for an ID that is not in the list', async ({ page }) => {
+    const recorder = await openShop(page, {
+      myDesigns: [entry(1021, OTHER)],
+      search: `?design=${ID}`,
+    });
+    await expect(designButton(page)).toBeVisible();
+    await openPopup(page);
+    await expect(stepButton(page, 'template')).toHaveAttribute('aria-current', 'step');
+    expect(designRequests(await recorder.requests())).toEqual([]);
+  });
+
+  test('loads nothing when signed out (no list on the page)', async ({ page }) => {
+    const recorder = await openShop(page, { search: `?design=${ID}` });
+    await expect(designButton(page)).toBeVisible();
+    expect(designRequests(await recorder.requests())).toEqual([]);
+  });
+
+  test('refuses a file that is not this design, and says so', async ({ page }) => {
+    await openShop(page, { myDesigns: [entry(1030, ID)], search: `?design=${ID}` });
+    await expect(page.getByRole('alert')).toHaveText(de('export:label.useDesignFailed'));
+    await expect(useButton(page, '#1030')).toHaveCount(0);
+    await designButton(page).click();
+    await expect(popup(page)).toBeVisible();
+    await expect(stepButton(page, 'template')).toHaveAttribute('aria-current', 'step');
+  });
 });

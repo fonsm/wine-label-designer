@@ -37,6 +37,7 @@ function mount(host: HTMLElement): void {
     graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
     collarTemplatesJson: host.querySelector('script[data-collar-templates]')?.textContent ?? null,
     productJson: host.querySelector('script[data-product]')?.textContent ?? null,
+    myDesignsJson: host.querySelector('script[data-my-designs]')?.textContent ?? null,
     labelOption: host.dataset.labelOption,
     labelValue: host.dataset.labelValue,
     originalValue: host.dataset.originalValue,

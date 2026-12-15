@@ -1,6 +1,7 @@
 // The designer in the product page's popup, loaded as its own file: when the browser is idle
 // after the page has loaded, or at the latest when the shopper opens the popup (LabelOption.tsx).
 // The product page itself loads only the block (main.tsx, blockConfig.ts).
+import type { Design } from '../model/schema';
 import type { Language } from '../i18n';
 import { setShopGraphics } from '../graphics/library';
 import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
@@ -33,9 +34,11 @@ interface DesignerProps {
   labelSave: LabelSave;
   /** Counts the saved labels (a saved label opens again at step 2). */
   saves: number;
+  /** A design from "My label designs" to continue with (opens at step 2), or null. */
+  linkedDesign?: Design | null;
 }
 
-export default function Designer({ input, labelSave, saves }: DesignerProps) {
+export default function Designer({ input, labelSave, saves, linkedDesign = null }: DesignerProps) {
   const config = prepare(input);
   return (
     <PopupSteps
@@ -45,6 +48,7 @@ export default function Designer({ input, labelSave, saves }: DesignerProps) {
       collarTemplates={config.collarTemplates}
       labelSize={config.labelSize}
       saves={saves}
+      linkedDesign={linkedDesign}
     />
   );
 }

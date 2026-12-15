@@ -2,6 +2,7 @@
 // with the app (src/graphics/svg/<id>.svg), chosen and checked by us, each with an entry in
 // LICENSES.md. There is no SVG upload (AGENTS.md). Designs store only a graphic's id and its
 // colour. Ids are never renamed or removed, so saved designs keep their graphics.
+import { shopFileUrl } from '../util/shopFile';
 
 export const GRAPHIC_CATEGORIES = [
   'frames',
@@ -123,8 +124,6 @@ export interface ShopGraphic extends GraphicInfo {
 /** Shop graphics have ids of their own, so they never clash with the built-in ones. */
 export const SHOP_GRAPHIC_PREFIX = 'shop-';
 const SHOP_HANDLE = /^[a-z0-9][a-z0-9-]{0,58}$/;
-/** Where a shop's files are served from, besides the shop's own domain. */
-const SHOPIFY_CDN_HOST = 'cdn.shopify.com';
 
 let shop: ShopGraphic[] = [];
 
@@ -136,22 +135,10 @@ export function setShopGraphics(
   list: readonly ShopGraphicInput[],
   base: string = globalThis.location.href,
 ): void {
-  const page = new URL(base);
   shop = list.flatMap((entry): ShopGraphic[] => {
     if (!SHOP_HANDLE.test(entry.handle)) return [];
-    let url: URL;
-    try {
-      url = new URL(entry.url, page);
-    } catch {
-      return [];
-    }
-    if (url.protocol !== 'https:' || (url.host !== SHOPIFY_CDN_HOST && url.host !== page.host)) {
-      return [];
-    }
-    // Only Shopify's file version may stay in the address (so a replaced file is not served
-    // from a cache); nothing else is ever sent along.
-    if (!/^\?v=\d+$/.test(url.search)) url.search = '';
-    url.hash = '';
+    const url = shopFileUrl(entry.url, base);
+    if (!url) return [];
     return [
       {
         id: `${SHOP_GRAPHIC_PREFIX}${entry.handle}`,
@@ -160,7 +147,7 @@ export function setShopGraphics(
         placement: 'object',
         ...(entry.oneColour ? { defaultColor: '#000000' } : {}),
         name: entry.name,
-        url: url.href,
+        url,
       },
     ];
   });

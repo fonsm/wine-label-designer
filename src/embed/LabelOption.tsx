@@ -57,6 +57,42 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   // For the designer: how often a label was saved (it then opens again at step 2).
   const [saves, setSaves] = useState(0);
 
+  // "Use this design" (linkedDesign.ts): a design from the buyer's own list, loaded once.
+  const [linked, setLinked] = useState<
+    { kind: 'none' } | { kind: 'ready'; design: Design; order: string } | { kind: 'failed' }
+  >({ kind: 'none' });
+  // The design handed to the popup: a new object each time "Use your design" is clicked.
+  const [linkedDesign, setLinkedDesign] = useState<Design | null>(null);
+  useEffect(() => {
+    // Only with a design in the address and a list on the page: then its code is loaded too
+    // (it checks designs like "Open design", too large for the product page's first load).
+    const listJson = input.myDesignsJson ?? null;
+    if (!listJson || !new URLSearchParams(window.location.search).has('design')) return;
+    const run = { active: true };
+    // A function, so the check is made again after each wait.
+    const ended = () => !run.active;
+    void (async () => {
+      const { fetchLinkedDesign, findLinkedDesign, linkedDesignId } =
+        await import('./linkedDesign');
+      const link = findLinkedDesign(
+        linkedDesignId(window.location.search),
+        listJson,
+        window.location.href,
+      );
+      if (!link || ended()) return;
+      const result = await fetchLinkedDesign(link);
+      if (ended()) return;
+      if (result.ok) setLinked({ kind: 'ready', design: result.design, order: link.order });
+      else {
+        console.warn('Wine Label Designer: the design in the link could not be loaded.');
+        setLinked({ kind: 'failed' });
+      }
+    })();
+    return () => {
+      run.active = false;
+    };
+  }, [input]);
+
   function open() {
     void loadDesigner();
     setOpened(true);
@@ -114,6 +150,11 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     themeForm.choose('personalised');
   }
 
+  function continueLinkedDesign(loaded: Design) {
+    setLinkedDesign({ ...loaded });
+    design();
+  }
+
   /** Called when "Save label" is clicked: the save counts only for this opening of the popup. */
   function startSave() {
     const forOpening = currentOpening.current;
@@ -165,14 +206,32 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
           <p id={noticeId} className="label-option-notice">
             {t('export:label.notice')}
           </p>
-          <button
-            type="button"
-            className="label-option-button"
-            aria-describedby={noticeId}
-            onClick={design}
-          >
-            {t('export:label.design')}
-          </button>
+          {linked.kind === 'ready' ? (
+            <button
+              type="button"
+              className="label-option-button"
+              aria-describedby={noticeId}
+              onClick={() => {
+                continueLinkedDesign(linked.design);
+              }}
+            >
+              {t('export:label.useDesign', { order: linked.order })}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="label-option-button"
+              aria-describedby={noticeId}
+              onClick={design}
+            >
+              {t('export:label.design')}
+            </button>
+          )}
+          {linked.kind === 'failed' && (
+            <p role="alert" className="label-option-alert">
+              {t('export:label.useDesignFailed')}
+            </p>
+          )}
         </>
       )}
       {refused && (
@@ -207,6 +266,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
                   language={language}
                   labelSave={{ start: startSave }}
                   saves={saves}
+                  linkedDesign={linkedDesign}
                 />
               </Suspense>
             </div>
