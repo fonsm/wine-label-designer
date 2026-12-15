@@ -6,8 +6,9 @@
   (customer metafield wine_label.designs) has another entry with the same design ID after the
   file's own entry (the list grows at the end). Its file goes to the list "Designs to delete"
   30 days after its order was fulfilled (the order's last fulfilment), within a window of
-  3 days, so a missed day is caught and a deleted file is not added again for long (the admin
-  page drops names whose file is already gone). The latest version is always kept.
+  3 days, so a missed day is caught and a file already on the list is not added twice. A name
+  whose file is already gone stays on the list until the shop owner takes it off in the admin
+  page ("Take N names off the list"). The latest version is always kept.
   Before it: "Get order data" (getOrderData, query designs-to-delete-orders-query.liquid) and
   "Get metaobject entries" (getMetaobjectEntries, the list "Designs to delete").
   The buyer's list is copied with capture (list_text) before split, and the part after the file
