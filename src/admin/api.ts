@@ -5,6 +5,14 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import { parseTemplateSales, type TemplateSales } from './ranking';
+import {
+  DESIGNS_TO_DELETE,
+  matchingFileIds,
+  parseDeletionList,
+  remainingEntries,
+  serializeDeletionList,
+  type DeletionEntry,
+} from './deletion';
 import { checkSvg } from '../graphics/check';
 import { errorText } from './errorText';
 
@@ -775,4 +783,146 @@ export async function uploadShopGraphic(
     oneColour: graphic.oneColour,
     active: true,
   };
+}
+
+// "Designs to delete" (src/admin/deletion.ts; AGENTS.md, "My label designs", point 3). Reading
+// the list needs read_metaobjects, finding and deleting files write_files (which grants read
+// access too): no new access scope.
+
+/** The list and its entry's id (null until a workflow has made it). */
+export async function readDeletionList(
+  fetchFn?: Fetch,
+): Promise<{ id: string | null; entries: DeletionEntry[] }> {
+  const data = z
+    .object({
+      metaobjectByHandle: z.object({ id: z.string(), files: fieldValue }).nullable(),
+    })
+    .parse(
+      await adminQuery(
+        `query DesignsToDelete($handle: MetaobjectHandleInput!) {
+          metaobjectByHandle(handle: $handle) {
+            id
+            files: field(key: "files") { value }
+          }
+        }`,
+        { handle: { ...DESIGNS_TO_DELETE } },
+        fetchFn,
+      ),
+    );
+  const entry = data.metaobjectByHandle;
+  return { id: entry?.id ?? null, entries: parseDeletionList(entry?.files?.value ?? null) };
+}
+
+/** The ids of the shop's files named exactly `name`. */
+async function findDesignFile(name: string, fetchFn?: Fetch): Promise<string[]> {
+  const data = z
+    .object({
+      files: z.object({
+        nodes: z.array(z.object({ id: z.string(), url: z.string().nullish() })),
+      }),
+    })
+    .parse(
+      await adminQuery(
+        `query DesignFile($query: String!) {
+          files(first: 10, query: $query) {
+            nodes { id ... on GenericFile { url } }
+          }
+        }`,
+        { query: `filename:${name}` },
+        fetchFn,
+      ),
+    );
+  return matchingFileIds(
+    name,
+    data.files.nodes.map((node) => ({ id: node.id, url: node.url ?? null })),
+  );
+}
+
+/** Writes the list again, read fresh first, without the given names (Flow may have added some). */
+async function takeOffList(names: ReadonlySet<string>, fetchFn?: Fetch): Promise<void> {
+  const current = await readDeletionList(fetchFn);
+  if (current.id === null) return;
+  const result = mutationSchema.parse(
+    (
+      await adminQuery<{ metaobjectUpdate: unknown }>(
+        `mutation DesignsToDeleteUpdate($id: ID!, $metaobject: MetaobjectUpdateInput!) {
+          metaobjectUpdate(id: $id, metaobject: $metaobject) {
+            metaobject { id }
+            userErrors { message }
+          }
+        }`,
+        {
+          id: current.id,
+          metaobject: {
+            fields: [
+              {
+                key: 'files',
+                value: serializeDeletionList(remainingEntries(current.entries, names)),
+              },
+            ],
+          },
+        },
+        fetchFn,
+      )
+    ).metaobjectUpdate,
+  );
+  if (result.userErrors.length > 0) {
+    throw new AdminApiError(result.userErrors.map((error) => error.message).join(' '));
+  }
+}
+
+/**
+ * Deletes the listed design files (permanently) and takes them off the list. A listed file that
+ * is not found stays on the list and is reported: the shop owner takes it off on purpose
+ * (dropFromDeletionList), so a search that went wrong never leaves a file behind unnoticed.
+ */
+export async function deleteListedDesigns(
+  fetchFn?: Fetch,
+): Promise<{ deleted: string[]; notFound: string[] }> {
+  const { entries } = await readDeletionList(fetchFn);
+  const found = new Map<string, string[]>();
+  const notFound: string[] = [];
+  for (const entry of entries) {
+    const ids = await findDesignFile(entry.file, fetchFn);
+    if (ids.length > 0) found.set(entry.file, ids);
+    else notFound.push(entry.file);
+  }
+  if (found.size === 0) return { deleted: [], notFound };
+
+  const result = z
+    .object({
+      fileDelete: z.object({
+        deletedFileIds: z.array(z.string()).nullable(),
+        userErrors: z.array(z.object({ message: z.string() })),
+      }),
+    })
+    .parse(
+      await adminQuery(
+        `mutation DesignFilesDelete($fileIds: [ID!]!) {
+          fileDelete(fileIds: $fileIds) {
+            deletedFileIds
+            userErrors { message code }
+          }
+        }`,
+        { fileIds: [...found.values()].flat() },
+        fetchFn,
+      ),
+    ).fileDelete;
+  if (result.userErrors.length > 0) {
+    throw new AdminApiError(result.userErrors.map((error) => error.message).join(' '));
+  }
+  const gone = new Set(result.deletedFileIds ?? []);
+  const deleted = [...found]
+    .filter(([, ids]) => ids.every((id) => gone.has(id)))
+    .map(([name]) => name);
+  await takeOffList(new Set(deleted), fetchFn);
+  return { deleted, notFound };
+}
+
+/** Takes names off the list without deleting anything (files that are already gone). */
+export async function dropFromDeletionList(
+  names: readonly string[],
+  fetchFn?: Fetch,
+): Promise<void> {
+  await takeOffList(new Set(names), fetchFn);
 }

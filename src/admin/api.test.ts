@@ -21,6 +21,9 @@ import {
   setBottleTemplates,
   templateBytes,
   uploadShopGraphic,
+  readDeletionList,
+  deleteListedDesigns,
+  dropFromDeletionList,
   type AdminBottle,
 } from './api';
 import { addMessages, createI18n } from '../i18n';
@@ -858,5 +861,99 @@ describe('saveFailureText (what the editors say when saving fails)', () => {
     expect(saveFailureText(t, new Error('Offline.'), 'label')).toBe(
       t('admin:saveFailed', { details: 'Offline.' }),
     );
+  });
+});
+
+describe('"Designs to delete" (the list the Flow workflows fill)', () => {
+  const ID_A = 'ff02686e-76e2-4a36-886b-4fe49b570bf1';
+  const ID_B = 'aa0a2223-4174-41a2-8129-6b243b6f77ac';
+  const FILE_A = `order-1022-design-${ID_A}.json`;
+  const FILE_B = `order-1020-design-${ID_B}.json`;
+  const FILE_C = `order-1030-design-${ID_B}.json`;
+  const A = { file: FILE_A, reason: 'removed', date: '2026-12-14' };
+  const B = { file: FILE_B, reason: 'older version', date: '2026-12-15' };
+  const C = { file: FILE_C, reason: 'removed', date: '2026-12-16' };
+  const LIST_ID = 'gid://shopify/Metaobject/90';
+  const list = (...entries: unknown[]) => ({
+    data: { metaobjectByHandle: { id: LIST_ID, files: { value: JSON.stringify(entries) } } },
+  });
+  const files = (...nodes: unknown[]) => ({ data: { files: { nodes } } });
+  const cdn = (name: string) => `https://cdn.shopify.com/s/files/1/1011/files/${name}?v=1`;
+
+  it('reads the one entry designs-to-delete by its handle', async () => {
+    const { fetch, calls } = fakeFetch(list(A, B));
+    expect(await readDeletionList(fetch)).toEqual({ id: LIST_ID, entries: [A, B] });
+    expect(sent(calls[0]).query).toContain('metaobjectByHandle');
+    expect(sent(calls[0]).variables).toEqual({
+      handle: { type: 'designs_to_delete', handle: 'designs-to-delete' },
+    });
+  });
+
+  it('is empty when the workflows have not made the list yet', async () => {
+    const { fetch } = fakeFetch({ data: { metaobjectByHandle: null } });
+    expect(await readDeletionList(fetch)).toEqual({ id: null, entries: [] });
+  });
+
+  it('deletes only the files with exactly the listed names, then takes them off the list', async () => {
+    const { fetch, calls } = fakeFetch(
+      list(A, B),
+      // Shopify's search also finds a name that only starts alike: never deleted.
+      files(
+        { id: 'gid://shopify/GenericFile/1', url: cdn(FILE_A) },
+        { id: 'gid://shopify/GenericFile/2', url: cdn(FILE_A.replace('.json', '_1.json')) },
+      ),
+      files(),
+      { data: { fileDelete: { deletedFileIds: ['gid://shopify/GenericFile/1'], userErrors: [] } } },
+      // Read again before writing: Flow added C in the meantime.
+      list(A, B, C),
+      { data: { metaobjectUpdate: { metaobject: { id: LIST_ID }, userErrors: [] } } },
+    );
+    expect(await deleteListedDesigns(fetch)).toEqual({ deleted: [FILE_A], notFound: [FILE_B] });
+    expect(sent(calls[1]).query).toContain('files(');
+    expect(sent(calls[1]).variables).toEqual({ query: `filename:${FILE_A}` });
+    expect(sent(calls[2]).variables).toEqual({ query: `filename:${FILE_B}` });
+    expect(sent(calls[3]).query).toContain('fileDelete');
+    expect(sent(calls[3]).variables).toEqual({ fileIds: ['gid://shopify/GenericFile/1'] });
+    // A file not found stays on the list until the shop owner takes it off.
+    expect(sent(calls[5]).query).toContain('metaobjectUpdate');
+    expect(sent(calls[5]).variables).toEqual({
+      id: LIST_ID,
+      metaobject: { fields: [{ key: 'files', value: JSON.stringify([B, C]) }] },
+    });
+    expect(calls).toHaveLength(6);
+  });
+
+  it('deletes nothing and writes nothing when no listed file is found', async () => {
+    const { fetch, calls } = fakeFetch(list(B), files());
+    expect(await deleteListedDesigns(fetch)).toEqual({ deleted: [], notFound: [FILE_B] });
+    expect(calls).toHaveLength(2);
+  });
+
+  it('leaves the list alone when Shopify refuses to delete, and says why', async () => {
+    const { fetch, calls } = fakeFetch(
+      list(A),
+      files({ id: 'gid://shopify/GenericFile/1', url: cdn(FILE_A) }),
+      {
+        data: {
+          fileDelete: {
+            deletedFileIds: null,
+            userErrors: [{ message: 'Access denied', code: 'ACCESS_DENIED' }],
+          },
+        },
+      },
+    );
+    await expect(deleteListedDesigns(fetch)).rejects.toThrow('Access denied');
+    expect(calls).toHaveLength(3);
+  });
+
+  it('takes names off the list on request, keeping everything else', async () => {
+    const { fetch, calls } = fakeFetch(list(A, B, C), {
+      data: { metaobjectUpdate: { metaobject: { id: LIST_ID }, userErrors: [] } },
+    });
+    await dropFromDeletionList([FILE_B], fetch);
+    expect(sent(calls[1]).variables).toEqual({
+      id: LIST_ID,
+      metaobject: { fields: [{ key: 'files', value: JSON.stringify([A, C]) }] },
+    });
   });
 });
