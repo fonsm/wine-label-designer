@@ -1,4 +1,13 @@
-import { type KeyboardEvent, lazy, type ReactNode, Suspense, useId, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  type MouseEvent,
+  type ReactNode,
+  Suspense,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { DEFAULT_FONT_FAMILY } from '../fonts/fonts';
 import { useT } from '../i18n/I18nContext';
 import type { LabelSize } from '../print/geometry';
@@ -17,7 +26,8 @@ import { resizeLabel } from './operations';
 import { LayersPanel } from './LayersPanel';
 import type { ElementPatch } from './operations';
 import { PropertiesPanel } from './PropertiesPanel';
-import type { EditSurface } from './surface';
+import { LABEL_SURFACE, type EditSurface } from './surface';
+import { TextToolbar } from './TextToolbar';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
 
@@ -112,6 +122,9 @@ export function Editor({
   const selected = selectedElement(state);
   const textFieldRef = useRef<HTMLTextAreaElement>(null);
   const helpId = useId();
+  const canvasAreaRef = useRef<HTMLDivElement>(null);
+  const activeSurface = surface ?? LABEL_SURFACE;
+  const totalWidthMm = design.labelSize.widthMm + 2 * activeSurface.bleedMm;
   // The text being typed directly on the label (LabelCanvas, TypingBox), or null.
   const [typingId, setTypingId] = useState<string | null>(null);
 
@@ -163,6 +176,22 @@ export function Editor({
     event.preventDefault();
   }
 
+  /**
+   * A click outside the label, its text toolbar and the panels that work with the selection
+   * (the buttons above, the layers, the properties) ends the selection, as in most graphics tools.
+   * Only after the click: the panels change size when the selection ends, and the click must
+   * first reach what it was aimed at (a change during the click is lost, for example a radio
+   * button's). And only if the element is still selected: a control may select another one.
+   */
+  function handleClickOutside(event: MouseEvent<HTMLDivElement>) {
+    const id = state.selectedId;
+    if (id === null || !(event.target instanceof Element)) return;
+    if (event.target.closest('.label-canvas, .text-toolbar, [data-keeps-selection]')) return;
+    setTimeout(() => {
+      dispatch({ type: 'deselect', id });
+    }, 0);
+  }
+
   /** Adds a graphic from the library, once its file is loaded (its size gives its proportions). */
   function addGraphic(graphicId: string, at?: { x: number; y: number }) {
     void loadGraphicSvg(graphicId).then((svg) => {
@@ -183,8 +212,9 @@ export function Editor({
     <div
       className={sheetLayout ? 'editor editor-sheet-layout' : 'editor'}
       onKeyDown={handleKeyDown}
+      onClickCapture={handleClickOutside}
     >
-      <div className="editor-toolbar">
+      <div className="editor-toolbar" data-keeps-selection>
         <button
           type="button"
           onClick={() => {
@@ -244,35 +274,54 @@ export function Editor({
       </div>
 
       <div className="editor-stage">
-        <LabelCanvas
-          design={design}
-          surface={surface}
-          selectedId={state.selectedId}
-          label={t('editor:canvasLabel')}
-          helpId={helpId}
-          onSelect={(id) => {
-            dispatch({ type: 'select', id });
-          }}
-          onChange={(id, patch) => {
-            dispatch({ type: 'update', id, patch });
-          }}
-          typingId={typingId}
-          onTyping={(id) => {
-            if (id) dispatch({ type: 'select', id });
-            // One typing session on the label is one undo step of its own.
-            dispatch({ type: 'newUndoStep' });
-            setTypingId(id);
-          }}
-          onTypeText={(id, text, height) => {
-            // Typing in a row is one undo step, with the box growing for more lines.
-            dispatch({ type: 'update', id, patch: { text, height }, merge: true });
-          }}
-          typingLabel={t('editor:textOnLabel')}
-          maxTextLength={maxTextLength}
-          onDropGraphic={(graphicId, at) => {
-            addGraphic(graphicId, at);
-          }}
-        />
+        {/* The text toolbar floats over the label, so the label never moves when it shows. */}
+        <div
+          ref={canvasAreaRef}
+          className="editor-canvas-area"
+          style={
+            activeSurface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : undefined
+          }
+        >
+          <LabelCanvas
+            design={design}
+            surface={surface}
+            selectedId={state.selectedId}
+            label={t('editor:canvasLabel')}
+            helpId={helpId}
+            onSelect={(id) => {
+              dispatch({ type: 'select', id });
+            }}
+            onChange={(id, patch) => {
+              dispatch({ type: 'update', id, patch });
+            }}
+            typingId={typingId}
+            onTyping={(id) => {
+              if (id) dispatch({ type: 'select', id });
+              // One typing session on the label is one undo step of its own.
+              dispatch({ type: 'newUndoStep' });
+              setTypingId(id);
+            }}
+            onTypeText={(id, text, height) => {
+              // Typing in a row is one undo step, with the box growing for more lines.
+              dispatch({ type: 'update', id, patch: { text, height }, merge: true });
+            }}
+            typingLabel={t('editor:textOnLabel')}
+            maxTextLength={maxTextLength}
+            onDropGraphic={(graphicId, at) => {
+              addGraphic(graphicId, at);
+            }}
+          />
+          {selected?.type === 'text' && (
+            <TextToolbar
+              key={selected.id}
+              element={selected}
+              onChange={update}
+              areaRef={canvasAreaRef}
+              bleedMm={activeSurface.bleedMm}
+              totalWidthMm={totalWidthMm}
+            />
+          )}
+        </div>
         <p id={helpId} className="editor-hint">
           {t('editor:canvasHelp')}
         </p>

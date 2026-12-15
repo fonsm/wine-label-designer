@@ -17,6 +17,27 @@ const field = (page: Page, key: string) =>
 const readMm = async (page: Page, key: string) => Number(await field(page, key).inputValue());
 const layers = (page: Page) => page.getByRole('list', { name: t('editor:layers') });
 
+/** Opens a pop-up of the text toolbar: letter spacing or curve. */
+async function openToolbarPopup(page: Page, key: 'spacing' | 'curve') {
+  await page
+    .getByRole('toolbar', { name: t('editor:textToolbar.label') })
+    .getByRole('button', { name: t(`editor:textToolbar.${key}`), exact: true })
+    .click();
+}
+
+/** Sets the alignment with the toolbar's button, which goes left, centre, right. */
+async function setAlign(page: Page, align: 'left' | 'center' | 'right') {
+  const toolbar = page.getByRole('toolbar', { name: t('editor:textToolbar.label') });
+  const label = `${t('editor:fields.align')}: ${t(`editor:align.${align}`)}`;
+  for (let click = 0; click < 3; click++) {
+    if (await toolbar.getByRole('button', { name: label, exact: true }).isVisible()) return;
+    await toolbar
+      .getByRole('button', { name: new RegExp(`^${t('editor:fields.align')}: `) })
+      .click();
+  }
+  await expect(toolbar.getByRole('button', { name: label, exact: true })).toBeVisible();
+}
+
 /** Screen position of a point given in label millimetres (origin = trim corner). */
 async function screenPoint(page: Page, xMm: number, yMm: number) {
   const canvas = page.getByTestId('label-canvas').locator('canvas').first();
@@ -93,7 +114,7 @@ for (const { name, use, touch } of viewports) {
       await field(page, 'font').selectOption('Great Vibes');
       await field(page, 'fontSize').fill('28');
       await field(page, 'color').fill('#7b1e3a');
-      await field(page, 'align').selectOption('left');
+      await setAlign(page, 'left');
       await expect(layers(page).getByRole('button', { name: /Riesling 2024/ })).toBeVisible();
 
       // Add an image through the upload module.
@@ -248,10 +269,13 @@ test('letter spacing widens a text on the label, and undo takes it back', async 
   await field(page, 'text').fill('RIESLING');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
+  await openToolbarPopup(page, 'spacing');
   await field(page, 'letterSpacing').fill('40');
   await field(page, 'letterSpacing').press('Tab');
   await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
   await page.getByRole('button', { name: t('editor:undo') }).click();
+  // The click on Undo closed the pop-up; open it again to read the value.
+  await openToolbarPopup(page, 'spacing');
   await expect(field(page, 'letterSpacing')).toHaveValue('0');
 });
 
@@ -283,12 +307,14 @@ test('a curve bends a text on the label, on one line, and undo takes it back', a
   await field(page, 'text').fill('WEINGUT SONNENHANG');
   const canvas = page.getByTestId('label-canvas');
   const before = await screenshotBytes(canvas);
+  await openToolbarPopup(page, 'curve');
   await expect(page.getByText(t('editor:curveHint'))).toBeHidden();
   await field(page, 'curve').fill('120');
   await field(page, 'curve').press('Tab');
   await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
   await expect(page.getByText(t('editor:curveHint'))).toBeVisible();
   await page.getByRole('button', { name: t('editor:undo') }).click();
+  await openToolbarPopup(page, 'curve');
   await expect(field(page, 'curve')).toHaveValue('0');
 });
 
@@ -409,8 +435,10 @@ test.describe('typing a text directly on the label', () => {
 
   test('a curved text is typed straight, on one line; Enter ends typing', async ({ page }) => {
     await addText(page, 'WEINGUT');
+    await openToolbarPopup(page, 'curve');
     await field(page, 'curve').fill('120');
-    await field(page, 'curve').press('Tab');
+    // Closes the pop-up, which can lie over the text.
+    await field(page, 'curve').press('Escape');
     const centre = await selectedCentre(page);
     await page.mouse.click(centre.x, centre.y);
     await expect(onLabel(page)).toBeFocused();
@@ -418,6 +446,7 @@ test.describe('typing a text directly on the label', () => {
     await page.keyboard.press('Enter');
     await expect(onLabel(page)).toBeHidden();
     await expect(field(page, 'text')).toHaveValue('WEINGUT SONNENHANG');
+    await openToolbarPopup(page, 'curve');
     await expect(field(page, 'curve')).toHaveValue('120');
   });
 
@@ -442,6 +471,201 @@ test.describe('typing a text directly on the label', () => {
         Number.parseFloat(getComputedStyle(box).fontSize),
       );
       expect(fontSize).toBeGreaterThanOrEqual(16);
+    });
+  });
+});
+
+test.describe('the text toolbar over the label', () => {
+  const toolbar = (page: Page) =>
+    page.getByRole('toolbar', { name: t('editor:textToolbar.label') });
+  const properties = (page: Page) => page.getByRole('region', { name: t('editor:properties') });
+  const button = (page: Page, key: string) =>
+    toolbar(page).getByRole('button', { name: t(`editor:textToolbar.${key}`), exact: true });
+  const canvasBox = async (page: Page) => {
+    const box = await page.getByTestId('label-canvas').boundingBox();
+    if (!box) throw new Error('canvas not visible');
+    return box;
+  };
+
+  test('floats over the label for a selected text, and goes on a click outside', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(toolbar(page)).toBeHidden();
+    const before = await canvasBox(page);
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await expect(toolbar(page)).toBeVisible();
+
+    // Over the top of the label: the label does not move.
+    const box = await canvasBox(page);
+    expect(box).toEqual(before);
+    const bar = await toolbar(page).boundingBox();
+    if (!bar) throw new Error('toolbar not visible');
+    expect(bar.y).toBeGreaterThanOrEqual(box.y);
+    expect(bar.y).toBeLessThan(box.y + 20);
+    expect(bar.x).toBeGreaterThanOrEqual(box.x);
+    expect(bar.x + bar.width).toBeLessThanOrEqual(box.x + box.width);
+
+    // The styles moved to the toolbar; the text and its place stay in the properties.
+    await expect(toolbar(page).getByLabel(t('editor:fields.font'), { exact: true })).toBeVisible();
+    await expect(properties(page).getByLabel(t('editor:fields.font'), { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(
+      properties(page).getByLabel(t('editor:fields.text'), { exact: true }),
+    ).toBeVisible();
+    await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
+
+    // A click elsewhere on the page ends the selection, and the toolbar goes.
+    await page.getByTestId('bottle-preview').click();
+    await expect(toolbar(page)).toBeHidden();
+    await expect(properties(page).getByText(t('editor:noSelection'))).toBeVisible();
+
+    // So does a click on the empty label.
+    await layersOpenAndSelectText(page);
+    await expect(toolbar(page)).toBeVisible();
+    const corner = await screenPoint(page, 2, LABEL_HEIGHT_MM - 2);
+    await page.mouse.click(corner.x, corner.y);
+    await expect(toolbar(page)).toBeHidden();
+  });
+
+  /** Selects the first text through the layer list. */
+  async function layersOpenAndSelectText(page: Page) {
+    await openLayers(page);
+    await layers(page).getByRole('button').first().click();
+  }
+
+  test('its buttons change the text; each change is one undo step', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const canvas = page.getByTestId('label-canvas');
+
+    // Size: − and + change it by 1 pt.
+    const size = toolbar(page).getByLabel(t('editor:fields.fontSize'), { exact: true });
+    const pt = Number(await size.inputValue());
+    await button(page, 'larger').click();
+    await expect(size).toHaveValue(String(pt + 1));
+    await button(page, 'smaller').click();
+    await expect(size).toHaveValue(String(pt));
+
+    // Bold and italic are toggles, and show on the label.
+    for (const key of ['bold', 'italic']) {
+      const toggle = toolbar(page).getByRole('button', {
+        name: t(`editor:fields.${key}`),
+        exact: true,
+      });
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      const unchanged = await screenshotBytes(canvas);
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .poll(async () => sameBytes(await screenshotBytes(canvas), unchanged))
+        .toBe(false);
+    }
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(
+      toolbar(page).getByRole('button', { name: t('editor:fields.italic'), exact: true }),
+    ).toHaveAttribute('aria-pressed', 'false');
+
+    // Alignment: one button that goes left, centre, right, as in most tools.
+    const align = (key: string) =>
+      toolbar(page).getByRole('button', {
+        name: `${t('editor:fields.align')}: ${t(`editor:align.${key}`)}`,
+        exact: true,
+      });
+    await expect(align('center')).toBeVisible();
+    await align('center').click();
+    await expect(align('right')).toBeVisible();
+    await align('right').click();
+    await expect(align('left')).toBeVisible();
+
+    // Colour.
+    await toolbar(page).getByLabel(t('editor:fields.color'), { exact: true }).fill('#7b1e3a');
+    await expect(toolbar(page).getByLabel(t('editor:fields.color'), { exact: true })).toHaveValue(
+      '#7b1e3a',
+    );
+  });
+
+  test('letter spacing and curve open as small pop-ups', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const spacing = button(page, 'spacing');
+    const curve = button(page, 'curve');
+    await expect(field(page, 'letterSpacing')).toBeHidden();
+    await expect(spacing).toHaveAttribute('aria-expanded', 'false');
+    await spacing.click();
+    await expect(spacing).toHaveAttribute('aria-expanded', 'true');
+    await expect(field(page, 'letterSpacing')).toBeVisible();
+    // One pop-up at a time.
+    await curve.click();
+    await expect(field(page, 'letterSpacing')).toBeHidden();
+    await expect(field(page, 'curve')).toBeVisible();
+    // A click outside the toolbar closes it.
+    await page.getByRole('heading', { name: t('editor:properties') }).click();
+    await expect(field(page, 'curve')).toBeHidden();
+    await curve.click();
+    // Escape closes it, and the text stays selected.
+    await field(page, 'curve').press('Escape');
+    await expect(field(page, 'curve')).toBeHidden();
+    await expect(curve).toBeFocused();
+    await expect(toolbar(page)).toBeVisible();
+  });
+
+  test('moves to the bottom edge when the text is at the top, so it never hides it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await field(page, 'y').fill('0');
+    const box = await canvasBox(page);
+    await expect
+      .poll(async () => {
+        const bar = await toolbar(page).boundingBox();
+        return bar ? bar.y + bar.height : 0;
+      })
+      .toBeGreaterThan(box.y + box.height - 20);
+  });
+
+  test('is not there for an image', async ({ page }) => {
+    await page.goto('/');
+    await openLayers(page);
+    await uploadPhoto(page, 800, 600);
+    await expect(
+      layers(page).getByRole('button', { name: t('editor:imageLayer') }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(toolbar(page)).toBeHidden();
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('shows all its buttons in two rows over the label', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: t('editor:addText') }).click();
+      await expect(toolbar(page)).toBeVisible();
+      const box = await canvasBox(page);
+      const bar = await toolbar(page).boundingBox();
+      if (!bar) throw new Error('toolbar not visible');
+      expect(bar.x).toBeGreaterThanOrEqual(box.x);
+      expect(bar.x + bar.width).toBeLessThanOrEqual(box.x + box.width);
+      const larger = await button(page, 'larger').boundingBox();
+      const curve = await button(page, 'curve').boundingBox();
+      if (!larger || !curve) throw new Error('buttons not visible');
+      // Two rows: the curve button is below the size buttons, all inside the toolbar.
+      expect(curve.y).toBeGreaterThan(larger.y + larger.height / 2);
+      // Every control, the font list and the size field too, lies inside the toolbar.
+      for (const control of await toolbar(page)
+        .locator('button, select, input:not([type="color"])')
+        .all()) {
+        const place = await control.boundingBox();
+        if (!place) throw new Error('button not visible');
+        expect(place.x).toBeGreaterThanOrEqual(bar.x);
+        expect(place.x + place.width).toBeLessThanOrEqual(bar.x + bar.width + 0.5);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     });
   });
 });

@@ -113,6 +113,15 @@ describe('editorReducer', () => {
     expect(run(before, { type: 'newUndoStep' }).history.past).toBe(before.history.past);
   });
 
+  it('deselect ends the selection only while that element is still selected', () => {
+    const state = run(createEditorState(createEmptyDesign()), addText);
+    expect(run(state, { type: 'deselect', id: 't1' }).selectedId).toBeNull();
+    // Something else was selected in the meantime: it stays selected.
+    const other = run(state, addImage);
+    expect(run(other, { type: 'deselect', id: 't1' }).selectedId).toBe('i1');
+    expect(run(other, { type: 'deselect', id: 't1' })).toBe(other);
+  });
+
   it('changes to different fields are separate undo steps even when merged', () => {
     const state = run(
       createEditorState(createEmptyDesign()),

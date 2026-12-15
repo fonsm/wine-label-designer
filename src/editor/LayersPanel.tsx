@@ -112,7 +112,11 @@ export function LayersPanel({ design, selectedId, onSelect, onMove, onReorder }:
   }
 
   return (
-    <section className="editor-section layers-panel" aria-labelledby={headingId}>
+    <section
+      className="editor-section layers-panel"
+      aria-labelledby={headingId}
+      data-keeps-selection
+    >
       <h2 id={headingId} className="layers-heading">
         <button
           type="button"
