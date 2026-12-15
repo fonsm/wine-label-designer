@@ -1,4 +1,4 @@
-import { type KeyboardEvent, lazy, type ReactNode, Suspense, useId, useRef } from 'react';
+import { type KeyboardEvent, lazy, type ReactNode, Suspense, useId, useRef, useState } from 'react';
 import { DEFAULT_FONT_FAMILY } from '../fonts/fonts';
 import { useT } from '../i18n/I18nContext';
 import type { LabelSize } from '../print/geometry';
@@ -112,6 +112,8 @@ export function Editor({
   const selected = selectedElement(state);
   const textFieldRef = useRef<HTMLTextAreaElement>(null);
   const helpId = useId();
+  // The text being typed directly on the label (LabelCanvas, TypingBox), or null.
+  const [typingId, setTypingId] = useState<string | null>(null);
 
   function update(patch: ElementPatch, merge = false) {
     if (selected) dispatch({ type: 'update', id: selected.id, patch, merge });
@@ -143,6 +145,9 @@ export function Editor({
       dispatch({ type: 'redo' });
     } else if (selected && (event.key === 'Delete' || event.key === 'Backspace')) {
       dispatch({ type: 'delete', id: selected.id });
+    } else if (selected?.type === 'text' && event.key === 'Enter' && onCanvas(event.target)) {
+      dispatch({ type: 'newUndoStep' });
+      setTypingId(selected.id);
     } else if (selected && event.key === 'Escape' && onCanvas(event.target)) {
       // Only on the canvas, where the selection is worked with. Elsewhere Escape is left to the
       // page, for example to close the shop's popup.
@@ -251,11 +256,19 @@ export function Editor({
           onChange={(id, patch) => {
             dispatch({ type: 'update', id, patch });
           }}
-          onEditText={(id) => {
-            dispatch({ type: 'select', id });
-            // Wait for the panel to show this element's text field.
-            requestAnimationFrame(() => textFieldRef.current?.focus());
+          typingId={typingId}
+          onTyping={(id) => {
+            if (id) dispatch({ type: 'select', id });
+            // One typing session on the label is one undo step of its own.
+            dispatch({ type: 'newUndoStep' });
+            setTypingId(id);
           }}
+          onTypeText={(id, text, height) => {
+            // Typing in a row is one undo step, with the box growing for more lines.
+            dispatch({ type: 'update', id, patch: { text, height }, merge: true });
+          }}
+          typingLabel={t('editor:textOnLabel')}
+          maxTextLength={maxTextLength}
           onDropGraphic={(graphicId, at) => {
             addGraphic(graphicId, at);
           }}

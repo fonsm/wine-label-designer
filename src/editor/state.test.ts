@@ -98,6 +98,21 @@ describe('editorReducer', () => {
     expect(selectedElement(undone)).toMatchObject({ text: 'Riesling' });
   });
 
+  it('newUndoStep: typing on the label after typing in the side field is its own undo step', () => {
+    const state = run(
+      createEditorState(createEmptyDesign()),
+      addText,
+      { type: 'update', id: 't1', patch: { text: 'Rosé' }, merge: true },
+      { type: 'newUndoStep' },
+      { type: 'update', id: 't1', patch: { text: 'Rosé 2024' }, merge: true },
+      { type: 'update', id: 't1', patch: { text: 'Rosé 2024!' }, merge: true },
+    );
+    expect(selectedElement(run(state, { type: 'undo' }))).toMatchObject({ text: 'Rosé' });
+    // Nothing else changes: no undo step of its own.
+    const before = run(createEditorState(createEmptyDesign()), addText);
+    expect(run(before, { type: 'newUndoStep' }).history.past).toBe(before.history.past);
+  });
+
   it('changes to different fields are separate undo steps even when merged', () => {
     const state = run(
       createEditorState(createEmptyDesign()),

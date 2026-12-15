@@ -66,6 +66,8 @@ export type EditorAction =
   /** `merge`: typing a size into the fields becomes one undo step. */
   | { type: 'resizeLabel'; size: LabelSize; merge?: boolean }
   | { type: 'select'; id: string | null }
+  /** The next change starts a new undo step, even if it could be merged (typing on the label). */
+  | { type: 'newUndoStep' }
   | { type: 'undo' }
   | { type: 'redo' }
   /** Replaces the label with a template (one undo step); the chosen bottle stays. */
@@ -181,6 +183,10 @@ function reduce(
       return action.id === null || hasElement(design, action.id)
         ? { ...state, selectedId: action.id }
         : state;
+    case 'newUndoStep':
+      return state.history.mergeKey === null
+        ? state
+        : { ...state, history: { ...state.history, mergeKey: null } };
     case 'undo':
       return withHistory(state, undo(state.history));
     case 'redo':
