@@ -28,6 +28,10 @@ type Answers = {
   templates?: Record<string, unknown>;
   /** The shop's Graphic entries (AGENTS.md, "Shop graphics"). */
   graphics?: unknown[];
+  /** The list "Designs to delete" (AGENTS.md, "My label designs"): its entries, as JSON. */
+  deletionList?: string;
+  /** The shop's files, for finding and deleting design files. */
+  shopFiles?: { id: string; url: string }[];
   /** Refuses this many times to link a template to a bottle (a field set up wrongly). */
   refuseLinks?: number;
 };
@@ -81,7 +85,35 @@ async function openAdmin(page: Page, answers: Answers | null) {
         };
         const calls = ((window as unknown as { shopCalls?: unknown[] }).shopCalls ??= []);
         let data: unknown;
-        if (query.includes('metaobjectDefinitions')) data = shop.definitions;
+        const memory = window as unknown as {
+          deletionList?: string;
+          shopFiles?: { id: string; url: string }[];
+        };
+        memory.deletionList ??= shop.deletionList;
+        memory.shopFiles ??= shop.shopFiles ?? [];
+        if (query.includes('metaobjectByHandle')) {
+          data = {
+            metaobjectByHandle:
+              memory.deletionList === undefined
+                ? null
+                : { id: 'gid://shopify/Metaobject/90', files: { value: memory.deletionList } },
+          };
+        } else if (query.includes('files(first')) {
+          const name = String(variables.query).replace('filename:', '');
+          data = { files: { nodes: memory.shopFiles.filter((file) => file.url.includes(name)) } };
+        } else if (query.includes('fileDelete')) {
+          calls.push({ deleteFiles: variables });
+          const ids = variables.fileIds as string[];
+          memory.shopFiles = memory.shopFiles.filter((file) => !ids.includes(file.id));
+          data = { fileDelete: { deletedFileIds: ids, userErrors: [] } };
+        } else if (query.includes('DesignsToDeleteUpdate')) {
+          calls.push({ deletionList: variables });
+          const fields = (variables.metaobject as { fields: { value: string }[] }).fields;
+          memory.deletionList = fields[0]?.value;
+          data = {
+            metaobjectUpdate: { metaobject: { id: variables.id as string }, userErrors: [] },
+          };
+        } else if (query.includes('metaobjectDefinitions')) data = shop.definitions;
         else if (query.includes('metaobjects(type') && variables.type === 'collar_template') {
           data = {
             metaobjects: {
@@ -935,4 +967,73 @@ test('a collar template without a seal is stored with seal null; switching it of
     created.metaobject.fields.find((field) => field.key === 'design')?.value ?? '{}',
   ) as { seal: unknown };
   expect(stored.seal).toBeNull();
+});
+
+const DESIGN_A = 'order-1022-design-ff02686e-76e2-4a36-886b-4fe49b570bf1.json';
+const DESIGN_B = 'order-1020-design-aa0a2223-4174-41a2-8129-6b243b6f77ac.json';
+const DESIGN_GONE = 'order-1021-design-9aeba48e-825c-4c65-b41a-6e4106c68575.json';
+const withDeletions: Answers = {
+  ...shop,
+  deletionList: JSON.stringify([
+    { file: DESIGN_A, reason: 'removed', date: '2026-12-14' },
+    { file: DESIGN_GONE, reason: 'removed', date: '2026-12-14' },
+    { file: DESIGN_B, reason: 'older version', date: '2026-12-15' },
+  ]),
+  shopFiles: [
+    { id: 'gid://shopify/GenericFile/1', url: `${SHOP_FILES}/files/${DESIGN_A}?v=1` },
+    { id: 'gid://shopify/GenericFile/2', url: `${SHOP_FILES}/files/${DESIGN_B}?v=1` },
+    // Only starts like a listed name: never deleted.
+    {
+      id: 'gid://shopify/GenericFile/3',
+      url: `${SHOP_FILES}/files/${DESIGN_A.replace('.json', '_1.json')}?v=1`,
+    },
+  ],
+};
+
+test('lists the designs to delete and deletes exactly their files after a confirmation', async ({
+  page,
+}) => {
+  const requests = await openAdmin(page, withDeletions);
+  const section = page.getByRole('region', { name: t('admin:deletionTitle') });
+  const table = section.getByRole('table', { name: t('admin:deletionTitle') });
+  await expect(table.getByRole('row')).toHaveCount(4);
+  await expect(table).toContainText(DESIGN_A);
+  await expect(table).toContainText(t('admin:deletionRemoved'));
+  await expect(table).toContainText(t('admin:deletionOlder'));
+  await expect(table).toContainText('2026-12-15');
+
+  await section.getByRole('button', { name: t('admin:deletionDelete', { count: 3 }) }).click();
+  // Nothing is deleted before the confirmation.
+  expect(
+    await page.evaluate(() => (window as unknown as { shopCalls?: unknown[] }).shopCalls ?? []),
+  ).toEqual([]);
+  await section.getByRole('button', { name: t('admin:deletionConfirm') }).click();
+
+  await expect(section.getByRole('status')).toContainText(t('admin:deletionDone', { count: 2 }));
+  // The file not found is named, and stays on the list until taken off on purpose.
+  await expect(section.getByRole('alert')).toContainText(DESIGN_GONE);
+  const calls = await page.evaluate(
+    () => (window as unknown as { shopCalls?: unknown[] }).shopCalls ?? [],
+  );
+  expect(calls[0]).toEqual({
+    deleteFiles: { fileIds: ['gid://shopify/GenericFile/1', 'gid://shopify/GenericFile/2'] },
+  });
+  await expect(table.getByRole('row')).toHaveCount(2);
+  await expect(table).toContainText(DESIGN_GONE);
+
+  await section.getByRole('button', { name: t('admin:deletionDrop', { count: 1 }) }).click();
+  await expect(section.getByText(t('admin:deletionNone'))).toBeVisible();
+  const last = await page.evaluate(
+    () => (window as unknown as { deletionList?: string }).deletionList,
+  );
+  expect(last).toBe('[]');
+  // Only the shop's own Admin API (and the page's own files): nothing else.
+  expect(requests.every((url) => url.startsWith(ADMIN) || url.startsWith(APP_BRIDGE))).toBe(true);
+});
+
+test('says when there is nothing to delete', async ({ page }) => {
+  await openAdmin(page, shop);
+  const section = page.getByRole('region', { name: t('admin:deletionTitle') });
+  await expect(section.getByText(t('admin:deletionNone'))).toBeVisible();
+  await expect(section.getByRole('button')).toHaveCount(0);
 });

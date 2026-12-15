@@ -53,6 +53,28 @@ export interface AdminMessages {
   rankingNone: string;
   rankingLoading: string;
   rankingFailed: string;
+  deletionTitle: string;
+  deletionIntro: string;
+  deletionFile: string;
+  deletionReason: string;
+  deletionDate: string;
+  deletionRemoved: string;
+  deletionOlder: string;
+  deletionNone: string;
+  deletionLoading: string;
+  deletionFailed: string;
+  deletionDelete_one: string;
+  deletionDelete_other: string;
+  deletionAsk_one: string;
+  deletionAsk_other: string;
+  deletionConfirm: string;
+  deletionWorking: string;
+  deletionDone_one: string;
+  deletionDone_other: string;
+  deletionNotFound: string;
+  deletionDrop_one: string;
+  deletionDrop_other: string;
+  deletionError: string;
   loadingGraphics: string;
   noGraphics: string;
   graphicsMissing: string;
@@ -155,6 +177,30 @@ const en: AdminMessages = {
     'No sales counted yet. The counts come from the Flow workflow "Save label designs" (README, "Saved designs").',
   rankingLoading: 'Loading the sales …',
   rankingFailed: 'The sales could not be loaded: {{details}}',
+  deletionTitle: 'Designs to delete',
+  deletionIntro:
+    'Design files the shop’s Flow workflows put here: designs customers removed in "My label designs" (they were told: within a few days), and older versions of a design 30 days after their order was fulfilled. Only these files are deleted, and deleting is permanent.',
+  deletionFile: 'File',
+  deletionReason: 'Reason',
+  deletionDate: 'Listed on',
+  deletionRemoved: 'Removed by the customer',
+  deletionOlder: 'Older version',
+  deletionNone: 'Nothing to delete.',
+  deletionLoading: 'Loading the list …',
+  deletionFailed: 'The list could not be loaded: {{details}}',
+  deletionDelete_one: 'Delete {{count}} file',
+  deletionDelete_other: 'Delete {{count}} files',
+  deletionAsk_one: 'Delete {{count}} file permanently? This cannot be undone.',
+  deletionAsk_other: 'Delete {{count}} files permanently? This cannot be undone.',
+  deletionConfirm: 'Delete permanently',
+  deletionWorking: 'Deleting …',
+  deletionDone_one: '{{count}} file deleted.',
+  deletionDone_other: '{{count}} files deleted.',
+  deletionNotFound:
+    'Not found in Files (already deleted?): {{names}}. Check Content → Files, then take them off the list.',
+  deletionDrop_one: 'Take {{count}} name off the list',
+  deletionDrop_other: 'Take {{count}} names off the list',
+  deletionError: 'Deleting failed: {{details}}',
   loadingGraphics: 'Loading the graphics…',
   noGraphics: 'No graphics yet.',
   graphicsMissing:
@@ -269,6 +315,30 @@ const de: AdminMessages = {
     'Noch keine Verkäufe gezählt. Die Zahlen kommen vom Flow-Workflow „Save label designs“ (README, „Saved designs“).',
   rankingLoading: 'Die Verkäufe werden geladen …',
   rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
+  deletionTitle: 'Zu löschende Designs',
+  deletionIntro:
+    'Designdateien, die die Flow-Workflows des Shops hier eintragen: Designs, die Kundinnen und Kunden unter „Meine Etikettendesigns“ entfernt haben (ihnen wurde gesagt: innerhalb weniger Tage), und ältere Versionen eines Designs 30 Tage nach dem Versand ihrer Bestellung. Nur diese Dateien werden gelöscht, und das Löschen ist endgültig.',
+  deletionFile: 'Datei',
+  deletionReason: 'Grund',
+  deletionDate: 'Eingetragen am',
+  deletionRemoved: 'Im Kundenkonto entfernt',
+  deletionOlder: 'Ältere Version',
+  deletionNone: 'Nichts zu löschen.',
+  deletionLoading: 'Die Liste wird geladen …',
+  deletionFailed: 'Die Liste konnte nicht geladen werden: {{details}}',
+  deletionDelete_one: '{{count}} Datei löschen',
+  deletionDelete_other: '{{count}} Dateien löschen',
+  deletionAsk_one: '{{count}} Datei endgültig löschen? Das lässt sich nicht rückgängig machen.',
+  deletionAsk_other: '{{count}} Dateien endgültig löschen? Das lässt sich nicht rückgängig machen.',
+  deletionConfirm: 'Endgültig löschen',
+  deletionWorking: 'Wird gelöscht …',
+  deletionDone_one: '{{count}} Datei gelöscht.',
+  deletionDone_other: '{{count}} Dateien gelöscht.',
+  deletionNotFound:
+    'In den Dateien nicht gefunden (schon gelöscht?): {{names}}. Prüfen Sie Inhalte → Dateien und nehmen Sie die Namen dann von der Liste.',
+  deletionDrop_one: '{{count}} Namen von der Liste nehmen',
+  deletionDrop_other: '{{count}} Namen von der Liste nehmen',
+  deletionError: 'Das Löschen ist fehlgeschlagen: {{details}}',
   loadingGraphics: 'Die Grafiken werden geladen …',
   noGraphics: 'Noch keine Grafiken.',
   graphicsMissing:

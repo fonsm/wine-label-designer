@@ -17,6 +17,7 @@ import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
 import { TemplateRanking } from './TemplateRanking';
+import { DesignsToDelete } from './DesignsToDelete';
 import './admin.css';
 import { errorText } from './errorText';
 
@@ -231,6 +232,7 @@ export function AdminApp() {
             ))}
           </ul>
           <TemplateRanking bottles={state.bottles} />
+          <DesignsToDelete />
           <h2>{t('admin:graphics')}</h2>
           <p>{t('admin:graphicsIntro')}</p>
           <button
