@@ -10,8 +10,9 @@
   page drops names whose file is already gone). The latest version is always kept.
   Before it: "Get order data" (getOrderData, query designs-to-delete-orders-query.liquid) and
   "Get metaobject entries" (getMetaobjectEntries, the list "Designs to delete").
-  A loop with forloop.last, not parts.size, parts.last or the filters size and last: Flow reads
-  those as fields of the order ("getOrderData.customer.metafields.value.size is invalid").
+  The buyer's list is copied with capture (list_text) before split, and the part after the file
+  name is found with a loop (forloop.last): otherwise Flow traces the list back to the order and
+  refuses it ("getOrderData.customer.metafields.value.size is invalid").
 {%- endcomment -%}
 {%- assign old = "" -%}
 {%- for getMetaobjectEntries_item in getMetaobjectEntries -%}
@@ -48,7 +49,8 @@
         {%- if design_id != "" -%}
           {%- assign number = getOrderData_item.name | remove: "#" -%}
           {%- assign file = "order-" | append: number | append: "-design-" | append: design_id | append: ".json" -%}
-          {%- assign parts = list | split: file -%}
+          {%- capture list_text -%}{{ list }}{%- endcapture -%}
+          {%- assign parts = list_text | split: file -%}
           {%- assign after = "" -%}
           {%- for part in parts -%}
             {%- if forloop.last and forloop.length > 1 -%}{%- assign after = part -%}{%- endif -%}
