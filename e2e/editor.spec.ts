@@ -669,3 +669,104 @@ test.describe('the text toolbar over the label', () => {
     });
   });
 });
+
+test.describe('the toolbar over the label for shapes', () => {
+  const toolbar = (page: Page) =>
+    page.getByRole('toolbar', { name: t('editor:shapeToolbar.label') });
+  const tool = (page: Page, key: string) =>
+    toolbar(page).getByRole('button', { name: t(`editor:shapeToolbar.${key}`), exact: true });
+  const canvas = (page: Page) => page.getByTestId('label-canvas');
+
+  /** The Classic template: frames, a rule and a small circle, all shapes. */
+  async function classic(page: Page) {
+    await page.goto('/');
+    await page
+      .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
+      .click();
+  }
+
+  /** Clicks this point of the label (mm). */
+  async function clickAt(page: Page, xMm: number, yMm: number) {
+    const point = await screenPoint(page, xMm, yMm);
+    await page.mouse.click(point.x, point.y);
+  }
+
+  test('a circle: its line, a fill and transparency', async ({ page }) => {
+    await classic(page);
+    // The small circle (ornament) below the wine's style.
+    await clickAt(page, 45, 73);
+    await expect(toolbar(page)).toBeVisible();
+    // Corners and background are for boxes only.
+    await expect(tool(page, 'corners')).toHaveCount(0);
+    await expect(
+      toolbar(page).getByRole('button', { name: t('editor:useAsBackground') }),
+    ).toHaveCount(0);
+
+    // The line: colour and width.
+    const before = await screenshotBytes(canvas(page));
+    await tool(page, 'stroke').click();
+    await field(page, 'strokeColor').fill('#c9a43c');
+    await field(page, 'strokeWidth').fill('1.5');
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), before))
+      .toBe(false);
+
+    // A fill, which the circle has not had.
+    await tool(page, 'fill').click();
+    const fillOn = page.getByRole('checkbox', { name: t('editor:shapeToolbar.fillOn') });
+    await expect(fillOn).not.toBeChecked();
+    await expect(field(page, 'fillColor')).toBeDisabled();
+    const outlined = await screenshotBytes(canvas(page));
+    await fillOn.check();
+    await expect(field(page, 'fillColor')).toBeEnabled();
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), outlined))
+      .toBe(false);
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await tool(page, 'fill').click();
+    await expect(fillOn).not.toBeChecked();
+
+    // Transparency, as for graphics and photos.
+    await tool(page, 'opacity').click();
+    await expect(field(page, 'opacity')).toHaveValue('100');
+  });
+
+  test('a box: rounded corners, no line, and it can become the background', async ({ page }) => {
+    await classic(page);
+    // Inside the frames, where nothing else is: the inner frame.
+    await clickAt(page, 8, 70);
+    await expect(toolbar(page)).toBeVisible();
+    const before = await screenshotBytes(canvas(page));
+    await tool(page, 'corners').click();
+    await expect(field(page, 'cornerRadius')).toHaveValue('1');
+    await field(page, 'cornerRadius').fill('8');
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), before))
+      .toBe(false);
+
+    // Without its line the frame is gone from the label.
+    await tool(page, 'stroke').click();
+    const strokeOn = page.getByRole('checkbox', { name: t('editor:shapeToolbar.strokeOn') });
+    await expect(strokeOn).toBeChecked();
+    await strokeOn.uncheck();
+    await expect(field(page, 'strokeColor')).toBeDisabled();
+
+    await toolbar(page)
+      .getByRole('button', { name: t('editor:useAsBackground') })
+      .click();
+    await expect(field(page, 'x')).toHaveValue('-3');
+  });
+
+  test('a line has no fill, and its line can not be switched off', async ({ page }) => {
+    await classic(page);
+    // The short rule under the estate's name.
+    await clickAt(page, 45, 23.5);
+    await expect(toolbar(page)).toBeVisible();
+    await expect(tool(page, 'fill')).toHaveCount(0);
+    await tool(page, 'stroke').click();
+    await expect(field(page, 'strokeWidth')).toHaveValue('0.4');
+    await expect(
+      page.getByRole('checkbox', { name: t('editor:shapeToolbar.strokeOn') }),
+    ).toHaveCount(0);
+  });
+});

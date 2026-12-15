@@ -42,6 +42,9 @@ describe('editor messages', () => {
       'objectToolbar.graphic',
       'objectToolbar.keepRatio',
       'fields.opacity',
+      'shapeToolbar.label',
+      'shapeToolbar.fillOn',
+      'fields.strokeWidth',
     ]) {
       expect(de(`editor:${key}`)).not.toBe(en(`editor:${key}`));
     }

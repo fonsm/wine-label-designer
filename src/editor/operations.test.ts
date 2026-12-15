@@ -114,6 +114,25 @@ describe('updateElement', () => {
     expect(byId(design, 'logo')).toMatchObject({ style: { fit: 'stretch' }, opacity: 0.4 });
   });
 
+  it("changes a shape's fill, line and corners", () => {
+    const design = updateElement(sampleDesign(), 'frame', {
+      shapeStyle: { fill: '#c9a43c', stroke: null, strokeWidthMm: 1.5, cornerRadiusMm: 4 },
+    });
+    valid(design);
+    expect(byId(design, 'frame')).toMatchObject({
+      style: { fill: '#c9a43c', stroke: null, strokeWidthMm: 1.5, cornerRadiusMm: 4 },
+    });
+  });
+
+  it('a shape style is only for shapes, and must stay valid', () => {
+    expect(
+      byId(updateElement(sampleDesign(), 'title', { shapeStyle: { fill: '#000000' } }), 'title'),
+    ).toEqual(byId(sampleDesign(), 'title'));
+    // A negative line width is not a shape style: the design stays as it was.
+    const original = sampleDesign();
+    expect(updateElement(original, 'frame', { shapeStyle: { strokeWidthMm: -1 } })).toBe(original);
+  });
+
   it('an image style is only for images', () => {
     const design = updateElement(sampleDesign(), 'title', { imageStyle: { fit: 'contain' } });
     expect(byId(design, 'title')).toEqual(byId(sampleDesign(), 'title'));

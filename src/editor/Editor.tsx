@@ -28,6 +28,7 @@ import type { ElementPatch } from './operations';
 import { PropertiesPanel } from './PropertiesPanel';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { ObjectToolbar } from './ObjectToolbar';
+import { ShapeToolbar } from './ShapeToolbar';
 import { TextToolbar } from './TextToolbar';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
@@ -317,6 +318,19 @@ export function Editor({
               key={selected.id}
               element={selected}
               onChange={update}
+              areaRef={canvasAreaRef}
+              bleedMm={activeSurface.bleedMm}
+              totalWidthMm={totalWidthMm}
+            />
+          )}
+          {selected?.type === 'shape' && (
+            <ShapeToolbar
+              key={selected.id}
+              element={selected}
+              onChange={update}
+              onMakeBackground={() => {
+                dispatch({ type: 'makeBackground', id: selected.id });
+              }}
               areaRef={canvasAreaRef}
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}

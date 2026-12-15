@@ -38,6 +38,10 @@ export interface EditorMessages {
     height: string;
     rotation: string;
     opacity: string;
+    fillColor: string;
+    strokeColor: string;
+    strokeWidth: string;
+    cornerRadius: string;
   };
   align: { left: string; center: string; right: string };
   textToolbar: {
@@ -58,6 +62,15 @@ export interface EditorMessages {
     keepRatio: string;
     fit: string;
     fits: { cover: string; contain: string; stretch: string };
+  };
+  shapeToolbar: {
+    label: string;
+    fill: string;
+    fillOn: string;
+    stroke: string;
+    strokeOn: string;
+    corners: string;
+    opacity: string;
   };
   order: { title: string; forward: string; backward: string; front: string; back: string };
   labelSize: {
@@ -135,6 +148,10 @@ const en: EditorMessages = {
     height: 'Height (mm)',
     rotation: 'Rotation (°)',
     opacity: 'Opacity (%)',
+    fillColor: 'Fill colour',
+    strokeColor: 'Line colour',
+    strokeWidth: 'Line width (mm)',
+    cornerRadius: 'Corner radius (mm)',
   },
   align: { left: 'Left', center: 'Centre', right: 'Right' },
   textToolbar: {
@@ -154,6 +171,15 @@ const en: EditorMessages = {
     keepRatio: 'Keep proportions',
     fit: 'Fit in its box',
     fits: { cover: 'Fill the box (crop)', contain: 'Show all of it', stretch: 'Stretch' },
+  },
+  shapeToolbar: {
+    label: 'Shape',
+    fill: 'Fill',
+    fillOn: 'Fill the shape',
+    stroke: 'Line',
+    strokeOn: 'Show the line',
+    corners: 'Rounded corners',
+    opacity: 'Opacity',
   },
   order: {
     title: 'Layer order',
@@ -252,6 +278,10 @@ const de: EditorMessages = {
     height: 'Höhe (mm)',
     rotation: 'Drehung (°)',
     opacity: 'Deckkraft (%)',
+    fillColor: 'Füllfarbe',
+    strokeColor: 'Linienfarbe',
+    strokeWidth: 'Linienstärke (mm)',
+    cornerRadius: 'Eckenradius (mm)',
   },
   align: { left: 'Links', center: 'Zentriert', right: 'Rechts' },
   textToolbar: {
@@ -271,6 +301,15 @@ const de: EditorMessages = {
     keepRatio: 'Seitenverhältnis beibehalten',
     fit: 'Einpassen in den Rahmen',
     fits: { cover: 'Rahmen füllen (zuschneiden)', contain: 'Ganz zeigen', stretch: 'Strecken' },
+  },
+  shapeToolbar: {
+    label: 'Form',
+    fill: 'Füllung',
+    fillOn: 'Form füllen',
+    stroke: 'Linie',
+    strokeOn: 'Linie zeigen',
+    corners: 'Abgerundete Ecken',
+    opacity: 'Deckkraft',
   },
   order: {
     title: 'Ebenenreihenfolge',

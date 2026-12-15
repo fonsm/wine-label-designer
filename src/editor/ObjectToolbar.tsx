@@ -2,8 +2,7 @@ import { useId, type RefObject } from 'react';
 import { graphicInfo } from '../graphics/library';
 import { useT } from '../i18n/I18nContext';
 import type { GraphicElement, ImageElement } from '../model/schema';
-import { ColorTool, FloatingToolbar, ToolIcon } from './FloatingToolbar';
-import { NumberField } from './NumberField';
+import { ColorTool, FloatingToolbar, OpacityField, OpacityIcon, ToolIcon } from './FloatingToolbar';
 import type { ElementPatch } from './operations';
 
 type Popup = 'opacity' | 'fit';
@@ -52,16 +51,7 @@ export function ObjectToolbar({
       }}
       renderPopup={(popup) =>
         popup === 'opacity' ? (
-          <NumberField
-            label={t('editor:fields.opacity')}
-            value={Math.round(element.opacity * 100)}
-            step={5}
-            min={0}
-            max={100}
-            onCommit={(percent) => {
-              if (percent >= 0 && percent <= 100) onChange({ opacity: percent / 100 }, true);
-            }}
-          />
+          <OpacityField opacity={element.opacity} onChange={onChange} />
         ) : (
           element.type === 'image' && (
             <fieldset className="floating-toolbar-choices">
@@ -140,16 +130,6 @@ export function ObjectToolbar({
         </div>
       )}
     </FloatingToolbar>
-  );
-}
-
-/** A square of light and dark checks, as transparency is often shown. */
-function OpacityIcon() {
-  return (
-    <ToolIcon>
-      <rect x="3" y="3" width="14" height="14" rx="1.5" />
-      <path d="M3 10h7V3M10 17v-7h7" fill="currentColor" stroke="none" opacity="0.45" />
-    </ToolIcon>
   );
 }
 

@@ -205,11 +205,18 @@
   padding: 0;
 }
 
-.floating-toolbar .floating-toolbar-button:hover:not(:disabled),
 .floating-toolbar .floating-toolbar-button[aria-pressed='true'],
 .floating-toolbar .floating-toolbar-button[aria-expanded='true'] {
   background: var(--color-bg);
   border-color: var(--color-border);
+}
+
+/* Only with a mouse: on a touch screen the hover look stays after a tap, as if pressed. */
+@media (hover: hover) {
+  .floating-toolbar .floating-toolbar-button:hover:not(:disabled) {
+    background: var(--color-bg);
+    border-color: var(--color-border);
+  }
 }
 
 .floating-toolbar-font,
@@ -313,6 +320,30 @@
 
 .floating-toolbar-choices input {
   flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+/* No fill: a white swatch, struck through. */
+.floating-toolbar-swatch-none {
+  background: linear-gradient(
+    to top right,
+    #fff calc(50% - 1px),
+    var(--color-error) calc(50% - 1px),
+    var(--color-error) calc(50% + 1px),
+    #fff calc(50% + 1px)
+  );
+}
+
+.floating-toolbar-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.floating-toolbar-check input {
   width: 20px;
   height: 20px;
   margin: 0;
