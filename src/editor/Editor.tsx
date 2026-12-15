@@ -27,6 +27,7 @@ import { LayersPanel } from './LayersPanel';
 import type { ElementPatch } from './operations';
 import { PropertiesPanel } from './PropertiesPanel';
 import { LABEL_SURFACE, type EditSurface } from './surface';
+import { ObjectToolbar } from './ObjectToolbar';
 import { TextToolbar } from './TextToolbar';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
@@ -186,7 +187,7 @@ export function Editor({
   function handleClickOutside(event: MouseEvent<HTMLDivElement>) {
     const id = state.selectedId;
     if (id === null || !(event.target instanceof Element)) return;
-    if (event.target.closest('.label-canvas, .text-toolbar, [data-keeps-selection]')) return;
+    if (event.target.closest('.label-canvas, .floating-toolbar, [data-keeps-selection]')) return;
     setTimeout(() => {
       dispatch({ type: 'deselect', id });
     }, 0);
@@ -321,6 +322,19 @@ export function Editor({
               totalWidthMm={totalWidthMm}
             />
           )}
+          {(selected?.type === 'graphic' || selected?.type === 'image') && (
+            <ObjectToolbar
+              key={selected.id}
+              element={selected}
+              onChange={update}
+              onMakeBackground={() => {
+                dispatch({ type: 'makeBackground', id: selected.id });
+              }}
+              areaRef={canvasAreaRef}
+              bleedMm={activeSurface.bleedMm}
+              totalWidthMm={totalWidthMm}
+            />
+          )}
         </div>
         <p id={helpId} className="editor-hint">
           {t('editor:canvasHelp')}
@@ -386,9 +400,6 @@ export function Editor({
         <PropertiesPanel
           element={selected}
           maxTextLength={maxTextLength}
-          onMakeBackground={() => {
-            if (selected) dispatch({ type: 'makeBackground', id: selected.id });
-          }}
           textFieldRef={textFieldRef}
           onChange={update}
           onReorder={(direction) => {

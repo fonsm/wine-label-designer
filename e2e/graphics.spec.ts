@@ -5,7 +5,9 @@ import { inspectPdf } from '../src/export/testing/inspectPdf';
 import { createI18n } from '../src/i18n';
 import { BLEED_MM } from '../src/print/geometry';
 import {
+  IMAGE_INPUT,
   captureDownloads,
+  chooseFile,
   download,
   openLayers,
   recordNetworkRequests,
@@ -98,4 +100,97 @@ test('a frame fits the label, and graphics are in the PDF as sharp pictures', as
   const [pdfPage] = await inspectPdf(bytes);
   expect(pdfPage?.images).toHaveLength(1);
   expect(pdfPage?.images[0]?.widthMm).toBeCloseTo(84, 1);
+});
+
+test.describe('the toolbar over the label for graphics and photos', () => {
+  const toolbar = (page: Page, kind: 'graphic' | 'photo') =>
+    page.getByRole('toolbar', { name: t(`editor:objectToolbar.${kind}`) });
+  const properties = (page: Page) => page.getByRole('region', { name: t('editor:properties') });
+  const tool = (page: Page, kind: 'graphic' | 'photo', key: string) =>
+    toolbar(page, kind).getByRole('button', {
+      name: t(`editor:objectToolbar.${key}`),
+      exact: true,
+    });
+
+  test('a graphic: colour, transparency and background are in the toolbar', async ({ page }) => {
+    await category(page).selectOption('nature');
+    await graphic(page, 'grapes').click();
+    await expect(toolbar(page, 'graphic')).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: t('editor:textToolbar.label') })).toBeHidden();
+    await expect(toolbar(page, 'graphic').getByLabel(t('editor:fields.color'))).toBeVisible();
+    await expect(
+      toolbar(page, 'graphic').getByRole('button', { name: t('editor:useAsBackground') }),
+    ).toBeVisible();
+    // The properties keep the place only.
+    await expect(properties(page).getByLabel(t('editor:fields.color'))).toHaveCount(0);
+    await expect(
+      properties(page).getByRole('button', { name: t('editor:useAsBackground') }),
+    ).toHaveCount(0);
+    await expect(properties(page).getByLabel(t('editor:fields.x'), { exact: true })).toBeVisible();
+
+    // Transparency, in a pop-up.
+    const before = await screenshotBytes(canvas(page));
+    await tool(page, 'graphic', 'opacity').click();
+    await field(page, 'opacity').fill('40');
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), before))
+      .toBe(false);
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await tool(page, 'graphic', 'opacity').click();
+    await expect(field(page, 'opacity')).toHaveValue('100');
+
+    // A click elsewhere ends the selection: the toolbar goes.
+    await page.getByTestId('bottle-preview').click();
+    await expect(toolbar(page, 'graphic')).toBeHidden();
+  });
+
+  test('a graphic can keep its proportions or stretch with its box', async ({ page }) => {
+    await graphic(page, 'frame-classic').click();
+    const keep = tool(page, 'graphic', 'keepRatio');
+    // A frame stretches with its box: here a narrower one.
+    await expect(keep).toHaveAttribute('aria-pressed', 'false');
+    await field(page, 'width').fill('40');
+    await field(page, 'width').press('Tab');
+    const stretched = await screenshotBytes(canvas(page));
+    await keep.click();
+    await expect(keep).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), stretched))
+      .toBe(false);
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(keep).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('a multi-colour graphic has no colour in the toolbar', async ({ page }) => {
+    await category(page).selectOption('nature');
+    await graphic(page, 'twemoji-monkey').click();
+    await expect(toolbar(page, 'graphic')).toBeVisible();
+    await expect(toolbar(page, 'graphic').getByLabel(t('editor:fields.color'))).toHaveCount(0);
+  });
+
+  test('a photo: how it fills its box, transparency and background', async ({ page }) => {
+    await chooseFile(page, IMAGE_INPUT, 'vineyard.jpg', 'image/jpeg', {
+      canvas: { type: 'image/jpeg', width: 800, height: 400 },
+    });
+    await expect(toolbar(page, 'photo')).toBeVisible();
+    await expect(tool(page, 'photo', 'keepRatio')).toHaveCount(0);
+    await expect(tool(page, 'photo', 'opacity')).toBeVisible();
+    // As the background, the box has the label's shape, not the photo's.
+    await toolbar(page, 'photo')
+      .getByRole('button', { name: t('editor:useAsBackground') })
+      .click();
+    await tool(page, 'photo', 'fit').click();
+    const fit = (key: string) =>
+      page.getByRole('radio', { name: t(`editor:objectToolbar.fits.${key}`), exact: true });
+    // A background fills the label; shown whole, it leaves room above and below.
+    await expect(fit('cover')).toBeChecked();
+    const filled = await screenshotBytes(canvas(page));
+    await fit('contain').check();
+    await expect
+      .poll(async () => sameBytes(await screenshotBytes(canvas(page)), filled))
+      .toBe(false);
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await tool(page, 'photo', 'fit').click();
+    await expect(fit('cover')).toBeChecked();
+  });
 });

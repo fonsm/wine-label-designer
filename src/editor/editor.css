@@ -134,7 +134,7 @@
   margin: 0 auto;
 }
 
-.text-toolbar {
+.floating-toolbar {
   --text-tool-size: 36px;
   position: absolute;
   top: 8px;
@@ -155,36 +155,36 @@
   transform: translateX(-50%);
 }
 
-.text-toolbar-bottom {
+.floating-toolbar-bottom {
   top: auto;
   bottom: 8px;
 }
 
 @media (pointer: coarse) {
-  .text-toolbar {
+  .floating-toolbar {
     --text-tool-size: 44px;
   }
 }
 
-.text-toolbar-group,
-.text-toolbar-size {
+.floating-toolbar-group,
+.floating-toolbar-size {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
 
-.text-toolbar-group {
+.floating-toolbar-group {
   max-width: 100%;
 }
 
-.text-toolbar-size {
+.floating-toolbar-size {
   flex: none;
 }
 
-.text-toolbar .text-toolbar-button,
-.text-toolbar-font,
-.text-toolbar .text-toolbar-size input.text-toolbar-size-input[type='number'] {
+.floating-toolbar .floating-toolbar-button,
+.floating-toolbar-font,
+.floating-toolbar .floating-toolbar-size input.floating-toolbar-size-input[type='number'] {
   box-sizing: border-box;
   min-width: var(--text-tool-size);
   height: var(--text-tool-size);
@@ -198,27 +198,27 @@
   font-size: 1rem;
 }
 
-.text-toolbar .text-toolbar-button {
+.floating-toolbar .floating-toolbar-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
 }
 
-.text-toolbar .text-toolbar-button:hover:not(:disabled),
-.text-toolbar .text-toolbar-button[aria-pressed='true'],
-.text-toolbar .text-toolbar-button[aria-expanded='true'] {
+.floating-toolbar .floating-toolbar-button:hover:not(:disabled),
+.floating-toolbar .floating-toolbar-button[aria-pressed='true'],
+.floating-toolbar .floating-toolbar-button[aria-expanded='true'] {
   background: var(--color-bg);
   border-color: var(--color-border);
 }
 
-.text-toolbar-font,
-.text-toolbar .text-toolbar-size input.text-toolbar-size-input[type='number'] {
+.floating-toolbar-font,
+.floating-toolbar .floating-toolbar-size input.floating-toolbar-size-input[type='number'] {
   border-color: var(--color-control-border);
   background: var(--color-surface);
 }
 
-.text-toolbar .text-toolbar-font {
+.floating-toolbar .floating-toolbar-font {
   /* Narrower on a phone, so the first row fits. */
   flex: 0 1 150px;
   width: 150px;
@@ -226,43 +226,43 @@
 }
 
 /* More specific than the page's own input rule (input:not(...), which sets width 100%). */
-.text-toolbar .text-toolbar-size input.text-toolbar-size-input[type='number'] {
+.floating-toolbar .floating-toolbar-size input.floating-toolbar-size-input[type='number'] {
   width: 3.25rem;
   min-width: 0;
   text-align: center;
   appearance: textfield;
 }
 
-.text-toolbar-size-input::-webkit-inner-spin-button,
-.text-toolbar-size-input::-webkit-outer-spin-button {
+.floating-toolbar-size-input::-webkit-inner-spin-button,
+.floating-toolbar-size-input::-webkit-outer-spin-button {
   appearance: none;
   margin: 0;
 }
 
-.text-toolbar-bold {
+.floating-toolbar-bold {
   font-weight: 700;
 }
 
-.text-toolbar-italic {
+.floating-toolbar-italic {
   font-family: serif;
   font-style: italic;
 }
 
-.text-toolbar-color {
+.floating-toolbar-color {
   position: relative;
   flex-direction: column;
   gap: 1px;
   font-weight: 700;
 }
 
-.text-toolbar-color-bar {
+.floating-toolbar-color-bar {
   width: 18px;
   height: 4px;
   border-radius: 2px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
-.text-toolbar-color input {
+.floating-toolbar-color input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -271,11 +271,54 @@
   cursor: pointer;
 }
 
-.text-toolbar-color:focus-within {
+.floating-toolbar-color:focus-within {
   outline: 3px solid var(--color-focus);
 }
 
-.text-toolbar-popup {
+.floating-toolbar-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.floating-toolbar .floating-toolbar-text-button {
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+
+.floating-toolbar-choices {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.floating-toolbar-choices legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* As the PDF layout choices (export.css): a small radio button, the label text beside it. */
+.floating-toolbar-choices label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.floating-toolbar-choices input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.floating-toolbar-popup {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -291,7 +334,7 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
-.text-toolbar-bottom .text-toolbar-popup {
+.floating-toolbar-bottom .floating-toolbar-popup {
   top: auto;
   bottom: calc(100% + 6px);
 }

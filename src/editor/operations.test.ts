@@ -105,6 +105,20 @@ describe('updateElement', () => {
     });
   });
 
+  it("changes an image's fit, and transparency for any element", () => {
+    const design = updateElement(sampleDesign(), 'logo', {
+      imageStyle: { fit: 'stretch' },
+      opacity: 0.4,
+    });
+    valid(design);
+    expect(byId(design, 'logo')).toMatchObject({ style: { fit: 'stretch' }, opacity: 0.4 });
+  });
+
+  it('an image style is only for images', () => {
+    const design = updateElement(sampleDesign(), 'title', { imageStyle: { fit: 'contain' } });
+    expect(byId(design, 'title')).toEqual(byId(sampleDesign(), 'title'));
+  });
+
   it('does not change other elements and keeps the original design untouched', () => {
     const original = sampleDesign();
     const design = updateElement(original, 'title', { x: 5 });
