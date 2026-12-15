@@ -2,7 +2,14 @@ import { useId, type RefObject } from 'react';
 import { graphicInfo } from '../graphics/library';
 import { useT } from '../i18n/I18nContext';
 import type { GraphicElement, ImageElement } from '../model/schema';
-import { ColorTool, FloatingToolbar, OpacityField, OpacityIcon, ToolIcon } from './FloatingToolbar';
+import {
+  ColorTool,
+  FloatingToolbar,
+  OpacityField,
+  OpacityIcon,
+  ToolIcon,
+  type PositionControl,
+} from './FloatingToolbar';
 import type { ElementPatch } from './operations';
 
 type Popup = 'opacity' | 'fit';
@@ -17,6 +24,8 @@ interface ObjectToolbarProps {
   areaRef: RefObject<HTMLDivElement | null>;
   bleedMm: number;
   totalWidthMm: number;
+  /** The "Position" button's state: the properties panel. */
+  position: PositionControl;
 }
 
 /**
@@ -32,6 +41,7 @@ export function ObjectToolbar({
   areaRef,
   bleedMm,
   totalWidthMm,
+  position,
 }: ObjectToolbarProps) {
   const t = useT();
   const fitName = useId();
@@ -45,6 +55,7 @@ export function ObjectToolbar({
       areaRef={areaRef}
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
+      position={position}
       popupLabels={{
         opacity: t('editor:objectToolbar.opacity'),
         fit: t('editor:objectToolbar.fit'),

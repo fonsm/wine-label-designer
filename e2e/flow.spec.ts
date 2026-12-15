@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 import { CALIBRATION_PDF_FILE_NAME, LABEL_PDF_FILE_NAME } from '../src/export/ExportPanel';
 import { createI18n, type Language } from '../src/i18n';
-import { IMAGE_INPUT, chooseFile, openLayers } from './helpers';
+import { IMAGE_INPUT, chooseFile, openLayers, openProperties } from './helpers';
 
 /** The page must not scroll sideways (WCAG 1.4.10 Reflow, 320 px). */
 async function expectNoSidewaysScroll(page: Page, step: string) {
@@ -40,6 +40,7 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
       await openLayers(page);
       const layers = page.getByRole('list', { name: t('editor:layers') });
       await layers.getByRole('button', { name: 'Grauburgunder' }).click();
+      await openProperties(page);
       const text = page.getByLabel(t('editor:fields.text'), { exact: true });
       await text.fill('Weißburgunder');
       await expect(layers.getByRole('button', { name: 'Weißburgunder' })).toBeVisible();

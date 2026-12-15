@@ -22,6 +22,16 @@ interface Box {
   rotation: number;
 }
 
+/** The "Position" button, which opens and closes the properties panel (PropertiesPanel.tsx). */
+export interface PositionControl {
+  open: boolean;
+  /** The panel's id, for `aria-controls`. */
+  panelId: string;
+  onToggle: () => void;
+  /** Gets the button, to give it the focus back when the panel closes. */
+  setButton: (button: HTMLButtonElement | null) => void;
+}
+
 interface FloatingToolbarProps<P extends string> {
   /** The toolbar's accessible name. */
   label: string;
@@ -35,6 +45,7 @@ interface FloatingToolbarProps<P extends string> {
   /** The pop-ups' names (their buttons' and groups' accessible names). */
   popupLabels: Record<P, string>;
   renderPopup: (which: P) => ReactNode;
+  position: PositionControl;
   /** The tools; `popupButton` makes the button that opens and closes a pop-up. */
   children: (popupButton: (which: P, icon: ReactNode) => ReactNode) => ReactNode;
 }
@@ -54,8 +65,11 @@ export function FloatingToolbar<P extends string>({
   totalWidthMm,
   popupLabels,
   renderPopup,
+  position,
   children,
 }: FloatingToolbarProps<P>) {
+  const t = useT();
+  const { open: positionOpen, panelId, onToggle, setButton } = position;
   const barRef = useRef<HTMLDivElement>(null);
   const popupButtons = useRef(new Map<P, HTMLButtonElement>());
   const [popup, setPopup] = useState<P | null>(null);
@@ -140,6 +154,18 @@ export function FloatingToolbar<P extends string>({
       onKeyDown={closeOnEscape}
     >
       {children(popupButton)}
+      <div className="floating-toolbar-group">
+        <button
+          ref={setButton}
+          type="button"
+          className="floating-toolbar-button floating-toolbar-text-button"
+          aria-expanded={positionOpen}
+          aria-controls={positionOpen ? panelId : undefined}
+          onClick={onToggle}
+        >
+          {t('editor:position')}
+        </button>
+      </div>
       {popup && (
         <div
           id={popupId}

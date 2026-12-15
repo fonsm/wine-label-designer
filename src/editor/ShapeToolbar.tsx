@@ -1,7 +1,13 @@
 import { useId, type RefObject } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { ShapeElement } from '../model/schema';
-import { FloatingToolbar, OpacityField, OpacityIcon, ToolIcon } from './FloatingToolbar';
+import {
+  FloatingToolbar,
+  OpacityField,
+  OpacityIcon,
+  ToolIcon,
+  type PositionControl,
+} from './FloatingToolbar';
 import { NumberField } from './NumberField';
 import type { ElementPatch } from './operations';
 
@@ -21,6 +27,8 @@ interface ShapeToolbarProps {
   areaRef: RefObject<HTMLDivElement | null>;
   bleedMm: number;
   totalWidthMm: number;
+  /** The "Position" button's state: the properties panel. */
+  position: PositionControl;
 }
 
 /**
@@ -37,6 +45,7 @@ export function ShapeToolbar({
   areaRef,
   bleedMm,
   totalWidthMm,
+  position,
 }: ShapeToolbarProps) {
   const t = useT();
   const ids = { fillOn: useId(), fill: useId(), strokeOn: useId(), stroke: useId() };
@@ -61,6 +70,7 @@ export function ShapeToolbar({
       areaRef={areaRef}
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
+      position={position}
       popupLabels={popupLabels}
       renderPopup={(popup) => {
         switch (popup) {

@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { createI18n } from '../src/i18n';
 import { formatDesignFileError } from '../src/model/format';
-import { DESIGN_INPUT, chooseFile, openLayers } from './helpers';
+import { DESIGN_INPUT, chooseFile, openLayers, openProperties } from './helpers';
 
 const en = createI18n('en').t;
 const de = createI18n('de').t;
@@ -17,6 +17,7 @@ test('switches between English and German without losing the design', async ({ p
   );
 
   await page.getByRole('button', { name: en('editor:addText') }).click();
+  await openProperties(page);
   await page.getByLabel(en('editor:fields.text'), { exact: true }).fill('Grauburgunder');
 
   await page.getByRole('button', { name: 'Deutsch (DE)' }).click();

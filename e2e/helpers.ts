@@ -1,5 +1,5 @@
 // Shared helpers for the Playwright tests.
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const IMAGE_INPUT = 'input[type="file"][accept^="image/"]';
 export const DESIGN_INPUT = 'input[type="file"][accept=".json,application/json"]';
@@ -157,4 +157,17 @@ export async function openLayers(page: Page): Promise<void> {
   const toggle = page.locator('.layers-toggle');
   await toggle.waitFor();
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/**
+ * Opens the properties panel (text, place, size, rotation, layer order) with the "Position"
+ * button of the selected element's toolbar, unless it is open. The panel is hidden by default
+ * (decided by the project owner, 2026-12-15). `root`: the page, or the shop popup's root.
+ * The button is "Position" in German and English.
+ */
+export async function openProperties(root: Page | Locator): Promise<void> {
+  const button = root.getByRole('toolbar').getByRole('button', { name: 'Position', exact: true });
+  await button.waitFor();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
 }
