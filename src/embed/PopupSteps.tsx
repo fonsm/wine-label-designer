@@ -45,6 +45,8 @@ interface PopupStepsProps {
   labelSize: LabelSize;
   /** Counts the saved labels: after a save, the popup opens again at step 2 ("Edit label"). */
   saves: number;
+  /** A design from "My label designs" ("Use this design"): loaded like a file, at step 2. */
+  linkedDesign?: Design | null;
 }
 
 export function PopupSteps({
@@ -54,6 +56,7 @@ export function PopupSteps({
   collarTemplates = [],
   labelSize,
   saves,
+  linkedDesign = null,
 }: PopupStepsProps) {
   const t = useT();
   // Every design started here gets its own ID (one ID per design, src/model/designId.ts).
@@ -92,6 +95,13 @@ export function PopupSteps({
     const kept = { ...withDesignId(loaded), bottleId: design.bottleId };
     dispatch({ type: 'load', design: resizeLabel(kept, labelSize) });
     go(2);
+  }
+
+  // "Use this design": the design the block loaded, each time it is asked for (same way).
+  const [seenLinked, setSeenLinked] = useState<Design | null>(null);
+  if (linkedDesign !== seenLinked) {
+    setSeenLinked(linkedDesign);
+    if (linkedDesign) load(linkedDesign);
   }
 
   return (

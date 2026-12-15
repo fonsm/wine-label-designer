@@ -40,6 +40,8 @@ export interface ExportMessages {
   label: {
     notice: string;
     design: string;
+    useDesign: string;
+    useDesignFailed: string;
     saved: string;
     edit: string;
     required: string;
@@ -107,6 +109,8 @@ const en: ExportMessages = {
     notice:
       'Your label and its design file, including any photos, are sent to the shop with your order.',
     design: 'Design label',
+    useDesign: 'Use your design from order {{order}}',
+    useDesignFailed: 'Your saved design could not be loaded. You can design a new label.',
     saved: 'Your personalised label is saved.',
     edit: 'Edit label',
     required: 'Please design your personalised label first.',
@@ -178,6 +182,9 @@ const de: ExportMessages = {
     notice:
       'Ihr Etikett und seine Design-Datei werden mit allen Fotos zusammen mit Ihrer Bestellung an den Shop gesendet.',
     design: 'Etikett gestalten',
+    useDesign: 'Ihr Design aus Bestellung {{order}} verwenden',
+    useDesignFailed:
+      'Ihr gespeichertes Design konnte nicht geladen werden. Sie können ein neues Etikett gestalten.',
     saved: 'Ihr personalisiertes Etikett ist gespeichert.',
     edit: 'Etikett bearbeiten',
     required: 'Bitte gestalten Sie zuerst Ihr personalisiertes Etikett.',
