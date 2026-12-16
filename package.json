@@ -21,7 +21,8 @@
     "audit": "npm audit --audit-level=moderate",
     "licenses": "node scripts/check-licenses.mjs",
     "thumbnails": "node scripts/render-thumbnails.mjs",
-    "build:admin": "vite build --config vite.admin.config.ts"
+    "build:admin": "vite build --config vite.admin.config.ts",
+    "studio:render": "node scripts/studio-render.mjs"
   },
   "dependencies": {
     "i18next": "26.7.2",

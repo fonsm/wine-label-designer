@@ -1,0 +1,21 @@
+{
+  "runId": "2026-12-16-manual",
+  "kind": "manual",
+  "workflow": "label-studio phase 2 (first end-to-end candidate)",
+  "createdBy": "label-studio/claude-opus-5-5",
+  "startedAt": "2026-12-16T13:05:00Z",
+  "finishedAt": "2026-12-16T13:20:00Z",
+  "attempted": 1,
+  "passed": 1,
+  "submitted": 1,
+  "failed": 0,
+  "candidates": [
+    {
+      "id": "nocturne",
+      "version": 1,
+      "result": "submitted",
+      "attempts": 2,
+      "notes": "First render failed the buyer stress test (a long estate and wine name were cut off); the boxes were enlarged and the second render passed."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 9,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "nocturne",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "background",
+      "type": "shape",
+      "shape": "rect",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fill": "#15211c",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "frame-outer",
+      "type": "shape",
+      "shape": "rect",
+      "x": 6,
+      "y": 6,
+      "width": 78,
+      "height": 108,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fill": null,
+        "stroke": "#c9a961",
+        "strokeWidthMm": 0.35,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "frame-inner",
+      "type": "shape",
+      "shape": "rect",
+      "x": 7.6,
+      "y": 7.6,
+      "width": 74.8,
+      "height": 104.8,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "fill": null,
+        "stroke": "#c9a961",
+        "strokeWidthMm": 0.15,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "seal",
+      "type": "graphic",
+      "graphicId": "seal-ring",
+      "x": 37,
+      "y": 15,
+      "width": 16,
+      "height": 16,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "color": "#c9a961",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "estate",
+      "type": "text",
+      "x": 10,
+      "y": 35,
+      "width": 70,
+      "height": 12,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "WEINGUT ARVENTHAL",
+      "style": {
+        "fontFamily": "Cinzel",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#c9a961",
+        "align": "center",
+        "lineHeight": 1.3,
+        "letterSpacingEm": 0.22,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 10,
+      "y": 48,
+      "width": 70,
+      "height": 23,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Riesling",
+      "style": {
+        "fontFamily": "Cormorant Garamond",
+        "fontSizePt": 28,
+        "fontWeight": "normal",
+        "fontStyle": "italic",
+        "color": "#efe6cf",
+        "align": "center",
+        "lineHeight": 1.05,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "divider",
+      "type": "graphic",
+      "graphicId": "divider-diamond",
+      "x": 30,
+      "y": 73,
+      "width": 30,
+      "height": 4,
+      "rotation": 0,
+      "opacity": 1,
+      "style": {
+        "color": "#c9a961",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "region",
+      "type": "text",
+      "x": 10,
+      "y": 79,
+      "width": 70,
+      "height": 5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "RHEINGAU · DEUTSCHLAND",
+      "style": {
+        "fontFamily": "Montserrat",
+        "fontSizePt": 6.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#b3a684",
+        "align": "center",
+        "lineHeight": 1.15,
+        "letterSpacingEm": 0.24,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "vintage",
+      "type": "text",
+      "x": 10,
+      "y": 87.5,
+      "width": 70,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "2023",
+      "style": {
+        "fontFamily": "Cinzel",
+        "fontSizePt": 15,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#c9a961",
+        "align": "center",
+        "lineHeight": 1.15,
+        "letterSpacingEm": 0.12,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "detail",
+      "type": "text",
+      "x": 10,
+      "y": 102.5,
+      "width": 70,
+      "height": 5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Gutsabfüllung · 12,5 % vol · 0,75 l",
+      "style": {
+        "fontFamily": "Montserrat",
+        "fontSizePt": 6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#b3a684",
+        "align": "center",
+        "lineHeight": 1.15,
+        "letterSpacingEm": 0.08,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
