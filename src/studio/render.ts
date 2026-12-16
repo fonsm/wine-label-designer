@@ -8,7 +8,9 @@ import type { Design } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import { renderSizePx } from '../render/resolution';
+import licenses from '../../LICENSES.md?raw';
 import { TEMPLATES } from '../templates/catalog';
+import { licensedPictures } from '../templates/pictures';
 import { templateChecksum } from '../templates/thumbnails';
 import { candidateVersions, latestVersions } from './catalog';
 import { checkCandidate, type Issue } from './check';
@@ -88,7 +90,9 @@ async function renderAll(): Promise<StudioResult[]> {
   const results: StudioResult[] = [];
   try {
     for (const { dir, design, candidate } of candidateVersions()) {
-      const issues = checkCandidate(design, candidate, others);
+      const issues = checkCandidate(design, candidate, others, {
+        licensedPictures: licensedPictures(licenses),
+      });
       const stressed = stressDesign(design, candidate);
       await prepareDesign(design);
       await prepareDesign(stressed);

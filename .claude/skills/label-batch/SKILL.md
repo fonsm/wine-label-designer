@@ -35,8 +35,9 @@ the rationale: why it works for wine buyers who type their own texts.
 - `design-studio/candidates/<id>/v1/design.json` in the app's format: copy the structure of
   `design-studio/candidates/nocturne/v1/design.json`. The id is short and lower case, the
   template's future id (for example `nocturne`), and is also the design's `templateId`.
-- Only bundled fonts (`src/fonts/fonts.ts`), library graphics (`src/graphics/library.ts`) and
-  shapes. A new ornament: a CC0 SVG drawn by you, added to the library exactly as
+- Only bundled fonts (`src/fonts/fonts.ts`), library graphics (`src/graphics/library.ts`),
+  shapes, and pictures from `design-studio/assets/` that have a LICENSES.md row ("Template
+  pictures", `<id>/<asset id>`; keep them small: templates are part of the app's bundle). A new ornament: a CC0 SVG drawn by you, added to the library exactly as
   docs/specs/templates-and-graphics.md, "Adding a graphic", says (tests, names, LICENSES.md).
 - Text editable and separate: one text element per piece of information; decorations separate.
 - Leave room for long buyer texts: a text box is as big as the longest likely text

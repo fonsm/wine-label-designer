@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import licenses from '../../LICENSES.md?raw';
 import { FONTS } from '../fonts/fonts';
+import { GRAPHICS } from '../graphics/library';
 import { createI18n } from '../i18n';
 import {
   createEmptyDesign,
@@ -10,6 +12,7 @@ import {
 } from '../model/schema';
 import { BLEED_MM, SAFE_MARGIN_MM } from '../print/geometry';
 import { BOTTLES, TEMPLATES, loadTemplates, templateDesign } from './catalog';
+import { licensedPictures } from './pictures';
 
 const rawFiles = import.meta.glob('./data/templates/*.json', { eager: true, import: 'default' });
 
@@ -52,13 +55,28 @@ describe('template files', () => {
 
       const design = data as Design;
 
-      it('uses only bundled fonts and no images (owner decision: text and shapes only)', () => {
+      it('uses only bundled fonts', () => {
         const families = FONTS.map((font) => font.family);
         for (const element of design.elements) {
           if (element.type === 'text') expect(families).toContain(element.style.fontFamily);
-          expect(element.type).not.toBe('image');
         }
-        expect(design.assets).toEqual({});
+      });
+
+      it('uses only graphics from the built-in library (never a shop graphic)', () => {
+        const ids = GRAPHICS.map((graphic) => graphic.id);
+        for (const element of design.elements) {
+          if (element.type === 'graphic') expect(ids, element.id).toContain(element.graphicId);
+        }
+      });
+
+      // Owner decision 2026-12-16: templates may carry pictures, each with a LICENSES.md entry.
+      it('has a LICENSES.md entry ("Template pictures") for every picture', () => {
+        const licensed = licensedPictures(licenses);
+        for (const assetId of Object.keys(design.assets)) {
+          expect(licensed, `${design.templateId}/${assetId}`).toContain(
+            `${design.templateId}/${assetId}`,
+          );
+        }
       });
 
       it('keeps every element within the bleed, and text within the safe margin', () => {

@@ -106,12 +106,14 @@ export function similarity(a: Design, b: Design): number {
 
 /**
  * Every hard check for one candidate version. `others` are the designs it must not copy: the
- * built-in templates and the other candidates. An empty list means it passed.
+ * built-in templates and the other candidates. `licensedPictures`: the pictures LICENSES.md lists
+ * (src/templates/pictures.ts). An empty list means it passed.
  */
 export function checkCandidate(
   input: Design,
   candidate: Candidate,
   others: readonly { id: string; design: Design }[],
+  { licensedPictures = new Set<string>() }: { licensedPictures?: ReadonlySet<string> } = {},
 ): Issue[] {
   const parsed = designSchema.safeParse(input);
   if (!parsed.success) {
@@ -137,8 +139,12 @@ export function checkCandidate(
       `templateId "${design.templateId}" is not the candidate id "${candidate.id}"`,
     );
   }
-  if (Object.keys(design.assets).length > 0)
-    add('image', 'Templates carry no photos (assets must be empty)');
+  // Pictures need a LICENSES.md entry under the candidate's id, its future template id.
+  for (const assetId of Object.keys(design.assets)) {
+    if (!licensedPictures.has(`${candidate.id}/${assetId}`)) {
+      add('image', `${assetId}: picture without a LICENSES.md entry "${candidate.id}/${assetId}"`);
+    }
+  }
 
   const families = new Set(FONTS.map((font) => font.family));
   const graphics = new Set(GRAPHICS.map((graphic) => graphic.id));
@@ -160,7 +166,6 @@ export function checkCandidate(
           : `${element.id}: outside the bleed`,
       );
     }
-    if (element.type === 'image') add('image', `${element.id}: templates carry no photos`);
     if (element.type === 'graphic' && !graphics.has(element.graphicId)) {
       add('graphic', `${element.id}: "${element.graphicId}" is not in the graphics library`);
     }

@@ -32,8 +32,8 @@ One branch and one pull request for the day's approved candidates (tests first, 
 3. Names: `templateNames.<id>` in `src/templates/messages.ts`, English and German (the title).
 4. Add the file to `e2e/catalogData.ts`.
 5. `npm run thumbnails` (`PW_CHANNEL=chrome` on macOS 13).
-6. LICENSES.md: add the id to the "Label templates" row; if it uses library graphics, say so
-   there (the row still says "text and shapes only").
+6. LICENSES.md: add the id to the "Label templates" row; its pictures are already listed under
+   "Template pictures" (the key stays the same: the candidate id is the template id).
 7. Status `published` in the candidate's `candidate.json`; update the counts in `brief.md`.
 8. `npm test`, `npm run lint`, `npm run typecheck`, the e2e tests that cover templates; then
    commit. Push and open the pull request only when the owner says so; the owner merges.

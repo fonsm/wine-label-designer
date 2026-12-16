@@ -34,14 +34,14 @@ describe('checkCandidate', () => {
     expect(codes(checkCandidate(withVintage(odd), sampleCandidate(), []))).toContain('font');
   });
 
-  it('refuses photos', () => {
+  describe('pictures', () => {
     const png =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
     const photo = {
       ...sampleDesign(),
-      assets: { a: { dataUrl: png } },
+      assets: { vineyard: { dataUrl: png } },
       elements: [
-        ...sampleDesign().elements,
+        sampleDesign().elements[0],
         {
           id: 'photo',
           type: 'image',
@@ -51,12 +51,28 @@ describe('checkCandidate', () => {
           height: 20,
           rotation: 0,
           opacity: 1,
-          assetId: 'a',
+          assetId: 'vineyard',
           style: { fit: 'cover' },
         },
+        ...sampleDesign().elements.slice(1),
       ],
-    } as unknown as Design;
-    expect(codes(checkCandidate(photo, sampleCandidate(), []))).toContain('image');
+    } as Design;
+
+    it('refuses a picture without a LICENSES.md entry', () => {
+      expect(codes(checkCandidate(photo, sampleCandidate(), []))).toContain('image');
+    });
+
+    it('accepts a picture listed in LICENSES.md under the candidate id', () => {
+      const licensedPictures = new Set(['cand-20261216-quiet-gold/vineyard']);
+      expect(checkCandidate(photo, sampleCandidate(), [], { licensedPictures })).toEqual([]);
+    });
+
+    it('does not take the entry of another template for it', () => {
+      const licensedPictures = new Set(['classic/vineyard']);
+      expect(codes(checkCandidate(photo, sampleCandidate(), [], { licensedPictures }))).toContain(
+        'image',
+      );
+    });
   });
 
   it('refuses a graphic that is not in the library', () => {

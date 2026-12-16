@@ -2,7 +2,9 @@
 // metadata, the hard checks, and a passed report from `npm run studio:render` for exactly this
 // version of the design, with its previews. CI runs this, so a broken candidate cannot merge.
 import { describe, expect, it } from 'vitest';
+import licenses from '../../LICENSES.md?raw';
 import { TEMPLATES } from '../templates/catalog';
+import { licensedPictures } from '../templates/pictures';
 import { templateChecksum } from '../templates/thumbnails';
 import { candidateSchema } from './candidate';
 import { candidateVersions, incompleteDirs, latestVersions } from './catalog';
@@ -37,7 +39,11 @@ describe('label studio candidates', () => {
       });
 
       it('passes every hard check', () => {
-        expect(checkCandidate(design, candidate, others)).toEqual([]);
+        expect(
+          checkCandidate(design, candidate, others, {
+            licensedPictures: licensedPictures(licenses),
+          }),
+        ).toEqual([]);
       });
 
       it('has a passed render report for this version, and its previews', async () => {

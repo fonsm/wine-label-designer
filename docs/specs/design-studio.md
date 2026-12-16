@@ -15,8 +15,10 @@ added to the built-in template library. The working files are in `design-studio/
     by merging. No backend, database or agent credentials of our own (AGENTS.md stays unchanged:
     the studio is development tooling and adds no request to the app).
   - Approved candidates become **built-in templates** (`src/templates/data/templates/`).
-  - The studio may draw **new CC0 ornaments** for the graphics library; templates may use library
-    graphics.
+  - The studio may draw **new CC0 ornaments** for the graphics library. Templates may contain
+    library graphics **and pictures** (each picture with a LICENSES.md entry, "Template
+    pictures"). The studio uses only pictures the owner supplies with their licence: it downloads
+    nothing and makes no AI images.
   - A **daily review chat** with the owner: approve and copy into the library, give the next
     batch's instructions, improve the workflow (the `label-review` skill).
   - The goal: an excellent library of templates **that really work for wine buyers**, about 40,
@@ -32,7 +34,8 @@ added to the built-in template library. The working files are in `design-studio/
 2. **Hard checks** (`src/studio/check.ts`), all required:
    - the design file is valid (the app's Zod schema) and 90 × 120 mm; its `templateId` is the
      candidate's id;
-   - bundled fonts only, library graphics only, no photos;
+   - bundled fonts only, library graphics only; a picture only with a LICENSES.md entry under
+     the candidate's id ("Template pictures", `<id>/<asset id>`);
    - text inside the safe margin, everything else inside the bleed;
    - every text has a role, at least three texts, one of them an estate or a name;
    - text at least 6 pt; contrast at least 4.5:1 (3:1 for large text) against the shape behind
