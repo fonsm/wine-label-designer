@@ -2,7 +2,7 @@
 // scripts/studio-render.mjs: the hard checks (check.ts) and whether every text fits its box, as
 // designed and with long buyer texts (stress.ts), measured with Konva's own line breaking.
 // The result is put on window.studio; the script writes the previews and report.json.
-import Konva from 'konva';
+import { KonvaText } from '../render/konva';
 import '../fonts/fonts.css';
 import type { Design } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
@@ -40,7 +40,7 @@ function fitIssues(design: Design, pxPerMm: number, label: string): Issue[] {
     const height = element.height * pxPerMm;
     if (node.kind === 'textPath') {
       const { fontFamily, fontSize, fontStyle, letterSpacing, text } = node.config;
-      const line = new Konva.Text({
+      const line = new KonvaText({
         fontFamily,
         fontSize,
         fontStyle,
@@ -59,7 +59,7 @@ function fitIssues(design: Design, pxPerMm: number, label: string): Issue[] {
       continue;
     }
     if (node.kind !== 'text') continue;
-    const measure = new Konva.Text({ ...node.config, height: undefined });
+    const measure = new KonvaText({ ...node.config, height: undefined });
     if (measure.height() > height + SLACK_PX) {
       issues.push({
         code: 'text-fit',
