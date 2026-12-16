@@ -131,9 +131,9 @@ const en: EditorMessages = {
   imageLayer: 'Image',
   shapeLayer: 'Shape',
   emptyText: 'Empty text',
-  properties: 'Properties',
+  properties: 'Position',
   position: 'Position',
-  closeProperties: 'Close the properties',
+  closeProperties: 'Close Position',
   fields: {
     text: 'Text',
     font: 'Font',
@@ -261,9 +261,9 @@ const de: EditorMessages = {
   imageLayer: 'Bild',
   shapeLayer: 'Form',
   emptyText: 'Leerer Text',
-  properties: 'Eigenschaften',
+  properties: 'Position',
   position: 'Position',
-  closeProperties: 'Eigenschaften schließen',
+  closeProperties: 'Position schließen',
   fields: {
     text: 'Text',
     font: 'Schriftart',

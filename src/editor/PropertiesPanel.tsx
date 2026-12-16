@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { useT } from '../i18n/I18nContext';
-import type { DesignElement, TextElement } from '../model/schema';
+import type { DesignElement } from '../model/schema';
 import { NumberField } from './NumberField';
 import type { ElementPatch, LayerDirection } from './operations';
 
@@ -11,15 +11,12 @@ interface PropertiesPanelProps {
   /** `merge`: typing into a field becomes one undo step. */
   onChange: (patch: ElementPatch, merge: boolean) => void;
   onReorder: (direction: LayerDirection) => void;
-  textFieldRef: Ref<HTMLTextAreaElement>;
-  /** At most this many characters per text (a collar template's texts). */
-  maxTextLength?: number | undefined;
   /** The cross, or Escape: closes the panel. */
   onClose: () => void;
 }
 
 /**
- * The selected element's text, place, size, rotation and layer order, compact, below the layers
+ * The selected element's place, size, rotation and layer order ("Position"), compact, below the layers
  * (on phones below the label). Shown only after the toolbar's "Position" button (decided by the
  * project owner, 2026-12-15, after Canva's); the cross or Escape closes it. It takes the focus
  * when it opens, as it is elsewhere on the page than the toolbar.
@@ -28,10 +25,8 @@ export function PropertiesPanel({
   id,
   onClose,
   element,
-  maxTextLength,
   onChange,
   onReorder,
-  textFieldRef,
 }: PropertiesPanelProps) {
   const t = useT();
   const headingId = useId();
@@ -73,14 +68,6 @@ export function PropertiesPanel({
       {
         // Re-mount per element so drafts never leak from one element to another.
         <div key={element.id} className="editor-fields">
-          {element.type === 'text' && (
-            <TextFields
-              element={element}
-              onChange={onChange}
-              textFieldRef={textFieldRef}
-              maxLength={maxTextLength}
-            />
-          )}
           <div className="editor-grid">
             <NumberField
               label={t('editor:fields.x')}
@@ -144,38 +131,6 @@ export function PropertiesPanel({
         </div>
       }
     </section>
-  );
-}
-
-/** The text itself; its styles are in the text toolbar over the label (TextToolbar.tsx). */
-function TextFields({
-  element,
-  onChange,
-  textFieldRef,
-  maxLength,
-}: {
-  maxLength?: number | undefined;
-  element: TextElement;
-  onChange: PropertiesPanelProps['onChange'];
-  textFieldRef: Ref<HTMLTextAreaElement>;
-}) {
-  const t = useT();
-  const textId = useId();
-  return (
-    <div className="editor-field">
-      <label htmlFor={textId}>{t('editor:fields.text')}</label>
-      {/* A controlled textarea: the text is always plain text, never HTML. */}
-      <textarea
-        id={textId}
-        ref={textFieldRef}
-        rows={3}
-        maxLength={maxLength}
-        value={element.text}
-        onChange={(event) => {
-          onChange({ text: event.target.value }, true);
-        }}
-      />
-    </div>
   );
 }
 

@@ -16,6 +16,7 @@ import {
   download,
   openLayers,
   openProperties,
+  typeOnLabel,
 } from './helpers';
 import { privacyProblems, recordRequests, type AllowedSource } from './privacy';
 
@@ -678,8 +679,7 @@ test("full flow: only the shop page and the app's files on the CDN, nothing abou
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
-  await openProperties(page);
-  await page.getByLabel(de('editor:fields.text'), { exact: true }).fill(USER_TEXT);
+  await typeOnLabel(page, USER_TEXT);
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
   });
@@ -755,8 +755,7 @@ async function makeLabel(page: Page) {
   await openLayers(page);
   const layers = page.getByRole('list', { name: de('editor:layers') });
   await layers.getByRole('button', { name: 'Spätburgunder' }).click();
-  await openProperties(page);
-  await page.getByLabel(de('editor:fields.text'), { exact: true }).fill(USER_TEXT);
+  await typeOnLabel(page, USER_TEXT);
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
   });

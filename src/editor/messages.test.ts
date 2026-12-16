@@ -35,7 +35,8 @@ describe('editor messages', () => {
       'redo',
       'delete',
       'layers',
-      'properties',
+      // The panel's heading is "Position" in both languages (the owner's choice, 2026-12-15).
+      'closeProperties',
       'fields.font',
       'textToolbar.label',
       'textToolbar.larger',
