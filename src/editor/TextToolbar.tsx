@@ -28,6 +28,7 @@ interface TextToolbarProps {
   totalWidthMm: number;
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
+  onDelete: () => void;
 }
 
 /**
@@ -43,6 +44,7 @@ export function TextToolbar({
   bleedMm,
   totalWidthMm,
   position,
+  onDelete,
 }: TextToolbarProps) {
   const t = useT();
   const curveHintId = useId();
@@ -62,6 +64,7 @@ export function TextToolbar({
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
       position={position}
+      onDelete={onDelete}
       popupLabels={{
         spacing: t('editor:textToolbar.spacing'),
         curve: t('editor:textToolbar.curve'),

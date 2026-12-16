@@ -5,6 +5,7 @@ import type { UploadErrorCode, UploadWarningCode } from './types';
 
 export interface UploadMessages {
   label: string;
+  choose: string;
   hint: string;
   processing: string;
   accepted: string;
@@ -17,6 +18,7 @@ export interface UploadMessages {
 
 const en: UploadMessages = {
   label: 'Upload a photo or image',
+  choose: 'Choose a photo',
   hint: 'PNG, JPEG or WebP, up to {{maxMegabytes}} MB. Your image stays on your device.',
   processing: 'Checking “{{fileName}}” …',
   accepted:
@@ -43,6 +45,7 @@ const en: UploadMessages = {
 
 const de: UploadMessages = {
   label: 'Foto oder Bild hochladen',
+  choose: 'Foto auswählen',
   hint: 'PNG, JPEG oder WebP, bis {{maxMegabytes}} MB. Ihr Bild bleibt auf Ihrem Gerät.',
   processing: '„{{fileName}}“ wird geprüft …',
   accepted:

@@ -10,6 +10,9 @@ import {
   type RefObject,
 } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { DeleteIcon, ToolIcon } from './icons';
+
+export { ToolIcon };
 import { NumberField } from './NumberField';
 import type { ElementPatch } from './operations';
 import { textBoundsPx, toolbarSide } from './toolbarPlacement';
@@ -46,6 +49,8 @@ interface FloatingToolbarProps<P extends string> {
   popupLabels: Record<P, string>;
   renderPopup: (which: P) => ReactNode;
   position: PositionControl;
+  /** Deletes the selected element: the bin at the toolbar's end. */
+  onDelete: () => void;
   /** The tools; `popupButton` makes the button that opens and closes a pop-up. */
   children: (popupButton: (which: P, icon: ReactNode) => ReactNode) => ReactNode;
 }
@@ -66,6 +71,7 @@ export function FloatingToolbar<P extends string>({
   popupLabels,
   renderPopup,
   position,
+  onDelete,
   children,
 }: FloatingToolbarProps<P>) {
   const t = useT();
@@ -165,6 +171,15 @@ export function FloatingToolbar<P extends string>({
         >
           {t('editor:position')}
         </button>
+        <button
+          type="button"
+          className="floating-toolbar-button"
+          aria-label={t('editor:delete')}
+          title={t('editor:delete')}
+          onClick={onDelete}
+        >
+          <DeleteIcon />
+        </button>
       </div>
       {popup && (
         <div
@@ -207,27 +222,6 @@ export function ColorTool({
         }}
       />
     </span>
-  );
-}
-
-/** A 20 px line icon, drawn in code (no icon set). */
-export function ToolIcon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      className="floating-toolbar-icon"
-      viewBox="0 0 20 20"
-      width="20"
-      height="20"
-      aria-hidden="true"
-      focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
   );
 }
 

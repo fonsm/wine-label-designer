@@ -3,6 +3,10 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { createI18n } from '../src/i18n';
 
 export const IMAGE_INPUT = 'input[type="file"][accept^="image/"]';
+/** The editor's "Photo" button, in English or German. */
+const PHOTO_BUTTON = new RegExp(
+  `^(${(['en', 'de'] as const).map((language) => createI18n(language).t('editor:photo.title')).join('|')})$`,
+);
 export const DESIGN_INPUT = 'input[type="file"][accept=".json,application/json"]';
 
 /** A gradient image drawn on a canvas in the browser, optionally with an EXIF segment added. */
@@ -35,8 +39,15 @@ export async function chooseFile(
   source: FileSource,
 ): Promise<number[]> {
   // Some controls load right after the editor (see Editor.tsx): wait until the field is there,
-  // as a person would.
-  await page.locator(inputSelector).first().waitFor({ state: 'attached' });
+  // as a person would. The editor's photo field is in the "Photo" block (closed by default,
+  // decided by the project owner, 2026-12-16): open it first, as a person would.
+  const field = page.locator(inputSelector).first();
+  if (inputSelector === IMAGE_INPUT) {
+    const photoButton = page.getByRole('button', { name: PHOTO_BUTTON, exact: true });
+    await field.or(photoButton).first().waitFor({ state: 'attached' });
+    if ((await field.count()) === 0) await photoButton.click();
+  }
+  await field.waitFor({ state: 'attached' });
   return page.evaluate(
     async ({ inputSelector, name, mimeType, source }) => {
       let bytes: Uint8Array<ArrayBuffer>;

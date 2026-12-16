@@ -26,6 +26,7 @@ interface ObjectToolbarProps {
   totalWidthMm: number;
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
+  onDelete: () => void;
 }
 
 /**
@@ -42,6 +43,7 @@ export function ObjectToolbar({
   bleedMm,
   totalWidthMm,
   position,
+  onDelete,
 }: ObjectToolbarProps) {
   const t = useT();
   const fitName = useId();
@@ -56,6 +58,7 @@ export function ObjectToolbar({
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
       position={position}
+      onDelete={onDelete}
       popupLabels={{
         opacity: t('editor:objectToolbar.opacity'),
         fit: t('editor:objectToolbar.fit'),

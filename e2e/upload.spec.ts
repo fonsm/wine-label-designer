@@ -226,7 +226,12 @@ for (const language of ['en', 'de'] as const satisfies Language[]) {
 
     test('shows the page language', async ({ page }) => {
       await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await page.getByRole('button', { name: t('editor:photo.title'), exact: true }).click();
       await expect(page.getByText(t('upload:label'))).toBeVisible();
+      // The app's own button, not the browser's file field ("Choose file" in its own language).
+      await expect(
+        page.getByRole('button', { name: t('upload:choose'), exact: true }),
+      ).toBeVisible();
     });
   });
 }

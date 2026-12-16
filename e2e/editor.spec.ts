@@ -134,6 +134,8 @@ for (const { name, use, touch } of viewports) {
       await expect(
         layers(page).getByRole('button', { name: t('editor:imageLayer') }),
       ).toHaveAttribute('aria-pressed', 'true');
+      // The "Photo" block took the place of "Position": open it again.
+      await openProperties(page);
 
       // Move the image on the canvas.
       const x0 = await readMm(page, 'x');
@@ -911,5 +913,100 @@ test.describe('the properties behind the "Position" button', () => {
       if (!panelBox || !canvasBox) throw new Error('not visible');
       expect(panelBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);
     });
+  });
+});
+
+test.describe("the editor's toolbar: adding on the left, undo and redo, as icons", () => {
+  const photoBlock = (page: Page) => page.getByRole('region', { name: t('editor:photo.title') });
+
+  test('Text, Graphics, Photo, Undo, Redo: pictures, their names as tooltips', async ({ page }) => {
+    await page.goto('/');
+    const buttons = page.locator('.editor-toolbar button');
+    const names = [
+      t('editor:addText'),
+      t('editor:graphics.title'),
+      t('editor:photo.title'),
+      t('editor:undo'),
+      t('editor:redo'),
+    ];
+    await expect(buttons).toHaveCount(names.length);
+    for (const [index, name] of names.entries()) {
+      const button = buttons.nth(index);
+      await expect(button).toHaveAccessibleName(name);
+      await expect(button).toHaveAttribute('title', name);
+      // A picture, no text.
+      await expect(button.locator('svg')).toHaveCount(1);
+      expect((await button.innerText()).trim()).toBe('');
+    }
+    // "Delete" is in the selected element's toolbar now.
+    await expect(
+      page.locator('.editor-toolbar').getByRole('button', { name: t('editor:delete') }),
+    ).toHaveCount(0);
+  });
+
+  test('"Delete" in the toolbar over the label removes the element; undo brings it back', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await openLayers(page);
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const toolbar = page.getByRole('toolbar', { name: t('editor:textToolbar.label') });
+    const remove = toolbar.getByRole('button', { name: t('editor:delete'), exact: true });
+    await expect(remove).toHaveAttribute('title', t('editor:delete'));
+    await remove.click();
+    await expect(layers(page).getByRole('button')).toHaveCount(0);
+    await expect(toolbar).toBeHidden();
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(layers(page).getByRole('button')).toHaveCount(1);
+
+    // Shapes, graphics and photos have it too.
+    await page
+      .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
+      .click();
+    await layers(page).getByRole('button').last().click();
+    await expect(
+      page
+        .getByRole('toolbar', { name: t('editor:shapeToolbar.label') })
+        .getByRole('button', { name: t('editor:delete'), exact: true }),
+    ).toBeVisible();
+  });
+
+  test('"Photo" opens the photo block below the layers, with a button of its own', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(photoBlock(page)).toHaveCount(0);
+    const photoButton = page.getByRole('button', { name: t('editor:photo.title'), exact: true });
+    await photoButton.click();
+    await expect(photoButton).toHaveAttribute('aria-expanded', 'true');
+    await expect(photoBlock(page)).toBeVisible();
+    await expect(photoBlock(page)).toBeFocused();
+    const layersBox = await page.locator('.editor-layers-area .layers-panel').boundingBox();
+    const blockBox = await photoBlock(page).boundingBox();
+    if (!layersBox || !blockBox) throw new Error('not visible');
+    expect(blockBox.y).toBeGreaterThanOrEqual(layersBox.y + layersBox.height);
+
+    // The app's own button, in the page's language, instead of the browser's file field.
+    await expect(
+      photoBlock(page).getByRole('button', { name: t('upload:choose'), exact: true }),
+    ).toBeVisible();
+    await expect(page.locator(IMAGE_INPUT)).toBeHidden();
+
+    // A photo chosen there lands on the label; the block stays open with its status.
+    await uploadPhoto(page, 800, 600);
+    await expect(
+      page.getByRole('toolbar', { name: t('editor:objectToolbar.photo') }),
+    ).toBeVisible();
+    await expect(photoBlock(page).getByTestId('upload-preview')).toBeVisible();
+
+    // One block at a time: "Graphics" takes its place; the cross closes the block.
+    await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).click();
+    await expect(photoBlock(page)).toHaveCount(0);
+    await photoButton.click();
+    await photoBlock(page)
+      .getByRole('button', { name: t('editor:photo.close'), exact: true })
+      .click();
+    await expect(photoBlock(page)).toHaveCount(0);
+    await expect(photoButton).toBeFocused();
   });
 });

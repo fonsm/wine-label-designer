@@ -38,6 +38,7 @@ export function UploadField({ onImage, labelSize, label, target = 'label' }: Upl
   const t = useT();
   const inputId = useId();
   const hintId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ kind: 'idle' });
   const latestRequest = useRef(0);
 
@@ -77,13 +78,27 @@ export function UploadField({ onImage, labelSize, label, target = 'label' }: Upl
   return (
     <section className="upload">
       <label htmlFor={inputId}>{label ?? t('upload:label')}</label>
+      {/* The browser's own file field shows its text in the browser's language ("Choose file"),
+          not the page's: it stays hidden, and a button of the app's own opens it. */}
       <input
+        ref={inputRef}
         id={inputId}
         type="file"
+        hidden
         accept={ACCEPTED_IMAGE_TYPES.join(',')}
         aria-describedby={hintId}
         onChange={handleChange}
       />
+      <button
+        type="button"
+        className="upload-choose"
+        aria-describedby={hintId}
+        onClick={() => {
+          inputRef.current?.click();
+        }}
+      >
+        {t('upload:choose')}
+      </button>
       <p id={hintId}>{t('upload:hint', { maxMegabytes: MAX_FILE_SIZE_MB })}</p>
 
       {state.kind === 'busy' && (

@@ -427,8 +427,9 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
     // are hidden until "Position").
     target.getByRole('heading', { name: de('preview:title'), exact: true }),
     target.getByRole('button', { name: de('editor:addText') }),
-    // A form field in both (the shop has neither the label size nor the print download).
-    target.getByLabel(de('upload:label')),
+    // A form field in both (the shop has neither the label size nor the print download; the
+    // photo's file field is hidden behind the app's own button): the graphics block's.
+    target.getByLabel(de('editor:graphics.category'), { exact: true }),
   ];
 
   // The same elements in the standalone app, in German.
@@ -440,6 +441,7 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
       timeout: 20_000,
     });
   await previewReady();
+  await openGraphics(page);
   const standalone = await Promise.all(targets(page).map(look));
 
   await openShop(page);
@@ -447,6 +449,7 @@ test("the shop theme's CSS does not change the app", async ({ page }) => {
   await toStep(page, 'design');
   await expect(page.getByRole('heading', { name: de('preview:title'), exact: true })).toBeVisible();
   await previewReady();
+  await openGraphics(popup(page));
   expect(await Promise.all(targets(page).map(look))).toEqual(standalone);
 });
 
@@ -1242,6 +1245,9 @@ test.describe('personalised label in a popup', () => {
     await openShop(page);
     await openPopup(page);
     await toStep(page, 'design');
+    await popup(page)
+      .getByRole('button', { name: de('editor:photo.title'), exact: true })
+      .click();
     // Nine very detailed photos (noise does not compress): about 2.6 MB each in the PDF.
     const input = popup(page).locator(IMAGE_INPUT);
     for (let i = 0; i < 9; i++) {
@@ -1356,12 +1362,13 @@ test.describe('personalised label in a popup', () => {
     await openPopup(page);
     await makeLabel(page);
     const canvas = popup(page).getByRole('application', { name: de('editor:canvasLabel') });
+    // "Delete" is in the selected element's toolbar: there only while something is selected.
     const deleteButton = popup(page).getByRole('button', { name: de('editor:delete') });
     await canvas.focus();
-    await expect(deleteButton).toBeEnabled();
+    await expect(deleteButton).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(popup(page)).toBeVisible();
-    await expect(deleteButton).toBeDisabled();
+    await expect(deleteButton).toBeHidden();
 
     // With an element selected and the focus on a button: Escape closes the popup.
     await openLayers(page);
@@ -1369,7 +1376,7 @@ test.describe('personalised label in a popup', () => {
       .getByRole('list', { name: de('editor:layers') })
       .getByRole('button', { name: USER_TEXT })
       .click();
-    await expect(deleteButton).toBeEnabled();
+    await expect(deleteButton).toBeVisible();
     // A button of the editor step ("Save label" is in step 3).
     await next(page).focus();
     await page.keyboard.press('Escape');

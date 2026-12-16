@@ -10,7 +10,6 @@
     'layers'
     'stage'
     'properties'
-    'upload'
     'panel'
     'preview';
 }
@@ -32,9 +31,8 @@
     grid-template-areas:
       'toolbar toolbar toolbar'
       'layers stage preview'
-      'layers stage upload'
       'layers stage panel';
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
 
@@ -89,9 +87,8 @@
     grid-template-columns: 180px minmax(0, 1fr) 300px 320px;
     grid-template-areas:
       'toolbar toolbar toolbar toolbar'
-      'layers stage preview upload'
       'layers stage preview panel';
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .editor-preview .bottle-preview-stage {
@@ -109,9 +106,8 @@
       'toolbar toolbar'
       'layers stage'
       'panel stage'
-      'panel preview'
-      'panel upload';
-    grid-template-rows: auto auto auto auto 1fr;
+      'panel preview';
+    grid-template-rows: auto auto auto 1fr;
   }
 
   .editor-sheet-layout .editor-preview .bottle-preview-stage {
@@ -132,10 +128,27 @@
   gap: 8px;
 }
 
-.editor-toolbar button:first-child {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
+/* Two groups of picture buttons: adding (text, graphics, photo), then undo and redo. */
+.editor-toolbar {
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.editor-toolbar-group {
+  display: flex;
+  gap: 8px;
+}
+
+.editor-toolbar .editor-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.editor-icon-button .floating-toolbar-icon {
+  width: 22px;
+  height: 22px;
 }
 
 /* "Graphics" while its block is open: shown pressed, like "Position" in the element's toolbar. */
@@ -149,11 +162,6 @@
   min-width: 0;
 }
 
-.editor-upload {
-  grid-area: upload;
-  min-width: 0;
-}
-
 .editor-panel {
   grid-area: panel;
   display: grid;
@@ -162,7 +170,6 @@
   min-width: 0;
 }
 
-.editor-upload,
 .editor-section,
 .design-file {
   padding: 12px;
@@ -171,17 +178,17 @@
   background: var(--color-surface);
 }
 
-.editor-upload .upload {
+.photo-block .upload {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
-.editor-upload .upload p {
+.photo-block .upload p {
   margin: 0;
 }
 
-.editor-upload .upload-preview {
+.photo-block .upload-preview {
   max-height: 6rem;
   width: auto;
 }

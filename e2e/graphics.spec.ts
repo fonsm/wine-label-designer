@@ -214,15 +214,15 @@ test.describe('the graphics block behind the "Graphics" button', () => {
   const closeButton = (page: Page) =>
     gallery(page).getByRole('button', { name: t('editor:graphics.close'), exact: true });
 
-  test('closed at first; the button next to "Delete" opens it below the layers', async ({
+  test('closed at first; the button after "Add text" opens it below the layers', async ({
     page,
   }) => {
     await page.goto('/');
     await expect(gallery(page)).toHaveCount(0);
-    // Right after "Delete" in the editor's toolbar.
-    const toolbarButtons = page.locator('.editor-toolbar > button');
-    await expect(toolbarButtons.last()).toHaveText(t('editor:graphics.title'));
-    await expect(toolbarButtons.nth(-2)).toHaveText(t('editor:delete'));
+    // Second in the editor's toolbar, after "Add text" (decided by the project owner, 2026-12-16).
+    const toolbarButtons = page.locator('.editor-toolbar button');
+    await expect(toolbarButtons.nth(1)).toHaveAccessibleName(t('editor:graphics.title'));
+    await expect(toolbarButtons.nth(0)).toHaveAccessibleName(t('editor:addText'));
 
     await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'false');
     await graphicsButton(page).click();

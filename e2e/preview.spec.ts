@@ -56,8 +56,10 @@ const UPDATE_TARGET_MS = ON_CI ? 600 : 300;
 async function timeUntilPreviewUpdate(page: Page, buttonName: string): Promise<number> {
   return page.evaluate(async (name) => {
     const section = document.querySelector('[data-testid="bottle-preview"]');
+    // By its text, or by its name for a picture button (the editor's toolbar).
     const button = [...document.querySelectorAll('button')].find(
-      (candidate) => candidate.textContent === name,
+      (candidate) =>
+        candidate.textContent === name || candidate.getAttribute('aria-label') === name,
     );
     if (!section || !button) throw new Error('preview or button missing');
     const before = section.getAttribute('data-revision');

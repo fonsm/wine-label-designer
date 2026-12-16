@@ -29,6 +29,7 @@ interface ShapeToolbarProps {
   totalWidthMm: number;
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
+  onDelete: () => void;
 }
 
 /**
@@ -46,6 +47,7 @@ export function ShapeToolbar({
   bleedMm,
   totalWidthMm,
   position,
+  onDelete,
 }: ShapeToolbarProps) {
   const t = useT();
   const ids = { fillOn: useId(), fill: useId(), strokeOn: useId(), stroke: useId() };
@@ -71,6 +73,7 @@ export function ShapeToolbar({
       bleedMm={bleedMm}
       totalWidthMm={totalWidthMm}
       position={position}
+      onDelete={onDelete}
       popupLabels={popupLabels}
       renderPopup={(popup) => {
         switch (popup) {

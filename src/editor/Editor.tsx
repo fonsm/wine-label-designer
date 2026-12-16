@@ -3,6 +3,7 @@ import {
   lazy,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   Suspense,
   useEffect,
   useId,
@@ -31,6 +32,8 @@ import { LABEL_SURFACE, type EditSurface } from './surface';
 import { ObjectToolbar } from './ObjectToolbar';
 import { ShapeToolbar } from './ShapeToolbar';
 import { TextToolbar } from './TextToolbar';
+import { SideBlock } from './SideBlock';
+import { GraphicsIcon, PhotoIcon, RedoIcon, TextIcon, UndoIcon } from './icons';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
 
@@ -104,6 +107,44 @@ interface EditorProps {
   sheetLayout?: boolean;
 }
 
+type SideBlockName = 'position' | 'graphics' | 'photo';
+
+/** A button with a picture: its name is its accessible name and its tooltip. */
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  expanded,
+  controls,
+  buttonRef,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  /** For a button that opens a block: whether it is open, and the block's id. */
+  expanded?: boolean;
+  controls?: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      className="editor-icon-button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      aria-expanded={expanded}
+      aria-controls={expanded ? controls : undefined}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function Editor({
   state,
   dispatch,
@@ -127,13 +168,15 @@ export function Editor({
   // element's toolbar, which closes when the selection ends (decided by the project owner,
   // 2026-12-15), or "Graphics", opened by the editor's button, which stays (2026-12-16). Each
   // button takes the other block's place.
-  const [sideBlock, setSideBlock] = useState<'position' | 'graphics' | null>(null);
+  const [sideBlock, setSideBlock] = useState<SideBlockName | null>(null);
   const propertiesId = useId();
   const graphicsId = useId();
+  const photoId = useId();
+  const photoButtonRef = useRef<HTMLButtonElement>(null);
   const positionButtonRef = useRef<HTMLButtonElement>(null);
   const graphicsButtonRef = useRef<HTMLButtonElement>(null);
   if (!selected && sideBlock === 'position') setSideBlock(null);
-  const toggleBlock = (block: 'position' | 'graphics') => {
+  const toggleBlock = (block: SideBlockName) => {
     setSideBlock((open) => (open === block ? null : block));
   };
   const position = {
@@ -153,6 +196,13 @@ export function Editor({
   const closeGraphics = () => {
     setSideBlock(null);
     graphicsButtonRef.current?.focus();
+  };
+  const closePhoto = () => {
+    setSideBlock(null);
+    photoButtonRef.current?.focus();
+  };
+  const deleteSelected = () => {
+    if (selected) dispatch({ type: 'delete', id: selected.id });
   };
   // The gallery's code loads right away, as when it was always shown, so it opens without a wait.
   useEffect(() => {
@@ -251,62 +301,73 @@ export function Editor({
       onKeyDown={handleKeyDown}
       onClickCapture={handleClickOutside}
     >
+      {/* Adding on the left (text, graphics, photo), then undo and redo: pictures, their names
+          as tooltips (decided by the project owner, 2026-12-16). "Delete" is in the selected
+          element's toolbar over the label. */}
       <div className="editor-toolbar" data-keeps-selection>
-        <button
-          type="button"
-          onClick={() => {
-            dispatch({
-              type: 'addText',
-              id: newId(),
-              text: t('editor:defaultText'),
-              fontFamily: DEFAULT_FONT_FAMILY,
-            });
-          }}
-        >
-          {t('editor:addText')}
-        </button>
-        <button
-          type="button"
-          disabled={!canUndo(state)}
-          onClick={() => {
-            dispatch({ type: 'undo' });
-          }}
-        >
-          {t('editor:undo')}
-        </button>
-        <button
-          type="button"
-          disabled={!canRedo(state)}
-          onClick={() => {
-            dispatch({ type: 'redo' });
-          }}
-        >
-          {t('editor:redo')}
-        </button>
-        <button
-          type="button"
-          disabled={!selected}
-          onClick={() => {
-            if (selected) dispatch({ type: 'delete', id: selected.id });
-          }}
-        >
-          {t('editor:delete')}
-        </button>
-        <button
-          ref={graphicsButtonRef}
-          type="button"
-          aria-expanded={sideBlock === 'graphics'}
-          aria-controls={sideBlock === 'graphics' ? graphicsId : undefined}
-          onClick={() => {
-            toggleBlock('graphics');
-          }}
-        >
-          {t('editor:graphics.title')}
-        </button>
+        <div className="editor-toolbar-group">
+          <IconButton
+            label={t('editor:addText')}
+            onClick={() => {
+              dispatch({
+                type: 'addText',
+                id: newId(),
+                text: t('editor:defaultText'),
+                fontFamily: DEFAULT_FONT_FAMILY,
+              });
+            }}
+          >
+            <TextIcon />
+          </IconButton>
+          <IconButton
+            buttonRef={graphicsButtonRef}
+            label={t('editor:graphics.title')}
+            expanded={sideBlock === 'graphics'}
+            controls={graphicsId}
+            onClick={() => {
+              toggleBlock('graphics');
+            }}
+          >
+            <GraphicsIcon />
+          </IconButton>
+          {photos && (
+            <IconButton
+              buttonRef={photoButtonRef}
+              label={t('editor:photo.title')}
+              expanded={sideBlock === 'photo'}
+              controls={photoId}
+              onClick={() => {
+                toggleBlock('photo');
+              }}
+            >
+              <PhotoIcon />
+            </IconButton>
+          )}
+        </div>
+        <div className="editor-toolbar-group">
+          <IconButton
+            label={t('editor:undo')}
+            disabled={!canUndo(state)}
+            onClick={() => {
+              dispatch({ type: 'undo' });
+            }}
+          >
+            <UndoIcon />
+          </IconButton>
+          <IconButton
+            label={t('editor:redo')}
+            disabled={!canRedo(state)}
+            onClick={() => {
+              dispatch({ type: 'redo' });
+            }}
+          >
+            <RedoIcon />
+          </IconButton>
+        </div>
       </div>
 
-      {/* The left column: the layers and, below them, the "Position" or "Graphics" block (on
-          phones, the block goes below the label: see editor.css). */}
+      {/* The left column: the layers and, below them, the "Position", "Graphics" or "Photo" block
+          (on phones, the block goes below the label: see editor.css). */}
       <div className="editor-side">
         <div className="editor-layers-area">
           <LayersPanel
@@ -323,6 +384,19 @@ export function Editor({
             }}
           />
         </div>
+        {photos && sideBlock === 'photo' && (
+          <div className="editor-side-block">
+            <SideBlock
+              id={photoId}
+              title={t('editor:photo.title')}
+              closeLabel={t('editor:photo.close')}
+              onClose={closePhoto}
+              className="photo-block"
+            >
+              <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
+            </SideBlock>
+          </div>
+        )}
         {sideBlock === 'graphics' && (
           <div className="editor-side-block">
             <LazyGraphicsPanel
@@ -396,6 +470,7 @@ export function Editor({
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
               position={position}
+              onDelete={deleteSelected}
             />
           )}
           {selected?.type === 'shape' && (
@@ -410,6 +485,7 @@ export function Editor({
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
               position={position}
+              onDelete={deleteSelected}
             />
           )}
           {(selected?.type === 'graphic' || selected?.type === 'image') && (
@@ -424,6 +500,7 @@ export function Editor({
               bleedMm={activeSurface.bleedMm}
               totalWidthMm={totalWidthMm}
               position={position}
+              onDelete={deleteSelected}
             />
           )}
         </div>
@@ -431,12 +508,6 @@ export function Editor({
           {t('editor:canvasHelp')}
         </p>
       </div>
-
-      {photos && (
-        <div className="editor-upload">
-          <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
-        </div>
-      )}
 
       {preview && <div className="editor-preview">{preview}</div>}
 

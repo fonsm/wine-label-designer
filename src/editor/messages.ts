@@ -22,6 +22,7 @@ export interface EditorMessages {
   curveHint: string;
   graphicLayer: string;
   graphics: { title: string; close: string; category: string; hint: string };
+  photo: { title: string; close: string };
   useAsBackground: string;
   fields: {
     text: string;
@@ -237,6 +238,7 @@ const en: EditorMessages = {
     category: 'Kind of graphic',
     hint: 'Drag a graphic onto the label, or choose it to place it in the middle.',
   },
+  photo: { title: 'Photo', close: 'Close Photo' },
   useAsBackground: 'Use as background',
   licences: 'Licences',
   licencesTitle: 'Third-party software and fonts',
@@ -371,6 +373,7 @@ const de: EditorMessages = {
     category: 'Art der Grafik',
     hint: 'Ziehen Sie eine Grafik auf das Etikett, oder wählen Sie sie, um sie in die Mitte zu setzen.',
   },
+  photo: { title: 'Foto', close: 'Foto schließen' },
   useAsBackground: 'Als Hintergrund verwenden',
   licences: 'Lizenzen',
   licencesTitle: 'Software und Schriften von Dritten',
