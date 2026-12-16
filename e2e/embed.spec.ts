@@ -2166,12 +2166,32 @@ test.describe('"Use this design" from "My label designs" (?design=<ID>)', () => 
 test.describe('on a phone, the shopper', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  /** How long a layout check is retried while the popup settles. */
+  const LAYOUT_SETTLE_MS = 10_000;
+
+  /**
+   * Where these elements are on the screen, once each is visible. Reading a box straight after a
+   * step opens can find an element not laid out yet (on a busy machine), so the callers also
+   * retry their layout checks until the popup has settled (`toPass`).
+   */
+  async function boxes(...targets: Locator[]) {
+    const found = [];
+    for (const target of targets) {
+      await expect(target).toBeVisible();
+      const box = await target.boundingBox();
+      if (!box) throw new Error('not visible');
+      found.push(box);
+    }
+    return found;
+  }
+
   /** Whether the element is completely on the screen (844 px high). */
   async function expectOnScreen(target: Locator) {
-    const box = await target.boundingBox();
-    if (!box) throw new Error('not visible');
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    await expect(async () => {
+      const [box] = await boxes(target);
+      expect(box?.y).toBeGreaterThanOrEqual(0);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+    }).toPass({ timeout: LAYOUT_SETTLE_MS });
   }
   /** Scrolls the step (it scrolls on its own; the buttons stay below it). */
   const scrollPopup = (page: Page, to: 'middle' | 'end') =>
@@ -2204,26 +2224,30 @@ test.describe('on a phone, the shopper', () => {
     await openShop(page);
     await openPopup(page);
     await toStep(page, 'design');
-    const label = await popup(page).getByTestId('label-canvas').boundingBox();
-    const preview = await popup(page).getByTestId('bottle-preview').boundingBox();
-    const licences = await popup(page)
-      .getByRole('button', { name: de('editor:licences'), exact: true })
-      .boundingBox();
-    if (!label || !preview || !licences) throw new Error('not visible');
-    expect(preview.y).toBeGreaterThan(label.y + label.height);
-    expect(preview.y + preview.height).toBeLessThanOrEqual(licences.y);
+    await expect(async () => {
+      const [label, preview, licences] = await boxes(
+        popup(page).getByTestId('label-canvas'),
+        popup(page).getByTestId('bottle-preview'),
+        popup(page).getByRole('button', { name: de('editor:licences'), exact: true }),
+      );
+      if (!label || !preview || !licences) throw new Error('not visible');
+      expect(preview.y).toBeGreaterThan(label.y + label.height);
+      expect(preview.y + preview.height).toBeLessThanOrEqual(licences.y);
+    }).toPass({ timeout: LAYOUT_SETTLE_MS });
   });
 
   test('sees the bottle first in step 3, then the paper and saving', async ({ page }) => {
     await openShop(page);
     await openPopup(page);
     await toStep(page, 'finish');
-    const preview = await popup(page).getByTestId('bottle-preview').boundingBox();
-    const paper = await popup(page)
-      .getByRole('group', { name: de('export:paper.title') })
-      .boundingBox();
-    if (!preview || !paper) throw new Error('not visible');
-    expect(preview.y + preview.height).toBeLessThanOrEqual(paper.y);
+    await expect(async () => {
+      const [preview, paper] = await boxes(
+        popup(page).getByTestId('bottle-preview'),
+        popup(page).getByRole('group', { name: de('export:paper.title') }),
+      );
+      if (!preview || !paper) throw new Error('not visible');
+      expect(preview.y + preview.height).toBeLessThanOrEqual(paper.y);
+    }).toPass({ timeout: LAYOUT_SETTLE_MS });
   });
 
   test('in step 3 sees the bottle and the paper choice together, above the step buttons', async ({
@@ -2233,14 +2257,16 @@ test.describe('on a phone, the shopper', () => {
     await openPopup(page);
     await toStep(page, 'finish');
     // The paper's hint says the bottle shows the difference: both on the first screen.
-    const bar = await popup(page).locator('.steps-actions').boundingBox();
-    const bottle = await popup(page).locator('.bottle-preview-stage').boundingBox();
-    const glossy = await popup(page)
-      .getByRole('radio', { name: de('export:paper.glossy') })
-      .boundingBox();
-    if (!bar || !bottle || !glossy) throw new Error('not visible');
-    expect(bottle.y).toBeGreaterThanOrEqual(0);
-    expect(glossy.y + glossy.height).toBeLessThanOrEqual(bar.y);
+    await expect(async () => {
+      const [bar, bottle, glossy] = await boxes(
+        popup(page).locator('.steps-actions'),
+        popup(page).locator('.bottle-preview-stage'),
+        popup(page).getByRole('radio', { name: de('export:paper.glossy') }),
+      );
+      if (!bar || !bottle || !glossy) throw new Error('not visible');
+      expect(bottle.y).toBeGreaterThanOrEqual(0);
+      expect(glossy.y + glossy.height).toBeLessThanOrEqual(bar.y);
+    }).toPass({ timeout: LAYOUT_SETTLE_MS });
   });
 
   test("opens a saved design with the app's own button, in the shop's language", async ({
