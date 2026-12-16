@@ -65,6 +65,28 @@
   margin: 0 0 var(--gap);
 }
 
+/* On a phone the current step's pill already names it: its heading is there for screen readers
+   (it takes the focus when the step changes), so the label starts higher (2026-12-16). */
+@media (max-width: 560px) {
+  .steps-nav ol {
+    margin-bottom: 8px;
+  }
+
+  /* Less space between the editor's parts, too: the label as high as it can be. */
+  .popup-steps .editor {
+    row-gap: 8px;
+  }
+
+  .steps-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .steps-templates {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -132,6 +154,19 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--gap);
+}
+
+/* On phones (one column), the editor's toolbar and open block go here, below the step and above
+   its buttons (Editor.tsx, `dock`; editor.css, `.editor-dock`); from 900 px they stay with the
+   label. Empty in the other steps. */
+.steps-dock {
+  flex: none;
+}
+
+@media (min-width: 900px) {
+  .steps-dock {
+    display: none;
+  }
 }
 
 .popup-steps > .steps-actions {

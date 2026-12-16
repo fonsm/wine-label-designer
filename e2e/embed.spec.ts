@@ -1528,14 +1528,20 @@ test.describe('personalised label in a popup', () => {
     await expect(blockNotice(page)).toHaveCSS('color', 'rgb(240, 240, 240)');
   });
 
-  test('a focused field in the popup is never hidden under its sticky header or Save bar', async ({
+  // Adapted with the project owner's approval, 2026-12-16: since PR 2 (editing on a phone) nothing
+  // lies over the popup's content any more (its title bar, the tools below the step and the step
+  // buttons are parts of their own), so a field can only be hidden by not being scrolled into
+  // view. Before, it checked overlaps with the sticky title bar and Save bar; that counted the
+  // label as covered at 320 x 640, where it is taller than the step left above an open sheet.
+  test('a focused field in the popup is always scrolled into view, in the step and in its tools', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openShop(page);
     await designButton(page).click();
+    // (It ends with the "Photo" sheet open and the photo selected: tools below the step.)
     await makeLabel(page);
-    const covered: string[] = [];
+    const hidden: string[] = [];
     for (let step = 0; step < 60; step += 1) {
       await page.keyboard.press('Tab');
       const problem = await page.evaluate(() => {
@@ -1543,24 +1549,29 @@ test.describe('personalised label in a popup', () => {
         while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
         const dialog = active?.closest('dialog');
         if (!active || !dialog || active === dialog) return null;
-        const header = dialog.querySelector('.label-dialog-header');
-        const bar = dialog.querySelector('.save-label-panel');
-        if (header?.contains(active) || bar?.contains(active)) return null;
         const box = active.getBoundingClientRect();
         if (box.height === 0) return null;
-        // Covered: part of the field lies under the header or the bar.
-        const overlaps = (part: Element | null | undefined) => {
-          if (!part) return false;
-          const cover = part.getBoundingClientRect();
-          return box.bottom > cover.top + 1 && box.top < cover.bottom - 1;
-        };
-        return overlaps(header) || overlaps(bar)
-          ? `${active.tagName} ${active.getAttribute('aria-label') ?? active.textContent}`
-          : null;
+        // In view in everything it scrolls in (the step, a sheet, the toolbar row): completely
+        // where it fits, else filling all of the visible part.
+        const inView = (start: number, end: number, viewStart: number, viewEnd: number) =>
+          end - start <= viewEnd - viewStart
+            ? start >= viewStart - 1 && end <= viewEnd + 1
+            : start <= viewStart + 1 && end >= viewEnd - 1;
+        for (let node = active.parentElement; node && node !== dialog; node = node.parentElement) {
+          if (getComputedStyle(node).overflow === 'visible') continue;
+          const view = node.getBoundingClientRect();
+          if (
+            !inView(box.top, box.bottom, view.top, view.bottom) ||
+            !inView(box.left, box.right, view.left, view.right)
+          ) {
+            return `${active.tagName} ${active.getAttribute('aria-label') ?? active.textContent}`;
+          }
+        }
+        return null;
       });
-      if (problem) covered.push(problem);
+      if (problem) hidden.push(problem);
     }
-    expect(covered).toEqual([]);
+    expect(hidden).toEqual([]);
   });
 
   test('the "Save label" section scrolls with the rest: with its notice, it would cover a large part of the screen', async ({
@@ -2250,6 +2261,195 @@ test.describe('on a phone, the shopper', () => {
       text: serializeDesign(sampleDesign()),
     });
     await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  });
+
+  /** The part of the element that can be seen: its box, cut by what it scrolls in. */
+  const visibleBox = (target: Locator) =>
+    target.evaluate((element) => {
+      let { left, top, right, bottom } = element.getBoundingClientRect();
+      for (
+        let node: Node | null = element.parentNode;
+        node;
+        node = node instanceof ShadowRoot ? node.host : node.parentNode
+      ) {
+        if (!(node instanceof Element) || getComputedStyle(node).overflow === 'visible') continue;
+        const box = node.getBoundingClientRect();
+        left = Math.max(left, box.left);
+        top = Math.max(top, box.top);
+        right = Math.min(right, box.right);
+        bottom = Math.min(bottom, box.bottom);
+      }
+      return { x: left, y: top, width: right - left, height: bottom - top };
+    });
+  /** Boxes of the step (it scrolls), the tools below it and the step buttons (2026-12-16). */
+  async function popupParts(page: Page, tools: Locator) {
+    const step = await popup(page).locator('.steps-body').boundingBox();
+    const dock = await visibleBox(tools);
+    const buttons = await popup(page).locator('.steps-actions').boundingBox();
+    if (!step || !buttons) throw new Error('not visible');
+    return { step, dock, buttons };
+  }
+  /** Whether the tools lie between the step and its buttons: below the label, never over it. */
+  async function expectBelowStep(page: Page, tools: Locator) {
+    const { step, dock, buttons } = await popupParts(page, tools);
+    expect(dock.y).toBeGreaterThanOrEqual(step.y + step.height - 1);
+    expect(dock.y + dock.height).toBeLessThanOrEqual(buttons.y + 1);
+  }
+  /** Whether nothing lies over the element's middle (and nothing cuts it off). */
+  async function expectUncovered(target: Locator) {
+    expect(
+      await target.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const root = element.getRootNode() as Document | ShadowRoot;
+        const hit = root.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit !== null && element.contains(hit);
+      }),
+    ).toBe(true);
+  }
+  /** Opens the popup and picks the Classic template, which goes on to step 2 (the editor). */
+  async function editClassic(page: Page) {
+    await openShop(page);
+    await openPopup(page);
+    await popup(page)
+      .getByRole('group', { name: de('templates:templates') })
+      .getByRole('button', { name: de('templates:templateNames.classic') })
+      .click();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  }
+  /** Selects a text through the layers, as a screen reader user would. */
+  async function selectText(page: Page, name: string) {
+    await openLayers(page);
+    await popup(page)
+      .getByRole('list', { name: de('editor:layers') })
+      .getByRole('button', { name })
+      .click();
+  }
+
+  test('edits a text with its toolbar in one row below the step, never over the label', async ({
+    page,
+  }) => {
+    await editClassic(page);
+    await selectText(page, 'Spätburgunder');
+    const toolbar = popup(page).getByRole('toolbar', { name: de('editor:textToolbar.label') });
+    await expect(toolbar).toBeVisible();
+    // Between the step and its buttons, also while the step scrolls.
+    await expectBelowStep(page, toolbar);
+    for (const to of ['middle', 'end'] as const) {
+      await scrollPopup(page, to);
+      await expectBelowStep(page, toolbar);
+    }
+    // One row, so the label keeps its room; the row scrolls sideways to its last tool.
+    expect((await toolbar.boundingBox())?.height).toBeLessThanOrEqual(60);
+    const size = toolbar.getByRole('spinbutton', { name: de('editor:fields.fontSize') });
+    const before = Number(await size.inputValue());
+    await toolbar.getByRole('button', { name: de('editor:textToolbar.larger') }).click();
+    await expect(size).toHaveValue(String(before + 1));
+    await toolbar.getByRole('button', { name: de('editor:delete') }).click();
+    await expect(
+      popup(page)
+        .getByRole('list', { name: de('editor:layers') })
+        .getByRole('button', { name: 'Spätburgunder' }),
+    ).toHaveCount(0);
+  });
+
+  test("opens the toolbar's small pop-ups above it, whole and on the screen", async ({ page }) => {
+    await editClassic(page);
+    await selectText(page, 'Spätburgunder');
+    const toolbar = popup(page).getByRole('toolbar', { name: de('editor:textToolbar.label') });
+    await toolbar.getByRole('button', { name: de('editor:textToolbar.spacing') }).click();
+    const spacing = popup(page).getByRole('group', { name: de('editor:textToolbar.spacing') });
+    await expect(spacing).toBeVisible();
+    const bar = await toolbar.boundingBox();
+    const box = await spacing.boundingBox();
+    if (!bar || !box) throw new Error('not visible');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await expectUncovered(spacing);
+  });
+
+  test('opens Graphics as a sheet below the step and sees the added graphic on the label', async ({
+    page,
+  }) => {
+    await editClassic(page);
+    await openGraphics(popup(page));
+    const sheet = popup(page).getByRole('region', { name: de('editor:graphics.title') });
+    await expect(sheet).toBeVisible();
+    await expectBelowStep(page, sheet);
+    // At most about half the screen: the label stays in view above it.
+    expect((await visibleBox(sheet)).height).toBeLessThanOrEqual(844 * 0.45);
+    await sheet.getByLabel(de('editor:graphics.category'), { exact: true }).selectOption('nature');
+    await sheet.getByRole('button', { name: de('graphics:names.grapes'), exact: true }).click();
+    // A graphic goes into the middle of the label: with its toolbar below the step, that middle
+    // is still in view.
+    const toolbar = popup(page).getByRole('toolbar', { name: de('editor:objectToolbar.graphic') });
+    await expect(toolbar).toBeVisible();
+    await expectBelowStep(page, toolbar);
+    const { step } = await popupParts(page, toolbar);
+    const label = await popup(page).getByTestId('label-canvas').boundingBox();
+    if (!label) throw new Error('not visible');
+    const middle = label.y + label.height / 2;
+    expect(middle).toBeGreaterThan(step.y);
+    expect(middle).toBeLessThan(step.y + step.height);
+  });
+
+  test('opens Position and Photo as a sheet below the step, Position above the toolbar', async ({
+    page,
+  }) => {
+    await editClassic(page);
+    await selectText(page, 'Spätburgunder');
+    await openProperties(popup(page));
+    const position = popup(page).getByRole('region', { name: de('editor:properties') });
+    await expect(position).toBeVisible();
+    await expectBelowStep(page, position);
+    const toolbar = popup(page).getByRole('toolbar', { name: de('editor:textToolbar.label') });
+    const sheet = await visibleBox(position);
+    const bar = await toolbar.boundingBox();
+    if (!bar) throw new Error('not visible');
+    expect(sheet.y + sheet.height).toBeLessThanOrEqual(bar.y + 1);
+    await expectUncovered(toolbar.getByRole('button', { name: 'Position', exact: true }));
+    await popup(page)
+      .locator('.editor-toolbar')
+      .getByRole('button', { name: de('editor:photo.title'), exact: true })
+      .click();
+    const photo = popup(page).getByRole('region', { name: de('editor:photo.title') });
+    await expect(photo).toBeVisible();
+    await expectBelowStep(page, photo);
+  });
+
+  test('sees the label higher up: the step heading is there only for screen readers', async ({
+    page,
+  }) => {
+    await editClassic(page);
+    const heading = popup(page).getByRole('heading', { name: de('export:steps.designTitle') });
+    await expect(heading).toBeAttached();
+    expect((await heading.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+    // Before, the label began about 300 px down the screen.
+    const label = await popup(page).getByTestId('label-canvas').boundingBox();
+    expect(label?.y).toBeLessThanOrEqual(240);
+  });
+
+  test('has no accessibility problems while editing with the tools below the step', async ({
+    page,
+  }) => {
+    await editClassic(page);
+    await selectText(page, 'Spätburgunder');
+    await openGraphics(popup(page));
+    // (Its code loads when the editor opens: the block is shown once it is there.)
+    await expect(
+      popup(page).getByRole('region', { name: de('editor:graphics.title') }),
+    ).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('#wine-label-designer')
+      .analyze();
+    expect(
+      violations.map(
+        (violation) =>
+          `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`,
+      ),
+    ).toEqual([]);
   });
 
   test('is told to tap a graphic: dragging from the gallery needs a mouse', async ({ page }) => {
