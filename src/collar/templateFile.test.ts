@@ -84,8 +84,11 @@ describe('collar template files', () => {
       elements: [bar],
     };
     expect(parseCollarTemplateFile(stored, bottle)).toEqual(content({ seal: { photo: true } }));
-    expect(COLLAR_TEMPLATE_VERSION).toBe(8);
-    expect(collarTemplateFile(content()).schemaVersion).toBe(8);
+  });
+
+  it('is version 9 since texts can be aligned vertically (label designs, version 10)', () => {
+    expect(COLLAR_TEMPLATE_VERSION).toBe(9);
+    expect(collarTemplateFile(content()).schemaVersion).toBe(9);
   });
 
   it('is named after the maker (Fonsultancy); reads those saved under the former name', () => {

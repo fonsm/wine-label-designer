@@ -448,6 +448,26 @@ test.describe('typing a text directly on the label', () => {
     await expect(field(page, 'height')).toHaveValue(String(height));
   });
 
+  test('a text at the bottom of a tall box is typed at the bottom, where it is drawn', async ({
+    page,
+  }) => {
+    await addText(page, 'Riesling');
+    await field(page, 'height').fill('40');
+    const vertical = new RegExp(`^${t('editor:fields.verticalAlign')}: `);
+    const toolbar = page.getByRole('toolbar', { name: t('editor:textToolbar.label') });
+    await toolbar.getByRole('button', { name: vertical }).click(); // top -> middle
+    await toolbar.getByRole('button', { name: vertical }).click(); // middle -> bottom
+    await page.getByTestId('label-canvas').focus();
+    await page.keyboard.press('Enter');
+    await expect(onLabel(page)).toBeFocused();
+    // The space above the one line is padding: most of the 40 mm box.
+    const share = await onLabel(page).evaluate(
+      (box) => parseFloat(getComputedStyle(box).paddingTop) / box.clientHeight,
+    );
+    expect(share).toBeGreaterThan(0.6);
+    await page.keyboard.press('Escape');
+  });
+
   test('Enter on the selected text starts typing (keyboard only)', async ({ page }) => {
     await addText(page, 'Riesling');
     await page.getByTestId('label-canvas').focus();
@@ -613,6 +633,44 @@ test.describe('the text toolbar over the label', () => {
     await expect(toolbar(page).getByLabel(t('editor:fields.color'), { exact: true })).toHaveValue(
       '#7b1e3a',
     );
+  });
+
+  test('vertical alignment: one button that goes top, middle, bottom and moves the lines in a tall box', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
+    // A box much taller than its one line, so the alignment shows.
+    await field(page, 'height').fill('40');
+    const canvas = page.getByTestId('label-canvas');
+    const vertical = (key: string) =>
+      toolbar(page).getByRole('button', {
+        name: `${t('editor:fields.verticalAlign')}: ${t(`editor:verticalAlign.${key}`)}`,
+        exact: true,
+      });
+    await expect(vertical('top')).toBeVisible();
+    const atTop = await screenshotBytes(canvas);
+    await vertical('top').click();
+    await expect(vertical('middle')).toBeVisible();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), atTop)).toBe(false);
+    await vertical('middle').click();
+    await expect(vertical('bottom')).toBeVisible();
+    await vertical('bottom').click();
+    await expect(vertical('top')).toBeVisible();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), atTop)).toBe(true);
+    // One undo step per click.
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(vertical('bottom')).toBeVisible();
+
+    // A curved text is centred on its arc: the button is not offered.
+    await openToolbarPopup(page, 'curve');
+    await field(page, 'curve').fill('90');
+    await expect(
+      toolbar(page).getByRole('button', {
+        name: new RegExp(`^${t('editor:fields.verticalAlign')}: `),
+      }),
+    ).toHaveCount(0);
   });
 
   test('letter spacing and curve open as small pop-ups', async ({ page }) => {

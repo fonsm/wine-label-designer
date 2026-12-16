@@ -1,6 +1,6 @@
 import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Ellipse,
   Group,
@@ -23,7 +23,7 @@ import { MIN_ELEMENT_SIZE_MM, type ElementPatch } from './operations';
 import { SNAP_THRESHOLD_PX, snapBox, snapGuides, type Guides } from './snap';
 import { fromNodePosition, toNodePosition } from './units';
 import { GRAPHIC_DRAG_TYPE } from '../graphics/library';
-import { grownHeightMm, textEditBox } from './textEditBox';
+import { grownHeightMm, textEditBox, typingPaddingPx } from './textEditBox';
 import { graphicImageUrl, loadGraphicSvg } from '../graphics/load';
 
 interface LabelCanvasProps {
@@ -348,7 +348,8 @@ export function LabelCanvas({
 /**
  * The box for typing a text directly on the label (textEditBox.ts): over the text, in its look.
  * Escape ends typing (and does not close a popup around the editor); so does Enter for a curved
- * text, which has one line; a click elsewhere ends it too.
+ * text, which has one line; a click elsewhere ends it too. A text in the middle or at the bottom
+ * of its box is typed there: the space above its lines is padding (typingPaddingPx).
  */
 function TypingBox({
   element,
@@ -377,6 +378,23 @@ function TypingBox({
     field.focus({ preventScroll: true });
     field.setSelectionRange(field.value.length, field.value.length);
   }, []);
+  // The lines' own height, without the padding above them. A text box's scroll height is never
+  // less than the box, so it is measured with the box collapsed for a moment.
+  const contentHeight = (field: HTMLTextAreaElement) => {
+    const { paddingTop, height } = field.style;
+    field.style.paddingTop = '0px';
+    field.style.height = '0px';
+    const lines = field.scrollHeight;
+    field.style.paddingTop = paddingTop;
+    field.style.height = height;
+    return lines;
+  };
+  // Where the lines sit: again after every change, as the number of lines changes.
+  useLayoutEffect(() => {
+    const field = ref.current;
+    if (!field) return;
+    field.style.paddingTop = `${String(typingPaddingPx(box, contentHeight(field)))}px`;
+  });
   return (
     <textarea
       ref={ref}
@@ -405,7 +423,7 @@ function TypingBox({
       onChange={(event) => {
         const field = event.target;
         // Grow the box at once, so the new line shows while typing.
-        const grown = grownHeightMm(box, field.scrollHeight, pxPerMm);
+        const grown = grownHeightMm(box, contentHeight(field), pxPerMm);
         if (grown !== null) field.style.height = `${String((grown * pxPerMm) / box.scale)}px`;
         onType(field.value, grown ?? element.height);
       }}

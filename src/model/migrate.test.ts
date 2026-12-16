@@ -6,14 +6,20 @@ import { bottleShape } from '../templates/catalog';
 import { CURRENT_SCHEMA_VERSION, DEFAULT_BOTTLE_ID } from './schema';
 
 describe('migrateDesign', () => {
-  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal, 8 the collar sheet, 9 the design ID', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(9);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal, 8 the collar sheet, 9 the design ID, 10 vertical alignment', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(10);
+    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+  });
+
+  it('a version 9 design stays as it is: its texts, without a vertical alignment, stay at the top', () => {
+    const text = { id: 't', type: 'text', style: { align: 'center' } };
+    const raw = { schemaVersion: 9, elements: [text] };
+    expect(migrateDesign(raw, 9)).toEqual({ ...raw, schemaVersion: 10 });
   });
 
   it('a version 8 design stays as it is: it gets its design ID when it is next saved', () => {
     const raw = { schemaVersion: 8, collar: { enabled: false, text: '', background: '#ffffff' } };
-    expect(migrateDesign(raw, 8)).toEqual({ ...raw, schemaVersion: 9 });
+    expect(migrateDesign(raw, 8, MIGRATIONS, 9)).toEqual({ ...raw, schemaVersion: 9 });
   });
 
   it("a version 7 collar template moves onto the collar sheet of the design's bottle", () => {

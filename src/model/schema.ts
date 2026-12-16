@@ -1,7 +1,7 @@
-// The label design data model and its saved-file format (schema version 9; version 2 added the
+// The label design data model and its saved-file format (schema version 10; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
 // built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
-// version 9 the design ID, see migrate.ts).
+// version 9 the design ID, version 10 the vertical alignment of texts, see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see docs/specs/design-files-and-uploads.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -26,7 +26,7 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
  * 2026-12-05). Files and shop templates saved under it are read as today's format.
  */
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 9;
+export const CURRENT_SCHEMA_VERSION = 10;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -34,6 +34,9 @@ export const MAX_LETTER_SPACING_EM = 1;
 
 /** Curved text: the angle of the arc, negative bends downward; 360 is a full circle. */
 export const MAX_CURVE_DEG = 360;
+
+/** Where a text's lines sit in its box, from top to bottom. */
+export const VERTICAL_ALIGNS = ['top', 'middle', 'bottom'] as const;
 
 /** The collar label when the shopper has not switched it on. */
 export const COLLAR_OFF = { enabled: false, text: '', background: '#ffffff' } as const;
@@ -95,6 +98,12 @@ export const textElementSchema = z.strictObject({
     fontStyle: z.enum(['normal', 'italic']),
     color,
     align: z.enum(['left', 'center', 'right']),
+    /**
+     * Where the lines sit in the box (version 10, decided by the project owner on 2026-12-16):
+     * a box made tall enough for a buyer's longer text keeps a short text in place. Without it,
+     * at the top (as before). A curved text is centred on its arc and ignores it.
+     */
+    verticalAlign: z.enum(VERTICAL_ALIGNS).optional(),
     lineHeight: z.number().gt(0).max(10),
     /** Extra space after each letter, as a share of the font size (0.1 = 10 %). */
     letterSpacingEm: z.number().min(MIN_LETTER_SPACING_EM).max(MAX_LETTER_SPACING_EM),

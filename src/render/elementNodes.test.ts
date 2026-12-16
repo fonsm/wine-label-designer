@@ -88,6 +88,33 @@ describe('elementNode', () => {
     });
   });
 
+  it.each(['middle', 'bottom'] as const)('puts the lines in the %s of the box', (verticalAlign) => {
+    const title = element('title');
+    if (title.type !== 'text') throw new Error('expected text');
+    const aligned = { ...title, style: { ...title.style, verticalAlign } };
+    const node = elementNode(aligned, sampleDesign(), PX_PER_MM, () => null);
+    expect(node?.kind === 'text' && node.config.verticalAlign).toBe(verticalAlign);
+  });
+
+  it('keeps a top-aligned text (or one without an alignment) exactly as before', () => {
+    const title = element('title');
+    if (title.type !== 'text') throw new Error('expected text');
+    const top = { ...title, style: { ...title.style, verticalAlign: 'top' as const } };
+    expect(elementNode(top, sampleDesign(), PX_PER_MM, () => null)).toEqual(
+      elementNode(title, sampleDesign(), PX_PER_MM, () => null),
+    );
+  });
+
+  it('ignores the vertical alignment of a curved text (its arc is centred in the box)', () => {
+    const title = element('title');
+    if (title.type !== 'text') throw new Error('expected text');
+    const curved = { ...title, style: { ...title.style, curveDeg: 90 } };
+    const bottom = { ...curved, style: { ...curved.style, verticalAlign: 'bottom' as const } };
+    expect(elementNode(bottom, sampleDesign(), PX_PER_MM, () => null)).toEqual(
+      elementNode(curved, sampleDesign(), PX_PER_MM, () => null),
+    );
+  });
+
   it.each([
     ['left', 0],
     ['center', 0.5],

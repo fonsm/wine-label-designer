@@ -29,6 +29,8 @@ export interface TextEditBox {
   color: string;
   align: TextElement['style']['align'];
   lineHeight: number;
+  /** Where the lines sit in the box; a curved text is typed at the top. */
+  verticalAlign: 'top' | 'middle' | 'bottom';
   /** A curved text has one line: Enter ends typing instead of starting a new line. */
   singleLine: boolean;
 }
@@ -53,8 +55,19 @@ export function textEditBox(element: TextElement, pxPerMm: number, origin: numbe
     color: style.color,
     align: style.align,
     lineHeight: style.lineHeight,
+    verticalAlign: style.curveDeg !== 0 ? 'top' : (style.verticalAlign ?? 'top'),
     singleLine: style.curveDeg !== 0,
   };
+}
+
+/**
+ * Space above the lines in the typing box (px, before `scale`), so typed lines sit where the
+ * label draws them: none at the top, half the free space in the middle, all of it at the bottom.
+ * `contentPx`: the lines' own height (the box's scroll height without this padding).
+ */
+export function typingPaddingPx(box: TextEditBox, contentPx: number): number {
+  const free = Math.max(0, box.height - contentPx);
+  return box.verticalAlign === 'middle' ? free / 2 : box.verticalAlign === 'bottom' ? free : 0;
 }
 
 /**
