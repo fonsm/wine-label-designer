@@ -13,7 +13,9 @@ import {
   Text,
   TextPath,
   Transformer,
-} from 'react-konva';
+} from 'react-konva/lib/ReactKonvaCore';
+// Konva's core and the shapes drawn here (render/konva.ts), for react-konva's core.
+import '../render/konva';
 import type { Design, DesignElement, TextElement } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
 import { LABEL_SURFACE, type EditSurface } from './surface';
