@@ -2,7 +2,13 @@
 // editor stays small (see BUNDLE_BUDGETS in scripts/policy.mjs).
 import { lazy, Suspense, type ComponentProps } from 'react';
 
-const GraphicsPanel = lazy(() => import('./GraphicsPanel'));
+const load = () => import('./GraphicsPanel');
+const GraphicsPanel = lazy(load);
+
+/** Loads the gallery's code ahead (as when it was always shown), so it opens without a wait. */
+export function preloadGraphicsPanel(): void {
+  void load();
+}
 
 export function LazyGraphicsPanel(props: ComponentProps<typeof GraphicsPanel>) {
   return (

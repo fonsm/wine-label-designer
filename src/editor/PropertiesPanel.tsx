@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { DesignElement } from '../model/schema';
 import { NumberField } from './NumberField';
 import type { ElementPatch, LayerDirection } from './operations';
+import { SideBlock } from './SideBlock';
 
 interface PropertiesPanelProps {
   /** For the "Position" button's `aria-controls`. */
@@ -18,8 +18,7 @@ interface PropertiesPanelProps {
 /**
  * The selected element's place, size, rotation and layer order ("Position"), compact, below the layers
  * (on phones below the label). Shown only after the toolbar's "Position" button (decided by the
- * project owner, 2026-12-15, after Canva's); the cross or Escape closes it. It takes the focus
- * when it opens, as it is elsewhere on the page than the toolbar.
+ * project owner, 2026-12-15, after Canva's); the cross or Escape closes it (SideBlock.tsx).
  */
 export function PropertiesPanel({
   id,
@@ -29,42 +28,14 @@ export function PropertiesPanel({
   onReorder,
 }: PropertiesPanelProps) {
   const t = useT();
-  const headingId = useId();
-  const sectionRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    sectionRef.current?.focus();
-  }, []);
-  function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
-    if (event.key !== 'Escape') return;
-    // Only the panel closes, not the shop's popup around the editor.
-    event.preventDefault();
-    event.stopPropagation();
-    onClose();
-  }
   return (
-    <section
-      ref={sectionRef}
+    <SideBlock
       id={id}
-      tabIndex={-1}
-      className="editor-section properties-panel"
-      aria-labelledby={headingId}
-      onKeyDown={closeOnEscape}
-      data-keeps-selection
+      title={t('editor:properties')}
+      closeLabel={t('editor:closeProperties')}
+      onClose={onClose}
+      className="properties-panel"
     >
-      <div className="properties-heading">
-        <h2 id={headingId}>{t('editor:properties')}</h2>
-        <button
-          type="button"
-          className="properties-close"
-          aria-label={t('editor:closeProperties')}
-          title={t('editor:closeProperties')}
-          onClick={onClose}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" />
-          </svg>
-        </button>
-      </div>
       {
         // Re-mount per element so drafts never leak from one element to another.
         <div key={element.id} className="editor-fields">
@@ -130,7 +101,7 @@ export function PropertiesPanel({
           </fieldset>
         </div>
       }
-    </section>
+    </SideBlock>
   );
 }
 

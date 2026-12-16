@@ -192,3 +192,20 @@ export async function typeOnLabel(page: Page, text: string): Promise<void> {
   await box.press('Escape');
   await expect(box).toBeHidden();
 }
+
+const graphicsLabels = (['en', 'de'] as const).map((language) =>
+  createI18n(language).t('editor:graphics.title'),
+);
+
+/**
+ * Opens the graphics block with the editor's "Graphics" button, unless it is open. It is closed
+ * by default (decided by the project owner, 2026-12-16). `root`: the page, or the shop popup.
+ */
+export async function openGraphics(root: Page | Locator): Promise<void> {
+  const button = root.getByRole('button', {
+    name: new RegExp(`^(${graphicsLabels.join('|')})$`),
+  });
+  await button.waitFor();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+}
