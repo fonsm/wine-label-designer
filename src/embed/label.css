@@ -91,11 +91,6 @@
   border: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  overflow: auto;
-  overscroll-behavior: contain;
-  /* A field reached with Tab scrolls into view clear of the sticky header (its height is
-     measured in LabelOption.tsx). */
-  scroll-padding-top: calc(var(--label-dialog-header-height, 0px) + 8px);
 }
 
 .label-dialog::backdrop {
@@ -103,9 +98,6 @@
 }
 
 .label-dialog-header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -121,8 +113,30 @@
 }
 
 /* The padding is here, not on the app's root inside: that root resets box-sizing. */
+/* The popup in three parts (2026-12-16): its title bar, the designer, whose step scrolls on its
+   own (steps.css), and the step buttons below it. Nothing lies over the content. */
+.label-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.label-dialog-header {
+  flex: none;
+}
+
 .label-dialog-body {
-  padding: var(--gap);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.label-dialog-body > .wld-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* While the designer's code arrives (only if it was not loaded before the popup opened). */

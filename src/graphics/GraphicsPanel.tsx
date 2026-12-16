@@ -63,6 +63,10 @@ export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps
   const t = useT();
   const categoryId = useId();
   const hintId = useId();
+  // Dragging from the gallery needs a mouse: on touch screens a tap places the graphic.
+  const [touch] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches,
+  );
   // The shop's own graphics come first, when it has any.
   const categories: GraphicCategory[] =
     shopGraphics().length > 0 ? ['shop', ...GRAPHIC_CATEGORIES] : [...GRAPHIC_CATEGORIES];
@@ -102,7 +106,7 @@ export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps
         </select>
       </div>
       <p id={hintId} className="editor-hint">
-        {t('editor:graphics.hint')}
+        {t(touch ? 'editor:graphics.hintTouch' : 'editor:graphics.hint')}
       </p>
       <ul className="graphics-grid" aria-label={t(`graphics:categories.${category}`)}>
         {shown.map((graphic) => {

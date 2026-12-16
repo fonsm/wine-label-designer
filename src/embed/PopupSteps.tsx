@@ -106,87 +106,90 @@ export function PopupSteps({
 
   return (
     <section className="app-embedded popup-steps" aria-label={t('app:title')}>
-      <nav className="steps-nav" aria-label={t('export:steps.label')}>
-        <ol>
-          {([1, 2, 3] as const).map((each) => (
-            <li key={each}>
-              <button
-                type="button"
-                aria-current={step === each ? 'step' : undefined}
-                disabled={each > reached}
-                onClick={() => {
-                  go(each);
-                }}
-              >
-                <span className="steps-number" aria-hidden>
-                  {each}
-                </span>
-                <span className="steps-text">{t(`export:steps.${STEP_KEYS[each]}`)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <h2 ref={heading} tabIndex={-1} className="steps-title">
-        {t(`export:steps.${STEP_TITLES[step]}`)}
-      </h2>
-
-      {step === 1 && (
-        <div className="steps-pick">
-          <div className="steps-templates" role="group" aria-label={t('templates:templates')}>
-            {activeTemplates().map((template) => (
-              <button
-                key={template.id}
-                type="button"
-                className="gallery-item"
-                aria-pressed={design.templateId === template.id}
-                onClick={() => {
-                  dispatch({
-                    type: 'applyTemplate',
-                    design: resizeLabel(templateDesign(template.id), labelSize),
-                    designId: newDesignId(),
-                  });
-                  go(2);
-                }}
-              >
-                <TemplateThumbnail template={template} />
-                {/* A shop's template carries its own name (plain text from the shop). */}
-                <span>{template.name ?? t(`templates:templateNames.${template.id}`)}</span>
-              </button>
+      {/* The step scrolls on its own; "Back" and "Next" stay below it (label.css). */}
+      <div className="steps-body">
+        <nav className="steps-nav" aria-label={t('export:steps.label')}>
+          <ol>
+            {([1, 2, 3] as const).map((each) => (
+              <li key={each}>
+                <button
+                  type="button"
+                  aria-current={step === each ? 'step' : undefined}
+                  disabled={each > reached}
+                  onClick={() => {
+                    go(each);
+                  }}
+                >
+                  <span className="steps-number" aria-hidden>
+                    {each}
+                  </span>
+                  <span className="steps-text">{t(`export:steps.${STEP_KEYS[each]}`)}</span>
+                </button>
+              </li>
             ))}
+          </ol>
+        </nav>
+        <h2 ref={heading} tabIndex={-1} className="steps-title">
+          {t(`export:steps.${STEP_TITLES[step]}`)}
+        </h2>
+
+        {step === 1 && (
+          <div className="steps-pick">
+            <div className="steps-templates" role="group" aria-label={t('templates:templates')}>
+              {activeTemplates().map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className="gallery-item"
+                  aria-pressed={design.templateId === template.id}
+                  onClick={() => {
+                    dispatch({
+                      type: 'applyTemplate',
+                      design: resizeLabel(templateDesign(template.id), labelSize),
+                      designId: newDesignId(),
+                    });
+                    go(2);
+                  }}
+                >
+                  <TemplateThumbnail template={template} />
+                  {/* A shop's template carries its own name (plain text from the shop). */}
+                  <span>{template.name ?? t(`templates:templateNames.${template.id}`)}</span>
+                </button>
+              ))}
+            </div>
+            <p className="editor-hint">{t('export:steps.pickHint')}</p>
+            <p>{t('export:steps.openSaved')}</p>
+            <DesignFileControls design={design} show="open" onLoad={load} />
           </div>
-          <p className="editor-hint">{t('export:steps.pickHint')}</p>
-          <p>{t('export:steps.openSaved')}</p>
-          <DesignFileControls design={design} show="open" onLoad={load} />
-        </div>
-      )}
+        )}
 
-      {step === 2 && (
-        <Editor
-          state={state}
-          dispatch={dispatch}
-          fixedBottle
-          fixedLabelSize={labelSize}
-          collarAllowed={false}
-          labelSave={null}
-          printDownload={false}
-          templates={false}
-          designFiles={false}
-          preview={<LazyBottlePreview design={design} />}
-        />
-      )}
+        {step === 2 && (
+          <Editor
+            state={state}
+            dispatch={dispatch}
+            fixedBottle
+            fixedLabelSize={labelSize}
+            collarAllowed={false}
+            labelSave={null}
+            printDownload={false}
+            templates={false}
+            designFiles={false}
+            preview={<LazyBottlePreview design={design} />}
+          />
+        )}
 
-      {step === 3 && (
-        <FinishStep
-          design={design}
-          dispatch={dispatch}
-          collarAllowed={collarAllowed}
-          collarTemplates={collarTemplates}
-          labelSave={labelSave}
-          paper={paper}
-          onPaper={setPaper}
-        />
-      )}
+        {step === 3 && (
+          <FinishStep
+            design={design}
+            dispatch={dispatch}
+            collarAllowed={collarAllowed}
+            collarTemplates={collarTemplates}
+            labelSave={labelSave}
+            paper={paper}
+            onPaper={setPaper}
+          />
+        )}
+      </div>
 
       <div className="steps-actions">
         {step > 1 && (
@@ -216,8 +219,8 @@ export function PopupSteps({
 }
 
 /**
- * Step 3: the paper, the collar label (if the shop offers it), saving, and the bottle as it
- * will look.
+ * Step 3: the bottle as it will look, then the paper, the collar label (if the shop offers it)
+ * and saving.
  */
 function FinishStep({
   design,
@@ -238,6 +241,10 @@ function FinishStep({
 }) {
   return (
     <div className="steps-finish">
+      {/* The bottle first: the paper's hint points to it (on phones it was screens below). */}
+      <div className="steps-finish-preview">
+        <LazyBottlePreview design={design} paper={paper} />
+      </div>
       <div className="steps-finish-panel">
         <PaperPanel paper={paper} onChange={onPaper} />
         {collarAllowed && bottleShape(design.bottleId).collar && collarTemplates.length > 0 && (
@@ -262,9 +269,6 @@ function FinishStep({
         )}
         <SaveLabelPanel design={design} save={labelSave} paper={paper} />
         <DesignFileControls design={design} show="save" onLoad={() => undefined} />
-      </div>
-      <div className="steps-finish-preview">
-        <LazyBottlePreview design={design} paper={paper} />
       </div>
     </div>
   );

@@ -123,23 +123,6 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
 
   const labelReady = state.personalised && state.saved;
 
-  // The sticky header's height, for the popup's scroll padding (its title can wrap).
-  useEffect(() => {
-    const popup = dialog.current;
-    const header = popup?.querySelector('.label-dialog-header');
-    if (!opened || !popup || !header) return;
-    const measure = () => {
-      const height = Math.ceil(header.getBoundingClientRect().height);
-      popup.style.setProperty('--label-dialog-header-height', `${String(height)}px`);
-    };
-    const resized = new ResizeObserver(measure);
-    resized.observe(header);
-    measure();
-    return () => {
-      resized.disconnect();
-    };
-  }, [opened]);
-
   useEffect(() => {
     if (labelReady && focusEdit.current) editButton.current?.focus();
     focusEdit.current = false;

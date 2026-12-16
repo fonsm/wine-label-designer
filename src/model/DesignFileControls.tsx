@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { downloadDesign } from './download';
 import { formatDesignFileError } from './format';
@@ -21,7 +21,7 @@ type Status =
 
 export function DesignFileControls({ design, onLoad, show = 'both' }: DesignFileControlsProps) {
   const t = useT();
-  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const latestRequest = useRef(0);
 
@@ -58,8 +58,23 @@ export function DesignFileControls({ design, onLoad, show = 'both' }: DesignFile
       )}
       {show !== 'save' && (
         <>
-          <label htmlFor={inputId}>{t('design:open')}</label>
-          <input id={inputId} type="file" accept=".json,application/json" onChange={handleChange} />
+          {/* The app's own button: the browser's file field shows its own text in the browser's
+              language ("Choose file / No file chosen"), not the page's. */}
+          <button
+            type="button"
+            onClick={() => {
+              inputRef.current?.click();
+            }}
+          >
+            {t('design:open')}
+          </button>
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={handleChange}
+          />
         </>
       )}
       {/* Messages contain the user's file name: rendered as text only, never as HTML. */}

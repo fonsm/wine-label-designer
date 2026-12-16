@@ -23,7 +23,7 @@ export interface EditorMessages {
   fontGroups: { serif: string; 'sans-serif': string; cursive: string };
   curveHint: string;
   graphicLayer: string;
-  graphics: { title: string; close: string; category: string; hint: string };
+  graphics: { title: string; close: string; category: string; hint: string; hintTouch: string };
   photo: { title: string; close: string };
   useAsBackground: string;
   fields: {
@@ -240,6 +240,7 @@ const en: EditorMessages = {
     close: 'Close Graphics',
     category: 'Kind of graphic',
     hint: 'Drag a graphic onto the label, or choose it to place it in the middle.',
+    hintTouch: 'Tap a graphic to place it in the middle of the label.',
   },
   photo: { title: 'Photo', close: 'Close Photo' },
   useAsBackground: 'Use as background',
@@ -376,6 +377,7 @@ const de: EditorMessages = {
     close: 'Grafiken schließen',
     category: 'Art der Grafik',
     hint: 'Ziehen Sie eine Grafik auf das Etikett, oder wählen Sie sie, um sie in die Mitte zu setzen.',
+    hintTouch: 'Tippen Sie auf eine Grafik, um sie in die Mitte des Etiketts zu setzen.',
   },
   photo: { title: 'Foto', close: 'Foto schließen' },
   useAsBackground: 'Als Hintergrund verwenden',

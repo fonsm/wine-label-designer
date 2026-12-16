@@ -100,11 +100,46 @@
   min-width: 0;
 }
 
+/* On phones (one column), a smaller bottle in step 3, so the paper choice below it is on the
+   same screen: its hint says the bottle shows the difference (2026-12-16). */
+@media (max-width: 599px) {
+  .steps-finish-preview .bottle-preview-stage {
+    max-width: 200px;
+  }
+}
+
 .steps-actions {
   display: flex;
   justify-content: space-between;
   gap: var(--gap);
   margin-top: var(--gap);
+}
+
+/* The popup's step and its buttons (decided by the project owner, 2026-12-16): the step scrolls
+   on its own, "Back" and "Next" stay below it, always reachable. On a phone they were behind the
+   label and a tall bottle, about 1,500 px down. They are not laid over the content, so they
+   never cover a field (WCAG 2.4.11, 2.5.8). The popup's parts around it are in label.css. */
+.popup-steps {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.steps-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--gap);
+}
+
+.popup-steps > .steps-actions {
+  flex: none;
+  margin: 0;
+  padding: 8px var(--gap);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
 }
 
 /* "Next" stays on the right, also without "Back". */
