@@ -1,0 +1,85 @@
+# Label studio
+
+How new label templates are made by an AI workflow, checked, reviewed by the project owner and
+added to the built-in template library. The working files are in `design-studio/`
+([its README](../../design-studio/README.md)).
+
+## Decisions
+
+- **2026-12-16, the project owner**, after the assessment of the requirements "Wine Label Atelier
+  Autonomous Design Agent":
+  - Candidates are designs in the **app's own format** (`fonsultancy-wine-label`, 90 × 120 mm),
+    not Fabric.js JSON: the editor opens them, and an approved one becomes a built-in template
+    unchanged. No new dependency.
+  - **Review in GitHub pull requests**: one draft pull request per candidate; the owner approves
+    by merging. No backend, database or agent credentials of our own (AGENTS.md stays unchanged:
+    the studio is development tooling and adds no request to the app).
+  - Approved candidates become **built-in templates** (`src/templates/data/templates/`).
+  - The studio may draw **new CC0 ornaments** for the graphics library. Templates may contain
+    library graphics **and pictures** (each picture with a LICENSES.md entry, "Template
+    pictures"). The studio uses only pictures the owner supplies with their licence: it downloads
+    nothing and makes no AI images.
+  - A **daily review chat** with the owner: approve and copy into the library, give the next
+    batch's instructions, improve the workflow (the `label-review` skill).
+  - The goal: an excellent library of templates **that really work for wine buyers**, about 40,
+    five per category; primary style luxury.
+
+## How it works
+
+1. **Batch** (`.claude/skills/label-batch/SKILL.md`): up to three candidates per run, from the
+   brief, the preferences, the feedback and every earlier candidate. Each is a folder
+   `design-studio/candidates/<id>/v<n>/` with `design.json` and `candidate.json`
+   (`src/studio/candidate.ts`: title in German and English, category, rationale, a role for each
+   text, status). A revision is a new version folder; old versions stay.
+2. **Hard checks** (`src/studio/check.ts`), all required:
+   - the design file is valid (the app's Zod schema) and 90 × 120 mm; its `templateId` is the
+     candidate's id;
+   - bundled fonts only, library graphics only; a picture only with a LICENSES.md entry under
+     the candidate's id ("Template pictures", `<id>/<asset id>`);
+   - text inside the safe margin, everything else inside the bleed;
+   - every text has a role, at least three texts, one of them an estate or a name;
+   - text at least 6 pt; contrast at least 4.5:1 (3:1 for large text) against the shape behind
+     it (not measured over a graphic);
+   - not a near copy (80 % or more of the same fonts, colours, graphics and layout boxes) of a
+     built-in template or another candidate.
+3. **Render and fit** (`npm run studio:render`: `scripts/studio-render.mjs`,
+   `src/studio/render.ts`): draws each candidate with the app's own label renderer (Konva, as
+   in the editor and the PDF) into `preview.png`, and with long, realistic buyer texts for each
+   role (`src/studio/stress.ts`) into `preview-stress.png`. Every text must fit its box in both,
+   measured with Konva's own line breaking: its height, no word wider than the box, a curved
+   text no longer than its arc. The result is `report.json`, with the design's checksum.
+4. **Creative review**: an independent subagent scores the previews (technical 30, composition
+   20, typography 20, originality 15, colour and balance 10, editability 5); under 85 the
+   candidate is repaired once more or dropped. A triage aid only: the owner decides.
+5. **Submit**: one draft pull request per candidate; a run record in `design-studio/runs/`.
+6. **Daily review** (`.claude/skills/label-review/SKILL.md`): decisions into
+   `design-studio/feedback.md` and the candidate's status; approved candidates copied into the
+   built-in templates in one pull request; the next batch's instructions into `brief.md`;
+   general taste into `preferences.md` only with the owner's OK. `rules.md` is the owner's.
+
+**The studio never approves, merges or publishes.** Only the owner merges; branch protection on
+`main` (owner review required) is to enforce it for the scheduled task.
+
+## Tests
+
+- `src/studio/candidate.test.ts`: the metadata rules.
+- `src/studio/check.test.ts`: every hard check, the background under a text, the similarity.
+- `src/studio/stress.test.ts`: the buyer texts and the arc length of curved text.
+- `src/studio/candidates.test.ts`: every candidate in `design-studio/` passes the hard checks
+  and has a passed report for exactly its current design, with both previews (CI, `npm test`).
+
+## Assumptions
+
+- The buyer stress texts (`src/studio/stress.ts`) are German, the longest likely case for each
+  role, not an extreme one.
+- The near-copy limit (80 %) and the 6 pt minimum are first guesses, to be tuned from reviews.
+- The sample copy is German and made up ("Weingut Arventhal").
+
+## Open questions
+
+- **Daily scheduling** (phase 4, needs the owner's OK): a Claude Code cloud scheduled task (Pro:
+  available, research preview; runs count against the Pro usage) or a scheduled GitHub Action
+  with the existing `CLAUDE_CODE_OAUTH_TOKEN`. Needs branch protection on `main` first.
+- **Vertical alignment of text**: text boxes are top-aligned, so a box made tall enough for long
+  buyer texts leaves space under a short sample text. A `verticalAlign` in the design format
+  would fix this; it is a format change, the owner's decision.

@@ -1,0 +1,23 @@
+{
+  "id": "nocturne",
+  "version": 1,
+  "runId": "2026-12-16-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Nocturne",
+    "en": "Nocturne"
+  },
+  "category": "modern-luxury",
+  "description": "Deep forest-green label with a fine gold double frame, a gold seal, the estate in spaced capitals and the wine name in a large italic serif.",
+  "rationale": "Dark ground and a single metallic accent read as premium on a shelf and in the 3D preview; one large italic name over small spaced capitals gives a clear hierarchy that still works when buyers type longer names.",
+  "placeholderCopy": true,
+  "fields": {
+    "estate": "estate",
+    "wine": "wine",
+    "region": "region",
+    "vintage": "vintage",
+    "detail": "detail"
+  },
+  "createdAt": "2026-12-16T13:10:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
