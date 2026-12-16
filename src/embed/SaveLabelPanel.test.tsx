@@ -47,6 +47,15 @@ describe('SaveLabelPanel', () => {
     }
   });
 
+  it('uses the shorter wording the project owner approved (2026-12-16)', () => {
+    expect(createI18n('de').t('export:label.saveNotice')).toBe(
+      'Ihr Etikett (Druck-PDF und Design-Datei mit allen Fotos) wird an dieses Produkt angehängt und erst mit dem Warenkorb an den Shop gesendet. Der Shop speichert es, um Ihre Bestellung zu drucken und Ihr Design wieder öffnen zu können.',
+    );
+    expect(createI18n('en').t('export:label.saveNotice')).toBe(
+      'Your label (print PDF and design file, including any photos) is attached to this product and sent to the shop only with your cart. The shop stores it to print your order and to open your design again.',
+    );
+  });
+
   it('is translated', () => {
     const html = render('de');
     expect(html).toContain(createI18n('de').t('export:label.save'));

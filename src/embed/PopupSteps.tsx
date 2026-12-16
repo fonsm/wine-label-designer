@@ -58,6 +58,8 @@ export function PopupSteps({
   saves,
   linkedDesign = null,
 }: PopupStepsProps) {
+  // The place below the step for the editor's toolbar and blocks on phones (steps.css).
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
   const t = useT();
   // Every design started here gets its own ID (one ID per design, src/model/designId.ts).
   const [state, dispatch] = useEditorState({
@@ -175,6 +177,7 @@ export function PopupSteps({
             templates={false}
             designFiles={false}
             preview={<LazyBottlePreview design={design} />}
+            dock={dock}
           />
         )}
 
@@ -190,6 +193,10 @@ export function PopupSteps({
           />
         )}
       </div>
+
+      {/* On phones, the editor's toolbar and open block (Editor.tsx, `dock`): below the step,
+          above its buttons, never over the label. */}
+      <div ref={setDock} className="steps-dock" />
 
       <div className="steps-actions">
         {step > 1 && (

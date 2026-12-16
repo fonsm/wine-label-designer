@@ -7,10 +7,12 @@ import {
   Suspense,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { DEFAULT_FONT_FAMILY } from '../fonts/fonts';
 import { useT } from '../i18n/I18nContext';
 import type { LabelSize } from '../print/geometry';
@@ -32,6 +34,7 @@ import { LABEL_SURFACE, type EditSurface } from './surface';
 import { ObjectToolbar } from './ObjectToolbar';
 import { ShapeToolbar } from './ShapeToolbar';
 import { TextToolbar } from './TextToolbar';
+import { ToolbarDocked } from './FloatingToolbar';
 import { SideBlock } from './SideBlock';
 import { Tooltips } from './Tooltips';
 import { GraphicsIcon, PhotoIcon, RedoIcon, TemplatesIcon, TextIcon, UndoIcon } from './icons';
@@ -111,6 +114,12 @@ interface EditorProps {
    * properties left of the canvas, the preview below it.
    */
   sheetLayout?: boolean;
+  /**
+   * Where the selected element's toolbar and the open block go instead of over the label and
+   * below it: the shop popup's place below the step, on phones (decided by the project owner,
+   * 2026-12-16). Used only while it is shown (its CSS decides when).
+   */
+  dock?: HTMLElement | null;
 }
 
 type SideBlockName = 'position' | 'graphics' | 'photo' | 'templates';
@@ -166,6 +175,7 @@ export function Editor({
   maxTextLength,
   surface,
   sheetLayout = false,
+  dock = null,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -231,6 +241,7 @@ export function Editor({
   const activeSurface = surface ?? LABEL_SURFACE;
   const totalWidthMm = design.labelSize.widthMm + 2 * activeSurface.bleedMm;
   const totalHeightMm = design.labelSize.heightMm + 2 * activeSurface.bleedMm;
+  const docked = useShownElement(dock);
   // The text being typed directly on the label (LabelCanvas, TypingBox), or null.
   const [typingId, setTypingId] = useState<string | null>(null);
 
@@ -310,6 +321,118 @@ export function Editor({
         at,
       });
     });
+  }
+
+  // The open block (one at a time): below the layers, on phones below the label, or in the dock.
+  let openBlock: ReactNode = null;
+  if (templates && sideBlock === 'templates') {
+    openBlock = (
+      <GalleryPanel
+        id={templatesId}
+        onClose={closeTemplates}
+        design={design}
+        onApplyTemplate={(id) => {
+          // A fixed size (the shop's bottle) stays; the template's elements keep their place
+          // relative to the centre, as when the size changes.
+          const template = templateDesign(id);
+          dispatch({
+            type: 'applyTemplate',
+            design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
+          });
+        }}
+        onPickBottle={
+          fixedBottle
+            ? undefined
+            : (bottleId) => {
+                dispatch({ type: 'setBottle', bottleId });
+              }
+        }
+      />
+    );
+  } else if (photos && sideBlock === 'photo') {
+    openBlock = (
+      <SideBlock
+        id={photoId}
+        title={t('editor:photo.title')}
+        closeLabel={t('editor:photo.close')}
+        onClose={closePhoto}
+        className="photo-block"
+      >
+        <Suspense fallback={null}>
+          <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
+        </Suspense>
+      </SideBlock>
+    );
+  } else if (sideBlock === 'graphics') {
+    openBlock = (
+      <LazyGraphicsPanel
+        id={graphicsId}
+        onAdd={(graphicId) => {
+          addGraphic(graphicId);
+        }}
+        onClose={closeGraphics}
+      />
+    );
+  } else if (selected && sideBlock === 'position') {
+    openBlock = (
+      <PropertiesPanel
+        id={propertiesId}
+        element={selected}
+        onChange={update}
+        onReorder={(direction) => {
+          dispatch({ type: 'reorder', id: selected.id, direction });
+        }}
+        onClose={closeProperties}
+      />
+    );
+  }
+  // The selected element's toolbar: over the label, or in the dock.
+  let elementToolbar: ReactNode = null;
+  if (selected?.type === 'text') {
+    elementToolbar = (
+      <TextToolbar
+        key={selected.id}
+        element={selected}
+        onChange={update}
+        areaRef={canvasAreaRef}
+        bleedMm={activeSurface.bleedMm}
+        totalWidthMm={totalWidthMm}
+        position={position}
+        onDelete={deleteSelected}
+      />
+    );
+  } else if (selected?.type === 'shape') {
+    elementToolbar = (
+      <ShapeToolbar
+        key={selected.id}
+        element={selected}
+        onChange={update}
+        onMakeBackground={() => {
+          dispatch({ type: 'makeBackground', id: selected.id });
+        }}
+        areaRef={canvasAreaRef}
+        bleedMm={activeSurface.bleedMm}
+        totalWidthMm={totalWidthMm}
+        position={position}
+        onDelete={deleteSelected}
+      />
+    );
+  } else if (selected?.type === 'graphic' || selected?.type === 'image') {
+    elementToolbar = (
+      <ObjectToolbar
+        key={selected.id}
+        element={selected}
+        onChange={update}
+        onMakeBackground={() => {
+          dispatch({ type: 'makeBackground', id: selected.id });
+        }}
+        areaRef={canvasAreaRef}
+        bleedMm={activeSurface.bleedMm}
+        totalWidthMm={totalWidthMm}
+        position={position}
+        onDelete={deleteSelected}
+      />
+    );
   }
 
   return (
@@ -420,73 +543,7 @@ export function Editor({
             }}
           />
         </div>
-        {templates && sideBlock === 'templates' && (
-          <div className="editor-side-block">
-            <GalleryPanel
-              id={templatesId}
-              onClose={closeTemplates}
-              design={design}
-              onApplyTemplate={(id) => {
-                // A fixed size (the shop's bottle) stays; the template's elements keep their place
-                // relative to the centre, as when the size changes.
-                const template = templateDesign(id);
-                dispatch({
-                  type: 'applyTemplate',
-                  design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
-                });
-              }}
-              onPickBottle={
-                fixedBottle
-                  ? undefined
-                  : (bottleId) => {
-                      dispatch({ type: 'setBottle', bottleId });
-                    }
-              }
-            />
-          </div>
-        )}
-        {photos && sideBlock === 'photo' && (
-          <div className="editor-side-block">
-            <SideBlock
-              id={photoId}
-              title={t('editor:photo.title')}
-              closeLabel={t('editor:photo.close')}
-              onClose={closePhoto}
-              className="photo-block"
-            >
-              <Suspense fallback={null}>
-                <UploadField
-                  labelSize={design.labelSize}
-                  onImage={(image) => void addImage(image)}
-                />
-              </Suspense>
-            </SideBlock>
-          </div>
-        )}
-        {sideBlock === 'graphics' && (
-          <div className="editor-side-block">
-            <LazyGraphicsPanel
-              id={graphicsId}
-              onAdd={(graphicId) => {
-                addGraphic(graphicId);
-              }}
-              onClose={closeGraphics}
-            />
-          </div>
-        )}
-        {selected && sideBlock === 'position' && (
-          <div className="editor-side-block">
-            <PropertiesPanel
-              id={propertiesId}
-              element={selected}
-              onChange={update}
-              onReorder={(direction) => {
-                dispatch({ type: 'reorder', id: selected.id, direction });
-              }}
-              onClose={closeProperties}
-            />
-          </div>
-        )}
+        {!docked && openBlock && <div className="editor-side-block">{openBlock}</div>}
       </div>
 
       <div
@@ -531,48 +588,7 @@ export function Editor({
               addGraphic(graphicId, at);
             }}
           />
-          {selected?.type === 'text' && (
-            <TextToolbar
-              key={selected.id}
-              element={selected}
-              onChange={update}
-              areaRef={canvasAreaRef}
-              bleedMm={activeSurface.bleedMm}
-              totalWidthMm={totalWidthMm}
-              position={position}
-              onDelete={deleteSelected}
-            />
-          )}
-          {selected?.type === 'shape' && (
-            <ShapeToolbar
-              key={selected.id}
-              element={selected}
-              onChange={update}
-              onMakeBackground={() => {
-                dispatch({ type: 'makeBackground', id: selected.id });
-              }}
-              areaRef={canvasAreaRef}
-              bleedMm={activeSurface.bleedMm}
-              totalWidthMm={totalWidthMm}
-              position={position}
-              onDelete={deleteSelected}
-            />
-          )}
-          {(selected?.type === 'graphic' || selected?.type === 'image') && (
-            <ObjectToolbar
-              key={selected.id}
-              element={selected}
-              onChange={update}
-              onMakeBackground={() => {
-                dispatch({ type: 'makeBackground', id: selected.id });
-              }}
-              areaRef={canvasAreaRef}
-              bleedMm={activeSurface.bleedMm}
-              totalWidthMm={totalWidthMm}
-              position={position}
-              onDelete={deleteSelected}
-            />
-          )}
+          {!docked && elementToolbar}
         </div>
         {/* Folded away; the label keeps it as its description for screen readers. As wide as the
             label, so "Tips" starts at its left edge. */}
@@ -642,6 +658,56 @@ export function Editor({
           <LicencesButton />
         </Suspense>
       </div>
+
+      {/* On phones in the shop's popup: the open block and the toolbar below the step, so they
+          never lie over the label (the label stays in view above them). */}
+      {docked &&
+        (openBlock || elementToolbar) &&
+        createPortal(
+          <EditorDock>
+            {openBlock && <div className="editor-dock-sheet">{openBlock}</div>}
+            {elementToolbar && (
+              <div className="editor-dock-bar">
+                <ToolbarDocked.Provider value>{elementToolbar}</ToolbarDocked.Provider>
+              </div>
+            )}
+          </EditorDock>,
+          docked,
+        )}
     </div>
   );
+}
+
+/**
+ * The open block and the selected element's toolbar in the shop popup's place below the step
+ * (`dock`): the block as a sheet that scrolls on its own, the toolbar below it. A click in it
+ * keeps the selection; it has its own tooltips, as it lies outside the editor.
+ */
+function EditorDock({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={ref} className="editor-dock" data-keeps-selection>
+      <Tooltips rootRef={ref} />
+      {children}
+    </div>
+  );
+}
+
+/** The element while it is shown (its CSS can hide it, for example at some widths), else null. */
+function useShownElement(element: HTMLElement | null): HTMLElement | null {
+  const [shown, setShown] = useState(false);
+  useLayoutEffect(() => {
+    if (!element) return;
+    const check = () => {
+      setShown(getComputedStyle(element).display !== 'none');
+    };
+    // Hidden, it has no size of its own: its parent's width changes with the layout.
+    const observer = new ResizeObserver(check);
+    observer.observe(element.parentElement ?? element);
+    check();
+    return () => {
+      observer.disconnect();
+    };
+  }, [element]);
+  return element && shown ? element : null;
 }
