@@ -55,6 +55,8 @@ export const MIGRATIONS: Migrations = {
   },
   // Version 9 added the design ID (optional): an older design gets one when it is next saved.
   8: (raw) => raw,
+  // Version 10 added the vertical alignment of texts (optional): older texts stay at the top.
+  9: (raw) => raw,
 };
 
 const isRecord = (value: unknown): value is RawDesign =>

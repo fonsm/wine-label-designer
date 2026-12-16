@@ -34,6 +34,7 @@ export interface EditorMessages {
     curve: string;
     color: string;
     align: string;
+    verticalAlign: string;
     bold: string;
     italic: string;
     x: string;
@@ -48,6 +49,7 @@ export interface EditorMessages {
     cornerRadius: string;
   };
   align: { left: string; center: string; right: string };
+  verticalAlign: { top: string; middle: string; bottom: string };
   textToolbar: {
     label: string;
     smaller: string;
@@ -146,6 +148,7 @@ const en: EditorMessages = {
     curve: 'Curve (°)',
     color: 'Colour',
     align: 'Alignment',
+    verticalAlign: 'Vertical alignment',
     bold: 'Bold',
     italic: 'Italic',
     x: 'X (mm)',
@@ -160,6 +163,7 @@ const en: EditorMessages = {
     cornerRadius: 'Corner radius (mm)',
   },
   align: { left: 'Left', center: 'Centre', right: 'Right' },
+  verticalAlign: { top: 'Top', middle: 'Middle', bottom: 'Bottom' },
   textToolbar: {
     label: 'Text format',
     smaller: 'Smaller',
@@ -280,6 +284,7 @@ const de: EditorMessages = {
     curve: 'Bogen (°)',
     color: 'Farbe',
     align: 'Ausrichtung',
+    verticalAlign: 'Vertikale Ausrichtung',
     bold: 'Fett',
     italic: 'Kursiv',
     x: 'X (mm)',
@@ -294,6 +299,7 @@ const de: EditorMessages = {
     cornerRadius: 'Eckenradius (mm)',
   },
   align: { left: 'Links', center: 'Zentriert', right: 'Rechts' },
+  verticalAlign: { top: 'Oben', middle: 'Mitte', bottom: 'Unten' },
   textToolbar: {
     label: 'Textformat',
     smaller: 'Kleiner',

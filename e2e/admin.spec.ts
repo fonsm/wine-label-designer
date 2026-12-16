@@ -14,6 +14,7 @@ import { adminMessages } from '../src/admin/messages';
 import { addMessages, createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
 import { collarSheet } from '../src/collar/sheet';
+import { COLLAR_TEMPLATE_VERSION } from '../src/collar/templateFile';
 import { bottleShape } from '../src/templates/bottleCatalog';
 
 addMessages('admin', adminMessages);
@@ -953,7 +954,7 @@ test('designs a collar template on the whole sheet: band and seal as one, with a
     elements: { text?: string }[];
     seal: unknown;
   };
-  expect(stored.schemaVersion).toBe(8);
+  expect(stored.schemaVersion).toBe(COLLAR_TEMPLATE_VERSION);
   // Both texts in the one design; the seal only says whether it has a photo spot.
   expect(stored.elements.map((element) => element.text)).toEqual(['WEINGUT', '2024']);
   expect(stored.seal).toEqual({ photo: true });

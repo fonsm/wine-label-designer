@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TextElement } from '../model/schema';
-import { MIN_TYPING_FONT_PX, grownHeightMm, textEditBox } from './textEditBox';
+import { MIN_TYPING_FONT_PX, grownHeightMm, textEditBox, typingPaddingPx } from './textEditBox';
 import { pointsToMm } from './units';
 
 const text = (style: Partial<TextElement['style']> = {}, box: Partial<TextElement> = {}) =>
@@ -96,5 +96,32 @@ describe('grownHeightMm (the text box grows while typing, so no line is cut off)
     expect(grownHeightMm(box, 60, pxPerMm)).toBeNull();
     expect(grownHeightMm(box, 60.4, pxPerMm)).toBeNull(); // rounding, not a new line
     expect(grownHeightMm(box, 30, pxPerMm)).toBeNull();
+  });
+});
+
+describe('typingPaddingPx (typing a text that sits in the middle or at the bottom of its box)', () => {
+  const box = (verticalAlign?: 'top' | 'middle' | 'bottom') =>
+    textEditBox(text(verticalAlign ? { verticalAlign } : {}), 4, 0);
+
+  it('passes the alignment on to the typing box, top when the text has none', () => {
+    expect(box().verticalAlign).toBe('top');
+    expect(box('middle').verticalAlign).toBe('middle');
+  });
+
+  it('moves the lines down by the free space: none, half or all of it', () => {
+    const height = box().height;
+    expect(typingPaddingPx(box('top'), height - 20)).toBe(0);
+    expect(typingPaddingPx(box('middle'), height - 20)).toBe(10);
+    expect(typingPaddingPx(box('bottom'), height - 20)).toBe(20);
+  });
+
+  it('never moves them up when the lines need more room than the box', () => {
+    expect(typingPaddingPx(box('bottom'), box().height + 30)).toBe(0);
+  });
+
+  it('types a curved text, which is centred on its arc, at the top as before', () => {
+    expect(
+      typingPaddingPx(textEditBox(text({ curveDeg: 90, verticalAlign: 'bottom' }), 4, 0), 10),
+    ).toBe(0);
   });
 });

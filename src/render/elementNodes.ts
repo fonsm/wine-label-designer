@@ -119,6 +119,9 @@ export function elementNode(
           fill: style.color,
           wrap: 'word',
           listening: false,
+          // Konva's default is the top: only other alignments are set, so nothing else changes.
+          ...(style.verticalAlign !== undefined &&
+            style.verticalAlign !== 'top' && { verticalAlign: style.verticalAlign }),
           ...(letterSpacing !== 0 && {
             letterSpacing,
             // Konva also adds the spacing after a line's last letter: move centred and

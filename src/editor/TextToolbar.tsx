@@ -5,6 +5,7 @@ import {
   MAX_CURVE_DEG,
   MAX_LETTER_SPACING_EM,
   MIN_LETTER_SPACING_EM,
+  VERTICAL_ALIGNS,
   type TextElement,
 } from '../model/schema';
 import { formatNumber } from '../util/numbers';
@@ -14,6 +15,8 @@ import { ColorTool, FloatingToolbar, ToolIcon, type PositionControl } from './Fl
 
 const FONT_GROUPS: readonly FontInfo['fallback'][] = ['serif', 'sans-serif', 'cursive'];
 const ALIGN_ORDER: readonly TextElement['style']['align'][] = ['left', 'center', 'right'];
+
+type VerticalAlign = (typeof VERTICAL_ALIGNS)[number];
 
 type Popup = 'spacing' | 'curve';
 
@@ -34,7 +37,8 @@ interface TextToolbarProps {
 /**
  * The selected text's styles, in a toolbar floating over the label (decided by the project owner,
  * 2026-12-15, after Canva's; FloatingToolbar.tsx): font, size, colour, bold, italic, alignment,
- * and letter spacing and curve in small pop-ups. The text itself and its place stay in the
+ * vertical alignment (2026-12-16; not for a curved text, which is centred on its arc), and letter
+ * spacing and curve in small pop-ups. The text itself and its place stay in the
  * properties panel.
  */
 export function TextToolbar({
@@ -55,6 +59,10 @@ export function TextToolbar({
   const knownFont = FONTS.some((font) => font.family === style.fontFamily);
   const nextAlign =
     ALIGN_ORDER[(ALIGN_ORDER.indexOf(style.align) + 1) % ALIGN_ORDER.length] ?? 'left';
+  const verticalAlign: VerticalAlign = style.verticalAlign ?? 'top';
+  const nextVerticalAlign =
+    VERTICAL_ALIGNS[(VERTICAL_ALIGNS.indexOf(verticalAlign) + 1) % VERTICAL_ALIGNS.length] ?? 'top';
+  const verticalLabel = `${t('editor:fields.verticalAlign')}: ${t(`editor:verticalAlign.${verticalAlign}`)}`;
 
   return (
     <FloatingToolbar<Popup>
@@ -216,6 +224,19 @@ export function TextToolbar({
             >
               <AlignIcon align={style.align} />
             </button>
+            {style.curveDeg === 0 && (
+              <button
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={verticalLabel}
+                data-tooltip={verticalLabel}
+                onClick={() => {
+                  setStyle({ verticalAlign: nextVerticalAlign });
+                }}
+              >
+                <VerticalAlignIcon align={verticalAlign} />
+              </button>
+            )}
             {popupButton('spacing', <SpacingIcon />)}
             {popupButton('curve', <CurveIcon />)}
           </div>
@@ -266,6 +287,17 @@ function AlignIcon({ align }: { align: TextElement['style']['align'] }) {
     return <path key={y} d={`M${String(x)} ${String(y)}h${String(width)}`} />;
   };
   return <ToolIcon>{[line(4, true), line(8, false), line(12, true), line(16, false)]}</ToolIcon>;
+}
+
+/** A box with two lines at its top, in its middle or at its bottom. */
+function VerticalAlignIcon({ align }: { align: VerticalAlign }) {
+  const y = align === 'top' ? 6 : align === 'middle' ? 9 : 12;
+  return (
+    <ToolIcon>
+      <path d="M3 3h14M3 17h14" />
+      <path d={`M6 ${String(y)}h8M7 ${String(y + 3)}h6`} />
+    </ToolIcon>
+  );
 }
 
 /** A letter between two arrows pointing apart. */

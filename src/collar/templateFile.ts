@@ -13,10 +13,11 @@ export const COLLAR_TEMPLATE_FORMAT = 'fonsultancy-wine-collar';
 const FORMER_COLLAR_TEMPLATE_FORMAT = 'dl-school-wine-collar';
 /**
  * The collar template format's own version. It followed the label design's version up to 8 (the
- * collar sheet); label designs' version 9 (the design ID) changed nothing here, so it stays 8 and
- * the templates shops already store are read as they are.
+ * collar sheet); label designs' version 9 (the design ID) changed nothing here. Version 9: texts
+ * may have a vertical alignment (label designs' version 10). Version 8 templates, as shops store
+ * them, are read as they are.
  */
-export const COLLAR_TEMPLATE_VERSION = 8;
+export const COLLAR_TEMPLATE_VERSION = 9;
 
 /** What a collar template holds, without the shop's id (the entry's handle). */
 export type CollarTemplateContent = Omit<CollarTemplate, 'id'> & { background: string };
@@ -25,7 +26,12 @@ const headerSchema = z.object({
   format: z.union([z.literal(COLLAR_TEMPLATE_FORMAT), z.literal(FORMER_COLLAR_TEMPLATE_FORMAT)]),
   // Versions 6 and 7 (a front area and a separate seal) are still read and converted onto the
   // bottle's sheet; version 6's seal was a yes/no that was never drawn (no seal).
-  schemaVersion: z.union([z.literal(6), z.literal(7), z.literal(COLLAR_TEMPLATE_VERSION)]),
+  schemaVersion: z.union([
+    z.literal(6),
+    z.literal(7),
+    z.literal(8),
+    z.literal(COLLAR_TEMPLATE_VERSION),
+  ]),
   background: z.string().regex(/^#[0-9a-f]{6}$/i),
 });
 
@@ -73,7 +79,7 @@ export function parseCollarTemplateFile(
     heightMm: record.heightMm,
     elements: record.elements,
   };
-  if (header.data.schemaVersion < COLLAR_TEMPLATE_VERSION) {
+  if (header.data.schemaVersion < 8) {
     const sheet = collarSheet(bottle);
     if (!sheet) return null;
     raw = sheetTemplateFromV7(raw, sheet);

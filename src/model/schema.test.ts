@@ -194,6 +194,24 @@ describe('designSchema', () => {
     expect(issuesOf({ ...sampleDesign(), designId: '' })).toEqual(['designId']);
   });
 
+  it('accepts a vertical alignment for a text (version 10), and a text without one (top)', () => {
+    const design = sampleDesign();
+    const index = design.elements.findIndex((element) => element.type === 'text');
+    const withAlign = (verticalAlign: unknown) => ({
+      ...design,
+      elements: design.elements.map((element, i) =>
+        i === index && element.type === 'text'
+          ? { ...element, style: { ...element.style, verticalAlign } }
+          : element,
+      ),
+    });
+    for (const value of ['top', 'middle', 'bottom']) expect(issuesOf(withAlign(value))).toEqual([]);
+    expect(issuesOf(design)).toEqual([]);
+    expect(issuesOf(withAlign('center'))).toEqual([
+      `elements.${String(index)}.style.verticalAlign`,
+    ]);
+  });
+
   it('accepts label sizes from 30 to 300 mm only', () => {
     const size = (widthMm: number, heightMm: number) =>
       issuesOf({ ...sampleDesign(), labelSize: { widthMm, heightMm } });
