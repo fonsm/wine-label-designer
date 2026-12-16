@@ -27,7 +27,9 @@ test('switches between English and German without losing the design', async ({ p
     'true',
   );
   await expect(page.getByRole('button', { name: de('editor:addText') })).toBeVisible();
-  await expect(page.getByText(de('upload:label'))).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: de('editor:photo.title'), exact: true }),
+  ).toBeVisible();
 
   // The design and its undo history are kept.
   await openLayers(page);
