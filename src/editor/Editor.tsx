@@ -4,6 +4,7 @@ import {
   type MouseEvent,
   type ReactNode,
   Suspense,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -19,7 +20,7 @@ import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
 import './editor.css';
 import { blobToDataUrl, newId } from './ids';
-import { LazyGraphicsPanel } from '../graphics/LazyGraphicsPanel';
+import { LazyGraphicsPanel, preloadGraphicsPanel } from '../graphics/LazyGraphicsPanel';
 import { graphicAspect, loadGraphicSvg } from '../graphics/load';
 import { LabelCanvas } from './LabelCanvas';
 import { resizeLabel } from './operations';
@@ -122,26 +123,41 @@ export function Editor({
   const t = useT();
   const design = state.history.present;
   const selected = selectedElement(state);
-  // The properties panel: hidden until the toolbar's "Position" button opens it; it closes with
-  // its cross or when the selection ends (decided by the project owner, 2026-12-15).
-  const [propertiesOpen, setPropertiesOpen] = useState(false);
+  // The block below the layers, one at a time (SideBlock.tsx): "Position", opened by the selected
+  // element's toolbar, which closes when the selection ends (decided by the project owner,
+  // 2026-12-15), or "Graphics", opened by the editor's button, which stays (2026-12-16). Each
+  // button takes the other block's place.
+  const [sideBlock, setSideBlock] = useState<'position' | 'graphics' | null>(null);
   const propertiesId = useId();
+  const graphicsId = useId();
   const positionButtonRef = useRef<HTMLButtonElement>(null);
-  if (!selected && propertiesOpen) setPropertiesOpen(false);
+  const graphicsButtonRef = useRef<HTMLButtonElement>(null);
+  if (!selected && sideBlock === 'position') setSideBlock(null);
+  const toggleBlock = (block: 'position' | 'graphics') => {
+    setSideBlock((open) => (open === block ? null : block));
+  };
   const position = {
-    open: propertiesOpen,
+    open: sideBlock === 'position',
     panelId: propertiesId,
     onToggle: () => {
-      setPropertiesOpen((open) => !open);
+      toggleBlock('position');
     },
     setButton: (button: HTMLButtonElement | null) => {
       positionButtonRef.current = button;
     },
   };
   const closeProperties = () => {
-    setPropertiesOpen(false);
+    setSideBlock(null);
     positionButtonRef.current?.focus();
   };
+  const closeGraphics = () => {
+    setSideBlock(null);
+    graphicsButtonRef.current?.focus();
+  };
+  // The gallery's code loads right away, as when it was always shown, so it opens without a wait.
+  useEffect(() => {
+    preloadGraphicsPanel();
+  }, []);
   const helpId = useId();
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const activeSurface = surface ?? LABEL_SURFACE;
@@ -276,10 +292,21 @@ export function Editor({
         >
           {t('editor:delete')}
         </button>
+        <button
+          ref={graphicsButtonRef}
+          type="button"
+          aria-expanded={sideBlock === 'graphics'}
+          aria-controls={sideBlock === 'graphics' ? graphicsId : undefined}
+          onClick={() => {
+            toggleBlock('graphics');
+          }}
+        >
+          {t('editor:graphics.title')}
+        </button>
       </div>
 
-      {/* The left column: the layers and, below them, the properties (on phones, these go below
-          the label: see editor.css). */}
+      {/* The left column: the layers and, below them, the "Position" or "Graphics" block (on
+          phones, the block goes below the label: see editor.css). */}
       <div className="editor-side">
         <div className="editor-layers-area">
           <LayersPanel
@@ -296,8 +323,19 @@ export function Editor({
             }}
           />
         </div>
-        {selected && propertiesOpen && (
-          <div className="editor-properties-area">
+        {sideBlock === 'graphics' && (
+          <div className="editor-side-block">
+            <LazyGraphicsPanel
+              id={graphicsId}
+              onAdd={(graphicId) => {
+                addGraphic(graphicId);
+              }}
+              onClose={closeGraphics}
+            />
+          </div>
+        )}
+        {selected && sideBlock === 'position' && (
+          <div className="editor-side-block">
             <PropertiesPanel
               id={propertiesId}
               element={selected}
@@ -424,11 +462,6 @@ export function Editor({
             }
           />
         )}
-        <LazyGraphicsPanel
-          onAdd={(graphicId) => {
-            addGraphic(graphicId);
-          }}
-        />
         {!fixedLabelSize && (
           <Suspense fallback={null}>
             <LabelSizePanel

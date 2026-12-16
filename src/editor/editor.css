@@ -21,7 +21,7 @@
   display: contents;
 }
 
-.editor-properties-area {
+.editor-side-block {
   grid-area: properties;
   min-width: 0;
 }
@@ -51,26 +51,32 @@
     grid-area: auto;
   }
 
-  /* Compact, in the narrow column, like the layers panel. */
-  .properties-panel {
+  /* Compact, in the narrow column, like the layers panel ("Position", "Graphics"). */
+  .side-block {
     padding: 8px;
     font-size: 0.8125rem;
   }
 
-  .properties-panel .editor-fields,
-  .properties-panel .editor-grid {
+  .side-block .editor-fields,
+  .side-block .editor-grid {
     gap: 8px;
   }
 
-  .properties-panel .editor-field label,
-  .properties-panel .editor-order legend {
+  .side-block .editor-field label,
+  .side-block .editor-order legend {
     font-size: 0.75rem;
   }
 
-  .properties-panel .editor-field input:not([type='checkbox']):not([type='color']),
-  .properties-panel .editor-field textarea {
+  .side-block .editor-field input:not([type='checkbox']):not([type='color']),
+  .side-block .editor-field select,
+  .side-block .editor-field textarea {
     min-height: 32px;
     padding: 4px 6px;
+  }
+
+  .side-block .graphics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .editor-preview .bottle-preview-stage {
@@ -130,6 +136,12 @@
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-text);
+}
+
+/* "Graphics" while its block is open: shown pressed, like "Position" in the element's toolbar. */
+.editor-toolbar button[aria-expanded='true'] {
+  background: var(--color-bg);
+  border-color: var(--color-control-border);
 }
 
 .editor-stage {
@@ -516,19 +528,19 @@
   border: 0;
 }
 
-/* The panel's heading with its cross on the right. */
-.properties-heading {
+/* The block's heading with its cross on the right. */
+.side-block-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.properties-heading h2 {
+.side-block-heading h2 {
   margin: 0;
 }
 
-.properties-panel .properties-close {
+.side-block .side-block-close {
   display: inline-grid;
   place-items: center;
   min-width: 32px;
@@ -538,11 +550,11 @@
   background: transparent;
 }
 
-.properties-panel .properties-close:hover {
+.side-block .side-block-close:hover {
   border-color: var(--color-border);
 }
 
-.properties-close svg,
+.side-block-close svg,
 .properties-order-icon {
   width: 18px;
   height: 18px;
@@ -553,7 +565,7 @@
   stroke-linejoin: round;
 }
 
-.properties-panel:focus {
+.side-block:focus {
   outline: none;
 }
 

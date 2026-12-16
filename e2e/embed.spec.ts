@@ -14,6 +14,7 @@ import {
   captureDownloads,
   chooseFile,
   download,
+  openGraphics,
   openLayers,
   openProperties,
   typeOnLabel,
@@ -784,6 +785,7 @@ test("the graphics gallery works in the popup, with only the app's own files", a
   const recorder = await openShop(page);
   await openPopup(page);
   await toStep(page, 'design');
+  await openGraphics(popup(page));
   const gallery = popup(page).getByRole('region', { name: de('editor:graphics.title') });
   await gallery.getByLabel(de('editor:graphics.category'), { exact: true }).selectOption('nature');
   await gallery.getByRole('button', { name: de('graphics:names.grapes'), exact: true }).click();
@@ -838,6 +840,7 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
   });
   await openPopup(page);
   await toStep(page, 'design');
+  await openGraphics(popup(page));
   const gallery = popup(page).getByRole('region', { name: de('editor:graphics.title') });
   await expect(gallery.getByLabel(de('editor:graphics.category'), { exact: true })).toHaveValue(
     'shop',

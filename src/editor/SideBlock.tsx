@@ -1,0 +1,62 @@
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+
+interface SideBlockProps {
+  /** For its button's `aria-controls`. */
+  id: string;
+  title: string;
+  /** The cross's accessible name. */
+  closeLabel: string;
+  /** The cross, or Escape: closes the block. */
+  onClose: () => void;
+  className: string;
+  children: ReactNode;
+}
+
+/**
+ * A block in the left column below the layers (on phones below the label), opened by a button
+ * and closed by its cross or Escape: "Position" and "Graphics" (decided by the project owner,
+ * 2026-12-15 and 2026-12-16). Compact like the layers panel (editor.css, `.side-block`). It takes
+ * the focus when it opens, as it is elsewhere on the page than its button. A click in it keeps
+ * the selected element selected.
+ */
+export function SideBlock({ id, title, closeLabel, onClose, className, children }: SideBlockProps) {
+  const headingId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    sectionRef.current?.focus();
+  }, []);
+  function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Escape') return;
+    // Only the block closes, not the shop's popup around the editor.
+    event.preventDefault();
+    event.stopPropagation();
+    onClose();
+  }
+  return (
+    <section
+      ref={sectionRef}
+      id={id}
+      tabIndex={-1}
+      className={`editor-section side-block ${className}`}
+      aria-labelledby={headingId}
+      onKeyDown={closeOnEscape}
+      data-keeps-selection
+    >
+      <div className="side-block-heading">
+        <h2 id={headingId}>{title}</h2>
+        <button
+          type="button"
+          className="side-block-close"
+          aria-label={closeLabel}
+          title={closeLabel}
+          onClick={onClose}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+      {children}
+    </section>
+  );
+}

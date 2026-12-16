@@ -13,6 +13,7 @@ import {
   recordNetworkRequests,
   sameBytes,
   screenshotBytes,
+  openGraphics,
   openProperties,
 } from './helpers';
 
@@ -32,6 +33,7 @@ test.beforeEach(async ({ page }) => {
   await captureDownloads(page);
   await page.goto('/');
   await openLayers(page);
+  await openGraphics(page);
 });
 
 test('choose a graphic: it lands in the middle, takes a colour, can become the background', async ({
@@ -202,5 +204,106 @@ test.describe('the toolbar over the label for graphics and photos', () => {
     await page.getByRole('button', { name: t('editor:undo') }).click();
     await tool(page, 'photo', 'fit').click();
     await expect(fit('cover')).toBeChecked();
+  });
+});
+
+test.describe('the graphics block behind the "Graphics" button', () => {
+  const graphicsButton = (page: Page) =>
+    page.getByRole('button', { name: t('editor:graphics.title'), exact: true });
+  const properties = (page: Page) => page.getByRole('region', { name: t('editor:properties') });
+  const closeButton = (page: Page) =>
+    gallery(page).getByRole('button', { name: t('editor:graphics.close'), exact: true });
+
+  test('closed at first; the button next to "Delete" opens it below the layers', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(gallery(page)).toHaveCount(0);
+    // Right after "Delete" in the editor's toolbar.
+    const toolbarButtons = page.locator('.editor-toolbar > button');
+    await expect(toolbarButtons.last()).toHaveText(t('editor:graphics.title'));
+    await expect(toolbarButtons.nth(-2)).toHaveText(t('editor:delete'));
+
+    await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'false');
+    await graphicsButton(page).click();
+    await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(gallery(page)).toBeVisible();
+    await expect(gallery(page)).toBeFocused();
+
+    // In the left column, just below the layers, left of the label.
+    const layersBox = await page.locator('.editor-layers-area .layers-panel').boundingBox();
+    const blockBox = await gallery(page).boundingBox();
+    const canvasBox = await canvas(page).boundingBox();
+    if (!layersBox || !blockBox || !canvasBox) throw new Error('not visible');
+    expect(blockBox.y).toBeGreaterThanOrEqual(layersBox.y + layersBox.height);
+    expect(blockBox.y).toBeLessThan(layersBox.y + layersBox.height + 40);
+    expect(blockBox.x + blockBox.width).toBeLessThan(canvasBox.x);
+    // Compact like the "Position" block: the same small type.
+    const fontSize = await gallery(page).evaluate((block) => getComputedStyle(block).fontSize);
+    expect(fontSize).toBe('13px');
+
+    // A graphic from it lands on the label; the block stays open.
+    await category(page).selectOption('nature');
+    await graphic(page, 'grapes').click();
+    await expect(
+      page.getByRole('toolbar', { name: t('editor:objectToolbar.graphic') }),
+    ).toBeVisible();
+    await expect(gallery(page)).toBeVisible();
+
+    // The cross closes it, and the focus goes back to the button.
+    await closeButton(page).click();
+    await expect(gallery(page)).toHaveCount(0);
+    await expect(graphicsButton(page)).toBeFocused();
+    await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'false');
+
+    // Escape inside it closes it too; the button opens and closes it.
+    await graphicsButton(page).click();
+    await page.keyboard.press('Escape');
+    await expect(gallery(page)).toHaveCount(0);
+    await graphicsButton(page).click();
+    await expect(gallery(page)).toBeVisible();
+    await graphicsButton(page).click();
+    await expect(gallery(page)).toHaveCount(0);
+  });
+
+  test('"Graphics" takes the place of "Position", and the other way round', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
+    await expect(properties(page)).toBeVisible();
+
+    await graphicsButton(page).click();
+    await expect(gallery(page)).toBeVisible();
+    await expect(properties(page)).toHaveCount(0);
+    // The text stays selected.
+    await expect(page.getByRole('toolbar', { name: t('editor:textToolbar.label') })).toBeVisible();
+
+    await openProperties(page);
+    await expect(properties(page)).toBeVisible();
+    await expect(gallery(page)).toHaveCount(0);
+    await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('it stays open when the selection ends', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await graphicsButton(page).click();
+    await page.getByTestId('bottle-preview').click();
+    await expect(page.getByRole('toolbar', { name: t('editor:textToolbar.label') })).toBeHidden();
+    await expect(gallery(page)).toBeVisible();
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('it opens below the label', async ({ page }) => {
+      await page.goto('/');
+      await graphicsButton(page).click();
+      await expect(gallery(page)).toBeVisible();
+      const blockBox = await gallery(page).boundingBox();
+      const canvasBox = await canvas(page).boundingBox();
+      if (!blockBox || !canvasBox) throw new Error('not visible');
+      expect(blockBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);
+    });
   });
 });

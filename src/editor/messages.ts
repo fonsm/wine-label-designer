@@ -21,7 +21,7 @@ export interface EditorMessages {
   fontGroups: { serif: string; 'sans-serif': string; cursive: string };
   curveHint: string;
   graphicLayer: string;
-  graphics: { title: string; category: string; hint: string };
+  graphics: { title: string; close: string; category: string; hint: string };
   useAsBackground: string;
   fields: {
     text: string;
@@ -233,6 +233,7 @@ const en: EditorMessages = {
   graphicLayer: 'Graphic',
   graphics: {
     title: 'Graphics',
+    close: 'Close Graphics',
     category: 'Kind of graphic',
     hint: 'Drag a graphic onto the label, or choose it to place it in the middle.',
   },
@@ -366,6 +367,7 @@ const de: EditorMessages = {
   graphicLayer: 'Grafik',
   graphics: {
     title: 'Grafiken',
+    close: 'Grafiken schließen',
     category: 'Art der Grafik',
     hint: 'Ziehen Sie eine Grafik auf das Etikett, oder wählen Sie sie, um sie in die Mitte zu setzen.',
   },

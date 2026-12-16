@@ -2,7 +2,13 @@
 // the built admin page (dist-admin, served here at a stand-in address), with a stand-in for
 // Shopify's App Bridge that answers the Admin API like a shop would.
 import { expect, test, type Page } from './fixtures';
-import { captureDownloads, chooseFile, download, typeOnLabel } from './helpers';
+import {
+  captureDownloads,
+  chooseFile,
+  download,
+  openGraphics as openGraphicsBlock,
+  typeOnLabel,
+} from './helpers';
 import { inspectPdf } from '../src/export/testing/inspectPdf';
 import { adminMessages } from '../src/admin/messages';
 import { addMessages, createI18n } from '../src/i18n';
@@ -538,6 +544,7 @@ test("the template editor offers the shop's graphics first", async ({ page }) =>
   await openAdmin(page, withGraphics);
   await page.getByRole('button', { name: /Schlegel olive/ }).click();
   await page.getByRole('button', { name: `${t('admin:edit')}: Gold classic` }).click();
+  await openGraphicsBlock(page);
   const gallery = page.getByRole('region', { name: t('editor:graphics.title') });
   await expect(gallery.getByLabel(t('editor:graphics.category'), { exact: true })).toHaveValue(
     'shop',

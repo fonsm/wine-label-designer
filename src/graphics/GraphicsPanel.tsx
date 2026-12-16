@@ -1,6 +1,9 @@
 // The graphics gallery: the library's drawings by category. Drag one onto the label (it lands
-// where it is dropped), or press it to place it in the middle (keyboard, phones).
+// where it is dropped), or press it to place it in the middle (keyboard, phones). A block in the
+// left column, opened by the editor's "Graphics" button (decided by the project owner,
+// 2026-12-16; SideBlock.tsx).
 import { useEffect, useId, useState, type DragEvent } from 'react';
+import { SideBlock } from '../editor/SideBlock';
 import { useT } from '../i18n/I18nContext';
 import {
   GRAPHICS,
@@ -14,8 +17,12 @@ import {
 import { cachedGraphicSvg, graphicDataUrl, loadGraphicSvg } from './load';
 
 interface GraphicsPanelProps {
+  /** For the "Graphics" button's `aria-controls`. */
+  id: string;
   /** Adds the graphic in the middle of the label. */
   onAdd: (graphicId: string) => void;
+  /** The cross, or Escape: closes the block. */
+  onClose: () => void;
 }
 
 /** Loads the graphics of a category, and re-renders once they are there. */
@@ -52,9 +59,8 @@ function graphicsOf(category: GraphicCategory): readonly GraphicInfo[] {
     : GRAPHICS.filter((each) => each.category === category);
 }
 
-export default function GraphicsPanel({ onAdd }: GraphicsPanelProps) {
+export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps) {
   const t = useT();
-  const headingId = useId();
   const categoryId = useId();
   const hintId = useId();
   // The shop's own graphics come first, when it has any.
@@ -70,8 +76,13 @@ export default function GraphicsPanel({ onAdd }: GraphicsPanelProps) {
   }
 
   return (
-    <section className="editor-section graphics-panel" aria-labelledby={headingId}>
-      <h2 id={headingId}>{t('editor:graphics.title')}</h2>
+    <SideBlock
+      id={id}
+      title={t('editor:graphics.title')}
+      closeLabel={t('editor:graphics.close')}
+      onClose={onClose}
+      className="graphics-panel"
+    >
       <div className="editor-field">
         <label htmlFor={categoryId}>{t('editor:graphics.category')}</label>
         <select
@@ -116,6 +127,6 @@ export default function GraphicsPanel({ onAdd }: GraphicsPanelProps) {
           );
         })}
       </ul>
-    </section>
+    </SideBlock>
   );
 }
