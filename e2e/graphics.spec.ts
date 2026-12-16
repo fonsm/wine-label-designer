@@ -219,10 +219,13 @@ test.describe('the graphics block behind the "Graphics" button', () => {
   }) => {
     await page.goto('/');
     await expect(gallery(page)).toHaveCount(0);
-    // Second in the editor's toolbar, after "Add text" (decided by the project owner, 2026-12-16).
+    // In the editor's toolbar right after "Add text" (decided by the project owner, 2026-12-16;
+    // since then "Templates" comes first, where the editor offers templates).
     const toolbarButtons = page.locator('.editor-toolbar button');
-    await expect(toolbarButtons.nth(1)).toHaveAccessibleName(t('editor:graphics.title'));
-    await expect(toolbarButtons.nth(0)).toHaveAccessibleName(t('editor:addText'));
+    const names = await toolbarButtons.evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute('aria-label')),
+    );
+    expect(names.indexOf(t('editor:graphics.title'))).toBe(names.indexOf(t('editor:addText')) + 1);
 
     await expect(graphicsButton(page)).toHaveAttribute('aria-expanded', 'false');
     await graphicsButton(page).click();

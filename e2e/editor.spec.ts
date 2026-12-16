@@ -6,6 +6,7 @@ import {
   chooseFile,
   openLayers,
   openProperties,
+  openTemplates,
   sameBytes,
   typeOnLabel,
   screenshotBytes,
@@ -710,6 +711,7 @@ test.describe('the toolbar over the label for shapes', () => {
   /** The Classic template: frames, a rule and a small circle, all shapes. */
   async function classic(page: Page) {
     await page.goto('/');
+    await openTemplates(page);
     await page
       .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
       .click();
@@ -855,6 +857,7 @@ test.describe('the properties behind the "Position" button', () => {
     page,
   }) => {
     await page.goto('/');
+    await openTemplates(page);
     await page
       .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
       .click();
@@ -880,6 +883,7 @@ test.describe('the properties behind the "Position" button', () => {
 
   test('every toolbar has "Position": texts, shapes, graphics and photos', async ({ page }) => {
     await page.goto('/');
+    await openTemplates(page);
     await page
       .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
       .click();
@@ -919,10 +923,13 @@ test.describe('the properties behind the "Position" button', () => {
 test.describe("the editor's toolbar: adding on the left, undo and redo, as icons", () => {
   const photoBlock = (page: Page) => page.getByRole('region', { name: t('editor:photo.title') });
 
-  test('Text, Graphics, Photo, Undo, Redo: pictures, their names as tooltips', async ({ page }) => {
+  test('Templates, Text, Graphics, Photo, Undo, Redo: pictures, their names as tooltips', async ({
+    page,
+  }) => {
     await page.goto('/');
     const buttons = page.locator('.editor-toolbar button');
     const names = [
+      t('templates:title'),
       t('editor:addText'),
       t('editor:graphics.title'),
       t('editor:photo.title'),
@@ -960,6 +967,7 @@ test.describe("the editor's toolbar: adding on the left, undo and redo, as icons
     await expect(layers(page).getByRole('button')).toHaveCount(1);
 
     // Shapes, graphics and photos have it too.
+    await openTemplates(page);
     await page
       .getByRole('button', { name: t('templates:templateNames.classic'), exact: true })
       .click();
@@ -1070,6 +1078,118 @@ test.describe('tooltips of our own for the picture buttons', () => {
       await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).tap();
       await expect(page.getByRole('region', { name: t('editor:graphics.title') })).toBeVisible();
       await expect(tooltip(page)).toBeHidden();
+    });
+  });
+});
+
+test.describe('tips, templates as a block, more room for the label', () => {
+  const templatesBlock = (page: Page) =>
+    page.getByRole('region', { name: t('templates:title'), exact: true });
+  const templatesButton = (page: Page) =>
+    page
+      .locator('.editor-toolbar')
+      .getByRole('button', { name: t('templates:title'), exact: true });
+
+  test('the help under the label is behind "Tips", and still describes the label', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const canvas = page.getByTestId('label-canvas');
+    const help = page.getByText(t('editor:canvasHelp'));
+    const tips = page.getByRole('button', { name: t('editor:tips'), exact: true });
+    await expect(help).toBeHidden();
+    await expect(tips).toHaveAttribute('aria-expanded', 'false');
+    // Below the label.
+    const canvasBox = await canvas.boundingBox();
+    const tipsBox = await tips.boundingBox();
+    if (!canvasBox || !tipsBox) throw new Error('not visible');
+    expect(tipsBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);
+    // At the label's left edge.
+    expect(Math.abs(tipsBox.x - canvasBox.x)).toBeLessThan(2);
+    // Screen readers still get it as the label's description.
+    await expect(canvas).toHaveAccessibleDescription(t('editor:canvasHelp'));
+
+    await tips.click();
+    await expect(help).toBeVisible();
+    await expect(tips).toHaveAttribute('aria-expanded', 'true');
+    await tips.click();
+    await expect(help).toBeHidden();
+  });
+
+  test('"Templates and bottle" opens a block below the layers; closed at first', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    // Not in the right column any more, and closed at first.
+    await expect(page.getByRole('group', { name: t('templates:templates') })).toHaveCount(0);
+    const button = templatesButton(page);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await button.click();
+    const block = templatesBlock(page);
+    await expect(block).toBeVisible();
+    await expect(block).toBeFocused();
+    await expect(
+      page.locator('.editor-panel').getByRole('group', { name: t('templates:templates') }),
+    ).toHaveCount(0);
+
+    // In the left column, below the layers, left of the label.
+    const layersBox = await page.locator('.editor-layers-area').boundingBox();
+    const blockBox = await block.boundingBox();
+    const canvasBox = await page.getByTestId('label-canvas').boundingBox();
+    if (!layersBox || !blockBox || !canvasBox) throw new Error('not visible');
+    expect(blockBox.y).toBeGreaterThan(layersBox.y + layersBox.height - 1);
+    expect(blockBox.x + blockBox.width).toBeLessThanOrEqual(canvasBox.x);
+
+    // A template and a bottle apply; the block stays open to try the next.
+    const classic = block.getByRole('button', {
+      name: t('templates:templateNames.classic'),
+      exact: true,
+    });
+    await classic.click();
+    await expect(classic).toHaveAttribute('aria-pressed', 'true');
+    const schlegel = block.getByRole('button', {
+      name: t('templates:bottleNames.schlegel-750'),
+      exact: true,
+    });
+    await schlegel.click();
+    await expect(schlegel).toHaveAttribute('aria-pressed', 'true');
+    await expect(block).toBeVisible();
+
+    // "Graphics" takes its place, and the other way round.
+    const graphics = page.getByRole('button', { name: t('editor:graphics.title'), exact: true });
+    await graphics.click();
+    await expect(block).toBeHidden();
+    await button.click();
+    await expect(block).toBeVisible();
+    await expect(page.getByRole('region', { name: t('editor:graphics.title') })).toBeHidden();
+
+    // The cross closes it and gives the focus back to the button; Escape too.
+    await block.getByRole('button', { name: t('templates:close'), exact: true }).click();
+    await expect(block).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await page.keyboard.press('Escape');
+    await expect(block).toBeHidden();
+  });
+
+  test.describe('on a laptop screen (1280 × 800)', () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test('the label is larger: the preview is above the right column; it fits the window', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      const label = await page.getByTestId('label-canvas').boundingBox();
+      const preview = await page.locator('.editor-preview').boundingBox();
+      const panel = await page.locator('.editor-panel').boundingBox();
+      if (!label || !preview || !panel) throw new Error('not visible');
+      // It was about 400 px wide next to a column of its own for the preview.
+      expect(label.width).toBeGreaterThan(460);
+      expect(Math.abs(preview.x - panel.x)).toBeLessThan(2);
+      expect(preview.y + preview.height).toBeLessThanOrEqual(panel.y);
+      expect(preview.x).toBeGreaterThanOrEqual(label.x + label.width);
+      // The whole label fits in the window, without scrolling.
+      expect(label.y + label.height).toBeLessThanOrEqual(800);
     });
   });
 });

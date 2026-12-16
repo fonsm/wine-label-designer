@@ -36,7 +36,7 @@ export function LazyBottlePreview({
     >
       <Suspense
         fallback={
-          <PreviewSection mode="loading" small={small}>
+          <PreviewSection mode="loading" small={small} bottleId={bottle?.id ?? design.bottleId}>
             <p className="editor-hint">{t('preview:loading')}</p>
           </PreviewSection>
         }

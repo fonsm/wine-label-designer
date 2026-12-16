@@ -2,6 +2,7 @@
 // indicator, the selected one highlighted; reordered by drag-and-drop or Alt + arrow keys.
 import { expect, test, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
+import { openTemplates } from './helpers';
 
 const { t } = createI18n('en');
 
@@ -15,6 +16,7 @@ test.use({ viewport: { width: 1280, height: 900 } });
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
+  await openTemplates(page);
   await page
     .getByRole('group', { name: t('templates:templates') })
     .getByRole('button', { name: t('templates:templateNames.classic') })

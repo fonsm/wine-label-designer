@@ -83,3 +83,14 @@ export function ToolIcon({ children }: { children: ReactNode }) {
     </svg>
   );
 }
+
+/** Templates: a label's layout (a band, a picture and lines). */
+export function TemplatesIcon() {
+  return (
+    <ToolIcon>
+      <rect x="4" y="2.5" width="12" height="15" rx="1.5" />
+      <path d="M7 6h6M7.5 13h5M8.5 15.5h3" />
+      <circle cx="10" cy="9.5" r="1.6" />
+    </ToolIcon>
+  );
+}

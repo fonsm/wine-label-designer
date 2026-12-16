@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './fixtures';
 import { CALIBRATION_PDF_FILE_NAME, LABEL_PDF_FILE_NAME } from '../src/export/ExportPanel';
 import { createI18n, type Language } from '../src/i18n';
-import { IMAGE_INPUT, chooseFile, openLayers, typeOnLabel } from './helpers';
+import { IMAGE_INPUT, chooseFile, openLayers, openTemplates, typeOnLabel } from './helpers';
 
 /** The page must not scroll sideways (WCAG 1.4.10 Reflow, 320 px). */
 async function expectNoSidewaysScroll(page: Page, step: string) {
@@ -33,6 +33,7 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
       });
       await expectNoSidewaysScroll(page, 'start');
 
+      await openTemplates(page);
       await page
         .getByRole('group', { name: t('templates:templates') })
         .getByRole('button', { name: t('templates:templateNames.elegant') })

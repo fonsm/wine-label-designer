@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from './fixtures';
 import { createI18n } from '../src/i18n';
 import { BOTTLE_IDS, TEMPLATES, template } from './catalogData';
-import { sameBytes, screenshotBytes, openLayers } from './helpers';
+import { sameBytes, screenshotBytes, openLayers, openTemplates } from './helpers';
 
 const { t } = createI18n('en');
 
@@ -25,6 +25,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(preview(page)).toHaveAttribute('data-mode', /3d|flat/, { timeout: 20_000 });
   await openLayers(page);
+  // Closed by default, in the left column (decided by the project owner, 2026-12-16).
+  await openTemplates(page);
 });
 
 test('offers all templates and bottles, with the current ones marked', async ({ page }) => {

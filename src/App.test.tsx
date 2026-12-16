@@ -31,13 +31,17 @@ describe('App', () => {
     });
 
     it("offers no bottle choice (the product's bottle is set in the shop)", () => {
+      // The templates and bottles are a block behind the toolbar's first button (closed at
+      // first, since 2026-12-16): its name says whether the bottle can be chosen.
       const embedded = renderToStaticMarkup(<App embedded initialBottleId="schlegel-750" />);
       expect(embedded).not.toContain('aria-label="Bottle"');
-      expect(embedded).toContain('>Templates</h2>');
+      expect(embedded).toContain('aria-label="Templates"');
+      expect(embedded).not.toContain('Templates and bottle');
+      expect(embedded).toContain('data-bottle="schlegel-750"');
       // The standalone app keeps it, starting with the given bottle.
       const standalone = renderToStaticMarkup(<App initialBottleId="schlegel-750" />);
-      expect(standalone).toContain('aria-label="Bottle"');
-      expect(standalone).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*Schlegel/);
+      expect(standalone).toContain('aria-label="Templates and bottle"');
+      expect(standalone).toContain('data-bottle="schlegel-750"');
     });
   });
 });
