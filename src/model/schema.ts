@@ -11,7 +11,11 @@
 // - Images are stored once in `assets` as PNG/JPEG data URLs; image elements reference them by id.
 //
 // Changing anything here that affects saved files needs a new schema version and a migration.
-import { z } from 'zod';
+//
+// Written with zod/mini (decided by the project owner, 2026-12-16): the editor checks every change
+// against it, so it is part of the first load, where zod/mini does the same checks in about a
+// third of the size (checks as `.check(z.maxLength(…))` instead of methods like `.max(…)`).
+import * as z from 'zod/mini';
 import {
   LABEL_HEIGHT_MM,
   LABEL_WIDTH_MM,
@@ -52,30 +56,32 @@ const MAX_TEXT_LENGTH = 5000;
 /** The collar label's text: one short line. */
 export const MAX_COLLAR_TEXT_LENGTH = 120;
 
-const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
+const slug = z.string().check(z.regex(/^[a-z0-9][a-z0-9-]{0,63}$/));
 // Letters, digits, "-" and "_" only, never starting with "_": excludes "__proto__" and similar keys.
-const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/);
-const mm = z.number().min(-MAX_LENGTH_MM).max(MAX_LENGTH_MM);
-const positiveMm = z.number().gt(0).max(MAX_LENGTH_MM);
-const labelSide = z.number().min(MIN_LABEL_SIZE_MM).max(MAX_LABEL_SIZE_MM);
-const color = z.string().regex(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i);
+const id = z.string().check(z.regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/));
+const mm = z.number().check(z.gte(-MAX_LENGTH_MM), z.lte(MAX_LENGTH_MM));
+const positiveMm = z.number().check(z.gt(0), z.lte(MAX_LENGTH_MM));
+const labelSide = z.number().check(z.gte(MIN_LABEL_SIZE_MM), z.lte(MAX_LABEL_SIZE_MM));
+const color = z.string().check(z.regex(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i));
 
 const DATA_URL = /^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/]+={0,2})$/;
 
 /** PNG or JPEG data URL whose content (magic bytes) matches the declared type. */
-const imageDataUrl = z.string().refine((value) => {
-  const match = DATA_URL.exec(value);
-  if (!match) return false;
-  const [, declared, base64 = ''] = match;
-  try {
-    // 24 base64 characters decode to the first 18 bytes, enough for the signature.
-    const head = atob(base64.slice(0, 24));
-    const bytes = Uint8Array.from(head, (char) => char.charCodeAt(0));
-    return detectImageType(bytes) === declared;
-  } catch {
-    return false;
-  }
-}, 'Must be a PNG or JPEG data URL');
+const imageDataUrl = z.string().check(
+  z.refine((value) => {
+    const match = DATA_URL.exec(value);
+    if (!match) return false;
+    const [, declared, base64 = ''] = match;
+    try {
+      // 24 base64 characters decode to the first 18 bytes, enough for the signature.
+      const head = atob(base64.slice(0, 24));
+      const bytes = Uint8Array.from(head, (char) => char.charCodeAt(0));
+      return detectImageType(bytes) === declared;
+    } catch {
+      return false;
+    }
+  }, 'Must be a PNG or JPEG data URL'),
+);
 
 const elementBase = {
   id,
@@ -83,17 +89,17 @@ const elementBase = {
   y: mm,
   width: positiveMm,
   height: positiveMm,
-  rotation: z.number().min(0).lt(360),
-  opacity: z.number().min(0).max(1),
+  rotation: z.number().check(z.gte(0), z.lt(360)),
+  opacity: z.number().check(z.gte(0), z.lte(1)),
 };
 
 export const textElementSchema = z.strictObject({
   ...elementBase,
   type: z.literal('text'),
-  text: z.string().max(MAX_TEXT_LENGTH),
+  text: z.string().check(z.maxLength(MAX_TEXT_LENGTH)),
   style: z.strictObject({
-    fontFamily: z.string().min(1).max(100),
-    fontSizePt: z.number().gt(0).max(500),
+    fontFamily: z.string().check(z.minLength(1), z.maxLength(100)),
+    fontSizePt: z.number().check(z.gt(0), z.lte(500)),
     fontWeight: z.enum(['normal', 'bold']),
     fontStyle: z.enum(['normal', 'italic']),
     color,
@@ -103,12 +109,12 @@ export const textElementSchema = z.strictObject({
      * a box made tall enough for a buyer's longer text keeps a short text in place. Without it,
      * at the top (as before). A curved text is centred on its arc and ignores it.
      */
-    verticalAlign: z.enum(VERTICAL_ALIGNS).optional(),
-    lineHeight: z.number().gt(0).max(10),
+    verticalAlign: z.optional(z.enum(VERTICAL_ALIGNS)),
+    lineHeight: z.number().check(z.gt(0), z.lte(10)),
     /** Extra space after each letter, as a share of the font size (0.1 = 10 %). */
-    letterSpacingEm: z.number().min(MIN_LETTER_SPACING_EM).max(MAX_LETTER_SPACING_EM),
+    letterSpacingEm: z.number().check(z.gte(MIN_LETTER_SPACING_EM), z.lte(MAX_LETTER_SPACING_EM)),
     /** 0: straight. Otherwise one line on a circle arc of this angle (src/render/curve.ts). */
-    curveDeg: z.number().min(-MAX_CURVE_DEG).max(MAX_CURVE_DEG),
+    curveDeg: z.number().check(z.gte(-MAX_CURVE_DEG), z.lte(MAX_CURVE_DEG)),
   }),
 });
 
@@ -126,10 +132,10 @@ export const shapeElementSchema = z.strictObject({
   type: z.literal('shape'),
   shape: z.enum(['rect', 'ellipse', 'line']),
   style: z.strictObject({
-    fill: color.nullable(),
-    stroke: color.nullable(),
-    strokeWidthMm: z.number().min(0).max(100),
-    cornerRadiusMm: z.number().min(0).max(MAX_LENGTH_MM),
+    fill: z.nullable(color),
+    stroke: z.nullable(color),
+    strokeWidthMm: z.number().check(z.gte(0), z.lte(100)),
+    cornerRadiusMm: z.number().check(z.gte(0), z.lte(MAX_LENGTH_MM)),
   }),
 });
 
@@ -142,7 +148,7 @@ export const graphicElementSchema = z.strictObject({
   type: z.literal('graphic'),
   graphicId: slug,
   style: z.strictObject({
-    color: color.nullable(),
+    color: z.nullable(color),
     fit: z.enum(['contain', 'stretch']),
   }),
 });
@@ -152,7 +158,7 @@ const collarElementsSchema = z
   .array(
     z.discriminatedUnion('type', [textElementSchema, shapeElementSchema, graphicElementSchema]),
   )
-  .max(MAX_ELEMENTS);
+  .check(z.maxLength(MAX_ELEMENTS));
 
 /**
  * A collar template's seal (version 8; the owner's decisions of 2026-12-06/07): a round medallion
@@ -178,33 +184,35 @@ export const collarTemplateSchema = z
     /** The shop's template it was made from. */
     id: slug,
     /** A seal on the band's middle, or none. */
-    seal: collarSealSchema.nullable(),
+    seal: z.nullable(collarSealSchema),
     /** The sheet it was designed on; on another bottle it is centred on that one's. */
     widthMm: positiveMm,
     heightMm: positiveMm,
     /** On the sheet, in its coordinates: on the band, the seal, or across both. */
     elements: collarElementsSchema,
   })
-  .superRefine((template, ctx) => {
-    const seen = new Set<string>();
-    template.elements.forEach((element, index) => {
-      if (seen.has(element.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'id'],
-          message: 'Duplicate element id',
-        });
-      }
-      seen.add(element.id);
-      if (element.type === 'text' && element.text.length > MAX_COLLAR_TEXT_LENGTH) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['elements', index, 'text'],
-          message: `At most ${String(MAX_COLLAR_TEXT_LENGTH)} characters on a collar`,
-        });
-      }
-    });
-  });
+  .check(
+    z.superRefine((template, ctx) => {
+      const seen = new Set<string>();
+      template.elements.forEach((element, index) => {
+        if (seen.has(element.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['elements', index, 'id'],
+            message: 'Duplicate element id',
+          });
+        }
+        seen.add(element.id);
+        if (element.type === 'text' && element.text.length > MAX_COLLAR_TEXT_LENGTH) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['elements', index, 'text'],
+            message: `At most ${String(MAX_COLLAR_TEXT_LENGTH)} characters on a collar`,
+          });
+        }
+      });
+    }),
+  );
 
 export const elementSchema = z.discriminatedUnion('type', [
   textElementSchema,
@@ -217,7 +225,7 @@ export const elementSchema = z.discriminatedUnion('type', [
  * The design format, for a size rule: labels (30 to 300 mm per side), or a collar template's
  * front area while it is designed (smaller, set by the bottle; see collarDesignSchema).
  */
-const makeDesignSchema = (side: z.ZodNumber) =>
+const makeDesignSchema = (side: z.ZodMiniNumber) =>
   z
     .strictObject({
       format: z.literal(DESIGN_FILE_FORMAT),
@@ -227,18 +235,20 @@ const makeDesignSchema = (side: z.ZodNumber) =>
        * and designs saved before version 9 have none; a design gets one when it is started or
        * saved.
        */
-      designId: z.uuid().optional(),
+      designId: z.optional(z.uuid()),
       labelSize: z.strictObject({ widthMm: side, heightMm: side }),
       templateId: slug,
       bottleId: slug,
       assets: z
         .record(id, z.strictObject({ dataUrl: imageDataUrl }))
-        .refine(
-          (assets) => Object.keys(assets).length <= MAX_ASSETS,
-          `At most ${String(MAX_ASSETS)} images`,
+        .check(
+          z.refine(
+            (assets) => Object.keys(assets).length <= MAX_ASSETS,
+            `At most ${String(MAX_ASSETS)} images`,
+          ),
         ),
       /** Ordered back to front: later elements are drawn on top. */
-      elements: z.array(elementSchema).max(MAX_ELEMENTS),
+      elements: z.array(elementSchema).check(z.maxLength(MAX_ELEMENTS)),
       /**
        * The collar label (neck band), on bottles that have a collar position: switched on by the
        * shopper, with one short text on a background colour. Its font and text colour follow the
@@ -246,47 +256,53 @@ const makeDesignSchema = (side: z.ZodNumber) =>
        */
       collar: z.strictObject({
         enabled: z.boolean(),
-        text: z.string().max(MAX_COLLAR_TEXT_LENGTH),
-        background: z.string().regex(/^#[0-9a-f]{6}$/i),
+        text: z.string().check(z.maxLength(MAX_COLLAR_TEXT_LENGTH)),
+        background: z.string().check(z.regex(/^#[0-9a-f]{6}$/i)),
         /** The chosen collar template; without one, the automatic collar (`text`) is drawn. */
-        template: collarTemplateSchema.optional(),
+        template: z.optional(collarTemplateSchema),
         /** The shopper's photo in the template's seal (one of `assets`), if it has a photo spot. */
-        sealPhoto: id.optional(),
+        sealPhoto: z.optional(id),
       }),
     })
-    .superRefine((design, ctx) => {
-      const { sealPhoto } = design.collar;
-      if (sealPhoto !== undefined) {
-        if (!Object.hasOwn(design.assets, sealPhoto)) {
-          ctx.addIssue({ code: 'custom', path: ['collar', 'sealPhoto'], message: 'Unknown asset' });
+    .check(
+      z.superRefine((design, ctx) => {
+        const { sealPhoto } = design.collar;
+        if (sealPhoto !== undefined) {
+          if (!Object.hasOwn(design.assets, sealPhoto)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['collar', 'sealPhoto'],
+              message: 'Unknown asset',
+            });
+          }
+          if (!design.collar.template?.seal?.photo) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['collar', 'sealPhoto'],
+              message: "The collar's seal has no photo spot",
+            });
+          }
         }
-        if (!design.collar.template?.seal?.photo) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['collar', 'sealPhoto'],
-            message: "The collar's seal has no photo spot",
-          });
-        }
-      }
-      const seen = new Set<string>();
-      design.elements.forEach((element, index) => {
-        if (seen.has(element.id)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['elements', index, 'id'],
-            message: 'Duplicate element id',
-          });
-        }
-        seen.add(element.id);
-        if (element.type === 'image' && !Object.hasOwn(design.assets, element.assetId)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['elements', index, 'assetId'],
-            message: 'Unknown asset',
-          });
-        }
-      });
-    });
+        const seen = new Set<string>();
+        design.elements.forEach((element, index) => {
+          if (seen.has(element.id)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['elements', index, 'id'],
+              message: 'Duplicate element id',
+            });
+          }
+          seen.add(element.id);
+          if (element.type === 'image' && !Object.hasOwn(design.assets, element.assetId)) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['elements', index, 'assetId'],
+              message: 'Unknown asset',
+            });
+          }
+        });
+      }),
+    );
 
 export const designSchema = makeDesignSchema(labelSide);
 

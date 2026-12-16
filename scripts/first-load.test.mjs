@@ -1,8 +1,9 @@
 // What the browser loads first (decided by the project owner, 2026-12-16, with the standalone
 // app's first load at 249.6 of its 250 kB): the modules a page's entry imports statically, which
-// all land in its first file. Zod loads only where outside data comes in (a design file, the
-// shop's data, the admin page), and Konva only as its core with the shapes the app draws.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// all land in its first file. Konva loads only as its core with the shapes the app draws, and Zod,
+// which the editor needs for every change, only as zod/mini (the same checks, about a third of the
+// size); the shop config, design links and the admin page, which load later, use normal Zod.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +31,34 @@ function runtimeImports(file) {
   return found;
 }
 
+/** The app's own module a relative specifier points to, or null (CSS, JSON, other files). */
+function resolveLocal(from, specifier) {
+  const base = resolve(dirname(from), specifier.replace(/\?.*$/, ''));
+  for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+    if (/\.tsx?$/.test(candidate) && existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+/** Every module the entry loads first, with the packages each imports. */
+function firstLoad(entry) {
+  const modules = new Map();
+  const queue = [join(SRC, entry)];
+  for (let file = queue.pop(); file; file = queue.pop()) {
+    if (modules.has(file)) continue;
+    const specifiers = runtimeImports(file);
+    modules.set(
+      file,
+      specifiers.filter((specifier) => !specifier.startsWith('.')),
+    );
+    for (const specifier of specifiers.filter((each) => each.startsWith('.'))) {
+      const local = resolveLocal(file, specifier);
+      if (local) queue.push(local);
+    }
+  }
+  return modules;
+}
+
 /** The modules that import a package matching `test`, relative to src. */
 function importersOf(modules, test) {
   return [...modules]
@@ -48,6 +77,26 @@ function allModules(dir = SRC) {
       : [];
   });
 }
+
+const isZod = (name) => name === 'zod' || name.startsWith('zod/');
+/** Zod with its methods (`z.string().max(…)`), which a bundle cannot trim. */
+const isFullZod = (name) => isZod(name) && name !== 'zod/mini';
+
+describe("what a page's entry loads first", () => {
+  it('the standalone app: Zod only as zod/mini (the editor checks every change with it)', () => {
+    const modules = firstLoad('main.tsx');
+    // (The walk itself works: the editor and its canvas are there.)
+    expect([...modules.keys()].map((file) => relative(SRC, file))).toContain(
+      'editor/LabelCanvas.tsx',
+    );
+    expect(importersOf(modules, isFullZod)).toEqual([]);
+    expect(importersOf(modules, isZod)).toEqual(['model/schema.ts', 'templates/bottles.ts']);
+  });
+
+  it("the shop's product page: without Zod too", () => {
+    expect(importersOf(firstLoad('embed/main.tsx'), isZod)).toEqual([]);
+  });
+});
 
 describe('Konva', () => {
   it('is loaded as its core with the shapes the app draws, in one place (render/konva.ts)', () => {
