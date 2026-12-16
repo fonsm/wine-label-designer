@@ -465,6 +465,11 @@ test('in the popup on a wide screen, and on a right-to-left page, the layout hol
   await openPopup(page);
   await toStep(page, 'design');
   const stage = page.getByTestId('label-canvas');
+  // No templates in the editor's toolbar: step 1 is the template choice.
+  await expect(popup(page).locator('.editor-toolbar button')).toHaveCount(5);
+  await expect(
+    popup(page).getByRole('button', { name: new RegExp(`^${de('templates:titleTemplatesOnly')}`) }),
+  ).toHaveCount(0);
   // The properties, opened for a new text: in the left column, below the layers.
   await page.getByRole('button', { name: de('editor:addText') }).click();
   await openProperties(page);
@@ -474,6 +479,8 @@ test('in the popup on a wide screen, and on a right-to-left page, the layout hol
   // The popup is wide: the panel is next to the label, on its left, inside the popup.
   const box = await popup(page).boundingBox();
   const wide = { stage: await stage.boundingBox(), panel: await panel.boundingBox() };
+  // The whole label fits in the window (900 px high), below the popup's title and steps.
+  expect((wide.stage?.y ?? 0) + (wide.stage?.height ?? 0)).toBeLessThanOrEqual(900);
   expect((wide.panel?.x ?? 0) + (wide.panel?.width ?? 0)).toBeLessThan((wide.stage?.x ?? 0) + 1);
   for (const target of [stage, panel, page.getByRole('button', { name: de('editor:addText') })]) {
     const inner = await target.boundingBox();

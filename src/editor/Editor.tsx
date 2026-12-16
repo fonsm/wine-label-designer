@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
 } from 'react';
 import { DEFAULT_FONT_FAMILY } from '../fonts/fonts';
 import { useT } from '../i18n/I18nContext';
@@ -33,7 +34,7 @@ import { ShapeToolbar } from './ShapeToolbar';
 import { TextToolbar } from './TextToolbar';
 import { SideBlock } from './SideBlock';
 import { Tooltips } from './Tooltips';
-import { GraphicsIcon, PhotoIcon, RedoIcon, TextIcon, UndoIcon } from './icons';
+import { GraphicsIcon, PhotoIcon, RedoIcon, TemplatesIcon, TextIcon, UndoIcon } from './icons';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
 
@@ -112,7 +113,7 @@ interface EditorProps {
   sheetLayout?: boolean;
 }
 
-type SideBlockName = 'position' | 'graphics' | 'photo';
+type SideBlockName = 'position' | 'graphics' | 'photo' | 'templates';
 
 /** A button with a picture: its name is its accessible name and its tooltip. */
 function IconButton({
@@ -177,6 +178,8 @@ export function Editor({
   const propertiesId = useId();
   const graphicsId = useId();
   const photoId = useId();
+  const templatesId = useId();
+  const templatesButtonRef = useRef<HTMLButtonElement>(null);
   const photoButtonRef = useRef<HTMLButtonElement>(null);
   const positionButtonRef = useRef<HTMLButtonElement>(null);
   const graphicsButtonRef = useRef<HTMLButtonElement>(null);
@@ -202,6 +205,10 @@ export function Editor({
     setSideBlock(null);
     graphicsButtonRef.current?.focus();
   };
+  const closeTemplates = () => {
+    setSideBlock(null);
+    templatesButtonRef.current?.focus();
+  };
   const closePhoto = () => {
     setSideBlock(null);
     photoButtonRef.current?.focus();
@@ -217,10 +224,13 @@ export function Editor({
     if (photos) void loadUploadField();
   }, [photos]);
   const helpId = useId();
+  // The help under the label, behind "Tips" (decided by the project owner, 2026-12-16).
+  const [tipsOpen, setTipsOpen] = useState(false);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const activeSurface = surface ?? LABEL_SURFACE;
   const totalWidthMm = design.labelSize.widthMm + 2 * activeSurface.bleedMm;
+  const totalHeightMm = design.labelSize.heightMm + 2 * activeSurface.bleedMm;
   // The text being typed directly on the label (LabelCanvas, TypingBox), or null.
   const [typingId, setTypingId] = useState<string | null>(null);
 
@@ -316,6 +326,21 @@ export function Editor({
           as tooltips (decided by the project owner, 2026-12-16). "Delete" is in the selected
           element's toolbar over the label. */}
       <div className="editor-toolbar" data-keeps-selection>
+        {templates && (
+          <div className="editor-toolbar-group">
+            <IconButton
+              buttonRef={templatesButtonRef}
+              label={t(fixedBottle ? 'templates:titleTemplatesOnly' : 'templates:title')}
+              expanded={sideBlock === 'templates'}
+              controls={templatesId}
+              onClick={() => {
+                toggleBlock('templates');
+              }}
+            >
+              <TemplatesIcon />
+            </IconButton>
+          </div>
+        )}
         <div className="editor-toolbar-group">
           <IconButton
             label={t('editor:addText')}
@@ -395,6 +420,31 @@ export function Editor({
             }}
           />
         </div>
+        {templates && sideBlock === 'templates' && (
+          <div className="editor-side-block">
+            <GalleryPanel
+              id={templatesId}
+              onClose={closeTemplates}
+              design={design}
+              onApplyTemplate={(id) => {
+                // A fixed size (the shop's bottle) stays; the template's elements keep their place
+                // relative to the centre, as when the size changes.
+                const template = templateDesign(id);
+                dispatch({
+                  type: 'applyTemplate',
+                  design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
+                });
+              }}
+              onPickBottle={
+                fixedBottle
+                  ? undefined
+                  : (bottleId) => {
+                      dispatch({ type: 'setBottle', bottleId });
+                    }
+              }
+            />
+          </div>
+        )}
         {photos && sideBlock === 'photo' && (
           <div className="editor-side-block">
             <SideBlock
@@ -439,7 +489,11 @@ export function Editor({
         )}
       </div>
 
-      <div className="editor-stage">
+      <div
+        className="editor-stage"
+        // Width to height, for the label's height limit on large screens (editor.css).
+        style={{ '--label-aspect': String(totalWidthMm / totalHeightMm) } as CSSProperties}
+      >
         {/* The text toolbar floats over the label, so the label never moves when it shows. */}
         <div
           ref={canvasAreaRef}
@@ -520,35 +574,29 @@ export function Editor({
             />
           )}
         </div>
-        <p id={helpId} className="editor-hint">
-          {t('editor:canvasHelp')}
-        </p>
+        {/* Folded away; the label keeps it as its description for screen readers. As wide as the
+            label, so "Tips" starts at its left edge. */}
+        <div className="editor-below-label">
+          <button
+            type="button"
+            className="editor-tips"
+            aria-expanded={tipsOpen}
+            aria-controls={helpId}
+            onClick={() => {
+              setTipsOpen((open) => !open);
+            }}
+          >
+            {t('editor:tips')}
+          </button>
+          <p id={helpId} className="editor-hint" hidden={!tipsOpen}>
+            {t('editor:canvasHelp')}
+          </p>
+        </div>
       </div>
 
       {preview && <div className="editor-preview">{preview}</div>}
 
       <div className="editor-panel">
-        {templates && (
-          <GalleryPanel
-            design={design}
-            onApplyTemplate={(id) => {
-              // A fixed size (the shop's bottle) stays; the template's elements keep their place
-              // relative to the centre, as when the size changes.
-              const template = templateDesign(id);
-              dispatch({
-                type: 'applyTemplate',
-                design: fixedLabelSize ? resizeLabel(template, fixedLabelSize) : template,
-              });
-            }}
-            onPickBottle={
-              fixedBottle
-                ? undefined
-                : (bottleId) => {
-                    dispatch({ type: 'setBottle', bottleId });
-                  }
-            }
-          />
-        )}
         {!fixedLabelSize && (
           <Suspense fallback={null}>
             <LabelSizePanel

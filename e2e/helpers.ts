@@ -220,3 +220,22 @@ export async function openGraphics(root: Page | Locator): Promise<void> {
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
 }
+
+const templatesLabels = (['en', 'de'] as const).flatMap((language) => [
+  createI18n(language).t('templates:title'),
+  createI18n(language).t('templates:titleTemplatesOnly'),
+]);
+
+/**
+ * Opens the templates block with the editor's "Templates and bottle" button ("Templates" where the
+ * bottle is fixed), unless it is open. It is closed by default (decided by the project owner,
+ * 2026-12-16). Not in the shop's popup, where step 1 is the template choice.
+ */
+export async function openTemplates(root: Page | Locator): Promise<void> {
+  const button = root.locator('.editor-toolbar').getByRole('button', {
+    name: new RegExp(`^(${templatesLabels.join('|')})$`),
+  });
+  await button.waitFor();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+}

@@ -9,6 +9,8 @@ export interface EditorMessages {
   delete: string;
   canvasLabel: string;
   canvasHelp: string;
+  /** The button that shows and hides the help under the label. */
+  tips: string;
   textOnLabel: string;
   layers: string;
   noLayers: string;
@@ -126,6 +128,7 @@ const en: EditorMessages = {
   canvasLabel: 'Label',
   canvasHelp:
     'Drag elements to move them, use the handles to resize and rotate. Click a selected text again (or double-click it) to type on the label. With the keyboard: arrow keys move the selected element (Shift: 10 mm), Enter types into a selected text, Delete removes it, Ctrl+Z undoes, Ctrl+Shift+Z redoes.',
+  tips: 'Tips',
   textOnLabel: 'Text on the label',
   layers: 'Layers',
   noLayers: 'No elements yet. Add text or an image.',
@@ -258,6 +261,7 @@ const de: EditorMessages = {
   canvasLabel: 'Etikett',
   canvasHelp:
     'Ziehen Sie Elemente, um sie zu verschieben. Mit den Anfassern ändern Sie Größe und Drehung. Klicken Sie einen ausgewählten Text noch einmal an (oder doppelt), um direkt auf dem Etikett zu schreiben. Mit der Tastatur: Pfeiltasten verschieben das ausgewählte Element (Umschalt: 10 mm), die Eingabetaste schreibt in einen ausgewählten Text, Entf löscht es, Strg+Z macht rückgängig, Strg+Umschalt+Z wiederholt.',
+  tips: 'Tipps',
   textOnLabel: 'Text auf dem Etikett',
   layers: 'Ebenen',
   noLayers: 'Noch keine Elemente. Fügen Sie Text oder ein Bild hinzu.',

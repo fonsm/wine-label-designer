@@ -74,9 +74,14 @@
     padding: 4px 6px;
   }
 
-  .side-block .graphics-grid {
+  .side-block .graphics-grid,
+  .side-block .gallery-group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
+  }
+
+  .side-block .gallery-item {
+    font-size: 0.75rem;
   }
 
   .editor-preview .bottle-preview-stage {
@@ -84,17 +89,34 @@
   }
 }
 
+/* From 1200px the preview stays above the right column, so the label has more room (decided by
+   the project owner, 2026-12-16; before, the preview had a column of its own). */
 @media (min-width: 1200px) {
   .editor {
-    grid-template-columns: 180px minmax(0, 1fr) 300px 320px;
-    grid-template-areas:
-      'toolbar toolbar toolbar toolbar'
-      'layers stage preview panel';
-    grid-template-rows: auto 1fr;
+    grid-template-columns: 180px minmax(0, 1fr) 340px;
   }
 
   .editor-preview .bottle-preview-stage {
     max-width: none;
+  }
+}
+
+/* From 900px (next to the columns) the label is as tall as the window allows below what is above
+   it (`--label-top`: the page's title and the toolbar; in the shop's popup also its title, steps
+   and heading), at least 320px and at most 560px wide (2026-12-16). Embedded, this is a container
+   query on the app's width (shadowCss.ts), so the popup gets it too; 100dvh stays the window's. */
+@media (min-width: 900px) {
+  .editor {
+    --label-top: 150px;
+  }
+
+  .app-embedded .editor {
+    --label-top: 260px;
+  }
+
+  .editor:not(.editor-sheet-layout) .editor-canvas-area,
+  .editor:not(.editor-sheet-layout) .editor-below-label {
+    max-width: min(560px, max(320px, calc((100dvh - var(--label-top)) * var(--label-aspect, 1))));
   }
 }
 
@@ -198,6 +220,12 @@
 /* The label and the text toolbar floating over it (TextToolbar.tsx). As wide as the label. */
 .editor-canvas-area {
   position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* "Tips" and the help: as wide as the label, below it. */
+.editor-below-label {
   max-width: 560px;
   margin: 0 auto;
 }
@@ -478,6 +506,27 @@
 
 .editor-section .editor-hint {
   margin: 0;
+}
+
+/* "Tips" under the label: a small text button that shows the help below it. */
+.editor .editor-tips {
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.editor .editor-tips[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
+.editor-tips + .editor-hint {
+  margin-top: 0;
 }
 
 .editor-fields {

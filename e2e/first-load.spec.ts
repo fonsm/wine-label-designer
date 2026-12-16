@@ -1,5 +1,6 @@
 import { createI18n } from '../src/i18n';
 import { expect, test, type Page } from './fixtures';
+import { openTemplates } from './helpers';
 
 const { t } = createI18n('en');
 
@@ -77,6 +78,7 @@ test('first load on a slow phone connection: usable quickly, small, fonts and PD
 
   // Fonts load when a label uses them.
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await openTemplates(page);
   await page
     .getByRole('group', { name: t('templates:templates') })
     .getByRole('button', { name: t('templates:templateNames.classic') })

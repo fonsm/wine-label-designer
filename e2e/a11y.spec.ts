@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n, type Language } from '../src/i18n';
-import { IMAGE_INPUT, chooseFile, openLayers, openProperties } from './helpers';
+import { IMAGE_INPUT, chooseFile, openLayers, openProperties, openTemplates } from './helpers';
 
 /** WCAG 2.2 level A and AA rules. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -55,6 +55,7 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
         });
         await expectNoViolations(page, 'start');
 
+        await openTemplates(page);
         await page
           .getByRole('group', { name: t('templates:templates') })
           .getByRole('button', { name: t('templates:templateNames.classic') })

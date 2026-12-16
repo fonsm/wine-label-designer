@@ -7,6 +7,7 @@ import {
   chooseFile,
   download,
   openLayers,
+  openTemplates,
   typeOnLabel,
 } from './helpers';
 import { appSources, privacyProblems, recordRequests, type RecordedRequest } from './privacy';
@@ -189,6 +190,7 @@ test("full flow: only the app's own files are loaded, nothing about the user is 
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
 
   // Template, own text, bottle, photo.
+  await openTemplates(page);
   await page
     .getByRole('group', { name: t('templates:templates') })
     .getByRole('button', { name: t('templates:templateNames.classic') })

@@ -7,6 +7,7 @@ import {
   captureDownloads,
   chooseFile,
   download,
+  openTemplates,
   sameBytes,
   screenshotBytes,
 } from './helpers';
@@ -32,6 +33,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
     timeout: 20_000,
   });
+  // Templates and bottles: closed by default, in the left column (2026-12-16).
+  await openTemplates(page);
 });
 
 test('is off by default and shows only its switch', async ({ page }) => {

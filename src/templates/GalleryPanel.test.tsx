@@ -19,6 +19,8 @@ function render(language: Language = 'en', design = createEmptyDesign()) {
   return renderToStaticMarkup(
     <I18nProvider language={language}>
       <GalleryPanel
+        id="templates"
+        onClose={() => undefined}
         design={design}
         onApplyTemplate={() => undefined}
         onPickBottle={() => undefined}
@@ -54,7 +56,7 @@ describe('GalleryPanel', () => {
     expect(html).toContain('Riesling-Flasche');
     expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Rosé-Flasche/);
     expect(html).not.toContain(createI18n('de').t('templates:bottleNames.schlegel-750'));
-    expect(html.match(/<button/g)).toHaveLength(TEMPLATES.length + 2);
+    expect(html.match(/class="gallery-item"/g)).toHaveLength(TEMPLATES.length + 2);
   });
 
   it('offers every template and every bottle as a button with its name', () => {
@@ -63,7 +65,8 @@ describe('GalleryPanel', () => {
       const html = render(language);
       for (const { id } of TEMPLATES) expect(html).toContain(t(`templates:templateNames.${id}`));
       for (const { id } of BOTTLES) expect(html).toContain(t(`templates:bottleNames.${id}`));
-      expect(html.match(/<button/g)).toHaveLength(TEMPLATES.length + BOTTLES.length);
+      // One button each (the block's cross aside).
+      expect(html.match(/class="gallery-item"/g)).toHaveLength(TEMPLATES.length + BOTTLES.length);
     }
   });
 

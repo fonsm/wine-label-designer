@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { SideBlock } from '../editor/SideBlock';
 import { useLiveThumbnail } from './liveThumbnail';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
@@ -9,19 +10,37 @@ import { silhouette } from './silhouette';
 import { thumbnailUrl } from './thumbnails';
 
 interface GalleryPanelProps {
+  /** For the editor's "Templates" button's `aria-controls`. */
+  id: string;
+  /** The cross, or Escape: closes the block. */
+  onClose: () => void;
   design: Design;
   onApplyTemplate: (templateId: string) => void;
   /** Without it, no bottle choice: embedded in a shop, the product sets the bottle. */
   onPickBottle?: (bottleId: string) => void;
 }
 
-export function GalleryPanel({ design, onApplyTemplate, onPickBottle }: GalleryPanelProps) {
+/**
+ * The templates (and, where the bottle is not fixed, the bottles): a block in the editor's left
+ * column, opened by its "Templates" button (decided by the project owner, 2026-12-16; SideBlock).
+ */
+export function GalleryPanel({
+  id,
+  onClose,
+  design,
+  onApplyTemplate,
+  onPickBottle,
+}: GalleryPanelProps) {
   const t = useT();
-  const headingId = useId();
   const hintId = useId();
   return (
-    <section className="editor-section gallery" aria-labelledby={headingId}>
-      <h2 id={headingId}>{t(onPickBottle ? 'templates:title' : 'templates:titleTemplatesOnly')}</h2>
+    <SideBlock
+      id={id}
+      title={t(onPickBottle ? 'templates:title' : 'templates:titleTemplatesOnly')}
+      closeLabel={t(onPickBottle ? 'templates:close' : 'templates:closeTemplatesOnly')}
+      onClose={onClose}
+      className="gallery"
+    >
       <div className="gallery-group" role="group" aria-label={t('templates:templates')}>
         {activeTemplates().map((template) => (
           <button
@@ -61,7 +80,7 @@ export function GalleryPanel({ design, onApplyTemplate, onPickBottle }: GalleryP
           ))}
         </div>
       )}
-    </section>
+    </SideBlock>
   );
 }
 
