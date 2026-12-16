@@ -102,6 +102,24 @@ export const GRAPHICS: readonly GraphicInfo[] = [
     placement: 'background',
     defaultColor: '#e6dccb',
   },
+  // Drawn for this app (2026-12-16, label studio; kept in the library by the owner).
+  {
+    id: 'fir-branch',
+    category: 'nature',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#6f8f5a',
+  },
+  { id: 'fir-tree-layered', category: 'nature', colors: 'multi', placement: 'object' },
+  { id: 'berry-sprig', category: 'nature', colors: 'multi', placement: 'object' },
+  {
+    id: 'star-brush',
+    category: 'ornaments',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#f2df72',
+  },
+  { id: 'star-cookie', category: 'occasions', colors: 'multi', placement: 'object' },
 ];
 
 /** A shop graphic as the shop page or the admin names it ("Graphic" metaobject entries). */
