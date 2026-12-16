@@ -69,6 +69,16 @@ for (const language of ['en', 'de'] as const satisfies readonly Language[]) {
       await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
         timeout: 20_000,
       });
+      // The right column's parts load right after the editor, each with its own code: count once
+      // they are all there, as a person sees them. (The count once ran before some of them, about
+      // 1 run in 70: approved by the project owner, 2026-12-16.)
+      for (const control of [
+        page.getByLabel(t('editor:labelSize.title'), { exact: true }),
+        page.getByRole('button', { name: t('export:download'), exact: true }),
+        page.getByRole('button', { name: t('editor:licences'), exact: true }),
+      ]) {
+        await expect(control).toBeVisible();
+      }
       const expected = await focusableCount(page);
 
       const stops: Stop[] = [];

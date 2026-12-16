@@ -13,7 +13,8 @@ interface SideBlockProps {
 }
 
 /**
- * A block in the left column below the layers (on phones below the label), opened by a button
+ * A block in the left column below the layers (on phones below the label; in the shop's popup on
+ * phones, a sheet below the step: Editor.tsx, `dock`), opened by a button
  * and closed by its cross or Escape: "Position" and "Graphics" (decided by the project owner,
  * 2026-12-15 and 2026-12-16). Compact like the layers panel (editor.css, `.side-block`). It takes
  * the focus when it opens, as it is elsewhere on the page than its button. A click in it keeps

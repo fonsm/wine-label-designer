@@ -1,10 +1,13 @@
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -35,6 +38,13 @@ export interface PositionControl {
   setButton: (button: HTMLButtonElement | null) => void;
 }
 
+/**
+ * Whether the toolbar is docked below the step instead of floating over the label: on phones in
+ * the shop's popup (Editor.tsx, `dock`; decided by the project owner, 2026-12-16). Docked, it is
+ * one row that scrolls sideways, and its pop-ups open above it (editor.css).
+ */
+export const ToolbarDocked = createContext(false);
+
 interface FloatingToolbarProps<P extends string> {
   /** The toolbar's accessible name. */
   label: string;
@@ -58,7 +68,8 @@ interface FloatingToolbarProps<P extends string> {
 /**
  * A toolbar floating over the label for the selected element (decided by the project owner,
  * 2026-12-15, after Canva's): over the top edge of the label, so the label never moves, or over
- * the bottom edge when it would hide the element (toolbarPlacement.ts). Small pop-ups open from
+ * the bottom edge when it would hide the element (toolbarPlacement.ts). Docked below the step
+ * instead on phones in the shop's popup (`ToolbarDocked`). Small pop-ups open from
  * it, one at a time; Escape or a click outside the toolbar closes them. Re-mount it per element
  * (key), so a pop-up never stays open for another one. Used by TextToolbar and ObjectToolbar.
  */
@@ -75,6 +86,7 @@ export function FloatingToolbar<P extends string>({
   children,
 }: FloatingToolbarProps<P>) {
   const t = useT();
+  const docked = useContext(ToolbarDocked);
   const { open: positionOpen, panelId, onToggle, setButton } = position;
   const barRef = useRef<HTMLDivElement>(null);
   const popupButtons = useRef(new Map<P, HTMLButtonElement>());
@@ -121,6 +133,14 @@ export function FloatingToolbar<P extends string>({
     setSide(toolbarSide(bounds, bar.offsetHeight, area.offsetHeight));
   }, [areaRef, x, y, width, height, rotation, bleedMm, totalWidthMm, areaSize]);
 
+  // Docked, the row scrolls sideways: a tool reached with Tab comes completely into view (Chrome
+  // leaves one that is partly cut off where it is, with half its focus ring hidden).
+  function revealFocused(event: FocusEvent<HTMLDivElement>) {
+    if (event.target instanceof HTMLElement) {
+      event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
   function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'Escape' || !popup) return;
     // Only the pop-up closes, not the shop's popup around the editor.
@@ -154,10 +174,11 @@ export function FloatingToolbar<P extends string>({
   return (
     <div
       ref={barRef}
-      className={`floating-toolbar floating-toolbar-${side}`}
+      className={`floating-toolbar floating-toolbar-${docked ? 'docked' : side}`}
       role="toolbar"
       aria-label={label}
       onKeyDown={closeOnEscape}
+      onFocus={docked ? revealFocused : undefined}
     >
       {children(popupButton)}
       <div className="floating-toolbar-group">
