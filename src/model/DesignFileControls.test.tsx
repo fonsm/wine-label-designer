@@ -16,6 +16,9 @@ describe('DesignFileControls', () => {
     expect(html).toContain('Save design');
     expect(html).toContain('Open design');
     expect(html).toContain('accept=".json,application/json"');
+    // The browser's own field is hidden; the app's button opens it (in the page's language).
+    expect(html).toMatch(/<input[^>]*hidden/);
+    expect(html).toMatch(/<button[^>]*>Open design<\/button>/);
   });
 
   it('uses the German texts in German', () => {
@@ -24,7 +27,8 @@ describe('DesignFileControls', () => {
         <DesignFileControls design={createEmptyDesign()} onLoad={noop} />
       </I18nProvider>,
     );
-    expect(html).toContain('Entwurf speichern');
+    // Says where it goes (2026-12-16): next to "Etikett speichern" in the shop's last step.
+    expect(html).toContain('Entwurf auf Ihrem Gerät speichern');
     expect(html).toContain('Entwurf öffnen');
   });
 });

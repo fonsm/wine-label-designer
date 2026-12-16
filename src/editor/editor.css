@@ -12,8 +12,8 @@
     'layers'
     'stage'
     'properties'
-    'panel'
-    'preview';
+    'preview'
+    'panel';
 }
 
 /* The layers and the properties: on phones each in its own row (the properties below the label,
@@ -110,8 +110,9 @@
     --label-top: 150px;
   }
 
+  /* The popup's title, steps and heading above, its step buttons below. */
   .app-embedded .editor {
-    --label-top: 260px;
+    --label-top: 310px;
   }
 
   .editor:not(.editor-sheet-layout) .editor-canvas-area,

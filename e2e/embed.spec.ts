@@ -2,7 +2,7 @@
 // the shop's domain, the app's files from a CDN. Both are simulated here; Playwright answers
 // every request itself, so nothing reaches the internet.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
 import { COLLAR_TEMPLATE_VERSION } from '../src/collar/templateFile';
@@ -479,8 +479,10 @@ test('in the popup on a wide screen, and on a right-to-left page, the layout hol
   // The popup is wide: the panel is next to the label, on its left, inside the popup.
   const box = await popup(page).boundingBox();
   const wide = { stage: await stage.boundingBox(), panel: await panel.boundingBox() };
-  // The whole label fits in the window (900 px high), below the popup's title and steps.
-  expect((wide.stage?.y ?? 0) + (wide.stage?.height ?? 0)).toBeLessThanOrEqual(900);
+  // The whole label fits in the window (900 px high), between the popup's title and steps and
+  // its step buttons.
+  const buttons = await popup(page).locator('.steps-actions').boundingBox();
+  expect((wide.stage?.y ?? 0) + (wide.stage?.height ?? 0)).toBeLessThanOrEqual(buttons?.y ?? 900);
   expect((wide.panel?.x ?? 0) + (wide.panel?.width ?? 0)).toBeLessThan((wide.stage?.x ?? 0) + 1);
   for (const target of [stage, panel, page.getByRole('button', { name: de('editor:addText') })]) {
     const inner = await target.boundingBox();
@@ -1670,11 +1672,14 @@ test.describe('personalised label in a popup', () => {
           ),
           `${String(size.width)} px, ${key}`,
         ).toEqual([]);
-        // The popup's content scrolls inside it, never sideways.
-        expect(
-          await popup(page).evaluate((element) => element.scrollWidth - element.clientWidth),
-          `${String(size.width)} px, ${key}`,
-        ).toBeLessThanOrEqual(0);
+        // The popup's content scrolls inside it, never sideways: the popup, and its step, which
+        // scrolls on its own (2026-12-16).
+        for (const scroller of [popup(page), popup(page).locator('.steps-body')]) {
+          expect(
+            await scroller.evaluate((element) => element.scrollWidth - element.clientWidth),
+            `${String(size.width)} px, ${key}`,
+          ).toBeLessThanOrEqual(0);
+        }
       }
     }
   });
@@ -2144,5 +2149,116 @@ test.describe('"Use this design" from "My label designs" (?design=<ID>)', () => 
     await designButton(page).click();
     await expect(popup(page)).toBeVisible();
     await expect(stepButton(page, 'template')).toHaveAttribute('aria-current', 'step');
+  });
+});
+
+test.describe('on a phone, the shopper', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  /** Whether the element is completely on the screen (844 px high). */
+  async function expectOnScreen(target: Locator) {
+    const box = await target.boundingBox();
+    if (!box) throw new Error('not visible');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+  }
+  /** Scrolls the step (it scrolls on its own; the buttons stay below it). */
+  const scrollPopup = (page: Page, to: 'middle' | 'end') =>
+    popup(page)
+      .locator('.steps-body')
+      .evaluate((body, where) => {
+        body.scrollTop = where === 'end' ? body.scrollHeight : body.scrollHeight / 3;
+      }, to);
+
+  test('always reaches "Next" and "Back", without scrolling to the end of a step', async ({
+    page,
+  }) => {
+    await openShop(page);
+    await openPopup(page);
+    await toStep(page, 'design');
+    await expectOnScreen(next(page));
+    await expectOnScreen(back(page));
+    for (const to of ['middle', 'end'] as const) {
+      await scrollPopup(page, to);
+      await expectOnScreen(next(page));
+    }
+    await next(page).click();
+    await expect(stepButton(page, 'finish')).toHaveAttribute('aria-current', 'step');
+    await expectOnScreen(back(page));
+    await scrollPopup(page, 'middle');
+    await expectOnScreen(back(page));
+  });
+
+  test('sees the bottle right after the label in step 2, before "Licences"', async ({ page }) => {
+    await openShop(page);
+    await openPopup(page);
+    await toStep(page, 'design');
+    const label = await popup(page).getByTestId('label-canvas').boundingBox();
+    const preview = await popup(page).getByTestId('bottle-preview').boundingBox();
+    const licences = await popup(page)
+      .getByRole('button', { name: de('editor:licences'), exact: true })
+      .boundingBox();
+    if (!label || !preview || !licences) throw new Error('not visible');
+    expect(preview.y).toBeGreaterThan(label.y + label.height);
+    expect(preview.y + preview.height).toBeLessThanOrEqual(licences.y);
+  });
+
+  test('sees the bottle first in step 3, then the paper and saving', async ({ page }) => {
+    await openShop(page);
+    await openPopup(page);
+    await toStep(page, 'finish');
+    const preview = await popup(page).getByTestId('bottle-preview').boundingBox();
+    const paper = await popup(page)
+      .getByRole('group', { name: de('export:paper.title') })
+      .boundingBox();
+    if (!preview || !paper) throw new Error('not visible');
+    expect(preview.y + preview.height).toBeLessThanOrEqual(paper.y);
+  });
+
+  test('in step 3 sees the bottle and the paper choice together, above the step buttons', async ({
+    page,
+  }) => {
+    await openShop(page);
+    await openPopup(page);
+    await toStep(page, 'finish');
+    // The paper's hint says the bottle shows the difference: both on the first screen.
+    const bar = await popup(page).locator('.steps-actions').boundingBox();
+    const bottle = await popup(page).locator('.bottle-preview-stage').boundingBox();
+    const glossy = await popup(page)
+      .getByRole('radio', { name: de('export:paper.glossy') })
+      .boundingBox();
+    if (!bar || !bottle || !glossy) throw new Error('not visible');
+    expect(bottle.y).toBeGreaterThanOrEqual(0);
+    expect(glossy.y + glossy.height).toBeLessThanOrEqual(bar.y);
+  });
+
+  test("opens a saved design with the app's own button, in the shop's language", async ({
+    page,
+  }) => {
+    await openShop(page);
+    await openPopup(page);
+    // The browser's own file field ("Choose file / No file chosen") is not shown.
+    await expect(popup(page).locator(DESIGN_INPUT)).toBeHidden();
+    // The app's own button opens the device's file chooser.
+    const chooser = page.waitForEvent('filechooser');
+    await popup(page)
+      .getByRole('button', { name: de('design:open'), exact: true })
+      .click();
+    expect((await chooser).isMultiple()).toBe(false);
+    // The file itself, as the chooser hands it to the (hidden) field.
+    await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
+      text: serializeDesign(sampleDesign()),
+    });
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+  });
+
+  test('is told to tap a graphic: dragging from the gallery needs a mouse', async ({ page }) => {
+    await openShop(page);
+    await openPopup(page);
+    await toStep(page, 'design');
+    await openGraphics(popup(page));
+    const block = popup(page).getByRole('region', { name: de('editor:graphics.title') });
+    await expect(block.getByText(de('editor:graphics.hintTouch'))).toBeVisible();
+    await expect(block.getByText(de('editor:graphics.hint'))).toHaveCount(0);
   });
 });

@@ -11,7 +11,7 @@ export interface DesignMessages {
 }
 
 const en: DesignMessages = {
-  save: 'Save design',
+  save: 'Save design on your device',
   open: 'Open design',
   loaded_one: '“{{fileName}}” was opened ({{count}} element).',
   loaded_other: '“{{fileName}}” was opened ({{count}} elements).',
@@ -29,7 +29,7 @@ const en: DesignMessages = {
 };
 
 const de: DesignMessages = {
-  save: 'Entwurf speichern',
+  save: 'Entwurf auf Ihrem Gerät speichern',
   open: 'Entwurf öffnen',
   loaded_one: '„{{fileName}}“ wurde geöffnet ({{count}} Element).',
   loaded_other: '„{{fileName}}“ wurde geöffnet ({{count}} Elemente).',
