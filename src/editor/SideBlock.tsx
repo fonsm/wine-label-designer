@@ -48,7 +48,7 @@ export function SideBlock({ id, title, closeLabel, onClose, className, children 
           type="button"
           className="side-block-close"
           aria-label={closeLabel}
-          title={closeLabel}
+          data-tooltip={closeLabel}
           onClick={onClose}
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">

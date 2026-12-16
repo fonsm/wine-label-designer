@@ -2,6 +2,8 @@
    side panel right of it; from 1200px the preview gets its own column too. */
 
 .editor {
+  /* For the tooltips (Tooltips.tsx), placed in the editor's own coordinates. */
+  position: relative;
   display: grid;
   gap: var(--gap);
   grid-template-columns: minmax(0, 1fr);
@@ -826,4 +828,19 @@
   font-size: 0.75rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* The editor's own tooltip (Tooltips.tsx): a small dark label centred below its button. */
+.editor-tooltip {
+  position: absolute;
+  z-index: 30;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
 }

@@ -17,7 +17,6 @@ import { SaveLabelPanel, type LabelSave } from '../embed/SaveLabelPanel';
 import { bottleShape, templateDesign } from '../templates/catalog';
 import { CollarPanel } from './CollarPanel';
 import { GalleryPanel } from '../templates/GalleryPanel';
-import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
 import './editor.css';
 import { blobToDataUrl, newId } from './ids';
@@ -33,6 +32,7 @@ import { ObjectToolbar } from './ObjectToolbar';
 import { ShapeToolbar } from './ShapeToolbar';
 import { TextToolbar } from './TextToolbar';
 import { SideBlock } from './SideBlock';
+import { Tooltips } from './Tooltips';
 import { GraphicsIcon, PhotoIcon, RedoIcon, TextIcon, UndoIcon } from './icons';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
@@ -41,6 +41,11 @@ import type { EditorDispatch } from './useEditorState';
 // admin page): loaded when they are shown.
 const ExportPanel = lazy(() =>
   import('../export/ExportPanel').then((module) => ({ default: module.ExportPanel })),
+);
+// The photo upload (its checks, metadata removal and cropping): loaded when the "Photo" block opens.
+const loadUploadField = () => import('../upload/UploadField');
+const UploadField = lazy(() =>
+  loadUploadField().then((module) => ({ default: module.UploadField })),
 );
 const LabelSizePanel = lazy(() =>
   import('./LabelSizePanel').then((module) => ({ default: module.LabelSizePanel })),
@@ -134,7 +139,7 @@ function IconButton({
       type="button"
       className="editor-icon-button"
       aria-label={label}
-      title={label}
+      data-tooltip={label}
       disabled={disabled}
       aria-expanded={expanded}
       aria-controls={expanded ? controls : undefined}
@@ -204,12 +209,16 @@ export function Editor({
   const deleteSelected = () => {
     if (selected) dispatch({ type: 'delete', id: selected.id });
   };
-  // The gallery's code loads right away, as when it was always shown, so it opens without a wait.
+  // The blocks' code loads right after the editor, as when they were always shown, so they open
+  // without a wait.
   useEffect(() => {
     preloadGraphicsPanel();
-  }, []);
+    // The photo block's code too: right after the editor, not in its first load.
+    if (photos) void loadUploadField();
+  }, [photos]);
   const helpId = useId();
   const canvasAreaRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const activeSurface = surface ?? LABEL_SURFACE;
   const totalWidthMm = design.labelSize.widthMm + 2 * activeSurface.bleedMm;
   // The text being typed directly on the label (LabelCanvas, TypingBox), or null.
@@ -297,10 +306,12 @@ export function Editor({
     // Keyboard shortcuts for everything inside the editor (they bubble up to here).
     // The order of the parts is the focus order; it matches the layout (see editor.css).
     <div
+      ref={editorRef}
       className={sheetLayout ? 'editor editor-sheet-layout' : 'editor'}
       onKeyDown={handleKeyDown}
       onClickCapture={handleClickOutside}
     >
+      <Tooltips rootRef={editorRef} />
       {/* Adding on the left (text, graphics, photo), then undo and redo: pictures, their names
           as tooltips (decided by the project owner, 2026-12-16). "Delete" is in the selected
           element's toolbar over the label. */}
@@ -393,7 +404,12 @@ export function Editor({
               onClose={closePhoto}
               className="photo-block"
             >
-              <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
+              <Suspense fallback={null}>
+                <UploadField
+                  labelSize={design.labelSize}
+                  onImage={(image) => void addImage(image)}
+                />
+              </Suspense>
             </SideBlock>
           </div>
         )}

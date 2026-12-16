@@ -112,7 +112,7 @@ export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps
               <button
                 type="button"
                 draggable
-                title={name}
+                data-tooltip={name}
                 aria-describedby={hintId}
                 onDragStart={(event) => {
                   startDrag(event, graphic.id);

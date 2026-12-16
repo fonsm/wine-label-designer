@@ -135,7 +135,7 @@ export function TextToolbar({
                 type="button"
                 className="floating-toolbar-button"
                 aria-label={t('editor:textToolbar.smaller')}
-                title={t('editor:textToolbar.smaller')}
+                data-tooltip={t('editor:textToolbar.smaller')}
                 disabled={style.fontSizePt <= 1}
                 onClick={() => {
                   setStyle({ fontSizePt: Math.max(1, style.fontSizePt - 1) }, true);
@@ -154,7 +154,7 @@ export function TextToolbar({
                 type="button"
                 className="floating-toolbar-button"
                 aria-label={t('editor:textToolbar.larger')}
-                title={t('editor:textToolbar.larger')}
+                data-tooltip={t('editor:textToolbar.larger')}
                 onClick={() => {
                   setStyle({ fontSizePt: style.fontSizePt + 1 }, true);
                 }}
@@ -185,7 +185,7 @@ export function TextToolbar({
               type="button"
               className="floating-toolbar-button floating-toolbar-bold"
               aria-label={t('editor:fields.bold')}
-              title={t('editor:fields.bold')}
+              data-tooltip={t('editor:fields.bold')}
               aria-pressed={style.fontWeight === 'bold'}
               onClick={() => {
                 setStyle({ fontWeight: style.fontWeight === 'bold' ? 'normal' : 'bold' });
@@ -197,7 +197,7 @@ export function TextToolbar({
               type="button"
               className="floating-toolbar-button floating-toolbar-italic"
               aria-label={t('editor:fields.italic')}
-              title={t('editor:fields.italic')}
+              data-tooltip={t('editor:fields.italic')}
               aria-pressed={style.fontStyle === 'italic'}
               onClick={() => {
                 setStyle({ fontStyle: style.fontStyle === 'italic' ? 'normal' : 'italic' });
@@ -209,7 +209,7 @@ export function TextToolbar({
               type="button"
               className="floating-toolbar-button"
               aria-label={`${t('editor:fields.align')}: ${t(`editor:align.${style.align}`)}`}
-              title={`${t('editor:fields.align')}: ${t(`editor:align.${style.align}`)}`}
+              data-tooltip={`${t('editor:fields.align')}: ${t(`editor:align.${style.align}`)}`}
               onClick={() => {
                 setStyle({ align: nextAlign });
               }}
