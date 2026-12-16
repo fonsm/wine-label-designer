@@ -1018,6 +1018,11 @@ test.describe('tooltips of our own for the picture buttons', () => {
     page,
   }) => {
     await page.goto('/');
+    // "Soon" is measured on a page that is ready: while the 3D preview still loads, a slow test
+    // machine can be too busy to run any timer on time (it was on GitHub, for seconds).
+    await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+      timeout: 20_000,
+    });
     const graphics = page.getByRole('button', { name: t('editor:graphics.title'), exact: true });
     await graphics.hover();
     await expect(tooltip(page)).toHaveText(t('editor:graphics.title'), { timeout: 1000 });
