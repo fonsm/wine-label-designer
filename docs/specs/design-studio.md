@@ -80,6 +80,4 @@ added to the built-in template library. The working files are in `design-studio/
 - **Daily scheduling** (phase 4, needs the owner's OK): a Claude Code cloud scheduled task (Pro:
   available, research preview; runs count against the Pro usage) or a scheduled GitHub Action
   with the existing `CLAUDE_CODE_OAUTH_TOKEN`. Needs branch protection on `main` first.
-- **Vertical alignment of text**: text boxes are top-aligned, so a box made tall enough for long
-  buyer texts leaves space under a short sample text. A `verticalAlign` in the design format
-  would fix this; it is a format change, the owner's decision.
+- (Solved on 2026-12-16: **vertical alignment**. Text boxes made tall enough for long buyer texts left space under a short sample text; the owner decided to add `style.verticalAlign` to the design format, version 10, #96. Candidates use it: see the `label-batch` skill.)

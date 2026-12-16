@@ -41,7 +41,10 @@ the rationale: why it works for wine buyers who type their own texts.
   docs/specs/templates-and-graphics.md, "Adding a graphic", says (tests, names, LICENSES.md).
 - Text editable and separate: one text element per piece of information; decorations separate.
 - Leave room for long buyer texts: a text box is as big as the longest likely text
-  (`src/studio/stress.ts`), not as the sample.
+  (`src/studio/stress.ts`), not as the sample. Then place the lines in the box with
+  `style.verticalAlign` (`top`, `middle`, `bottom`) so a short text sits where the design wants
+  it: usually `middle` for a main name, `bottom` for a text above an ornament, `top` for one below.
+  A curved text ignores it.
 - `candidate.json` next to it (see `src/studio/candidate.ts`): status `pending_review`,
   `placeholderCopy: true`, a role for every text, `createdBy: "label-studio/<model id>"`.
 
