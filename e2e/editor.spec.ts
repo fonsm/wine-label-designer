@@ -933,7 +933,7 @@ test.describe("the editor's toolbar: adding on the left, undo and redo, as icons
     for (const [index, name] of names.entries()) {
       const button = buttons.nth(index);
       await expect(button).toHaveAccessibleName(name);
-      await expect(button).toHaveAttribute('title', name);
+      await expect(button).toHaveAttribute('data-tooltip', name);
       // A picture, no text.
       await expect(button.locator('svg')).toHaveCount(1);
       expect((await button.innerText()).trim()).toBe('');
@@ -952,7 +952,7 @@ test.describe("the editor's toolbar: adding on the left, undo and redo, as icons
     await page.getByRole('button', { name: t('editor:addText') }).click();
     const toolbar = page.getByRole('toolbar', { name: t('editor:textToolbar.label') });
     const remove = toolbar.getByRole('button', { name: t('editor:delete'), exact: true });
-    await expect(remove).toHaveAttribute('title', t('editor:delete'));
+    await expect(remove).toHaveAttribute('data-tooltip', t('editor:delete'));
     await remove.click();
     await expect(layers(page).getByRole('button')).toHaveCount(0);
     await expect(toolbar).toBeHidden();
@@ -1008,5 +1008,68 @@ test.describe("the editor's toolbar: adding on the left, undo and redo, as icons
       .click();
     await expect(photoBlock(page)).toHaveCount(0);
     await expect(photoButton).toBeFocused();
+  });
+});
+
+test.describe('tooltips of our own for the picture buttons', () => {
+  const tooltip = (page: Page) => page.locator('.editor-tooltip');
+
+  test('a mouse over a button shows its name below it, soon; moving away hides it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    // "Soon" is measured on a page that is ready: while the 3D preview still loads, a slow test
+    // machine can be too busy to run any timer on time (it was on GitHub, for seconds).
+    await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+      timeout: 20_000,
+    });
+    const graphics = page.getByRole('button', { name: t('editor:graphics.title'), exact: true });
+    await graphics.hover();
+    await expect(tooltip(page)).toHaveText(t('editor:graphics.title'), { timeout: 1000 });
+    const buttonBox = await graphics.boundingBox();
+    const tipBox = await tooltip(page).boundingBox();
+    if (!buttonBox || !tipBox) throw new Error('not visible');
+    expect(tipBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+    expect(
+      Math.abs(tipBox.x + tipBox.width / 2 - (buttonBox.x + buttonBox.width / 2)),
+    ).toBeLessThan(2);
+    // No second, browser tooltip on top of it.
+    await expect(graphics).not.toHaveAttribute('title');
+
+    await page.mouse.move(5, 5);
+    await expect(tooltip(page)).toBeHidden();
+
+    // The text toolbar's buttons too: "Bold" for its "B".
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await page
+      .getByRole('toolbar', { name: t('editor:textToolbar.label') })
+      .getByRole('button', { name: t('editor:fields.bold') })
+      .hover();
+    await expect(tooltip(page)).toHaveText(t('editor:fields.bold'), { timeout: 1000 });
+  });
+
+  test('with the keyboard it shows on focus; Escape hides it', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).focus();
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: t('editor:graphics.title'), exact: true }),
+    ).toBeFocused();
+    await expect(tooltip(page)).toHaveText(t('editor:graphics.title'));
+    await page.keyboard.press('Escape');
+    await expect(tooltip(page)).toBeHidden();
+    await page.keyboard.press('Tab');
+    await expect(tooltip(page)).toHaveText(t('editor:photo.title'));
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('a tap does not leave a tooltip behind', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).tap();
+      await expect(page.getByRole('region', { name: t('editor:graphics.title') })).toBeVisible();
+      await expect(tooltip(page)).toBeHidden();
+    });
   });
 });

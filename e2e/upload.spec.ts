@@ -112,6 +112,12 @@ test('re-encodes WebP as PNG', async ({ page }) => {
 });
 
 test('no network request is made during upload', async ({ page }) => {
+  // The photo block, and the app's own code for it, are ready before the first photo.
+  await page
+    .getByRole('button', { name: createI18n('en').t('editor:photo.title'), exact: true })
+    .click();
+  await page.locator(IMAGE_INPUT).waitFor({ state: 'attached' });
+  await page.waitForLoadState('networkidle');
   const requests = recordNetworkRequests(page);
 
   await upload(page, 'private.jpg', 'image/jpeg', jpeg(1200, 1500, true));

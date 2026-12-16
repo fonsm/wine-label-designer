@@ -140,7 +140,7 @@ export function FloatingToolbar<P extends string>({
       type="button"
       className="floating-toolbar-button"
       aria-label={popupLabels[which]}
-      title={popupLabels[which]}
+      data-tooltip={popupLabels[which]}
       aria-expanded={popup === which}
       aria-controls={popup === which ? popupId : undefined}
       onClick={() => {
@@ -175,7 +175,7 @@ export function FloatingToolbar<P extends string>({
           type="button"
           className="floating-toolbar-button"
           aria-label={t('editor:delete')}
-          title={t('editor:delete')}
+          data-tooltip={t('editor:delete')}
           onClick={onDelete}
         >
           <DeleteIcon />
@@ -211,7 +211,7 @@ export function ColorTool({
   onChange: (color: string) => void;
 }) {
   return (
-    <span className="floating-toolbar-button floating-toolbar-color" title={label}>
+    <span className="floating-toolbar-button floating-toolbar-color" data-tooltip={label}>
       {face}
       <input
         type="color"

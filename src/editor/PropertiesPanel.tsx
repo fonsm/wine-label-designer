@@ -90,7 +90,7 @@ export function PropertiesPanel({
                 key={direction}
                 type="button"
                 aria-label={t(`editor:order.${direction}`)}
-                title={t(`editor:order.${direction}`)}
+                data-tooltip={t(`editor:order.${direction}`)}
                 onClick={() => {
                   onReorder(direction);
                 }}

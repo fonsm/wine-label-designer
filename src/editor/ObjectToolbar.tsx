@@ -118,7 +118,7 @@ export function ObjectToolbar({
               type="button"
               className="floating-toolbar-button"
               aria-label={t('editor:objectToolbar.keepRatio')}
-              title={t('editor:objectToolbar.keepRatio')}
+              data-tooltip={t('editor:objectToolbar.keepRatio')}
               aria-pressed={element.style.fit === 'contain'}
               onClick={() => {
                 onChange(
