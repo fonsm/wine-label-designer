@@ -119,7 +119,7 @@ const en: ExportMessages = {
     close: 'Close',
     saveTitle: 'Save label',
     saveNotice:
-      'When you save, the label’s print PDF and its design file, including any photos, are attached to this product. They are sent to the shop and stored there when you add the product to the cart, so the shop can print your order and open your design again.',
+      'Your label (print PDF and design file, including any photos) is attached to this product and sent to the shop only with your cart. The shop stores it to print your order and to open your design again.',
     save: 'Save label',
     saving: 'Saving the label …',
     failed: 'The label could not be saved. Please try again.',
@@ -193,7 +193,7 @@ const de: ExportMessages = {
     close: 'Schließen',
     saveTitle: 'Etikett speichern',
     saveNotice:
-      'Beim Speichern werden das Druck-PDF des Etiketts und seine Design-Datei mit allen Fotos an dieses Produkt angehängt. Wenn Sie das Produkt in den Warenkorb legen, werden sie an den Shop gesendet und dort gespeichert, damit der Shop Ihre Bestellung drucken und Ihr Design wieder öffnen kann.',
+      'Ihr Etikett (Druck-PDF und Design-Datei mit allen Fotos) wird an dieses Produkt angehängt und erst mit dem Warenkorb an den Shop gesendet. Der Shop speichert es, um Ihre Bestellung zu drucken und Ihr Design wieder öffnen zu können.',
     save: 'Etikett speichern',
     saving: 'Das Etikett wird gespeichert …',
     failed: 'Das Etikett konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
