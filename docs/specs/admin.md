@@ -17,3 +17,34 @@ The shop owner manages the label templates in an admin page of the Shopify app (
 - **Designs to delete** (AGENTS.md, "My label designs", point 3): the start page lists the design files the Flow workflows put on the list "Designs to delete" (metaobject entry `designs-to-delete`; see "My label designs"), with the reason (removed by the customer, or an older version) and the date. **Delete N files** asks first, then deletes exactly these files permanently (`fileDelete`) and takes them off the list (`src/admin/DesignsToDelete.tsx`, `src/admin/deletion.ts`). Only names in exactly the form `order-<number>-design-<design ID>.json` are accepted, and only a file whose name is exactly that is deleted (Shopify's search by file name also finds names that only start alike). The list is read again before it is written, so entries Flow added in the meantime stay. A listed file that is not found stays on the list, named, until the shop owner takes it off with **Take N names off the list**: a search that went wrong never leaves a file behind unnoticed. No new access scope (`write_files` also grants read access) and no new request.
 - The app asks for `read_metaobjects`, `write_metaobjects` and `read_metaobject_definitions`.
 - `e2e/admin.spec.ts` checks the built page with a stand-in for App Bridge and a shop that records what is saved: the bottles, a bottle's templates, editing and saving, a new template, removing one from a bottle, collar templates (listed with a preview, created on the front area without photos, edited and saved back; none without `collar`), the message outside the admin, and that it loads only its own files and App Bridge.
+
+## Template ideas
+
+The owner's plan of 2026-12-17 (rules in AGENTS.md, "Template ideas"): the shop owner requests
+label ideas for bottles they choose, the shop owner's own Claude Code makes them, and the shop
+owner reviews them in this page. Built in steps; step 2, the shop's data, is done.
+
+- **Definitions, once per shop** (Storefronts access off; to add to the Shopify app's SETUP.md):
+  - **Template request**: `brief` (Multi-line text), `bottles` (List of metaobjects, Bottle),
+    `idea_count` (Integer, 1 to 3: ideas for each label size among the bottles), `status` (Single
+    line text: `open`, `working`, `done`), `requested_at` (Date and time), `note` (Single line
+    text: Claude Code's note when it is done).
+  - **Template idea**: `request` (Metaobject, Template request), `details` (JSON: the studio
+    candidate's metadata without its status, `src/studio/candidate.ts`: id, version, titles in
+    German and English, category, description, rationale, a role for each text), `design` (JSON:
+    a design file, made at its bottles' label size), `status` (Single line text:
+    `pending_review`, `revision_requested`, `rejected`, `approved`), `comment` (Multi-line text),
+    `decided_at` (Date), `template` (Metaobject, Label template: the template made from it).
+- **Reading and writing** (`src/admin/templateIdeas.ts`, for this page and Claude Code's script
+  alike): each entry is checked field by field; a broken one is set apart with the name of the
+  broken field, and an idea's design is checked and upgraded like a design file. A new request
+  starts `open`; a new idea `pending_review`; a design over the JSON field limit (128,000 bytes)
+  is refused before it is sent. A revision or a rejection needs a comment. The requested bottles
+  are grouped by label size (`sizeGroups`): bottles of the same size share their ideas, a bottle
+  without a label size gets none.
+- **Tests:** `src/admin/templateIdeas.test.ts` (reading, refusing broken fields, writing,
+  decisions, size groups, the Admin API calls).
+- **Assumptions:** at most 3 ideas per request and label size, a brief of at most 1,000
+  characters, at most 250 entries of each definition read.
+- **Next steps:** the page's "Request label ideas" on a bottle, the "Template ideas" page and
+  approving onto bottles (step 3); Claude Code's script and the `label-batch` shop mode (step 4).
