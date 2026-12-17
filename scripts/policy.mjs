@@ -85,7 +85,12 @@ export const STATIC_EXTENSIONS = new Set([
   'woff2',
   'ttf',
   'otf',
+  // Photo styles: the style models (docs/specs/editor.md, "Photo styles").
+  'onnx',
 ]);
+
+/** The photo styles' runtime, stored gzipped: the only compressed file a build may contain. */
+const STYLE_RUNTIME = /\.wasm\.gz$/i;
 
 /**
  * The only file types a Shopify theme app extension accepts in its assets folder (the Shopify
@@ -113,6 +118,7 @@ export function findNonStaticFiles(
   { entry = 'index.html', extensions = STATIC_EXTENSIONS } = {},
 ) {
   const problems = files.filter((file) => {
+    if (extensions === STATIC_EXTENSIONS && STYLE_RUNTIME.test(file)) return false;
     const match = /\.([a-z0-9]+)$/i.exec(file);
     return !match?.[1] || !extensions.has(match[1].toLowerCase());
   });
@@ -134,6 +140,9 @@ export const BUNDLE_BUDGETS = {
   image: 30_000,
   /** Each font file, uncompressed (loaded only when a label uses the font). */
   font: 1_000_000,
+  /** Each photo style model, and the styles' runtime (stored gzipped); loaded on first use. */
+  styleModel: 3_500_000,
+  styleRuntime: 7_000_000,
 };
 
 /** The files index.html loads directly: module scripts, module preloads and stylesheets. */
@@ -221,6 +230,16 @@ export function bundleProblems(files, budgets = BUNDLE_BUDGETS) {
     }
     if (FONT.has(type) && file.bytes > budgets.font) {
       problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(budgets.font)})`);
+    }
+    const styleFile = type === 'onnx' || STYLE_RUNTIME.test(file.file);
+    if (file.initial && styleFile) {
+      problems.push(`${file.file} is part of the first load; style files must load on demand`);
+    }
+    if (type === 'onnx' && file.bytes > budgets.styleModel) {
+      problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(budgets.styleModel)})`);
+    }
+    if (STYLE_RUNTIME.test(file.file) && file.bytes > budgets.styleRuntime) {
+      problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(budgets.styleRuntime)})`);
     }
   }
   return problems;

@@ -77,6 +77,16 @@ describe('findNonStaticFiles', () => {
     ).toEqual([]);
   });
 
+  it('accepts the photo style files (models and the gzipped runtime)', () => {
+    expect(
+      findNonStaticFiles([
+        'index.html',
+        'assets/wine-label-style-udnie-1-abc.onnx',
+        'assets/wine-label-style-runtime-1.31.1-abc.wasm.gz',
+      ]),
+    ).toEqual([]);
+  });
+
   it('flags server-side or unexpected files', () => {
     expect(findNonStaticFiles(['index.html', 'server.php', 'api/handler.cjs', 'run.sh'])).toEqual([
       'server.php',
@@ -178,7 +188,34 @@ describe('bundleProblems', () => {
       lazyJsGzip: 200_000,
       image: 30_000,
       font: 1_000_000,
+      // Photo styles (the project owner, 2026-12-17): each model, and the gzipped runtime.
+      styleModel: 3_500_000,
+      styleRuntime: 7_000_000,
     });
+  });
+
+  it('limits the photo style files and keeps them out of the first load', () => {
+    expect(
+      bundleProblems([
+        ...ok,
+        { file: 'assets/udnie-a.onnx', initial: false, bytes: 3_400_000, gzipBytes: 3_100_000 },
+        {
+          file: 'assets/runtime-b.wasm.gz',
+          initial: false,
+          bytes: 6_900_000,
+          gzipBytes: 6_900_000,
+        },
+      ]),
+    ).toEqual([]);
+    const problems = bundleProblems([
+      ...ok,
+      { file: 'assets/big-a.onnx', initial: false, bytes: 3_600_000, gzipBytes: 3_300_000 },
+      { file: 'assets/big-b.wasm.gz', initial: false, bytes: 7_100_000, gzipBytes: 7_100_000 },
+      { file: 'assets/early-c.onnx', initial: true, bytes: 1_000, gzipBytes: 900 },
+    ]);
+    expect(problems.join('\n')).toMatch(/assets\/big-a\.onnx is 3600 kB \(limit 3500 kB\)/);
+    expect(problems.join('\n')).toMatch(/assets\/big-b\.wasm\.gz is 7100 kB \(limit 7000 kB\)/);
+    expect(problems.join('\n')).toMatch(/assets\/early-c\.onnx is part of the first load/);
   });
 });
 

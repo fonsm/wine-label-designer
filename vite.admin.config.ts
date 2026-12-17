@@ -4,9 +4,10 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { thirdPartyNotices } from './scripts/notices.mjs';
+import { styleFilesPlugin } from './scripts/styleFiles.mjs';
 
 export default defineConfig({
-  plugins: [react(), thirdPartyNotices()],
+  plugins: [react(), thirdPartyNotices(), styleFilesPlugin()],
   root: 'admin',
   base: '/',
   publicDir: 'public',

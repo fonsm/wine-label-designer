@@ -1,0 +1,97 @@
+// Photo styles (docs/specs/editor.md, "Photo styles"): puts the style files into a build, under
+// the names in src/styles/catalog.ts, and gives the app their addresses through the virtual
+// module "virtual:style-files". The runtime's WebAssembly is stored gzipped (it is 28 MB
+// unpacked, more than a static host or the shop's Files take per file); the browser unpacks it.
+// Used by the standalone app and the admin page; the shop's popup gets the addresses from the
+// shop (a later step), so the embedded build does not use this plugin.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+const MODULE = 'virtual:style-files';
+const RESOLVED = '\0virtual:style-files';
+const DEV_PREFIX = '/@style-files/';
+
+/** The file names, as in src/styles/catalog.ts (checked by src/styles/catalog.test.ts). */
+const NAMES = {
+  runtime: (version) => `wine-label-style-runtime-${version}.wasm.gz`,
+  mosaic: () => 'wine-label-style-mosaic-1.onnx',
+  udnie: () => 'wine-label-style-udnie-1.onnx',
+};
+
+/** Where each style file's content comes from (the runtime: unpacked, as installed). */
+export function styleFileSourcePaths() {
+  const require = createRequire(import.meta.url);
+  return {
+    runtime: require.resolve('onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm'),
+    mosaic: fileURLToPath(new URL('../src/styles/models/mosaic.onnx', import.meta.url)),
+    udnie: fileURLToPath(new URL('../src/styles/models/udnie.onnx', import.meta.url)),
+  };
+}
+
+/** The installed onnxruntime-web version (its package.json is not exported, so read it). */
+export function runtimeVersion() {
+  const wasm = styleFileSourcePaths().runtime;
+  const packageJson = join(dirname(dirname(wasm)), 'package.json');
+  return JSON.parse(readFileSync(packageJson, 'utf8')).version;
+}
+
+/** Each style file's name and bytes, as they are served (the runtime gzipped). */
+export function styleFiles() {
+  const paths = styleFileSourcePaths();
+  const version = runtimeVersion();
+  return Object.fromEntries(
+    Object.entries(paths).map(([id, path]) => {
+      const content = readFileSync(path);
+      return [
+        id,
+        {
+          name: NAMES[id](version),
+          bytes: id === 'runtime' ? gzipSync(content, { level: 9 }) : content,
+        },
+      ];
+    }),
+  );
+}
+
+export function styleFilesPlugin() {
+  let building = false;
+  let assetsDir = 'assets';
+  let files;
+  const load = () => (files ??= styleFiles());
+  return {
+    name: 'wine-label-style-files',
+    configResolved(config) {
+      building = config.command === 'build';
+      assetsDir = config.build.assetsDir;
+    },
+    resolveId(id) {
+      return id === MODULE ? RESOLVED : null;
+    },
+    load(id) {
+      if (id !== RESOLVED) return null;
+      const entries = Object.entries(load()).map(([key, file]) => {
+        if (!building) return `${JSON.stringify(key)}: ${JSON.stringify(DEV_PREFIX + file.name)}`;
+        const ref = this.emitFile({
+          type: 'asset',
+          fileName: assetsDir ? `${assetsDir}/${file.name}` : file.name,
+          source: file.bytes,
+        });
+        return `${JSON.stringify(key)}: import.meta.ROLLUP_FILE_URL_${ref}`;
+      });
+      return `export default { ${entries.join(', ')} };`;
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (!request.url?.startsWith(DEV_PREFIX)) return next();
+        const name = request.url.slice(DEV_PREFIX.length);
+        const file = Object.values(load()).find((entry) => entry.name === name);
+        if (!file) return next();
+        response.setHeader('Content-Type', 'application/octet-stream');
+        response.end(file.bytes);
+      });
+    },
+  };
+}
