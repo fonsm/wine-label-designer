@@ -162,6 +162,42 @@ describe('graphics library', () => {
     }
   });
 
+  it('has the icon pack (2026-12-17): six occasions, each icon in one colour and credited', () => {
+    const occasions = {
+      wine: 28,
+      love: 39,
+      birthday: 28,
+      christmas: 26,
+      newyear: 22,
+      easter: 27,
+    };
+    // Fine lines from Tabler Icons and Lucide, silhouettes from Game Icons (by their artist).
+    const sources = [
+      { prefix: 'tabler-', link: 'https://github.com/tabler/tabler-icons/blob/', licence: 'MIT' },
+      { prefix: 'lucide-', link: 'https://github.com/lucide-icons/lucide/blob/', licence: 'ISC' },
+      {
+        prefix: 'game-icons-',
+        link: 'https://github.com/game-icons/icons/blob/',
+        licence: 'CC BY 3.0',
+        artist: /by (Delapouite|Lorc|Skoll|Caro Asercion|sbed)\b/,
+      },
+    ];
+    for (const [occasion, count] of Object.entries(occasions)) {
+      const icons = GRAPHICS.filter((graphic) => graphic.category === occasion);
+      expect(icons, occasion).toHaveLength(count);
+      for (const icon of icons) {
+        expect(icon, icon.id).toMatchObject({ colors: 'one', placement: 'object' });
+        expect(icon.defaultColor, icon.id).toMatch(/^#[0-9a-f]{6}$/);
+        const source = sources.find((each) => icon.id.startsWith(each.prefix));
+        expect(source, icon.id).toBeDefined();
+        const row = licenses.split('\n').find((line) => line.includes(`\`${icon.id}.svg\``));
+        expect(row, icon.id).toContain(source?.link);
+        expect(row, icon.id).toContain(source?.licence);
+        if (source?.artist) expect(row, icon.id).toMatch(source.artist);
+      }
+    }
+  });
+
   for (const graphic of GRAPHICS) {
     describe(graphic.id, () => {
       const svg = texts.get(graphic.id) ?? '';

@@ -66,6 +66,35 @@ test('choose a graphic: it lands in the middle, takes a colour, can become the b
   expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);
 });
 
+test("the icon pack: each occasion has its icons, in the occasion's colour", async ({ page }) => {
+  for (const occasion of ['wine', 'love', 'birthday', 'christmas', 'newyear', 'easter']) {
+    await category(page).selectOption(occasion);
+    await expect(
+      gallery(page).getByRole('list', { name: t(`graphics:categories.${occasion}`) }),
+    ).toBeVisible();
+  }
+  await category(page).selectOption('christmas');
+  await graphic(page, 'game-icons-santa-hat').click();
+  const layer = layers(page).getByRole('button', {
+    name: t('graphics:names.game-icons-santa-hat'),
+  });
+  await expect(layer).toHaveAttribute('aria-pressed', 'true');
+  await openProperties(page);
+  await expect(field(page, 'color')).toHaveValue('#2f5d3a');
+});
+
+test('a small graphic fills its box in the gallery, like a large one', async ({ page }) => {
+  await category(page).selectOption('love');
+  // A 24-pixel line icon and a 512-pixel silhouette.
+  for (const id of ['tabler-heart', 'game-icons-hearts']) {
+    const button = graphic(page, id);
+    await expect(button.locator('img')).toBeVisible();
+    const box = await button.boundingBox();
+    const picture = await button.locator('img').boundingBox();
+    expect(picture?.width ?? 0, id).toBeGreaterThan((box?.width ?? 0) * 0.7);
+  }
+});
+
 test('drag a graphic onto the label: it lands where it is dropped', async ({ page }) => {
   // Gallery and label both in view: Playwright would otherwise scroll between pressing and
   // moving, and start the drag from whatever is then under the mouse.

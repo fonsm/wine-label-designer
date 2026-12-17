@@ -113,8 +113,23 @@ describe('graphics in the notices', () => {
     );
   });
 
-  it("knows the library's licensed sources: Lucide and Twemoji", () => {
-    expect(appGraphicLicences().map((each) => each.name)).toEqual(['Lucide icons', 'Twemoji']);
+  it("knows the library's licensed sources: Lucide, Twemoji, Tabler Icons and Game Icons", () => {
+    expect(appGraphicLicences().map((each) => each.name)).toEqual([
+      'Lucide icons',
+      'Twemoji',
+      'Tabler Icons',
+      'Game Icons',
+    ]);
+  });
+
+  it('credits every Game Icons artist whose icons the library ships, and the changes made', () => {
+    const gameIcons = appGraphicLicences().find((each) => each.name === 'Game Icons');
+    expect(gameIcons?.prefix).toBe('game-icons-');
+    for (const artist of ['Delapouite', 'Lorc', 'Skoll', 'Caro Asercion', 'sbed']) {
+      expect(gameIcons?.credit).toContain(artist);
+    }
+    expect(gameIcons?.credit).toContain('CC BY 3.0');
+    expect(gameIcons?.credit).toContain('Changed:');
   });
 });
 
