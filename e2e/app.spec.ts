@@ -36,6 +36,9 @@ test('"Licences" shows the notices of the shipped libraries and fonts', async ({
     /^Inter \(font\)$/m,
     /^Twemoji \(graphics\)$/m,
     /^Lucide icons \(graphics\)$/m,
+    /^Tabler Icons \(graphics\)$/m,
+    /^Game Icons \(graphics\)$/m,
+    /Attribution 3\.0 Unported/,
     /SIL OPEN FONT LICENSE/,
     /Permission is hereby granted, free of charge/,
   ]) {
