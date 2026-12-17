@@ -22,7 +22,8 @@ The shop owner manages the label templates in an admin page of the Shopify app (
 
 The owner's plan of 2026-12-17 (rules in AGENTS.md, "Template ideas"): the shop owner requests
 label ideas for bottles they choose, the shop owner's own Claude Code makes them, and the shop
-owner reviews them in this page. Built in steps; step 2, the shop's data, is done.
+owner reviews them in this page. Built in steps; steps 2 (the shop's data) and 3 (the pages) are
+done.
 
 - **Definitions, once per shop** (Storefronts access off; to add to the Shopify app's SETUP.md):
   - **Template request**: `brief` (Multi-line text), `bottles` (List of metaobjects, Bottle),
@@ -42,9 +43,41 @@ owner reviews them in this page. Built in steps; step 2, the shop's data, is don
   is refused before it is sent. A revision or a rejection needs a comment. The requested bottles
   are grouped by label size (`sizeGroups`): bottles of the same size share their ideas, a bottle
   without a label size gets none.
+- **On a bottle's page, "Label ideas"** (`src/admin/BottleIdeas.tsx`): **Request label ideas**
+  and **Show the ideas for this bottle**, only for a bottle with a label size (otherwise: set its
+  width and height first). **Request label ideas** (`src/admin/RequestIdeas.tsx`): the brief
+  (required), ideas per label size (1 to 3) and the bottles, this one chosen; bottles without a
+  label size cannot be chosen. It creates an `open` request and says that Claude Code makes the
+  ideas the next time it runs.
+- **On the start page, "Template ideas":** what it is, how many ideas wait for review, and the way
+  to them. Without the two definitions, both places say how to set them up.
+- **The "Template ideas" page** (`src/admin/TemplateIdeasPage.tsx`, loaded only when opened): the
+  requests, newest first, for all bottles or one (a choice at the top; from a bottle's page that
+  bottle is chosen), each with its brief, bottles, status and Claude Code's note, and its ideas,
+  the newest version of each first. Entries that cannot be read are named with the broken field.
+  Each idea, in the page's language: its two previews (as designed, with long buyer texts),
+  checked and drawn in the browser one after the other (`src/admin/ideaCheck.ts`: the studio's
+  hard checks at the idea's label size, against the built-in templates, the shop's templates and
+  the other ideas; pictures refused; every text fits, also the long buyer texts), the failed checks
+  in plain words with the technical messages below, the description and the reasoning, and
+  **Show on the bottle** (the 3D preview on the first offered bottle's shape; assumption: with the
+  built-in colours, not yet the shop's glass and capsule colours).
+- **Deciding** (`src/admin/ideaReview.ts` for what is offered): only an idea that passes every
+  check can be approved, and only onto bottles of **exactly its label size**: the request's
+  bottles ticked, other bottles of that size offered; a requested bottle whose label size changed
+  since is named, with the advice to ask for a revision. **Approve and add** creates a Label
+  template (the name is the idea's title, which can be changed) on the first ticked bottle, as
+  "New template" does, links it to the others, and records the decision (`approved`, with the
+  template). A bottle that refuses the link is named (add it there with "Add existing template");
+  if only recording the decision fails, approving again records it without a second template.
+  **Ask for a revision** and **Reject** need a comment, which is saved with the date for Claude.
 - **Tests:** `src/admin/templateIdeas.test.ts` (reading, refusing broken fields, writing,
-  decisions, size groups, the Admin API calls).
+  decisions, size groups, the Admin API calls); `src/admin/ideaReview.test.ts` (the offered
+  bottles, resized bottles, titles, a request's ideas, the texts); `e2e/admin.spec.ts`, "template
+  ideas" (a request at the bottle's size and the bottle's own ideas; no ideas without a label size;
+  checks, previews and approving onto two bottles with exactly the shop's calls, and no request
+  outside the admin's own files; a revision and a rejection need a comment; without the
+  definitions, how to set them up).
 - **Assumptions:** at most 3 ideas per request and label size, a brief of at most 1,000
   characters, at most 250 entries of each definition read.
-- **Next steps:** the page's "Request label ideas" on a bottle, the "Template ideas" page and
-  approving onto bottles (step 3); Claude Code's script and the `label-batch` shop mode (step 4).
+- **Next step:** Claude Code's script and the `label-batch` shop mode (step 4).

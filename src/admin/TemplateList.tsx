@@ -10,6 +10,7 @@ import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
 import { AddTemplate } from './AddTemplate';
+import { BottleIdeas } from './BottleIdeas';
 import {
   loadTemplates,
   setBottleTemplates,
@@ -28,6 +29,10 @@ interface TemplateListProps {
   onEdit: (kind: TemplateKind, template: AdminTemplate | null) => void;
   /** The bottle's list of templates of a kind changed in the shop. */
   onTemplateIds: (kind: TemplateKind, ids: string[]) => void;
+  /** "Request label ideas" for this bottle (docs/specs/admin.md, "Template ideas"). */
+  onRequestIdeas: () => void;
+  /** The template ideas for this bottle. */
+  onShowIdeas: () => void;
 }
 
 /** The stored design, checked; null if it is broken. */
@@ -92,7 +97,14 @@ function DrawnPreview({ design }: { design: Design }) {
   );
 }
 
-export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: TemplateListProps) {
+export function TemplateList({
+  bottle,
+  onBack,
+  onEdit,
+  onTemplateIds,
+  onRequestIdeas,
+  onShowIdeas,
+}: TemplateListProps) {
   const t = useT();
   return (
     <section className="admin-panel">
@@ -108,6 +120,7 @@ export function TemplateList({ bottle, onBack, onEdit, onTemplateIds }: Template
         onEdit={onEdit}
         onTemplateIds={onTemplateIds}
       />
+      <BottleIdeas bottle={bottle} onRequest={onRequestIdeas} onShow={onShowIdeas} />
       {collarBottle(bottle) ? (
         <TemplateSection
           bottle={bottle}
@@ -149,7 +162,10 @@ function TemplateSection({
   ids,
   onEdit,
   onTemplateIds,
-}: Omit<TemplateListProps, 'onBack'> & { kind: TemplateKind; ids: string[] }) {
+}: Pick<TemplateListProps, 'bottle' | 'onEdit' | 'onTemplateIds'> & {
+  kind: TemplateKind;
+  ids: string[];
+}) {
   const t = useT();
   const texts = TEXTS[kind];
   const listId = useId();
