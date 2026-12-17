@@ -122,6 +122,20 @@ export function appGraphicLicences() {
         'Emoji graphics from Twemoji, Copyright Twitter, Inc and other contributors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: a size was added to each file.',
       licenseFile: join(GRAPHIC_LICENCES_DIR, 'Twemoji-LICENSE-GRAPHICS.txt'),
     },
+    {
+      name: 'Tabler Icons',
+      prefix: 'tabler-',
+      credit:
+        'Icons from Tabler Icons (https://tabler.io/icons), Copyright (c) 2020-2026 Paweł Kuna, MIT licence. Changed: drawn with a 1.5 line instead of 2.',
+      licenseFile: join(GRAPHIC_LICENCES_DIR, 'Tabler-LICENSE.txt'),
+    },
+    {
+      name: 'Game Icons',
+      prefix: 'game-icons-',
+      credit:
+        'Icons from game-icons.net by Delapouite, Lorc, Skoll, Caro Asercion and sbed, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Changed: the black background was removed, and each icon is drawn in one colour that can be chosen.',
+      licenseFile: join(GRAPHIC_LICENCES_DIR, 'GameIcons-LICENSE-CC-BY-3.0.txt'),
+    },
   ];
 }
 
