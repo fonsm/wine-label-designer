@@ -3,6 +3,7 @@
 // The product page itself loads only the block (main.tsx, blockConfig.ts).
 import type { Design } from '../model/schema';
 import type { Language } from '../i18n';
+import { I18nProvider } from '../i18n/I18nContext';
 import { setShopGraphics } from '../graphics/library';
 import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
 import { parseDesignerConfig, type DesignerConfig, type EmbedInput } from './config';
@@ -29,7 +30,7 @@ function prepare(input: EmbedInput): DesignerConfig {
 
 interface DesignerProps {
   input: EmbedInput;
-  /** The shop's language (the block's I18nProvider already uses it). */
+  /** The shop's language. */
   language: Language;
   labelSave: LabelSave;
   /** Counts the saved labels (a saved label opens again at step 2). */
@@ -38,17 +39,26 @@ interface DesignerProps {
   linkedDesign?: Design | null;
 }
 
-export default function Designer({ input, labelSave, saves, linkedDesign = null }: DesignerProps) {
+export default function Designer({
+  input,
+  language,
+  labelSave,
+  saves,
+  linkedDesign = null,
+}: DesignerProps) {
   const config = prepare(input);
+  // All texts: the product page has only the block's (src/embed/blockMessages.ts).
   return (
-    <PopupSteps
-      initialBottleId={config.bottle?.id}
-      labelSave={labelSave}
-      collarAllowed={config.collarAllowed}
-      collarTemplates={config.collarTemplates}
-      labelSize={config.labelSize}
-      saves={saves}
-      linkedDesign={linkedDesign}
-    />
+    <I18nProvider language={language}>
+      <PopupSteps
+        initialBottleId={config.bottle?.id}
+        labelSave={labelSave}
+        collarAllowed={config.collarAllowed}
+        collarTemplates={config.collarTemplates}
+        labelSize={config.labelSize}
+        saves={saves}
+        linkedDesign={linkedDesign}
+      />
+    </I18nProvider>
   );
 }

@@ -2,7 +2,7 @@
 // shown on a flat bottle if WebGL is unavailable or too slow. Loaded lazily (LazyBottlePreview).
 import { useEffect, useRef, useState } from 'react';
 import type { PaperFinish } from './scene';
-import { useT } from '../i18n/I18nContext';
+import { useT } from '../i18n/context';
 import type { Design } from '../model/schema';
 import { collarBand } from '../collar/geometry';
 import { drawCollarPicture, drawSealPicture } from '../collar/render';

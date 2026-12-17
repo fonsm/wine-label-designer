@@ -5,10 +5,10 @@
 // The shop places the block directly below the variant picker, so "Edit label" is next to it.
 // The design and the saved label stay in memory until the page is reloaded.
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
-import type { Language } from '../i18n';
+import type { Language } from '../i18n/core';
 import type { Design } from '../model/schema';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
-import { useT } from '../i18n/I18nContext';
+import { useT } from '../i18n/context';
 import './label.css';
 import { ROOT_CLASS } from './shadowCss';
 import type { EmbedInput } from './blockConfig';

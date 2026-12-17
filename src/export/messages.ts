@@ -38,16 +38,6 @@ export interface ExportMessages {
     finishTitle: string;
   };
   label: {
-    notice: string;
-    design: string;
-    useDesign: string;
-    useDesignFailed: string;
-    saved: string;
-    edit: string;
-    required: string;
-    dialogTitle: string;
-    loading: string;
-    close: string;
     saveTitle: string;
     saveNotice: string;
     save: string;
@@ -106,17 +96,6 @@ const en: ExportMessages = {
     finishTitle: 'Finish your label',
   },
   label: {
-    notice:
-      'Your label and its design file, including any photos, are sent to the shop with your order.',
-    design: 'Design label',
-    useDesign: 'Use your design from order {{order}}',
-    useDesignFailed: 'Your saved design could not be loaded. You can design a new label.',
-    saved: 'Your personalised label is saved.',
-    edit: 'Edit label',
-    required: 'Please design your personalised label first.',
-    dialogTitle: 'Design your label',
-    loading: 'Loading the designer…',
-    close: 'Close',
     saveTitle: 'Save label',
     saveNotice:
       'Your label (print PDF and design file, including any photos) is attached to this product and sent to the shop only with your cart. The shop stores it to print your order and to open your design again.',
@@ -179,18 +158,6 @@ const de: ExportMessages = {
     finishTitle: 'Ihr Etikett fertigstellen',
   },
   label: {
-    notice:
-      'Ihr Etikett und seine Design-Datei werden mit allen Fotos zusammen mit Ihrer Bestellung an den Shop gesendet.',
-    design: 'Etikett gestalten',
-    useDesign: 'Ihr Design aus Bestellung {{order}} verwenden',
-    useDesignFailed:
-      'Ihr gespeichertes Design konnte nicht geladen werden. Sie können ein neues Etikett gestalten.',
-    saved: 'Ihr personalisiertes Etikett ist gespeichert.',
-    edit: 'Etikett bearbeiten',
-    required: 'Bitte gestalten Sie zuerst Ihr personalisiertes Etikett.',
-    dialogTitle: 'Etikett gestalten',
-    loading: 'Der Designer wird geladen …',
-    close: 'Schließen',
     saveTitle: 'Etikett speichern',
     saveNotice:
       'Ihr Etikett (Druck-PDF und Design-Datei mit allen Fotos) wird an dieses Produkt angehängt und erst mit dem Warenkorb an den Shop gesendet. Der Shop speichert es, um Ihre Bestellung zu drucken und Ihr Design wieder öffnen zu können.',

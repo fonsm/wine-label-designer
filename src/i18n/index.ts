@@ -1,4 +1,6 @@
-import i18next, { type i18n } from 'i18next';
+// All the app's texts, German and English. The shop's product page does without them: its block
+// brings only its own (src/embed/blockMessages.ts) and the designer these, when it loads.
+import type { i18n } from 'i18next';
 import { appMessages } from '../app/messages';
 import { editorMessages } from '../editor/messages';
 import { exportMessages } from '../export/messages';
@@ -7,20 +9,10 @@ import { designMessages } from '../model/messages';
 import { previewMessages } from '../preview/messages';
 import { templateMessages } from '../templates/messages';
 import { uploadMessages } from '../upload/messages';
+import { blockMessages } from '../embed/blockMessages';
+import { createI18nWith, type Language } from './core';
 
-export const LANGUAGES = ['de', 'en'] as const;
-export type Language = (typeof LANGUAGES)[number];
-export const DEFAULT_LANGUAGE: Language = 'en';
-
-/** Picks the first supported language from the browser's preference list (navigator.languages). */
-export function detectLanguage(preferred: readonly string[]): Language {
-  for (const tag of preferred) {
-    const base = tag.toLowerCase().split('-')[0];
-    const match = LANGUAGES.find((language) => language === base);
-    if (match) return match;
-  }
-  return DEFAULT_LANGUAGE;
-}
+export { DEFAULT_LANGUAGE, LANGUAGES, detectLanguage, type Language } from './core';
 
 /**
  * Texts only one part of the app needs (the admin page's), added by that part before it
@@ -35,52 +27,24 @@ export function addMessages(namespace: string, messages: Record<Language, object
 const addedFor = (language: Language) =>
   Object.fromEntries(Object.entries(added).map(([ns, messages]) => [ns, messages[language]]));
 
-/** Creates a ready-to-use i18next instance. Resources are bundled, so init is synchronous. */
+/** The export texts with the block's (which keep their keys, `export:label.…`). */
+const exportWithBlock = (language: Language) => ({
+  ...exportMessages[language],
+  label: { ...exportMessages[language].label, ...blockMessages[language].label },
+});
+
+/** Creates a ready-to-use i18next instance with all texts. */
 export function createI18n(language: Language): i18n {
-  const instance = i18next.createInstance();
-  void instance.init({
-    lng: language,
-    fallbackLng: DEFAULT_LANGUAGE,
-    supportedLngs: LANGUAGES,
-    ns: [
-      'app',
-      'upload',
-      'design',
-      'editor',
-      'preview',
-      'export',
-      'templates',
-      'graphics',
-      ...Object.keys(added),
-    ],
-    resources: {
-      en: {
-        app: appMessages.en,
-        upload: uploadMessages.en,
-        design: designMessages.en,
-        editor: editorMessages.en,
-        preview: previewMessages.en,
-        export: exportMessages.en,
-        templates: templateMessages.en,
-        ...addedFor('en'),
-        graphics: graphicsMessages.en,
-      },
-      de: {
-        app: appMessages.de,
-        upload: uploadMessages.de,
-        design: designMessages.de,
-        editor: editorMessages.de,
-        preview: previewMessages.de,
-        export: exportMessages.de,
-        templates: templateMessages.de,
-        ...addedFor('de'),
-        graphics: graphicsMessages.de,
-      },
-    },
-    initAsync: false,
-    // React escapes all text it renders, so escaping here would show "&lt;" to the user.
-    // Never pass translated text to dangerouslySetInnerHTML (blocked by ESLint).
-    interpolation: { escapeValue: false },
+  const resources = (each: Language) => ({
+    app: appMessages[each],
+    upload: uploadMessages[each],
+    design: designMessages[each],
+    editor: editorMessages[each],
+    preview: previewMessages[each],
+    export: exportWithBlock(each),
+    templates: templateMessages[each],
+    ...addedFor(each),
+    graphics: graphicsMessages[each],
   });
-  return instance;
+  return createI18nWith(language, { en: resources('en'), de: resources('de') });
 }

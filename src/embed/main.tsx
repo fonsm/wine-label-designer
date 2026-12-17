@@ -10,10 +10,10 @@
 // label in the theme's picker (themeForm.ts). It stores nothing.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createI18n } from '../i18n';
-import { I18nProvider } from '../i18n/I18nContext';
+import { TranslationProvider } from '../i18n/context';
 import '../styles.css';
 import { parseBlockConfig, type EmbedInput } from './blockConfig';
+import { createBlockI18n } from './blockMessages';
 import { LabelOption } from './LabelOption';
 import { ROOT_CLASS } from './shadowCss';
 import { ThemeForm } from './themeForm';
@@ -64,19 +64,17 @@ function mount(host: HTMLElement): void {
   container.dir = 'ltr';
   shadow.append(stylesheet, container);
 
+  // Only the block's own texts: the designer brings the others when it loads (Designer.tsx).
+  const { t } = createBlockI18n(config.language);
   // Render once the styles are there (or failed), so the shop never shows an unstyled app.
   // One bridge to the theme's product forms for the page's lifetime.
-  const themeForm = new ThemeForm(
-    document,
-    labelOrder,
-    createI18n(config.language).t('export:label.required'),
-  );
+  const themeForm = new ThemeForm(document, labelOrder, t('export:label.required'));
   const render = () => {
     createRoot(container).render(
       <StrictMode>
-        <I18nProvider language={config.language}>
+        <TranslationProvider t={t}>
           <LabelOption themeForm={themeForm} language={config.language} input={input} />
-        </I18nProvider>
+        </TranslationProvider>
       </StrictMode>,
     );
   };
