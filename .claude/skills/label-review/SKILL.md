@@ -10,6 +10,14 @@ The owner decides; you prepare, record and carry out.
 
 ## 1. Review the open candidates
 
+- **Decisions from the review page first.** The owner may have decided on the review page
+  (`npm run studio:review`; it writes the status into `candidate.json` and a row into
+  `feedback.md`, and the next batch into `brief.md`). Find versions with status `approved`
+  (not yet `published`), `rejected` whose pull request is still open, and `revision_requested`;
+  confirm them with the owner in one short list, then carry them out (below). Do not ask again
+  for decisions already made there.
+- For candidates still waiting, offer the review page: "Run `npm run studio:review` to decide
+  in the browser", or review them here.
 - List them: `gh pr list --repo fonsm/wine-label-designer --search "Label candidate" --state open`
   and the folders in `design-studio/candidates/` whose newest `candidate.json` has status
   `pending_review`.

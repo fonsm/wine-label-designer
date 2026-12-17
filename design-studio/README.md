@@ -7,8 +7,9 @@ library. How it works and why: [docs/specs/design-studio.md](../docs/specs/desig
 
 1. **A batch** (the `label-batch` skill; later a daily scheduled task): up to three candidates,
    each in its own pull request with its previews and check report.
-2. **The daily review chat** (the `label-review` skill), with the project owner:
-   - approve, reject or ask for a revision of each open candidate;
+2. **The daily review**, on the review page and in the chat (the `label-review` skill):
+   - approve, reject or ask for a revision of each open candidate, with feedback: on the review
+     page (`npm run studio:review`, opens in the browser) or in the chat;
    - approved candidates are copied into the built-in templates (one pull request);
    - instructions for the next batch go into [brief.md](brief.md), "Next batch";
    - improvements to the workflow itself.
