@@ -6,7 +6,13 @@ import { contrastRatio } from '../collar/defaults';
 import { FONTS } from '../fonts/fonts';
 import { GRAPHICS } from '../graphics/library';
 import { designSchema, type Design, type DesignElement } from '../model/schema';
-import { BLEED_MM, LABEL_HEIGHT_MM, LABEL_WIDTH_MM, SAFE_MARGIN_MM } from '../print/geometry';
+import {
+  BLEED_MM,
+  LABEL_HEIGHT_MM,
+  LABEL_WIDTH_MM,
+  SAFE_MARGIN_MM,
+  type LabelSize,
+} from '../print/geometry';
 import { NAME_ROLES, type Candidate } from './candidate';
 
 export interface Issue {
@@ -104,16 +110,28 @@ export function similarity(a: Design, b: Design): number {
   return all === 0 ? 1 : shared / all;
 }
 
+/** The app's own templates are made at the standard label size. */
+export const STANDARD_LABEL_SIZE: LabelSize = {
+  widthMm: LABEL_WIDTH_MM,
+  heightMm: LABEL_HEIGHT_MM,
+};
+
 /**
  * Every hard check for one candidate version. `others` are the designs it must not copy: the
  * built-in templates and the other candidates. `licensedPictures`: the pictures LICENSES.md lists
- * (src/templates/pictures.ts). An empty list means it passed.
+ * (src/templates/pictures.ts). `labelSize`: the size it is made for, a bottle's label size for a
+ * shop's template idea (the owner's plan of 2026-12-17); the standard size for the app's own
+ * templates. Designs are never resized to fit, because resizing only recentres them. An empty
+ * list means it passed.
  */
 export function checkCandidate(
   input: Design,
   candidate: Candidate,
   others: readonly { id: string; design: Design }[],
-  { licensedPictures = new Set<string>() }: { licensedPictures?: ReadonlySet<string> } = {},
+  {
+    licensedPictures = new Set<string>(),
+    labelSize = STANDARD_LABEL_SIZE,
+  }: { licensedPictures?: ReadonlySet<string>; labelSize?: LabelSize } = {},
 ): Issue[] {
   const parsed = designSchema.safeParse(input);
   if (!parsed.success) {
@@ -127,10 +145,10 @@ export function checkCandidate(
   const add = (code: string, message: string) => issues.push({ code, message });
 
   const { widthMm, heightMm } = design.labelSize;
-  if (widthMm !== LABEL_WIDTH_MM || heightMm !== LABEL_HEIGHT_MM) {
+  if (widthMm !== labelSize.widthMm || heightMm !== labelSize.heightMm) {
     add(
       'label-size',
-      `Label is ${String(widthMm)} × ${String(heightMm)} mm, not ${String(LABEL_WIDTH_MM)} × ${String(LABEL_HEIGHT_MM)} mm`,
+      `Label is ${String(widthMm)} × ${String(heightMm)} mm, not ${String(labelSize.widthMm)} × ${String(labelSize.heightMm)} mm`,
     );
   }
   if (design.templateId !== candidate.id) {

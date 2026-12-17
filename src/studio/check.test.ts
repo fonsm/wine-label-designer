@@ -24,6 +24,40 @@ describe('checkCandidate', () => {
     expect(codes(checkCandidate(wide, sampleCandidate(), []))).toContain('label-size');
   });
 
+  describe("the label size it is made for (a bottle's, in a shop)", () => {
+    const small = {
+      ...sampleDesign([
+        { ...sampleFrame, width: 50, height: 70 },
+        sampleText('estate', { x: 5, y: 10, width: 50 }),
+        sampleText('wine', { x: 5, y: 30, width: 50 }),
+        sampleText('vintage', { x: 5, y: 60, width: 50 }),
+      ]),
+      labelSize: { widthMm: 60, heightMm: 80 },
+    };
+    const size = { widthMm: 60, heightMm: 80 };
+
+    it('accepts a design of exactly that size', () => {
+      expect(checkCandidate(small, sampleCandidate(), [], { labelSize: size })).toEqual([]);
+    });
+
+    it('refuses another size, also the standard one, naming the size asked for', () => {
+      const issues = checkCandidate(sampleDesign(), sampleCandidate(), [], { labelSize: size });
+      expect(issues).toContainEqual({
+        code: 'label-size',
+        message: 'Label is 90 × 120 mm, not 60 × 80 mm',
+      });
+      expect(codes(checkCandidate(small, sampleCandidate(), []))).toContain('label-size');
+    });
+
+    it('keeps text inside the safe margin of that size', () => {
+      const wide = sampleText('vintage', { x: 5, y: 60, width: 60 });
+      const elements = [...small.elements.slice(0, 3), wide];
+      expect(
+        codes(checkCandidate({ ...small, elements }, sampleCandidate(), [], { labelSize: size })),
+      ).toContain('bounds');
+    });
+  });
+
   it('requires the templateId to be the candidate id', () => {
     const other = { ...sampleDesign(), templateId: 'something-else' };
     expect(codes(checkCandidate(other, sampleCandidate(), []))).toContain('template-id');
