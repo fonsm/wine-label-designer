@@ -308,5 +308,53 @@ test.describe('the graphics block behind the "Graphics" button', () => {
       if (!blockBox || !canvasBox) throw new Error('not visible');
       expect(blockBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);
     });
+
+    test('a graphic added while the label can be seen: the page stays where it is', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await graphicsButton(page).click();
+      await category(page).selectOption('nature');
+      const scrolled = await page.evaluate(() => window.scrollY);
+      await graphic(page, 'grapes').click();
+      await expect(
+        page.getByRole('toolbar', { name: t('editor:objectToolbar.graphic') }),
+      ).toBeAttached();
+      // Two frames: the check runs after the toolbar has taken its place.
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    });
+
+    test.describe('on a small phone (iPhone SE)', () => {
+      test.use({ viewport: { width: 375, height: 667 } });
+
+      test('a graphic added from it can be seen: the page scrolls to the label', async ({
+        page,
+      }) => {
+        await page.goto('/');
+        await graphicsButton(page).click();
+        await category(page).selectOption('nature');
+        // Is the label's middle, where an added graphic goes, on the screen?
+        const middleOnScreen = async () => {
+          const box = await canvas(page).boundingBox();
+          if (!box) return false;
+          const middle = box.y + box.height / 2;
+          return middle > 0 && middle < 667;
+        };
+        // The page has scrolled to the block, and the label's middle is above the screen (found
+        // on 2026-12-17, like the shop's popup in #103).
+        expect(await middleOnScreen()).toBe(false);
+        await graphic(page, 'grapes').click();
+        // Added and selected: its toolbar is there.
+        await expect(
+          page.getByRole('toolbar', { name: t('editor:objectToolbar.graphic') }),
+        ).toBeAttached();
+        await expect.poll(middleOnScreen).toBe(true);
+        // The block stays open, for the next graphic.
+        await expect(gallery(page)).toBeAttached();
+      });
+    });
   });
 });

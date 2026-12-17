@@ -311,10 +311,12 @@ export function Editor({
 
   /** Adds a graphic from the library, once its file is loaded (its size gives its proportions). */
   function addGraphic(graphicId: string, at?: { x: number; y: number }) {
-    // With the tools below the step, the sheet can hide the label's middle, where the graphic
-    // goes: the step then scrolls it into view (2026-12-17; on small phones, or when a category
-    // fills the sheet).
-    const reveal = docked !== null && at === undefined;
+    // A graphic from the block goes into the label's middle, which may be out of sight
+    // (2026-12-17): with the tools below the step (the shop's popup on phones) the sheet can hide
+    // it, and on small phones the page has scrolled past the label to the block below it. It is
+    // then scrolled into view; a graphic dropped at a place is in view already.
+    const reveal = at === undefined;
+    const dockedNow = docked !== null;
     void loadGraphicSvg(graphicId).then((svg) => {
       if (!svg) return;
       dispatch({
@@ -325,9 +327,17 @@ export function Editor({
         at,
       });
       if (reveal) {
-        // After the toolbar for the new graphic has taken its place below the step.
+        // After the toolbar for the new graphic has taken its place.
         requestAnimationFrame(() => {
-          canvasAreaRef.current?.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const area = canvasAreaRef.current;
+          if (!area) return;
+          // Without the dock, only when the middle is off the screen: the page does not jump.
+          if (!dockedNow) {
+            const { top, height } = area.getBoundingClientRect();
+            const middle = top + height / 2;
+            if (middle >= 0 && middle <= window.innerHeight) return;
+          }
+          area.scrollIntoView({ block: 'center', inline: 'nearest' });
         });
       }
     });
