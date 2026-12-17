@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { appFonts, appGraphicLicences, noticesText, packageDirOf } from './notices.mjs';
+import {
+  appFonts,
+  appGraphicLicences,
+  appStyleLicences,
+  noticesText,
+  packageDirOf,
+} from './notices.mjs';
 
 describe('packageDirOf (which installed package a bundled module comes from)', () => {
   it.each([
@@ -109,5 +115,28 @@ describe('graphics in the notices', () => {
 
   it("knows the library's licensed sources: Lucide and Twemoji", () => {
     expect(appGraphicLicences().map((each) => each.name)).toEqual(['Lucide icons', 'Twemoji']);
+  });
+});
+
+describe('photo styles in the notices', () => {
+  it('adds a section per style source, with its credit and licence text', () => {
+    const text = noticesText({
+      moduleIds: [],
+      fonts: [],
+      styles: [{ name: 'ONNX Runtime', credit: 'Its runtime', licenseFile: '/s/ort.txt' }],
+      readFile: () => 'MIT License',
+      listDir: () => [],
+    });
+    expect(text).toMatch(/^ONNX Runtime \(photo styles\)\nIts runtime\nMIT License$/m);
+  });
+
+  it('names the runtime (with its notices file) and the models, for builds with the style files', () => {
+    const sources = appStyleLicences();
+    expect(sources.map((each) => each.name)).toEqual([
+      'ONNX Runtime 1.31.1 (WebAssembly)',
+      'Fast neural style model (Udnie)',
+    ]);
+    expect(sources.every((each) => each.prefix.startsWith('wine-label-style-'))).toBe(true);
+    expect(sources[0]?.credit).toContain('wine-label-style-runtime-notices.txt');
   });
 });

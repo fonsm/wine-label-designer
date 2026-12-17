@@ -1,6 +1,7 @@
 // Shared helpers for the Playwright tests.
 import { expect, type Locator, type Page } from '@playwright/test';
 import { createI18n } from '../src/i18n';
+import { STYLES_ON_CPU_FOR_TESTS } from '../src/styles/testSwitch';
 
 export const IMAGE_INPUT = 'input[type="file"][accept^="image/"]';
 /** The editor's "Photo" button, in English or German. */
@@ -113,10 +114,9 @@ export function recordNetworkRequests(page: Page): string[] {
 
 /** Takes a screenshot of the element and returns its PNG bytes (saved to path if given). */
 export async function screenshotBytes(target: Locator, path?: string): Promise<Uint8Array> {
-  // Playwright declares the result as Node's Buffer (a Uint8Array). Without Node types in this
-  // project that type is unresolved, so it is narrowed to Uint8Array here, in one place.
+  // Playwright declares the result as Node's Buffer (a Uint8Array); it is narrowed to Uint8Array
+  // here, in one place.
   // The text toolbar floats over the label; hidden here, so a screenshot shows the label only.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const image: Uint8Array = await target.screenshot({
     path,
     style: '.floating-toolbar { visibility: hidden !important; }',
@@ -238,4 +238,22 @@ export async function openTemplates(root: Page | Locator): Promise<void> {
   await button.waitFor();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
+}
+
+/** Hides WebGPU from the page (CI's browser has none; a Mac's Chrome may have it). */
+export async function hideWebGpu(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined });
+  });
+}
+
+/**
+ * Photo styles on the CPU, the same on every machine (src/styles/testSwitch.ts). Call before
+ * page.goto().
+ */
+export async function runStylesOnCpu(page: Page): Promise<void> {
+  await page.addInitScript((flag) => {
+    (window as unknown as Record<string, unknown>)[flag] = true;
+  }, STYLES_ON_CPU_FOR_TESTS);
+  await hideWebGpu(page);
 }

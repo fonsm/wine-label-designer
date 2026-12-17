@@ -272,6 +272,38 @@ export function deleteElement(design: Design, id: string): Design {
   return { ...design, assets, elements };
 }
 
+/**
+ * Shows another picture in a photo element (photo styles: the styled picture, or the original
+ * again), keeping its place, size, rotation and fit. Only this element changes, even if others
+ * show the same picture. A picture already stored is reused; the old one is dropped when no
+ * element and no collar seal uses it any more.
+ */
+export function setImageAsset(
+  design: Design,
+  id: string,
+  picture: { assetId: string; dataUrl: string },
+): Design {
+  const current = design.elements.find((element) => element.id === id);
+  if (current?.type !== 'image') return design;
+  const existing = Object.entries(design.assets).find(
+    ([, asset]) => asset.dataUrl === picture.dataUrl,
+  )?.[0];
+  const assetId = existing ?? picture.assetId;
+  if (assetId === current.assetId) return design;
+  const elements = design.elements.map((element) =>
+    element.id === id ? { ...current, assetId } : element,
+  );
+  const oldStillUsed =
+    design.collar.sealPhoto === current.assetId ||
+    elements.some((element) => element.type === 'image' && element.assetId === current.assetId);
+  const assets = Object.fromEntries(
+    Object.entries({ ...design.assets, [assetId]: { dataUrl: picture.dataUrl } }).filter(
+      ([key]) => oldStillUsed || key !== current.assetId,
+    ),
+  );
+  return { ...design, assets, elements };
+}
+
 /** Changes the layer order. Elements are stored back to front. */
 export function reorderElement(design: Design, id: string, direction: LayerDirection): Design {
   const from = design.elements.findIndex((element) => element.id === id);

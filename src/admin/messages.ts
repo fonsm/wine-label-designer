@@ -53,6 +53,17 @@ export interface AdminMessages {
   rankingNone: string;
   rankingLoading: string;
   rankingFailed: string;
+  stylesTitle: string;
+  stylesIntro: string;
+  stylesRuntime: string;
+  stylesInstalled: string;
+  stylesMissing: string;
+  stylesInstall: string;
+  stylesInstalling: string;
+  stylesDone: string;
+  stylesLoading: string;
+  stylesFailed: string;
+  stylesInstallFailed: string;
   deletionTitle: string;
   deletionIntro: string;
   deletionFile: string;
@@ -258,6 +269,19 @@ const en: AdminMessages = {
     'No sales counted yet. The counts come from the Flow workflow "Save label designs" (docs/specs/orders-and-designs.md, "Saved designs").',
   rankingLoading: 'Loading the sales …',
   rankingFailed: 'The sales could not be loaded: {{details}}',
+  stylesTitle: 'Photo styles',
+  stylesIntro:
+    'Shoppers can turn a photo on their label into a painted style (Udnie) in their own browser. For this, the style files (about 10 MB) are put into the shop’s Files once. Then switch on "Photo styles" in the theme block’s settings.',
+  stylesRuntime: 'Style runtime',
+  stylesInstalled: 'In the shop’s Files',
+  stylesMissing: 'Not installed',
+  stylesInstall: 'Install',
+  stylesInstalling: 'Installing the style files (about 10 MB) …',
+  stylesDone:
+    'Installed. Switch on "Photo styles" in the theme block’s settings to offer them in the shop.',
+  stylesLoading: 'Checking the shop’s Files …',
+  stylesFailed: 'The shop’s Files could not be checked: {{details}}',
+  stylesInstallFailed: 'The style files could not be installed: {{details}}',
   deletionTitle: 'Designs to delete',
   deletionIntro:
     'Design files the shop’s Flow workflows put here: designs customers removed in "My label designs" (they were told: within a few days), and older versions of a design 30 days after their order was fulfilled. Only these files are deleted, and deleting is permanent.',
@@ -486,6 +510,19 @@ const de: AdminMessages = {
     'Noch keine Verkäufe gezählt. Die Zahlen kommen vom Flow-Workflow „Save label designs“ (docs/specs/orders-and-designs.md, „Saved designs“).',
   rankingLoading: 'Die Verkäufe werden geladen …',
   rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
+  stylesTitle: 'Fotostile',
+  stylesIntro:
+    'Kundinnen und Kunden können ein Foto auf ihrem Etikett in ihrem eigenen Browser in einen gemalten Stil verwandeln (Udnie). Dafür kommen die Stildateien (etwa 10 MB) einmal in die Dateien des Shops. Schalten Sie danach „Fotostile“ in den Einstellungen des Theme-Blocks ein.',
+  stylesRuntime: 'Stil-Laufzeit',
+  stylesInstalled: 'In den Dateien des Shops',
+  stylesMissing: 'Nicht installiert',
+  stylesInstall: 'Installieren',
+  stylesInstalling: 'Die Stildateien werden installiert (etwa 10 MB) …',
+  stylesDone:
+    'Installiert. Schalten Sie „Fotostile“ in den Einstellungen des Theme-Blocks ein, um sie im Shop anzubieten.',
+  stylesLoading: 'Die Dateien des Shops werden geprüft …',
+  stylesFailed: 'Die Dateien des Shops konnten nicht geprüft werden: {{details}}',
+  stylesInstallFailed: 'Die Stildateien konnten nicht installiert werden: {{details}}',
   deletionTitle: 'Zu löschende Designs',
   deletionIntro:
     'Designdateien, die die Flow-Workflows des Shops hier eintragen: Designs, die Kundinnen und Kunden unter „Meine Etikettendesigns“ entfernt haben (ihnen wurde gesagt: innerhalb weniger Tage), und ältere Versionen eines Designs 30 Tage nach dem Versand ihrer Bestellung. Nur diese Dateien werden gelöscht, und das Löschen ist endgültig.',

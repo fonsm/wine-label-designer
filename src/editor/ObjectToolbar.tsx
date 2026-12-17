@@ -27,6 +27,13 @@ interface ObjectToolbarProps {
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
   onDelete: () => void;
+  /** A photo's "Style" button (photo styles), when the editor offers styles; else none. */
+  style?: {
+    open: boolean;
+    panelId: string;
+    onToggle: () => void;
+    setButton: (button: HTMLButtonElement | null) => void;
+  } | null;
 }
 
 /**
@@ -44,6 +51,7 @@ export function ObjectToolbar({
   totalWidthMm,
   position,
   onDelete,
+  style = null,
 }: ObjectToolbarProps) {
   const t = useT();
   const fitName = useId();
@@ -141,6 +149,18 @@ export function ObjectToolbar({
           >
             {t('editor:useAsBackground')}
           </button>
+          {element.type === 'image' && style && (
+            <button
+              ref={style.setButton}
+              type="button"
+              className="floating-toolbar-button floating-toolbar-text-button"
+              aria-expanded={style.open}
+              aria-controls={style.open ? style.panelId : undefined}
+              onClick={style.onToggle}
+            >
+              {t('editor:style.button')}
+            </button>
+          )}
         </div>
       )}
     </FloatingToolbar>

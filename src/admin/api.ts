@@ -636,22 +636,16 @@ const FILE_READY_WAIT_MS = 1000;
 const FILE_READY_TRIES = 30;
 
 /**
- * Uploads a graphic the shop owner chose (AGENTS.md, "Shop graphics"): checks it, then Shopify's
- * staged upload (the file goes to Shopify's upload target), the file in the shop's Files, and a
- * "Graphic" entry. What is uploaded is the checked drawing (without an XML header or comments).
+ * Puts a file into the shop's Files through Shopify's staged upload (the file goes to Shopify's
+ * upload target, then into Files) and waits until Shopify has processed it. Used for shop
+ * graphics and the photo styles' files (AGENTS.md; the `write_files` scope).
  */
-export async function uploadShopGraphic(
-  graphic: { file: File; name: string; oneColour: boolean },
-  {
-    fetchFn = (url, init) => fetch(url, init),
-    wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  }: { fetchFn?: Fetch; wait?: (ms: number) => Promise<void> } = {},
-): Promise<AdminShopGraphic> {
-  const checked = checkSvg(await graphic.file.text());
-  if (!checked.ok) throw new SvgRefusedError(checked.problems);
-  const filename = /^[\w.-]+\.svg$/i.test(graphic.file.name) ? graphic.file.name : 'graphic.svg';
-  const content = new File([checked.svg], filename, { type: 'image/svg+xml' });
-
+export async function uploadToShopFiles(
+  content: File,
+  mimeType: string,
+  alt: string,
+  { fetchFn, wait }: { fetchFn: Fetch; wait: (ms: number) => Promise<void> },
+): Promise<{ fileId: string; url: string }> {
   // 1. Where to upload it.
   const staged = z
     .object({
@@ -677,8 +671,8 @@ export async function uploadShopGraphic(
         {
           input: [
             {
-              filename,
-              mimeType: 'image/svg+xml',
+              filename: content.name,
+              mimeType,
               resource: 'FILE',
               httpMethod: 'POST',
               fileSize: String(content.size),
@@ -695,7 +689,7 @@ export async function uploadShopGraphic(
   // 2. The file to Shopify's upload target.
   const form = new FormData();
   for (const parameter of target.parameters) form.append(parameter.name, parameter.value);
-  form.append('file', content, filename);
+  form.append('file', content, content.name);
   let uploaded: Response;
   try {
     uploaded = await fetchFn(target.url, { method: 'POST', body: form });
@@ -720,7 +714,7 @@ export async function uploadShopGraphic(
           fileCreate(files: $files) { files { id } userErrors { field message } }
         }`,
         {
-          files: [{ originalSource: target.resourceUrl, contentType: 'FILE', alt: graphic.name }],
+          files: [{ originalSource: target.resourceUrl, contentType: 'FILE', alt }],
         },
         fetchFn,
       ),
@@ -749,6 +743,31 @@ export async function uploadShopGraphic(
     else await wait(FILE_READY_WAIT_MS);
   }
   if (!url) throw new AdminApiError('Shopify did not finish the file in time. Try again later.');
+
+  return { fileId, url };
+}
+
+/**
+ * Uploads a graphic the shop owner chose (AGENTS.md, "Shop graphics"): checks it, then Shopify's
+ * staged upload (the file goes to Shopify's upload target), the file in the shop's Files, and a
+ * "Graphic" entry. What is uploaded is the checked drawing (without an XML header or comments).
+ */
+export async function uploadShopGraphic(
+  graphic: { file: File; name: string; oneColour: boolean },
+  {
+    fetchFn = (url, init) => fetch(url, init),
+    wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  }: { fetchFn?: Fetch; wait?: (ms: number) => Promise<void> } = {},
+): Promise<AdminShopGraphic> {
+  const checked = checkSvg(await graphic.file.text());
+  if (!checked.ok) throw new SvgRefusedError(checked.problems);
+  const filename = /^[\w.-]+\.svg$/i.test(graphic.file.name) ? graphic.file.name : 'graphic.svg';
+  const content = new File([checked.svg], filename, { type: 'image/svg+xml' });
+
+  const { fileId, url } = await uploadToShopFiles(content, 'image/svg+xml', graphic.name, {
+    fetchFn,
+    wait,
+  });
 
   // 5. The Graphic entry, Active so the shop shows it.
   const definition = await definitionOf(GRAPHIC_DEFINITION_NAME, fetchFn);

@@ -1,6 +1,7 @@
 // Editing one label template in the admin: the designer at the bottle's label size and with its
 // shape (no bottle or size choice, no print download), the template's name, and "Save in the
 // shop", which writes it to the shop's "Label template" entry (a new one is created and linked).
+import { appStyleSources } from '../styles/appSources';
 import { Editor } from '../editor/Editor';
 import { resizeLabel } from '../editor/operations';
 import { useEditorState } from '../editor/useEditorState';
@@ -81,6 +82,7 @@ function TemplateDesigner({
         fixedLabelSize={design.labelSize}
         collarAllowed={false}
         printDownload={false}
+        styleSources={appStyleSources}
         preview={<LazyBottlePreview design={design} />}
       />
     </section>

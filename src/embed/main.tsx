@@ -35,6 +35,7 @@ function mount(host: HTMLElement): void {
     labelHeight: host.dataset.labelHeight,
     templatesJson: host.querySelector('script[data-templates]')?.textContent ?? null,
     graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
+    styleFilesJson: host.querySelector('script[data-style-files]')?.textContent ?? null,
     collarTemplatesJson: host.querySelector('script[data-collar-templates]')?.textContent ?? null,
     productJson: host.querySelector('script[data-product]')?.textContent ?? null,
     myDesignsJson: host.querySelector('script[data-my-designs]')?.textContent ?? null,

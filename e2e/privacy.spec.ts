@@ -8,6 +8,7 @@ import {
   download,
   openLayers,
   openTemplates,
+  runStylesOnCpu,
   typeOnLabel,
 } from './helpers';
 import { appSources, privacyProblems, recordRequests, type RecordedRequest } from './privacy';
@@ -254,5 +255,41 @@ test("full flow: only the app's own files are loaded, nothing about the user is 
   });
 
   // No errors in the browser console during the whole flow.
+  expect(consoleErrors).toEqual([]);
+});
+
+test('photo styles: only the style files from the app, without credentials, nothing about the photo', async ({
+  page,
+  context,
+}) => {
+  // A cookie for the app's origin: it must not travel with the style files (credentials: omit).
+  await context.addCookies([{ name: 'probe', value: 'cookie-Y4R', url: ORIGIN }]);
+  await runStylesOnCpu(page);
+  const { requests, sockets, consoleErrors } = record(page);
+  await page.goto('/');
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 160, height: 120 },
+  });
+  await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
+  const udnie = page.getByRole('radio', { name: t('editor:style.udnie'), exact: true });
+  await udnie.click();
+  await expect(udnie).toBeChecked({ timeout: 30_000 });
+
+  const recorded = await requests();
+  expect(
+    privacyProblems(recorded, { sources: appSources(ORIGIN), userData: [PHOTO_NAME] }),
+  ).toEqual([]);
+  const styleFiles = recorded.filter((request) => request.url.includes('/wine-label-style-'));
+  expect(styleFiles.map((request) => new URL(request.url).pathname).sort()).toEqual([
+    expect.stringMatching(/^\/assets\/wine-label-style-runtime-[\d.]+\.wasm\.gz$/),
+    expect.stringMatching(/^\/assets\/wine-label-style-udnie-1\.onnx$/),
+  ]);
+  // The cookie goes with the page's own requests, so its absence below means something.
+  expect(recorded.some((request) => request.headers.cookie?.includes('cookie-Y4R'))).toBe(true);
+  for (const request of styleFiles) {
+    expect(request.method).toBe('GET');
+    expect(request.headers.cookie).toBeUndefined();
+  }
+  expect(sockets).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });

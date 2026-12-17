@@ -218,6 +218,75 @@
   width: auto;
 }
 
+/* Photo styles (src/styles/StylePanel.tsx): the choices as tiles, a tip and the status. */
+.style-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 8px;
+}
+
+.style-choice {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.style-choice:has(input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.style-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The radio stays for keyboards and screen readers, invisible over the whole tile (so a click
+   anywhere on the tile is a click on it); the tile shows the choice. */
+.style-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A small picture of each style, drawn here (no artwork, nothing to license). */
+.style-swatch {
+  width: 100%;
+  height: 2.5rem;
+  border-radius: 4px;
+}
+
+.style-swatch-original {
+  background: linear-gradient(135deg, #c9b79c, #7b6a55);
+}
+
+.style-swatch-udnie {
+  background: linear-gradient(120deg, #1c3d6e 0 30%, #d9823b 30% 55%, #e6d3b3 55% 75%, #3a6f9a 75%);
+}
+
+.style-tip,
+.style-status {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+}
+
+.style-status:empty {
+  margin: 0;
+}
+
+.style-error {
+  color: var(--color-error);
+}
+
 /* The label and the text toolbar floating over it (TextToolbar.tsx). As wide as the label. */
 .editor-canvas-area {
   position: relative;

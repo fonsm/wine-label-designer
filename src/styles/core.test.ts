@@ -1,0 +1,136 @@
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { EXPORT_DPI, mmToPx } from '../print/geometry';
+import {
+  STYLE_MAX_SIDE_PX,
+  createLatestGate,
+  fromModelOutput,
+  readStyleFile,
+  sha256Hex,
+  toModelInput,
+  workingSize,
+  StyleFileError,
+} from './core';
+
+const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
+
+describe('sha256Hex', () => {
+  it('gives the SHA-256 of the bytes as lower-case hex', async () => {
+    expect(await sha256Hex(bytes('abc'))).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+  });
+});
+
+describe('readStyleFile', () => {
+  const content = bytes('model bytes');
+  // Copies the bytes: a Node Buffer (gzipSync) can be a view into a larger shared buffer.
+  const okResponse = (body: Uint8Array): Response => new Response(Uint8Array.from(body).buffer);
+
+  it('loads a file without credentials and accepts it when its hash matches', async () => {
+    const calls: [string, RequestInit | undefined][] = [];
+    const fetcher = (url: string, init?: RequestInit): Promise<Response> => {
+      calls.push([url, init]);
+      return Promise.resolve(okResponse(content));
+    };
+    const file = await readStyleFile(
+      'https://cdn.example/udnie.onnx',
+      { sha256: await sha256Hex(content) },
+      fetcher,
+    );
+    expect(file).toEqual(content);
+    expect(calls).toEqual([
+      ['https://cdn.example/udnie.onnx', { credentials: 'omit', method: 'GET' }],
+    ]);
+  });
+
+  it('unpacks a gzipped file and checks the hash of the unpacked bytes', async () => {
+    const fetcher = (): Promise<Response> => Promise.resolve(okResponse(gzipSync(content)));
+    const file = await readStyleFile(
+      'runtime.wasm.gz',
+      { sha256: await sha256Hex(content), gzip: true },
+      fetcher,
+    );
+    expect(file).toEqual(content);
+  });
+
+  it('takes a gzipped file the server already unpacked (sent with Content-Encoding: gzip)', async () => {
+    // The browser unpacks such a response before the app sees it.
+    const fetcher = (): Promise<Response> => Promise.resolve(okResponse(content));
+    const file = await readStyleFile(
+      'runtime.wasm.gz',
+      { sha256: await sha256Hex(content), gzip: true },
+      fetcher,
+    );
+    expect(file).toEqual(content);
+  });
+
+  it('refuses a file whose hash does not match', async () => {
+    const fetcher = (): Promise<Response> => Promise.resolve(okResponse(bytes('replaced')));
+    await expect(
+      readStyleFile('udnie.onnx', { sha256: await sha256Hex(content) }, fetcher),
+    ).rejects.toBeInstanceOf(StyleFileError);
+  });
+
+  it('refuses a file that does not load', async () => {
+    const fetcher = (): Promise<Response> =>
+      Promise.resolve(new Response('missing', { status: 404 }));
+    await expect(
+      readStyleFile('udnie.onnx', { sha256: await sha256Hex(content) }, fetcher),
+    ).rejects.toBeInstanceOf(StyleFileError);
+  });
+});
+
+describe('workingSize', () => {
+  it('is the printed size at the export resolution, keeping the aspect ratio', () => {
+    // A 40 × 30 mm photo frame needs 473 × 355 px at 300 dpi.
+    const size = workingSize({ width: 4000, height: 3000 }, { widthMm: 40, heightMm: 30 });
+    expect(size.width).toBe(mmToPx(40, EXPORT_DPI));
+    expect(size.width / size.height).toBeCloseTo(4000 / 3000, 2);
+  });
+
+  it(`is never more than ${String(STYLE_MAX_SIDE_PX)} px on the long side`, () => {
+    const size = workingSize({ width: 6000, height: 4000 }, { widthMm: 120, heightMm: 80 });
+    expect(Math.max(size.width, size.height)).toBe(STYLE_MAX_SIDE_PX);
+    expect(size.width / size.height).toBeCloseTo(1.5, 2);
+  });
+
+  it('never enlarges a small photo', () => {
+    expect(workingSize({ width: 200, height: 150 }, { widthMm: 90, heightMm: 60 })).toEqual({
+      width: 200,
+      height: 150,
+    });
+  });
+});
+
+describe('model input and output', () => {
+  const image = {
+    width: 2,
+    height: 1,
+    data: new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 0]),
+  };
+
+  it('turns RGBA pixels into planar RGB values 0..255', () => {
+    expect(Array.from(toModelInput(image))).toEqual([10, 40, 20, 50, 30, 60]);
+  });
+
+  it('turns the output back into pixels, clamped to 0..255, keeping the photo’s transparency', () => {
+    const output = new Float32Array([-5, 300, 100, 101.6, 7, 8]);
+    const result = fromModelOutput(output, image);
+    expect(result.width).toBe(2);
+    expect(result.height).toBe(1);
+    expect(Array.from(result.data)).toEqual([0, 100, 7, 255, 255, 102, 8, 0]);
+  });
+});
+
+describe('createLatestGate', () => {
+  it('lets only the last request count', () => {
+    const gate = createLatestGate();
+    const first = gate.next();
+    const second = gate.next();
+    expect(gate.isLatest(first)).toBe(false);
+    expect(gate.isLatest(second)).toBe(true);
+    gate.cancel();
+    expect(gate.isLatest(second)).toBe(false);
+  });
+});

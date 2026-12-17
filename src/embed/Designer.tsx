@@ -9,14 +9,22 @@ import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';
 import { parseDesignerConfig, type DesignerConfig, type EmbedInput } from './config';
 import { registerFonts } from './fontFaces';
 import { PopupSteps } from './PopupSteps';
+import type { StyleSources } from '../styles/runner';
+import { shopStyleSources } from './styleSources';
 import type { LabelSave } from './SaveLabelPanel';
 
-let prepared: { input: EmbedInput; config: DesignerConfig } | null = null;
+let prepared: {
+  input: EmbedInput;
+  config: DesignerConfig;
+  styleSources: StyleSources | null;
+} | null = null;
 
 /** Reads the designer's settings once and sets the shop's bottle, templates and graphics. */
-function prepare(input: EmbedInput): DesignerConfig {
-  if (prepared?.input === input) return prepared.config;
+function prepare(input: EmbedInput): NonNullable<typeof prepared> {
+  if (prepared?.input === input) return prepared;
   const config = parseDesignerConfig(input);
+  // The photo styles' files in the shop's Files (AGENTS.md, "Photo styles"), if offered.
+  const styleSources = shopStyleSources(input.styleFilesJson, location.href, config.warnings);
   for (const warning of config.warnings) console.warn(`Wine Label Designer: ${warning}`);
   // The product's bottle only: the shop chooses it, the shopper does not.
   setBottleCatalog(config.bottle ? [config.bottle] : null);
@@ -24,8 +32,8 @@ function prepare(input: EmbedInput): DesignerConfig {
   setTemplateCatalog(config.templates, config.labelSize);
   setShopGraphics(config.graphics);
   registerFonts(document.fonts);
-  prepared = { input, config };
-  return config;
+  prepared = { input, config, styleSources };
+  return prepared;
 }
 
 interface DesignerProps {
@@ -46,7 +54,7 @@ export default function Designer({
   saves,
   linkedDesign = null,
 }: DesignerProps) {
-  const config = prepare(input);
+  const { config, styleSources } = prepare(input);
   // All texts: the product page has only the block's (src/embed/blockMessages.ts).
   return (
     <I18nProvider language={language}>
@@ -58,6 +66,7 @@ export default function Designer({
         labelSize={config.labelSize}
         saves={saves}
         linkedDesign={linkedDesign}
+        styleSources={styleSources}
       />
     </I18nProvider>
   );

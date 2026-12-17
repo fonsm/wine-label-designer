@@ -35,6 +35,7 @@ export function noticesText({
   moduleIds,
   fonts,
   graphics = [],
+  styles = [],
   readFile = (path) => readFileSync(path, 'utf8'),
   listDir = (dir) => readdirSync(dir),
 }) {
@@ -72,6 +73,11 @@ export function noticesText({
   for (const source of graphics) {
     sections.push(
       `${source.name} (graphics)\n${source.credit}\n${readFile(source.licenseFile).trim()}`,
+    );
+  }
+  for (const source of styles) {
+    sections.push(
+      `${source.name} (photo styles)\n${source.credit}\n${readFile(source.licenseFile).trim()}`,
     );
   }
   const rule = `\n\n${'-'.repeat(72)}\n\n`;
@@ -119,6 +125,33 @@ export function appGraphicLicences() {
   ];
 }
 
+const STYLE_LICENCES_DIR = join(dirname(fileURLToPath(import.meta.url)), '../src/styles/licenses');
+
+/** The file the runtime's own third-party notices are shipped in (scripts/styleFiles.mjs). */
+export const STYLE_RUNTIME_NOTICES_NAME = 'wine-label-style-runtime-notices.txt';
+
+/**
+ * The photo styles' licensed sources (src/styles/licenses; see LICENSES.md), named when a build
+ * ships their files. The runtime's own third-party notices (338 kB) ship as a file of their own.
+ */
+export function appStyleLicences() {
+  return [
+    {
+      name: 'ONNX Runtime 1.31.1 (WebAssembly)',
+      prefix: 'wine-label-style-runtime-',
+      credit: `Copyright (c) Microsoft Corporation, MIT licence. The third-party software in it and its licences: assets/${STYLE_RUNTIME_NOTICES_NAME}.`,
+      licenseFile: join(STYLE_LICENCES_DIR, 'onnxruntime-LICENSE.txt'),
+    },
+    {
+      name: 'Fast neural style model (Udnie)',
+      prefix: 'wine-label-style-udnie-',
+      credit:
+        "Trained models from PyTorch's examples (pytorch/examples, fast_neural_style), through the ONNX model zoo; weights stored at half size for this app. BSD 3-Clause licence.",
+      licenseFile: join(STYLE_LICENCES_DIR, 'pytorch-examples-LICENSE.txt'),
+    },
+  ];
+}
+
 export const NOTICES_MODULE = 'virtual:third-party-notices';
 const RESOLVED = `\0${NOTICES_MODULE}`;
 const PLACEHOLDER = '__WINE_LABEL_THIRD_PARTY_NOTICES__';
@@ -155,6 +188,7 @@ export function thirdPartyNotices() {
         fonts: appFonts().filter((font) => shippedFiles.includes(font.name.replaceAll(' ', ''))),
         // A source is named when the build ships any of its graphics.
         graphics: appGraphicLicences().filter((source) => shippedFiles.includes(source.prefix)),
+        styles: appStyleLicences().filter((source) => shippedFiles.includes(source.prefix)),
       });
       // The placeholder stands in a string literal of any quote style; replace it whole.
       const literal = new RegExp(`(["'\`])${PLACEHOLDER}\\1`);

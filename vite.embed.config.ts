@@ -4,6 +4,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { thirdPartyNotices } from './scripts/notices.mjs';
+import { styleRuntimeReference } from './scripts/styleFiles.mjs';
 import { toShadowCss } from './src/embed/shadowCss';
 
 /** Makes the built CSS work inside the app's shadow root (see src/embed/shadowCss.ts). */
@@ -26,7 +27,7 @@ function shadowCss(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), shadowCss(), thirdPartyNotices()],
+  plugins: [react(), shadowCss(), thirdPartyNotices(), styleRuntimeReference()],
   base: './',
   publicDir: false,
   build: {
