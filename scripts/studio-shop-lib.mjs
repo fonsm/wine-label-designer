@@ -89,7 +89,11 @@ export async function requestToken({ store, clientId, clientSecret }, fetchFn = 
   const granted = String(body.scope ?? '')
     .split(',')
     .map((scope) => scope.trim());
-  const missing = REQUIRED_SCOPES.filter((scope) => !granted.includes(scope));
+  // Shopify leaves a read scope out of the list when its write scope is granted (write includes
+  // read), so write_metaobjects counts for read_metaobjects.
+  const has = (scope) =>
+    granted.includes(scope) || granted.includes(scope.replace(/^read_/, 'write_'));
+  const missing = REQUIRED_SCOPES.filter((scope) => !has(scope));
   if (missing.length > 0) {
     throw new Error(
       `The app's access lacks ${missing.join(', ')}: add the scopes in the Dev Dashboard, release a version and approve it in the shop.`,
