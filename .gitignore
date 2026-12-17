@@ -6,6 +6,13 @@ coverage
 playwright-report
 test-results
 *.log
+
+# The label studio's shop mode: the shop's data and Claude Code's ideas stay on this computer
+# (AGENTS.md, "Template ideas"). The shop's credentials live outside the repository; .env too,
+# should anyone put them here.
+design-studio/shop/
+.env
+.env.*
 .DS_Store
 
 # Editor swap files

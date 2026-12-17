@@ -23,7 +23,8 @@
     "thumbnails": "node scripts/render-thumbnails.mjs",
     "build:admin": "vite build --config vite.admin.config.ts",
     "studio:render": "node scripts/studio-render.mjs",
-    "studio:review": "node scripts/studio-review.mjs"
+    "studio:review": "node scripts/studio-review.mjs",
+    "studio:shop": "node scripts/studio-shop.mjs"
   },
   "dependencies": {
     "i18next": "26.7.2",

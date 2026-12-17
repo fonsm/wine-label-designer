@@ -34,7 +34,8 @@ added to the built-in template library. The working files are in `design-studio/
   is made for; step 2: the shop's entries "Template request" and "Template idea"
   ([admin spec](admin.md), "Template ideas"; AGENTS.md, "Template ideas"); step 3: the admin
   page's request, review and approval, with the studio's checks run in the browser
-  (`src/studio/fit.ts` is shared by the render page and the admin).
+  (`src/studio/fit.ts` is shared by the render page and the admin); step 4: the **shop mode**
+  below (Claude Code's script and the `label-batch` skill's "Shop mode").
 
 ## How it works
 
@@ -82,6 +83,47 @@ added to the built-in template library. The working files are in `design-studio/
    built-in templates in one pull request; the next batch's instructions into `brief.md`;
    general taste into `preferences.md` only with the owner's OK. `rules.md` is the owner's.
 
+## Shop mode
+
+For a shop's template requests (decision of 2026-12-17; AGENTS.md, "Template ideas"; the admin
+page: [admin spec](admin.md), "Template ideas"). The shop owner runs it in their own Claude Code
+("Make the shop's label ideas": the `label-batch` skill, "Shop mode"). No branch and no pull
+request: the ideas go to the shop, the shop owner decides in the admin page.
+
+1. **Access:** a Dev Dashboard app of the shop owner's, installed in the shop, with only
+   `read_metaobjects`, `write_metaobjects` and `read_metaobject_definitions`
+   (`design-studio/SHOP-SETUP.md`). Its client ID and secret are in
+   `~/.config/wine-label-studio/shop.env` (or the file `STUDIO_SHOP_ENV` names), outside every
+   repository, with a warning if others can read it. Each run asks the shop for a 24-hour token
+   (client credentials grant) and keeps it in memory; neither is printed, and Shopify's error
+   answer is reduced to its code (`scripts/studio-shop-lib.mjs`). The token goes only to the
+   shop's own Admin API, with the admin page's own calls (`src/admin/api.ts`,
+   `src/admin/templateIdeas.ts`, loaded through Vite).
+2. **`npm run studio:shop pull`** (`scripts/studio-shop.mjs`): reads the shop and writes
+   `design-studio/shop/inbox.json` (`src/studio/shopInbox.ts`, `buildInbox`): the open requests,
+   and finished ones with a revision still to make, each with its bottles by label size (shape,
+   glass and capsule colour) and those without one; the revisions asked for; every idea with the
+   shop owner's decision and comment; the shop's templates with their sales and bottles. A
+   request with a handle that is not a safe folder name is left out as broken. Open requests
+   become `working`. It prints a summary with the folders to use.
+3. **Ideas** are made in `design-studio/shop/ideas/<request handle>/<id>/v<n>/` (git-ignored, like
+   all of `design-studio/shop/`), with `design.json` and `candidate.json` as for candidates.
+4. **`npm run studio:shop check`**: each idea not yet sent (`readLocalIdea`: the files, and an id
+   and version that match its folder) is checked and drawn with the admin page's own check
+   (`src/admin/ideaCheck.ts`, on the page `src/studio/shop-check.html`), at the label size its
+   request expects (`expectedSize`: its own size when one of the request's bottles has it,
+   otherwise the request's first size, so the size check fails), against the built-in templates,
+   the shop's templates, the shop's ideas and the other local ideas (`ideaOthers`). The page
+   loads nothing but the local dev server. It writes the previews and `report.json` with the
+   design's checksum and the label size.
+5. **`npm run studio:shop push`**: reads the shop again, then sends (`pushPlan`) only ideas whose
+   report passed for exactly their current design, at a label size of their request, at most as
+   many per size as asked for (ideas already in the shop count), a new id for a new idea, and a
+   new version only where the shop owner asked for a revision of the one before. Each sent idea
+   gets `pushed.json` (never sent twice). Each open request that got ideas becomes `done` with a
+   note (`finishedRequests`): its ideas by label size, and the sizes that got none. The exit
+   code is 1 when an idea was not sent.
+
 **The studio never approves, merges or publishes.** Only the owner merges; branch protection on
 `main` (owner review required) is to enforce it for the scheduled task.
 
@@ -97,6 +139,18 @@ added to the built-in template library. The working files are in `design-studio/
   refusing requests from other websites.
 - `src/studio/candidates.test.ts`: every candidate in `design-studio/` passes the hard checks
   and has a passed report for exactly its current design, with both previews (CI, `npm test`).
+- `src/studio/shopInbox.test.ts` (shop mode): the inbox (requests by label size with the
+  bottles' colours, revisions still to make, decisions, templates with sales, unsafe handles),
+  the expected label size, reading an idea folder, what an idea must not copy, which ideas are
+  sent and why others are not, the request's note, and the summary.
+- `scripts/studio-shop.test.mjs` (shop mode): the settings file (outside the repository, the
+  warning, missing or wrong settings), the token request (form, scopes, errors without the
+  secret), sending the admin page's calls to the shop with the token and nothing else, and the
+  idea folders.
+- `src/admin/api.test.ts`: the bottles' glass and capsule colours (#rrggbb, otherwise none).
+- Tried by hand on 2026-12-17 against a stand-in shop (no real shop): pull, check (wrong label
+  size, near copies, contrast), push, a revision, a design changed after its check, a wrong
+  secret.
 
 ## Assumptions
 
@@ -107,8 +161,16 @@ added to the built-in template library. The working files are in `design-studio/
 - The review page is a local tool for the owner, in English and outside the app (never built or
   deployed), so its text does not go through i18next. It has no undo: a wrong decision is
   corrected in the chat.
+- Shop mode: Claude Code's notes on a request and the script's output are in English (the admin
+  page shows the note as Claude Code wrote it). A request is finished as soon as it got ideas;
+  the note names the label sizes without one, and the shop owner asks again for those.
+- Shop mode: the client credentials grant works only for a shop in the same organization as the
+  app (Shopify's documentation; a development store is). Not yet tried with a real shop.
 
 ## Open questions
+
+- **Shop mode with a live shop:** whether a live shop (not a development store) can be in the
+  app's organization for the client credentials grant, or needs another way to get a token.
 
 - **Daily scheduling** (phase 4, needs the owner's OK): a Claude Code cloud scheduled task (Pro:
   available, research preview; runs count against the Pro usage) or a scheduled GitHub Action

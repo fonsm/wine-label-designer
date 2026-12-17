@@ -24,6 +24,8 @@ function bottle(id: string, name: string, size: [number, number] | null): AdminB
     collar: false,
     collarHeightMm: null,
     collarTemplateIds: [],
+    glassColor: null,
+    capsuleColor: null,
   };
 }
 

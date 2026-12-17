@@ -102,20 +102,25 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
               { key: 'shape', value: 'schlegel-750' },
               { key: 'label_width_mm', value: '90.0' },
               { key: 'label_height_mm', value: '120.0' },
+              { key: 'glass_color', value: '#3B4A2F' },
+              { key: 'capsule_color', value: '#c9a84c' },
             ],
           },
           {
             id: 'gid://shopify/Metaobject/2',
             handle: 'champagne',
             displayName: 'Champagne',
-            fields: [{ key: 'shape', value: 'champagne-750' }],
+            fields: [
+              { key: 'shape', value: 'champagne-750' },
+              { key: 'glass_color', value: 'dark green' },
+            ],
           },
         ],
       },
     },
   };
 
-  it('finds the Bottle definition by name and lists its entries with shape and label size', async () => {
+  it('finds the Bottle definition by name and lists its entries with shape, label size and colours', async () => {
     const { fetch, calls } = fakeFetch(definitions, entries);
     const bottles = await listBottles(fetch);
     expect(bottles).toEqual([
@@ -129,6 +134,8 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
         collar: false,
         collarHeightMm: null,
         collarTemplateIds: [],
+        glassColor: '#3b4a2f',
+        capsuleColor: '#c9a84c',
       },
       {
         id: 'gid://shopify/Metaobject/2',
@@ -140,6 +147,9 @@ describe("listBottles (the shop's Bottle entries, for the template editor)", () 
         collar: false,
         collarHeightMm: null,
         collarTemplateIds: [],
+        // Not a colour (#rrggbb): left out, as the shop's product page does.
+        glassColor: null,
+        capsuleColor: null,
       },
     ]);
     expect(sent(calls[1]).variables).toEqual({ type: 'bottle' });
@@ -770,6 +780,8 @@ describe('storeTemplate (the editors\' "Save in the shop", for both kinds)', () 
     collar: true,
     collarHeightMm: null,
     collarTemplateIds: ['gid://shopify/Metaobject/70'],
+    glassColor: null,
+    capsuleColor: null,
   };
   const definitions = {
     data: {

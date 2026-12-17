@@ -22,8 +22,8 @@ The shop owner manages the label templates in an admin page of the Shopify app (
 
 The owner's plan of 2026-12-17 (rules in AGENTS.md, "Template ideas"): the shop owner requests
 label ideas for bottles they choose, the shop owner's own Claude Code makes them, and the shop
-owner reviews them in this page. Built in steps; steps 2 (the shop's data) and 3 (the pages) are
-done.
+owner reviews them in this page. Built in four steps, all done: 2 the shop's data, 3 the pages, 4
+Claude Code's side.
 
 - **Definitions, once per shop** (Storefronts access off; to add to the Shopify app's SETUP.md):
   - **Template request**: `brief` (Multi-line text), `bottles` (List of metaobjects, Bottle),
@@ -42,7 +42,8 @@ done.
   starts `open`; a new idea `pending_review`; a design over the JSON field limit (128,000 bytes)
   is refused before it is sent. A revision or a rejection needs a comment. The requested bottles
   are grouped by label size (`sizeGroups`): bottles of the same size share their ideas, a bottle
-  without a label size gets none.
+  without a label size gets none. The bottles are read with their glass and capsule colours
+  (`glass_color`, `capsule_color`, #rrggbb, otherwise none), for Claude Code's ideas.
 - **On a bottle's page, "Label ideas"** (`src/admin/BottleIdeas.tsx`): **Request label ideas**
   and **Show the ideas for this bottle**, only for a bottle with a label size (otherwise: set its
   width and height first). **Request label ideas** (`src/admin/RequestIdeas.tsx`): the brief
@@ -80,4 +81,5 @@ done.
   definitions, how to set them up).
 - **Assumptions:** at most 3 ideas per request and label size, a brief of at most 1,000
   characters, at most 250 entries of each definition read.
-- **Next step:** Claude Code's script and the `label-batch` shop mode (step 4).
+- **Claude Code's side** (step 4): the label studio's shop mode ([design-studio spec](design-studio.md),
+  "Shop mode"; setup: `design-studio/SHOP-SETUP.md`).
