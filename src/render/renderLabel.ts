@@ -1,6 +1,7 @@
 // Draws a design without any editor overlay (no handles, guides or bleed tint): only the trim
 // area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
-import Konva from 'konva';
+import type { Shape } from 'konva/lib/Shape';
+import { Ellipse, Group, KonvaImage, KonvaText, Layer, Line, Rect, Stage, TextPath } from './konva';
 import { toNodePosition } from '../editor/units';
 import type { CollarTemplate, Design, DesignElement } from '../model/schema';
 import type { CollarSheet } from '../collar/sheet';
@@ -22,27 +23,27 @@ function fittedCollarText(node: ElementNode): ElementNode {
   const { height, text } = node.config;
   if (height === undefined || text === undefined) return node;
   const box = height + 0.5;
-  const measure = new Konva.Text({ ...node.config, height: undefined });
+  const measure = new KonvaText({ ...node.config, height: undefined });
   const fits = (candidate: string) => measure.text(candidate).height() <= box;
   const fitted = shortenToFit(text, fits);
   measure.destroy();
   return fitted === text ? node : { kind: 'text', config: { ...node.config, text: fitted } };
 }
 
-function createNode({ kind, config }: ElementNode): Konva.Shape {
+function createNode({ kind, config }: ElementNode): Shape {
   switch (kind) {
     case 'text':
-      return new Konva.Text(config);
+      return new KonvaText(config);
     case 'textPath':
-      return new Konva.TextPath(config);
+      return new TextPath(config);
     case 'image':
-      return new Konva.Image(config);
+      return new KonvaImage(config);
     case 'rect':
-      return new Konva.Rect(config);
+      return new Rect(config);
     case 'ellipse':
-      return new Konva.Ellipse(config);
+      return new Ellipse(config);
     case 'line':
-      return new Konva.Line(config);
+      return new Line(config);
   }
 }
 
@@ -75,13 +76,13 @@ export async function prepareDesign(design: Design): Promise<void> {
 
 /** Owns one off-screen Konva stage and redraws designs into it. Call dispose() when done. */
 export class LabelRenderer {
-  private readonly stage: Konva.Stage;
-  private readonly layer: Konva.Layer;
+  private readonly stage: Stage;
+  private readonly layer: Layer;
 
   constructor() {
     // The container is never attached to the page.
-    this.stage = new Konva.Stage({ container: document.createElement('div'), width: 1, height: 1 });
-    this.layer = new Konva.Layer({ listening: false });
+    this.stage = new Stage({ container: document.createElement('div'), width: 1, height: 1 });
+    this.layer = new Layer({ listening: false });
     // Exactly one canvas pixel per stage pixel, whatever the screen's pixel ratio.
     this.layer.getCanvas().setPixelRatio(1);
     this.stage.add(this.layer);
@@ -95,11 +96,11 @@ export class LabelRenderer {
     const { width, height, pxPerMm } = renderSizePx(design.labelSize, maxSidePx);
     this.stage.size({ width, height });
     this.layer.destroyChildren();
-    this.layer.add(new Konva.Rect({ width, height, fill: PAPER_COLOR }));
+    this.layer.add(new Rect({ width, height, fill: PAPER_COLOR }));
     for (const element of design.elements) {
       const node = elementNode(element, design, pxPerMm, cachedImage);
       if (!node) continue;
-      const group = new Konva.Group({
+      const group = new Group({
         ...toNodePosition(element, pxPerMm),
         rotation: element.rotation,
         opacity: element.opacity,
@@ -153,7 +154,7 @@ export class LabelRenderer {
       const centre = toPx(sheet.seal.centre);
       // Inside its frame: the background colour shows in the ring around it.
       const radius = (sealPhotoDiameterMm(sheet.seal.diameterMm) / 2) * pxPerMm;
-      const circle = new Konva.Group({
+      const circle = new Group({
         clipFunc: (context) => {
           context.arc(centre.x, centre.y, radius, 0, 2 * Math.PI);
         },
@@ -164,7 +165,7 @@ export class LabelRenderer {
       const photoWidth = photo.naturalWidth * scale;
       const photoHeight = photo.naturalHeight * scale;
       circle.add(
-        new Konva.Image({
+        new KonvaImage({
           image: photo,
           x: centre.x - photoWidth / 2,
           y: centre.y - photoHeight / 2,
@@ -183,7 +184,7 @@ export class LabelRenderer {
       const drawn = elementNode(element, design, pxPerMm, cachedImage);
       if (!drawn) continue;
       const position = toNodePosition(element, pxPerMm);
-      const group = new Konva.Group({
+      const group = new Group({
         x: position.x + origin.x,
         y: position.y + origin.y,
         rotation: element.rotation,
