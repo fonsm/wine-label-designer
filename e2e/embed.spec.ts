@@ -2420,6 +2420,40 @@ test.describe('on a phone, the shopper', () => {
     expect(middle).toBeLessThan(step.y + step.height);
   });
 
+  test.describe('on a small phone (iPhone SE)', () => {
+    test.use({ viewport: { width: 375, height: 667 } });
+
+    test('sees a graphic added from the sheet: the step scrolls to the middle of the label', async ({
+      page,
+    }) => {
+      await editClassic(page);
+      await openGraphics(popup(page));
+      const sheet = popup(page).getByRole('region', { name: de('editor:graphics.title') });
+      await sheet
+        .getByLabel(de('editor:graphics.category'), { exact: true })
+        .selectOption('nature');
+      // Is the label's middle, where an added graphic goes, in the visible part of the step?
+      const middleInView = async () => {
+        const step = await popup(page).locator('.steps-body').boundingBox();
+        const tools = await visibleBox(popup(page).locator('.editor-dock'));
+        const label = await popup(page).getByTestId('label-canvas').boundingBox();
+        if (!step || !label) return null;
+        const middle = label.y + label.height / 2;
+        return middle > step.y && middle < Math.min(step.y + step.height, tools.y);
+      };
+      // Here the sheet hides it (found on 2026-12-17: also on taller phones once a category
+      // has two rows of graphics).
+      expect(await middleInView()).toBe(false);
+      await sheet.getByRole('button', { name: de('graphics:names.grapes'), exact: true }).click();
+      await expect(
+        popup(page).getByRole('toolbar', { name: de('editor:objectToolbar.graphic') }),
+      ).toBeVisible();
+      // The new graphic is in view, and the sheet stays open for the next one.
+      await expect.poll(middleInView).toBe(true);
+      await expect(sheet).toBeVisible();
+    });
+  });
+
   test('opens Position and Photo as a sheet below the step, Position above the toolbar', async ({
     page,
   }) => {
