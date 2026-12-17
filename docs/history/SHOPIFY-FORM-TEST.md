@@ -16,7 +16,7 @@ The test only sends a generated test PDF. It has no user data. AGENTS.md ("Order
 
 ## You need
 
-- The development store `wine-label-wizard-store` with its storefront password.
+- The development store with its storefront password.
 - A product page, ideally a product with **more than one variant**.
 - Chrome or another desktop browser with developer tools.
 - The script `shopify-test/theme-form-test.js` from this repository.
