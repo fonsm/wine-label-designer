@@ -69,3 +69,58 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 
 - Would an AI model in the browser (option B) be good enough, small enough for the Shopify extension and fast enough? Only with the owner's new approval.
 - Not answered yet (from the feature description): version 1 is black line art plus a line colour (pencil or shading later, if shoppers ask); the original photo is kept during the session but never saved.
+
+## Photo styles (proposal, 2026-12-17)
+
+**Status: proposal, not approved.** Written at the project owner's request (2026-12-17) after the style test above: the owner chose four styles, **Mosaic, Candy, Udnie and Pointillism** (Rain Princess left out: it copies a painting still under copyright). It replaces the line drawing (the filter and the line-art model are not built). The AGENTS.md changes it needs are in the same pull request and only apply once the owner approves them.
+
+### Decisions for the owner to approve
+
+1. **The effect:** a shopper turns a photo on the label into one of four painted styles, with an AI model that runs **only in the shopper's browser**. The photo never leaves the browser for this (as before, only with the order).
+2. **New dependency:** `onnxruntime-web` (Microsoft, MIT licence), to run the models. Its own dependencies (about 17 packages) pass the licence scan or the pull request stops.
+3. **Where the files live:**
+   - **The shop:** the four models (3.4 MB each) and the runtime's WebAssembly file (6.6 MB compressed) go into the **shop's Files**, uploaded once by the shop owner in the admin page ("Photo styles" → "Install"), the way shop graphics are uploaded (staged upload, `fileCreate`; the existing `write_files` scope). The shop's storefront loads a file **only when a shopper first uses a style**: a `GET` request to Shopify's CDN or the shop's domain, without credentials and without user data.
+   - **The standalone app and the admin page:** the same files are the app's own static files (same origin).
+   - **Every file is checked** against a SHA-256 hash built into the app before it is used (it can be replaced in the shop's admin): a file that does not match is refused, and the style is not offered.
+4. **Performance budget** (replaces the line drawing's 15 kB):
+   - The first load and the product page do not change: none of it is loaded before a style is chosen (the existing bundle checks stay as they are).
+   - On first use: the style code with the runtime's JavaScript at most 120 kB compressed (a lazily loaded file, like the PDF export), the WebAssembly file at most 7 MB compressed, each model at most 3.5 MB. The browser keeps them, so later uses load nothing.
+   - Speed: a photo at 768 px (long side) in under 2 s on a graphics card (WebGPU; measured 1.5 s on the owner's iMac). The editor stays usable while it works (the model runs in a Web Worker).
+   - **Without WebGPU** (some older phones and browsers) the style button is hidden: on the CPU, without the shop page's permission for several threads, it would take about 6–10 s.
+5. **Licences, before a style goes live:** each model gets its `LICENSES.md` entry (the trained models: BSD-3-Clause, from PyTorch's examples, through the ONNX model zoo). The picture each style was trained on is checked: Udnie (Francis Picabia, 1913) is public domain in the EU; where the Mosaic, Candy and Pointillism pictures come from must still be found. A style whose source cannot be cleared is left out; the rest work the same.
+
+### How it works (planned)
+
+- **The button:** a selected photo's toolbar gets **"Style"** ("Stil"). It opens a small panel in the left column (on phones: below the label, or the sheet in the shop's popup), like "Position": five tiles with a small preview picture each, **Original, Mosaic, Candy, Udnie, Pointillism**, and a tip: "Works best with sharp, well-lit photos." The panel is a radio group (arrow keys move between the styles).
+- **Making it:** the photo is scaled to its printed size at 300 dpi, at most 1024 px on its long side, and the style's model turns it into a new picture of the same size. It replaces the photo on the label at the same position, size, rotation and crop. A photo with transparent parts (a logo) keeps them transparent.
+- **The original** stays in memory while the design is open: choosing another style always starts from the original; **"Original"** brings the photo back. It is not saved in the design file or sent with the order.
+- **In the design file and the order:** the styled picture is a normal image asset (JPEG for photos, PNG where the photo was transparent). The design file format does not change, and the order upload stays as it is.
+- **The code:** `src/styles/` (model files and hashes, loading and checking, the worker, scaling and the result), loaded only when "Style" is first opened. The spike's line filter (`src/drawing/`) and its test page are removed; the spec above keeps the record.
+
+### Acceptance criteria
+
+- **AC1:** Given a photo is selected (not the collar seal's photo), when WebGPU is available, then its toolbar shows "Style" / "Stil"; otherwise not, and nothing else changes.
+- **AC2:** Given I choose a style, when it is ready, then the photo on the label is replaced by the styled picture at the same position, size, rotation and crop, and the bottle preview updates.
+- **AC3:** Given it takes longer than 300 ms, then I see "Loading the style …" / "Stil wird geladen …" while the files load, then "Painting the photo …" / "Foto wird gestaltet …", announced to screen readers; the editor stays usable.
+- **AC4:** Given I choose another style, then it is made from the original photo, not from the styled one; "Original" brings the photo back.
+- **AC5:** Undo brings back the picture before; each style choice is one undo step.
+- **AC6:** Given I tap twice quickly or choose another style while one is being made, then only the last choice counts; closing the shop's popup cancels the work without a console error.
+- **AC7:** Given I save or order, then the design file and the order contain only the styled picture, as a normal image asset; the original photo only if it is still used elsewhere on the label.
+- **AC8:** Given a style's file cannot be loaded or does not match its hash, then I see "This style is not available right now." / "Dieser Stil ist gerade nicht verfügbar.", and the photo stays as it was.
+- **AC9:** Given the same photo is used twice on the label, then only the selected one is styled.
+- **AC10:** Given a small photo, the low-resolution warning still applies to the styled picture.
+
+### Tests (written first)
+
+- **Unit (Vitest):** scaling to the working size; the file check (hash match and mismatch); turning the model's output into a picture (size, colour range, kept transparency); only the last request counts; the admin page's upload of the style files (mocked API, like `uploadShopGraphic`).
+- **End-to-end (Playwright):** choose a style, another style, Original, undo, save the PDF and the design file, in German and English, on a 320 px phone, with the keyboard and axe. A small test model stands in for the real ones in most tests; one test runs a real style.
+- **Privacy:** `e2e/privacy.spec.ts` runs the style flow: no request except the style files from the app's own origin (standalone) or the shop's CDN (`e2e/shop/`), all `GET`, without credentials.
+- **Size:** the bundle checks stay green (no style code in the first load); a new check for the lazily loaded style files.
+- **Shop:** the fake shop page (`e2e/shop/product.html`) with the files on a different origin (the worker, the hash check).
+- **By hand:** speed on the owner's iMac and phone; a print of each style at label size; in the development store on the owner's phone before anything goes live.
+
+### Open questions
+
+- Where the Mosaic, Candy and Pointillism training pictures come from (licence).
+- Should devices without WebGPU get the styles anyway, with a longer wait (6–10 s)? Proposed: no.
+- The styles' names in German: "Mosaik", "Candy", "Udnie", "Pointillismus"? Or names of our own ("Glasfenster", "Bonbon", "Kubistisch", "Tupfen")?
