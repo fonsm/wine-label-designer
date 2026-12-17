@@ -1,7 +1,7 @@
 // What the block on the product page needs before anything is clicked: the language and the
 // label variant. Kept small (no design format, no validation library): the product page loads it
 // at once, the designer's own settings follow with the designer (designerConfig in config.ts).
-import { detectLanguage, type Language } from '../i18n';
+import { detectLanguage, type Language } from '../i18n/core';
 
 /** What the shop page writes for the app (data-* attributes and JSON scripts). */
 export interface EmbedInput {

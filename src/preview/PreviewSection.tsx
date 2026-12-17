@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type Ref } from 'react';
-import { useT } from '../i18n/I18nContext';
+import { useT } from '../i18n/context';
 import './preview.css';
 
 export type PreviewMode = 'loading' | '3d' | 'flat' | 'error';

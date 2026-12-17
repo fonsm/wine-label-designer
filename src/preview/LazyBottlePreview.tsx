@@ -1,7 +1,7 @@
 // Loads the 3D preview (Three.js) as a separate file after the editor is shown, so it does not
 // slow down the first page load. This file is in the main bundle; BottlePreview is not.
 import { Component, Suspense, lazy, type ReactNode } from 'react';
-import { useT } from '../i18n/I18nContext';
+import { useT } from '../i18n/context';
 import type { Design } from '../model/schema';
 import { PreviewSection } from './PreviewSection';
 import type { PaperFinish } from './scene';

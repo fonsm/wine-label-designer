@@ -96,6 +96,34 @@ describe("what a page's entry loads first", () => {
   it("the shop's product page: without Zod too", () => {
     expect(importersOf(firstLoad('embed/main.tsx'), isZod)).toEqual([]);
   });
+
+  it("the shop's product page: only the block's own texts; the designer brings the rest", () => {
+    // (2026-12-17, at 97.3 of its 100 kB: all texts of every part, in both languages, were there.)
+    const files = [...firstLoad('embed/main.tsx').keys()].map((file) => relative(SRC, file));
+    expect(files).toContain('embed/blockMessages.ts');
+    expect(
+      files.filter((file) => /(^|\/)messages\.ts$/.test(file) || file === 'i18n/index.ts'),
+    ).toEqual(['preview/messages.ts']);
+  });
+
+  it("the shop's block finds every text it shows in its own texts", async () => {
+    const { createBlockI18n } = await import('../src/embed/blockMessages.ts');
+    // The block, and the small bottle preview it shows after saving (loaded later, but drawn with
+    // the block's texts). The designer has all texts (Designer.tsx).
+    const files = new Set([
+      ...firstLoad('embed/main.tsx').keys(),
+      ...firstLoad('preview/BottlePreview.tsx').keys(),
+    ]);
+    const used = [...files].flatMap((file) =>
+      [...readFileSync(file, 'utf8').matchAll(/['"`]([a-z]+:[\w.]+)['"`]/g)].map(([, key]) => key),
+    );
+    expect(used).toContain('export:label.design');
+    for (const language of ['de', 'en']) {
+      const i18n = createBlockI18n(language);
+      const missing = used.filter((key) => !i18n.exists(key, { lng: language, fallbackLng: [] }));
+      expect(missing, language).toEqual([]);
+    }
+  });
 });
 
 describe('Konva', () => {

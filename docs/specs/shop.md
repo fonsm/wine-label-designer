@@ -78,7 +78,7 @@ How the embedded app behaves:
 
 ## Product page and popup loading
 
-On a shop's product page, `wine-label-designer.js` holds only the block ("Design label", its notice and the bridge to the theme's product form; `main.tsx`, `blockConfig.ts`, `LabelOption.tsx`): about 95 kB gzipped. The designer itself (`Designer.tsx`: the editor, its settings from the page, fonts, templates, graphics) is a file of its own. It is loaded when the browser is idle after the page has loaded, or at the latest when the shopper opens the popup; until then the popup says "Der Designer wird geladen …". The build checks the product page's size (`scripts/check-embed-size.mjs`, limit 100 kB).
+On a shop's product page, `wine-label-designer.js` holds only the block ("Design label", its notice and the bridge to the theme's product form; `main.tsx`, `blockConfig.ts`, `LabelOption.tsx`): about 90 kB gzipped. It carries only its own texts (`src/embed/blockMessages.ts`, with the preview's for the small bottle after saving; decided by the project owner, 2026-12-17, at 97.3 of the 100 kB); the designer brings all others when it loads (`Designer.tsx`). `scripts/first-load.test.mjs` keeps the other texts out of the product page and checks that every text the block shows is among its own. The designer itself (`Designer.tsx`: the editor, its settings from the page, fonts, templates, graphics) is a file of its own. It is loaded when the browser is idle after the page has loaded, or at the latest when the shopper opens the popup; until then the popup says "Der Designer wird geladen …". The build checks the product page's size (`scripts/check-embed-size.mjs`, limit 100 kB).
 
 ## The popup's three steps
 
