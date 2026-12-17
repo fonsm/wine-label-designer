@@ -74,7 +74,15 @@ export interface AdminBottle {
   collarHeightMm: number | null;
   /** The linked collar templates (field `collar_templates`), in order. */
   collarTemplateIds: string[];
+  /** The glass and capsule colours (fields `glass_color`, `capsule_color`, #rrggbb), or null. */
+  glassColor: string | null;
+  capsuleColor: string | null;
 }
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+/** A colour as #rrggbb in lower case, or null for an empty field or anything else. */
+const colorOf = (value: string | null) =>
+  value !== null && HEX_COLOR.test(value.trim()) ? value.trim().toLowerCase() : null;
 
 /**
  * Label templates and collar templates (the owner's plan, 2026-12-05) are stored alike: each
@@ -195,6 +203,8 @@ export async function listBottles(fetchFn?: Fetch): Promise<AdminBottle[]> {
       collar: field('collar') === 'true',
       collarHeightMm: Number(field('collar_height')) > 0 ? Number(field('collar_height')) : null,
       collarTemplateIds: idList(field('collar_templates')),
+      glassColor: colorOf(field('glass_color')),
+      capsuleColor: colorOf(field('capsule_color')),
     };
   });
 }

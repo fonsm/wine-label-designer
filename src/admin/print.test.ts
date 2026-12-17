@@ -16,6 +16,8 @@ const bottle = (patch: Partial<AdminBottle> = {}): AdminBottle => ({
   collar: true,
   collarHeightMm: 30,
   collarTemplateIds: [],
+  glassColor: null,
+  capsuleColor: null,
   ...patch,
 });
 

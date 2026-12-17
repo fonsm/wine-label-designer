@@ -16,6 +16,8 @@ const riesling: AdminBottle = {
   collar: true,
   collarHeightMm: null,
   collarTemplateIds: [],
+  glassColor: null,
+  capsuleColor: null,
 };
 
 const bar = {
