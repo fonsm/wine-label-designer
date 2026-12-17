@@ -14,14 +14,21 @@ export const FONTS: readonly FontInfo[] = [
   { family: 'Cinzel', fallback: 'serif' },
   { family: 'Bodoni Moda', fallback: 'serif' },
   { family: 'Fraunces', fallback: 'serif' },
+  { family: 'Marcellus', fallback: 'serif' },
+  { family: 'Instrument Serif', fallback: 'serif' },
+  { family: 'Grenze Gotisch', fallback: 'serif' },
   { family: 'Inter', fallback: 'sans-serif' },
   { family: 'Montserrat', fallback: 'sans-serif' },
   { family: 'Jost', fallback: 'sans-serif' },
   { family: 'Bebas Neue', fallback: 'sans-serif' },
+  { family: 'Tenor Sans', fallback: 'sans-serif' },
   { family: 'Great Vibes', fallback: 'cursive' },
   { family: 'Pinyon Script', fallback: 'cursive' },
   { family: 'Pacifico', fallback: 'cursive' },
   { family: 'Caveat', fallback: 'cursive' },
+  { family: 'Parisienne', fallback: 'cursive' },
+  { family: 'Alex Brush', fallback: 'cursive' },
+  { family: 'Sacramento', fallback: 'cursive' },
 ];
 
 export const DEFAULT_FONT_FAMILY = 'Playfair Display';

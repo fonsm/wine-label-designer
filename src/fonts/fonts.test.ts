@@ -17,10 +17,27 @@ describe('fonts', () => {
       'Cinzel',
       'Bodoni Moda',
       'Fraunces',
+      'Marcellus',
+      'Instrument Serif',
+      'Grenze Gotisch',
     ]);
-    expect(names('sans-serif')).toEqual(['Inter', 'Montserrat', 'Jost', 'Bebas Neue']);
-    expect(names('cursive')).toEqual(['Great Vibes', 'Pinyon Script', 'Pacifico', 'Caveat']);
-    expect(FONTS).toHaveLength(14);
+    expect(names('sans-serif')).toEqual([
+      'Inter',
+      'Montserrat',
+      'Jost',
+      'Bebas Neue',
+      'Tenor Sans',
+    ]);
+    expect(names('cursive')).toEqual([
+      'Great Vibes',
+      'Pinyon Script',
+      'Pacifico',
+      'Caveat',
+      'Parisienne',
+      'Alex Brush',
+      'Sacramento',
+    ]);
+    expect(FONTS).toHaveLength(21);
     expect(FONTS.map((font) => font.family)).toContain(DEFAULT_FONT_FAMILY);
   });
 
@@ -35,12 +52,22 @@ describe('fonts', () => {
     }
   });
 
-  it('ships every font as small WOFF2, except Playfair Display (Reserved Font Name: unchanged)', () => {
+  it('ships every font as small WOFF2, except the fonts with a Reserved Font Name (unchanged)', () => {
     const files = [...fontsCss.matchAll(/url\('[^']*\/([^'/]+)'\)/g)].map((match) => match[1]);
     expect(files.filter((file) => file?.endsWith('.ttf'))).toEqual([
       'PlayfairDisplay-Variable.ttf',
       'PlayfairDisplay-Italic-Variable.ttf',
+      'Marcellus-Regular.ttf',
+      'TenorSans-Regular.ttf',
+      'Parisienne-Regular.ttf',
+      'Sacramento-Regular.ttf',
     ]);
+  });
+
+  it('names the Reserved Font Name of every font that stays unchanged (OFL: no modified version)', () => {
+    const rows = licenses.split('\n').filter((line) => /`[^`]+\.ttf`/.test(line));
+    expect(rows).toHaveLength(5);
+    for (const row of rows) expect(row, row.slice(0, 40)).toMatch(/Reserved Font Names? ["']/);
   });
 
   it('every font has a regular face in fonts.css, served from the app', () => {
