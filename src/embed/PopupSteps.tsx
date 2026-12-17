@@ -27,6 +27,7 @@ import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
 import './steps.css';
 import { collarSheet } from '../collar/sheet';
 import { sealPhotoUrl } from '../collar/seal';
+import type { StyleSources } from '../styles/runner';
 
 type Step = 1 | 2 | 3;
 
@@ -47,6 +48,8 @@ interface PopupStepsProps {
   saves: number;
   /** A design from "My label designs" ("Use this design"): loaded like a file, at step 2. */
   linkedDesign?: Design | null;
+  /** The photo styles' files in the shop's Files, when the shop offers them; else none. */
+  styleSources?: StyleSources | null;
 }
 
 export function PopupSteps({
@@ -57,6 +60,7 @@ export function PopupSteps({
   labelSize,
   saves,
   linkedDesign = null,
+  styleSources = null,
 }: PopupStepsProps) {
   // The place below the step for the editor's toolbar and blocks on phones (steps.css).
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
@@ -176,6 +180,7 @@ export function PopupSteps({
             printDownload={false}
             templates={false}
             designFiles={false}
+            styleSources={styleSources}
             preview={<LazyBottlePreview design={design} />}
             dock={dock}
           />

@@ -25,6 +25,11 @@ export interface EmbedInput {
   productJson: string | null;
   /** The text of the JSON script with the shop's own graphics (a list), or none. */
   graphicsJson?: string | null;
+  /**
+   * The JSON script with the photo styles' files in the shop's Files (runtime, mosaic, udnie),
+   * written only when the shop offers photo styles; none: no styles.
+   */
+  styleFilesJson?: string | null;
   /** The bottle's collar templates (the Bottle entry's collar_templates), a JSON list. */
   collarTemplatesJson?: string | null | undefined;
   /**

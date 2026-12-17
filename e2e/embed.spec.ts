@@ -13,6 +13,7 @@ import {
   IMAGE_INPUT,
   captureDownloads,
   chooseFile,
+  runStylesOnCpu,
   download,
   openGraphics,
   openLayers,
@@ -47,6 +48,7 @@ async function openShop(
     collar = false,
     collarTemplates = null,
     graphics = null,
+    styleFiles = null,
     myDesigns = null,
     search = '',
     beforeOpening,
@@ -63,6 +65,8 @@ async function openShop(
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
     graphics?: unknown[] | null;
+    /** The photo styles' files, as the block writes them when the shop offers them. */
+    styleFiles?: Record<string, string> | null;
     /** The signed-in buyer's own designs, as the block writes them; null when signed out. */
     myDesigns?: unknown[] | null;
     /** The page address's query, for example "?design=<ID>" ("Use this design"). */
@@ -94,6 +98,15 @@ async function openShop(
   // The shop's own files (Shopify serves them from the shop's domain, too).
   await page.route(`${SHOP}/cdn/shop/files/**`, (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+    // The photo styles' files, as "Install" put them into the shop's Files: the built files,
+    // the runtime gzipped and sent as it is (no Content-Encoding).
+    if (/^wine-label-style-[\w.-]+$/.test(name)) {
+      return route.fulfill({
+        path: `dist/assets/${name}`,
+        contentType: 'application/octet-stream',
+        headers: { 'access-control-allow-origin': '*' },
+      });
+    }
     const body = SHOP_FILES[name] ?? designFiles[name];
     if (!body) return route.fulfill({ status: 404 });
     return route.fulfill({
@@ -166,6 +179,19 @@ async function openShop(
       });
     }, JSON.stringify(graphics));
   }
+  if (styleFiles) {
+    await page.addInitScript((json) => {
+      document.addEventListener('readystatechange', () => {
+        const host = document.querySelector('[data-wine-label-designer]');
+        if (document.readyState !== 'interactive' || !host) return;
+        const script = document.createElement('script');
+        script.type = 'application/json';
+        script.dataset.styleFiles = '';
+        script.textContent = json;
+        host.append(script);
+      });
+    }, JSON.stringify(styleFiles));
+  }
   if (myDesigns) {
     await page.addInitScript((json) => {
       document.addEventListener('readystatechange', () => {
@@ -225,6 +251,12 @@ const SOURCES: AllowedSource[] = [
     query: /^(\?v=\d+)?$/,
   },
   { origin: SHOP, paths: /^\/cdn\/shop\/files\/[\w.-]+\.svg$/, query: /^\?v=\d+$/ },
+  // The photo styles' files in the shop's Files (AGENTS.md, "Photo styles").
+  {
+    origin: SHOP,
+    paths: /^\/cdn\/shop\/files\/wine-label-style-[\w.-]+$/,
+    query: /^\?v=\d+$/,
+  },
   { origin: CDN, paths: new RegExp(`^${ASSETS}[\\w.-]+$`) },
 ];
 
@@ -872,6 +904,65 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
   expect(privacyProblems(await recorder.requests(), { sources: SOURCES, userData: [] })).toEqual(
     [],
   );
+});
+
+// Photo styles in the shop (AGENTS.md, "Photo styles", point 2): the block names the files in the
+// shop's Files; the popup loads a style's files only when the shopper first uses it.
+const STYLE_FILES = {
+  runtime: '/cdn/shop/files/wine-label-style-runtime-1.31.1.wasm.gz?v=1',
+  mosaic: '/cdn/shop/files/wine-label-style-mosaic-1.onnx?v=1',
+  udnie: '/cdn/shop/files/wine-label-style-udnie-1.onnx?v=1',
+};
+
+test("photo styles in the shop: from the shop's Files, only when used, without credentials", async ({
+  page,
+}) => {
+  await runStylesOnCpu(page);
+  const recorder = await openShop(page, { styleFiles: STYLE_FILES });
+  await openPopup(page);
+  await toStep(page, 'design');
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 160, height: 120 },
+  });
+  const styleRequests = async () =>
+    (await recorder.requests()).filter((request) => request.url.includes('wine-label-style-'));
+  // Nothing loaded before a style is chosen.
+  await popup(page)
+    .getByRole('button', { name: de('editor:style.button'), exact: true })
+    .click();
+  expect(await styleRequests()).toEqual([]);
+
+  const udnie = popup(page).getByRole('radio', { name: de('editor:style.udnie'), exact: true });
+  await udnie.click();
+  await expect(udnie).toBeChecked({ timeout: 30_000 });
+  const loaded = await styleRequests();
+  expect(loaded.map((request) => new URL(request.url).pathname).sort()).toEqual([
+    '/cdn/shop/files/wine-label-style-runtime-1.31.1.wasm.gz',
+    '/cdn/shop/files/wine-label-style-udnie-1.onnx',
+  ]);
+  for (const request of loaded) {
+    expect(request.method).toBe('GET');
+    expect(request.headers.cookie).toBeUndefined();
+  }
+  expect(
+    privacyProblems(await recorder.requests(), { sources: SOURCES, userData: [PHOTO_NAME] }),
+  ).toEqual([]);
+});
+
+test('no photo styles unless the shop offers them', async ({ page }) => {
+  await runStylesOnCpu(page);
+  await openShop(page);
+  await openPopup(page);
+  await toStep(page, 'design');
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 160, height: 120 },
+  });
+  await expect(
+    popup(page).getByRole('button', { name: de('editor:useAsBackground') }),
+  ).toBeVisible();
+  await expect(
+    popup(page).getByRole('button', { name: de('editor:style.button'), exact: true }),
+  ).toHaveCount(0);
 });
 
 test('the product page loads only the block: the designer follows, at the latest on click', async ({
