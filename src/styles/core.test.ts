@@ -5,6 +5,7 @@ import {
   STYLE_MAX_SIDE_PX,
   createLatestGate,
   fromModelOutput,
+  padForModel,
   readStyleFile,
   sha256Hex,
   toModelInput,
@@ -120,6 +121,36 @@ describe('model input and output', () => {
     expect(result.width).toBe(2);
     expect(result.height).toBe(1);
     expect(Array.from(result.data)).toEqual([0, 100, 7, 255, 255, 102, 8, 0]);
+  });
+
+  it('pads a photo to sides that are a multiple of 4, repeating its edge pixels', () => {
+    // 3 × 1: red, green, blue.
+    const photo = {
+      width: 3,
+      height: 1,
+      data: new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 128]),
+    };
+    const padded = padForModel(photo);
+    expect([padded.width, padded.height]).toEqual([4, 4]);
+    const pixel = (x: number, y: number) =>
+      Array.from(padded.data.subarray((y * 4 + x) * 4, (y * 4 + x) * 4 + 4));
+    expect(pixel(0, 0)).toEqual([255, 0, 0, 255]);
+    expect(pixel(2, 0)).toEqual([0, 0, 255, 128]);
+    expect(pixel(3, 0)).toEqual([0, 0, 255, 128]);
+    expect(pixel(1, 3)).toEqual([0, 255, 0, 255]);
+    // Already a multiple of 4: the same pixels.
+    const square = { width: 4, height: 4, data: new Uint8ClampedArray(64).fill(9) };
+    expect(padForModel(square)).toBe(square);
+  });
+
+  it('reads the output at the size the model returned, cut to the photo', () => {
+    // The photo is 3 × 1; the model returned 4 × 2 (planes R, G, B of 8 values each).
+    const photo = { width: 3, height: 1, data: new Uint8ClampedArray(12).fill(255) };
+    const plane = (base: number) => [base, base + 1, base + 2, 99, 99, 99, 99, 99];
+    const output = new Float32Array([...plane(10), ...plane(20), ...plane(30)]);
+    const result = fromModelOutput(output, photo, { width: 4, height: 2 });
+    expect([result.width, result.height]).toEqual([3, 1]);
+    expect(Array.from(result.data)).toEqual([10, 20, 30, 255, 11, 21, 31, 255, 12, 22, 32, 255]);
   });
 });
 
