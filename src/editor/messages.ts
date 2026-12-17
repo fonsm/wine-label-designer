@@ -25,6 +25,20 @@ export interface EditorMessages {
   graphicLayer: string;
   graphics: { title: string; close: string; category: string; hint: string; hintTouch: string };
   photo: { title: string; close: string };
+  /** Photo styles (docs/specs/editor.md): the button, its panel, and the work's status. */
+  style: {
+    button: string;
+    title: string;
+    close: string;
+    choices: string;
+    original: string;
+    mosaic: string;
+    udnie: string;
+    tip: string;
+    loading: string;
+    painting: string;
+    unavailable: string;
+  };
   useAsBackground: string;
   fields: {
     text: string;
@@ -247,6 +261,19 @@ const en: EditorMessages = {
     hintTouch: 'Tap a graphic to place it in the middle of the label.',
   },
   photo: { title: 'Photo', close: 'Close Photo' },
+  style: {
+    button: 'Style',
+    title: 'Style',
+    close: 'Close Style',
+    choices: 'Style of the photo',
+    original: 'Original',
+    mosaic: 'Mosaic',
+    udnie: 'Udnie',
+    tip: 'Works best with sharp, well-lit photos.',
+    loading: 'Loading the style …',
+    painting: 'Painting the photo …',
+    unavailable: 'This style is not available right now.',
+  },
   useAsBackground: 'Use as background',
   licences: 'Licences',
   licencesTitle: 'Third-party software and fonts',
@@ -386,6 +413,19 @@ const de: EditorMessages = {
     hintTouch: 'Tippen Sie auf eine Grafik, um sie in die Mitte des Etiketts zu setzen.',
   },
   photo: { title: 'Foto', close: 'Foto schließen' },
+  style: {
+    button: 'Stil',
+    title: 'Stil',
+    close: 'Stil schließen',
+    choices: 'Stil des Fotos',
+    original: 'Original',
+    mosaic: 'Mosaic',
+    udnie: 'Udnie',
+    tip: 'Am besten mit scharfen, gut ausgeleuchteten Fotos.',
+    loading: 'Stil wird geladen …',
+    painting: 'Foto wird gestaltet …',
+    unavailable: 'Dieser Stil ist gerade nicht verfügbar.',
+  },
   useAsBackground: 'Als Hintergrund verwenden',
   licences: 'Lizenzen',
   licencesTitle: 'Software und Schriften von Dritten',
