@@ -110,6 +110,41 @@ describe('graphics library', () => {
     }
   });
 
+  it('has the public-domain ornaments from Wikimedia Commons (2026-12-17), each with its file page', () => {
+    const commons: Record<string, string> = {
+      'frame-nouveau-leaves': 'https://commons.wikimedia.org/wiki/File:Art_Nouveau_frame.svg',
+      'frame-jugendstil':
+        'https://commons.wikimedia.org/wiki/File:German_Art_Nouveau_frame,_1901.svg',
+      'frame-ornate-oval': 'https://commons.wikimedia.org/wiki/File:Ornamental_oval_frame.svg',
+      'frame-two-panels':
+        'https://commons.wikimedia.org/wiki/File:Decorative_double_frame,_1914.svg',
+      'divider-floral-dash':
+        'https://commons.wikimedia.org/wiki/File:Abstract_floral_dash,_Ingall%E2%80%99s.svg',
+      'divider-victorian':
+        'https://commons.wikimedia.org/wiki/File:Harpel%E2%80%99s_flourish_5.svg',
+      'divider-nouveau': 'https://commons.wikimedia.org/wiki/File:Art_Nouveau_headpiece,_1904.svg',
+      'corner-flourish':
+        'https://commons.wikimedia.org/wiki/File:Joseph_Watson_ornamental_corner_17.svg',
+      'ribbon-banner': 'https://commons.wikimedia.org/wiki/File:Scroll-Ribbon.svg',
+      'doves-wreath':
+        'https://commons.wikimedia.org/wiki/File:Dove_decoration_1_by_Heinrich_Vogeler.svg',
+      'doves-pair':
+        'https://commons.wikimedia.org/wiki/File:Dove_decoration_2_by_Heinrich_Vogeler.svg',
+      'rose-stem': 'https://commons.wikimedia.org/wiki/File:Rose_ornament,_1905.svg',
+      'ivy-vignette':
+        'https://commons.wikimedia.org/wiki/File:Ground-ivy_tailpiece_by_P.-Eug._Vibert.svg',
+    };
+    for (const [id, page] of Object.entries(commons)) {
+      expect(
+        GRAPHICS.find((entry) => entry.id === id),
+        id,
+      ).toMatchObject({ colors: 'one' });
+      const row = licenses.split('\n').find((line) => line.includes(`\`${id}.svg\``));
+      expect(row, id).toContain(page);
+      expect(row, id).toMatch(/Public domain|CC0/);
+    }
+  });
+
   it('has the prints traced from museum collections (2026-12-17), each with its CC0 record', () => {
     const traced: Record<string, string> = {
       'engraved-rosette': 'https://www.metmuseum.org/art/collection/search/356741',
