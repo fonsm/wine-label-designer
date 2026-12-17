@@ -31,6 +31,11 @@ const en: GraphicsMessages = {
     'twemoji-party-popper': 'Party popper',
     'twemoji-bottle-cork': 'Bottle with popping cork',
     'background-pinstripe': 'Pinstripes',
+    'fir-branch': 'Fir branch',
+    'fir-tree-layered': 'Layered fir tree',
+    'berry-sprig': 'Berry sprig',
+    'star-brush': 'Painted star',
+    'star-cookie': 'Star cookie',
   },
 };
 
@@ -59,6 +64,11 @@ const de: GraphicsMessages = {
     'twemoji-party-popper': 'Konfettibombe',
     'twemoji-bottle-cork': 'Flasche mit knallendem Korken',
     'background-pinstripe': 'Nadelstreifen',
+    'fir-branch': 'Tannenzweig',
+    'fir-tree-layered': 'Tannenbaum',
+    'berry-sprig': 'Beerenzweig',
+    'star-brush': 'Gemalter Stern',
+    'star-cookie': 'Sternplätzchen',
   },
 };
 
