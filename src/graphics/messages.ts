@@ -36,6 +36,14 @@ const en: GraphicsMessages = {
     'berry-sprig': 'Berry sprig',
     'star-brush': 'Painted star',
     'star-cookie': 'Star cookie',
+    'olive-branch': 'Olive branch',
+    'eucalyptus-sprig': 'Eucalyptus sprig',
+    'wildflower-stem': 'Wildflower',
+    'dove-olive': 'Dove with olive twig',
+    'champagne-toast': 'Champagne toast',
+    'wedding-rings': 'Wedding rings',
+    'petals-scatter': 'Scattered petals',
+    'wreath-round': 'Round wreath',
   },
 };
 
@@ -69,6 +77,14 @@ const de: GraphicsMessages = {
     'berry-sprig': 'Beerenzweig',
     'star-brush': 'Gemalter Stern',
     'star-cookie': 'Sternplätzchen',
+    'olive-branch': 'Olivenzweig',
+    'eucalyptus-sprig': 'Eukalyptuszweig',
+    'wildflower-stem': 'Wildblume',
+    'dove-olive': 'Taube mit Olivenzweig',
+    'champagne-toast': 'Anstoßen mit Sekt',
+    'wedding-rings': 'Eheringe',
+    'petals-scatter': 'Blütenblätter',
+    'wreath-round': 'Runder Kranz',
   },
 };
 

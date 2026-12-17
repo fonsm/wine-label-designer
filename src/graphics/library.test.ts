@@ -91,6 +91,24 @@ describe('graphics library', () => {
     for (const graphic of GRAPHICS) expect(GRAPHIC_CATEGORIES).toContain(graphic.category);
   });
 
+  it('has the wedding set drawn for the app (2026-12-17), in one colour that can be chosen', () => {
+    const weddingSet = [
+      'olive-branch',
+      'eucalyptus-sprig',
+      'wildflower-stem',
+      'dove-olive',
+      'champagne-toast',
+      'wedding-rings',
+      'petals-scatter',
+      'wreath-round',
+    ];
+    for (const id of weddingSet) {
+      const graphic = GRAPHICS.find((entry) => entry.id === id);
+      expect(graphic, id).toMatchObject({ colors: 'one', placement: 'object' });
+      expect(graphic?.defaultColor, id).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
   for (const graphic of GRAPHICS) {
     describe(graphic.id, () => {
       const svg = texts.get(graphic.id) ?? '';

@@ -120,6 +120,63 @@ export const GRAPHICS: readonly GraphicInfo[] = [
     defaultColor: '#f2df72',
   },
   { id: 'star-cookie', category: 'occasions', colors: 'multi', placement: 'object' },
+  // The wedding set, drawn for this app (2026-12-17, resource pack chosen by the owner).
+  {
+    id: 'olive-branch',
+    category: 'nature',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#6b7a45',
+  },
+  {
+    id: 'eucalyptus-sprig',
+    category: 'nature',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#6f8f84',
+  },
+  {
+    id: 'wildflower-stem',
+    category: 'nature',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#a26769',
+  },
+  {
+    id: 'dove-olive',
+    category: 'occasions',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#8a6d3b',
+  },
+  {
+    id: 'champagne-toast',
+    category: 'occasions',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#8a6d3b',
+  },
+  {
+    id: 'wedding-rings',
+    category: 'occasions',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#8a6d3b',
+  },
+  {
+    id: 'petals-scatter',
+    category: 'ornaments',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#c98a8a',
+  },
+  {
+    id: 'wreath-round',
+    category: 'emblems',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#6b7a45',
+  },
 ];
 
 /** A shop graphic as the shop page or the admin names it ("Graphic" metaobject entries). */
