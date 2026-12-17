@@ -14,7 +14,7 @@ The test sends only generated test data: a test PDF and the built-in "Classic" t
 
 ## You need
 
-- The development store `wine-label-wizard-store` with its storefront password.
+- The development store with its storefront password.
 - A product page of a product **without** the option "Label" (so the app's own label field stays out of the way). If every product has it, select **Original label**: then the app's field is switched off.
 - Chrome or another desktop browser with developer tools.
 - The script `shopify-test/design-upload-test.js` from this repository.

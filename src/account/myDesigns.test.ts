@@ -79,8 +79,8 @@ describe('designLink ("Use this design": the product page with only the design I
   const [latest] = groupDesigns(parseDesignList(JSON.stringify([entry(A, 1022)])));
 
   it("is the shop's product page with ?design=<ID>", () => {
-    expect(designLink('https://wine-label-wizard-store.myshopify.com', latest)).toBe(
-      `https://wine-label-wizard-store.myshopify.com/products/kolonne-null-riesling?design=${A}`,
+    expect(designLink('https://your-development-store.myshopify.com', latest)).toBe(
+      `https://your-development-store.myshopify.com/products/kolonne-null-riesling?design=${A}`,
     );
     expect(designLink('https://shop.example/', latest)).toBe(
       `https://shop.example/products/kolonne-null-riesling?design=${A}`,

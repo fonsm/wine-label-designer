@@ -15,7 +15,7 @@ The test only sends a generated test PDF. It has no user data. AGENTS.md is chan
 
 ## You need
 
-- The development store `wine-label-wizard-store` with its storefront password.
+- The development store with its storefront password.
 - A product page in the store (any product).
 - Chrome or another desktop browser with developer tools.
 - The script `shopify-test/cart-upload-test.js` from this repository.

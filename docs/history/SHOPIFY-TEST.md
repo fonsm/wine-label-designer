@@ -1,6 +1,6 @@
 # Shopify test: findings and decisions
 
-A first test of the Wine Label Designer inside a Shopify shop, in a development store (wine-label-wizard-store, plan agreed on 2026-11-25). The goal was to learn the integration's limits (files, CSS, network, orders) before working further on the app. How to embed the designer: README, "Embedding in a shop page". The Shopify app: [`wine-label-wizard-shopify`](https://github.com/fonsm/wine-label-wizard-shopify).
+A first test of the Wine Label Designer inside a Shopify shop, in a development store (plan agreed on 2026-11-25). The goal was to learn the integration's limits (files, CSS, network, orders) before working further on the app. How to embed the designer: README, "Embedding in a shop page". The Shopify app: [`wine-label-wizard-shopify`](https://github.com/fonsm/wine-label-wizard-shopify).
 
 ## The plan and what was done
 

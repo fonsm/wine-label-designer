@@ -19,7 +19,7 @@ No app code changes for this test: the app already sends `_Design ID` and `_Labe
 
 ## You need
 
-- The development store `wine-label-wizard-store`, with step 1 live (app deployed on 2026-12-08) and the workflow **Copy label files** switched on.
+- The development store, with step 1 live (app deployed on 2026-12-08) and the workflow **Copy label files** switched on.
 - A **customer account** in the store you can sign in with on the storefront (Customers → Add customer, with your email address; then "Sign in" on the storefront with the code Shopify sends). Test payments with the Bogus Gateway (card number **1**).
 - A label product whose bottle has at least **two label templates** from the admin page (for example "Classic" and another one).
 - The three files in `docs/shopify/` of this repository: `save-designs-customer.liquid`, `save-designs-query.liquid`, `save-designs-count.liquid`.
