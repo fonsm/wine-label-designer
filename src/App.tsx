@@ -1,3 +1,4 @@
+import type { StyleSources } from './styles/runner';
 import { useState, type ReactNode } from 'react';
 import { LanguageSwitch } from './app/LanguageSwitch';
 import { Editor } from './editor/Editor';
@@ -30,6 +31,8 @@ export interface AppProps {
   collarAllowed?: boolean;
   /** The label size set by the shop's bottle (embedded): the shopper does not change it. */
   labelSize?: LabelSize | null;
+  /** The photo styles' files (standalone: the app's own, main.tsx); none: no styles. */
+  styleSources?: StyleSources | null;
 }
 
 export function App({
@@ -39,6 +42,7 @@ export function App({
   labelSave = null,
   collarAllowed = !embedded,
   labelSize = null,
+  styleSources = null,
 }: AppProps) {
   const [language, setLanguage] = useState<Language>(initial);
   // Lives here, not in the editor: kept across language switches and shared with other views.
@@ -63,6 +67,7 @@ export function App({
       collarAllowed={collarAllowed}
       fixedLabelSize={labelSize}
       printDownload={!embedded}
+      styleSources={styleSources}
       preview={<LazyBottlePreview design={editorState.history.present} />}
     />
   );

@@ -48,7 +48,8 @@ export async function readStyleFile(
   try {
     const response = await fetcher(url, { credentials: 'omit', method: 'GET' });
     if (!response.ok) throw new StyleFileError(`${url}: HTTP ${String(response.status)}`);
-    bytes = check.gzip ? await gunzip(response) : new Uint8Array(await response.arrayBuffer());
+    const received = new Uint8Array(await response.arrayBuffer());
+    bytes = check.gzip && isGzip(received) ? await gunzip(received) : received;
   } catch (error) {
     if (error instanceof StyleFileError) throw error;
     throw new StyleFileError(`${url}: ${String(error)}`);
@@ -58,9 +59,15 @@ export async function readStyleFile(
   return bytes;
 }
 
-async function gunzip(response: Response): Promise<Uint8Array> {
-  if (!response.body) throw new StyleFileError('empty response');
-  const unpacked = response.body.pipeThrough(new DecompressionStream('gzip'));
+/**
+ * Whether the bytes are still gzipped. A server may send a `.gz` file with Content-Encoding:
+ * gzip, and the browser then unpacks it itself. Either way the hash is checked on the unpacked
+ * bytes.
+ */
+const isGzip = (bytes: Uint8Array): boolean => bytes[0] === 0x1f && bytes[1] === 0x8b;
+
+async function gunzip(packed: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  const unpacked = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(unpacked).arrayBuffer());
 }
 

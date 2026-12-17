@@ -40,6 +40,9 @@ import { Tooltips } from './Tooltips';
 import { GraphicsIcon, PhotoIcon, RedoIcon, TemplatesIcon, TextIcon, UndoIcon } from './icons';
 import { canRedo, canUndo, selectedElement, type EditorState } from './state';
 import type { EditorDispatch } from './useEditorState';
+import { createStyleMemory, type StyleMemory } from '../styles/memory';
+import type { StyleBackend, StyleSources } from '../styles/runner';
+import { stylesOnCpuForTests } from '../styles/testSwitch';
 
 // The print download and the label size are only in the workshop (never in the shop or the
 // admin page): loaded when they are shown.
@@ -50,6 +53,11 @@ const ExportPanel = lazy(() =>
 const loadUploadField = () => import('../upload/UploadField');
 const UploadField = lazy(() =>
   loadUploadField().then((module) => ({ default: module.UploadField })),
+);
+// Photo styles (docs/specs/editor.md): the "Style" block's code, and the check for WebGPU,
+// loaded only when the editor offers styles.
+const StylePanel = lazy(() =>
+  import('../styles/StylePanel').then((module) => ({ default: module.StylePanel })),
 );
 const LabelSizePanel = lazy(() =>
   import('./LabelSizePanel').then((module) => ({ default: module.LabelSizePanel })),
@@ -120,9 +128,14 @@ interface EditorProps {
    * 2026-12-16). Used only while it is shown (its CSS decides when).
    */
   dock?: HTMLElement | null;
+  /**
+   * The photo styles' files (AGENTS.md, "Photo styles"): a selected photo gets "Style" where the
+   * browser has WebGPU. None: no styles.
+   */
+  styleSources?: StyleSources | null;
 }
 
-type SideBlockName = 'position' | 'graphics' | 'photo' | 'templates';
+type SideBlockName = 'position' | 'graphics' | 'photo' | 'templates' | 'style';
 
 /** A button with a picture: its name is its accessible name and its tooltip. */
 function IconButton({
@@ -176,6 +189,7 @@ export function Editor({
   surface,
   sheetLayout = false,
   dock = null,
+  styleSources = null,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -193,7 +207,25 @@ export function Editor({
   const photoButtonRef = useRef<HTMLButtonElement>(null);
   const positionButtonRef = useRef<HTMLButtonElement>(null);
   const graphicsButtonRef = useRef<HTMLButtonElement>(null);
+  const styleId = useId();
+  const styleButtonRef = useRef<HTMLButtonElement>(null);
+  // The photo styles: where they run (undefined: not offered), and the originals in memory.
+  const [styleBackendFound, setStyleBackendFound] = useState<StyleBackend | undefined>();
+  const [styleMemory] = useState<StyleMemory>(createStyleMemory);
+  useEffect(() => {
+    if (!styleSources || !photos) return;
+    let current = true;
+    void import('../styles/runner')
+      .then((module) => module.styleBackend(stylesOnCpuForTests()))
+      .then((backend) => {
+        if (current) setStyleBackendFound(backend);
+      });
+    return () => {
+      current = false;
+    };
+  }, [styleSources, photos]);
   if (!selected && sideBlock === 'position') setSideBlock(null);
+  if (selected?.type !== 'image' && sideBlock === 'style') setSideBlock(null);
   const toggleBlock = (block: SideBlockName) => {
     setSideBlock((open) => (open === block ? null : block));
   };
@@ -218,6 +250,10 @@ export function Editor({
   const closeTemplates = () => {
     setSideBlock(null);
     templatesButtonRef.current?.focus();
+  };
+  const closeStyle = () => {
+    setSideBlock(null);
+    styleButtonRef.current?.focus();
   };
   const closePhoto = () => {
     setSideBlock(null);
@@ -383,6 +419,37 @@ export function Editor({
         </Suspense>
       </SideBlock>
     );
+  } else if (
+    sideBlock === 'style' &&
+    selected?.type === 'image' &&
+    styleSources &&
+    styleBackendFound &&
+    design.assets[selected.assetId]
+  ) {
+    const photo = selected;
+    openBlock = (
+      <SideBlock
+        id={styleId}
+        title={t('editor:style.title')}
+        closeLabel={t('editor:style.close')}
+        onClose={closeStyle}
+        className="style-block"
+      >
+        <Suspense fallback={null}>
+          <StylePanel
+            key={photo.id}
+            element={photo}
+            shown={design.assets[photo.assetId]?.dataUrl ?? ''}
+            sources={styleSources}
+            backend={styleBackendFound}
+            memory={styleMemory}
+            onPicture={(dataUrl) => {
+              dispatch({ type: 'setImageAsset', id: photo.id, assetId: newId(), dataUrl });
+            }}
+          />
+        </Suspense>
+      </SideBlock>
+    );
   } else if (sideBlock === 'graphics') {
     openBlock = (
       <LazyGraphicsPanel
@@ -451,6 +518,20 @@ export function Editor({
         totalWidthMm={totalWidthMm}
         position={position}
         onDelete={deleteSelected}
+        style={
+          selected.type === 'image' && styleSources && styleBackendFound
+            ? {
+                open: sideBlock === 'style',
+                panelId: styleId,
+                onToggle: () => {
+                  toggleBlock('style');
+                },
+                setButton: (button: HTMLButtonElement | null) => {
+                  styleButtonRef.current = button;
+                },
+              }
+            : null
+        }
       />
     );
   }

@@ -5,5 +5,6 @@ type StyleFileId = 'runtime' | 'mosaic' | 'udnie';
 
 export function styleFileSourcePaths(): Record<StyleFileId, string>;
 export function runtimeVersion(): string;
-export function styleFiles(): Record<StyleFileId, { name: string; bytes: Uint8Array }>;
+export function styleFiles(): Record<StyleFileId, { name: string; bytes: () => Uint8Array }>;
 export function styleFilesPlugin(): Plugin;
+export function styleRuntimeReference(): Plugin;

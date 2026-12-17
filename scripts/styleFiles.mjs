@@ -38,22 +38,50 @@ export function runtimeVersion() {
   return JSON.parse(readFileSync(packageJson, 'utf8')).version;
 }
 
-/** Each style file's name and bytes, as they are served (the runtime gzipped). */
+/** Each style file's name, and its bytes as they are served (the runtime gzipped), on demand. */
 export function styleFiles() {
   const paths = styleFileSourcePaths();
   const version = runtimeVersion();
   return Object.fromEntries(
     Object.entries(paths).map(([id, path]) => {
-      const content = readFileSync(path);
+      let bytes;
       return [
         id,
         {
           name: NAMES[id](version),
-          bytes: id === 'runtime' ? gzipSync(content, { level: 9 }) : content,
+          bytes: () => {
+            const content = readFileSync(path);
+            return (bytes ??= id === 'runtime' ? gzipSync(content, { level: 9 }) : content);
+          },
         },
       ];
     }),
   );
+}
+
+const RUNTIME_REFERENCE = 'new URL("ort-wasm-simd-threaded.jsep.wasm",import.meta.url)';
+
+/**
+ * The runtime's bundle names its WebAssembly with `new URL(…, import.meta.url)`, so a build
+ * would copy that 28 MB file next to it. The app hands the runtime the checked bytes itself
+ * (src/styles/runner.ts) and the runtime never loads the file, so the reference points to the
+ * page instead and nothing is copied. For every build that contains the runtime, the shop's too.
+ */
+export function styleRuntimeReference() {
+  return {
+    name: 'wine-label-style-runtime-reference',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.includes('/onnxruntime-web/dist/') || !code.includes(RUNTIME_REFERENCE)) return null;
+      return {
+        code: code.replaceAll(
+          RUNTIME_REFERENCE,
+          'new URL("ort-wasm-simd-threaded.jsep.wasm",self.location.href)',
+        ),
+        map: null,
+      };
+    },
+  };
 }
 
 export function styleFilesPlugin() {
@@ -77,7 +105,7 @@ export function styleFilesPlugin() {
         const ref = this.emitFile({
           type: 'asset',
           fileName: assetsDir ? `${assetsDir}/${file.name}` : file.name,
-          source: file.bytes,
+          source: file.bytes(),
         });
         return `${JSON.stringify(key)}: import.meta.ROLLUP_FILE_URL_${ref}`;
       });
@@ -90,7 +118,7 @@ export function styleFilesPlugin() {
         const file = Object.values(load()).find((entry) => entry.name === name);
         if (!file) return next();
         response.setHeader('Content-Type', 'application/octet-stream');
-        response.end(file.bytes);
+        response.end(file.bytes());
       });
     },
   };

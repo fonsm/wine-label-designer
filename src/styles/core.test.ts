@@ -54,6 +54,17 @@ describe('readStyleFile', () => {
     expect(file).toEqual(content);
   });
 
+  it('takes a gzipped file the server already unpacked (sent with Content-Encoding: gzip)', async () => {
+    // The browser unpacks such a response before the app sees it.
+    const fetcher = (): Promise<Response> => Promise.resolve(okResponse(content));
+    const file = await readStyleFile(
+      'runtime.wasm.gz',
+      { sha256: await sha256Hex(content), gzip: true },
+      fetcher,
+    );
+    expect(file).toEqual(content);
+  });
+
   it('refuses a file whose hash does not match', async () => {
     const fetcher = (): Promise<Response> => Promise.resolve(okResponse(bytes('replaced')));
     await expect(

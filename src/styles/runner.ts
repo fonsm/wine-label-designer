@@ -27,11 +27,13 @@ export interface StyleSources {
 export type StyleBackend = 'webgpu' | 'wasm';
 
 export interface StyleRunner {
+  /** Loads and checks the runtime and the style's model (the first time only). */
+  prepare: (style: StyleId) => Promise<void>;
   /** Styles the pixels; the result has the same size and keeps their transparency. */
   run: (style: StyleId, pixels: RgbaPixels) => Promise<ImageData>;
 }
 
-type Ort = typeof import('onnxruntime-web/webgpu');
+type Ort = typeof import('onnxruntime-web');
 type Session = Awaited<ReturnType<Ort['InferenceSession']['create']>>;
 
 export function createStyleRunner(
@@ -45,7 +47,7 @@ export function createStyleRunner(
   const loadRuntime = (): Promise<Ort> =>
     (runtime ??= (async () => {
       const [ort, wasm] = await Promise.all([
-        import('onnxruntime-web/webgpu'),
+        import('onnxruntime-web'),
         readStyleFile(sources.runtime.url, sources.runtime, fetcher),
       ]);
       ort.env.wasm.wasmBinary = wasm.slice().buffer;
@@ -53,6 +55,7 @@ export function createStyleRunner(
       // worker script from another origin (Shopify's CDN) would be blocked.
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
+      ort.env.logLevel = 'error'; // the runtime's own messages: errors only
       return ort;
     })()).catch((error: unknown) => {
       runtime = undefined; // try again next time
@@ -67,7 +70,11 @@ export function createStyleRunner(
           loadRuntime(),
           readStyleFile(sources.models[style].url, sources.models[style], fetcher),
         ]);
-        return ort.InferenceSession.create(model, { executionProviders: [backend] });
+        // Severity 3: only errors (its hints on where each step runs are written as console errors).
+        return ort.InferenceSession.create(model, {
+          executionProviders: [backend],
+          logSeverityLevel: 3,
+        });
       })();
       session.catch(() => sessions.delete(style));
       sessions.set(style, session);
@@ -76,6 +83,9 @@ export function createStyleRunner(
   };
 
   return {
+    async prepare(style) {
+      await Promise.all([loadRuntime(), loadSession(style)]);
+    },
     async run(style, pixels) {
       const [ort, session] = await Promise.all([loadRuntime(), loadSession(style)]);
       const input = new ort.Tensor('float32', toModelInput(pixels), [

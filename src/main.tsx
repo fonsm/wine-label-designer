@@ -4,6 +4,7 @@ import { App } from './App';
 import './fonts/fonts.css';
 import { applyDocumentLanguage } from './i18n/document';
 import { browserStorage, initialLanguage } from './i18n/storage';
+import { appStyleSources } from './styles/appSources';
 import './styles.css';
 
 const rootElement = document.getElementById('root');
@@ -14,6 +15,6 @@ applyDocumentLanguage(document, language);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App language={language} />
+    <App language={language} styleSources={appStyleSources} />
   </StrictMode>,
 );
