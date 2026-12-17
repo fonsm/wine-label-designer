@@ -31,6 +31,13 @@ These were decided without confirmed requirements and can be changed:
 
 **Result: no-go** (the project owner, 2026-12-17): on the owner's 10 test photos, only 1 drawing was good enough for a label (the bar was 7 of 10). The feature is not built. Next step only by a new decision of the owner: an AI model in the browser (option B, needs a new approval), or nothing.
 
+**Option B, quality test** (the project owner, 2026-12-17: stop the filter, try option B; the test in a **separate folder outside the repository**, `~/projects/wine-drawing-ai-spike`, so the app gets no new dependency). Model: "Informative Drawings" (Chan, Durand and Isola, 2022), line-art style, as ONNX, 17.2 MB; runtime onnxruntime-web 1.31.1 (MIT). The model's code is MIT; **the trained model's licence is not stated**, so it must not ship before that is settled (AGENTS.md, "Fonts and assets"). First results (Claude Code, on the owner's iMac, Intel Core i5, Radeon Pro 560):
+
+- **Quality** on macOS's sample pictures: much better than the filter: whole outlines also where colours have the same brightness (the parrot), eyes, beaks and feathers like a hand drawing. Less / Medium / More come from one model run (only the strong lines, or also the fainter ones).
+- **Speed per photo** (long side 512 / 768 / 1024 / 1536 px): on the graphics card (WebGPU) 0.75 / 1.7 / 3.9 / 10 s; on the CPU (4 threads) 2.7 / 5.3 / 9.8 / 24 s, with the CPU slowed 4× 7 / 18 / 33 / 77 s. The budget (under 1 s, under 2 s at 4× slower) holds only at 512 px on a graphics card; a full label at 300 dpi is about 1134 px wide.
+- **Download** on the first tap: about 22 MB compressed (model 15.2 MB, runtime 6.6 MB), against the 15 kB budget; too big for the Shopify extension, so it would need another home (for example the shop's Files: a new decision).
+- Still open: the owner's 10 photos (7 of 10 is a go), and the licence.
+
 Shoppers will turn a photo on the label into a black line drawing (a coloring-page look) with one tap. It prints sharply on any printer and hides photo quality problems.
 
 **Decisions** (the project owner, 2026-12-16):
