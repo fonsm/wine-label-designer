@@ -29,6 +29,7 @@ import {
   moveElementTo,
   reorderElement,
   resizeLabel,
+  setImageAsset,
   updateElement,
 } from './operations';
 
@@ -57,6 +58,8 @@ export type EditorAction =
     }
   /** "Use as background": over the whole label with bleed, behind everything. */
   | { type: 'makeBackground'; id: string }
+  /** Photo styles: another picture in a photo element (the styled one, or the original). */
+  | { type: 'setImageAsset'; id: string; assetId: string; dataUrl: string }
   /** `merge`: consecutive changes to the same fields of the same element become one undo step (typing). */
   | { type: 'update'; id: string; patch: ElementPatch; merge?: boolean }
   | { type: 'delete'; id: string }
@@ -153,6 +156,12 @@ function reduce(
       const next = addGraphicElement(design, { ...action, graphic });
       if (!schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next), action.elementId);
+    }
+    case 'setImageAsset': {
+      const next = setImageAsset(design, action.id, action);
+      // The picture comes from outside the editor: validate the whole design once.
+      if (next === design || !schema.safeParse(next).success) return state;
+      return withHistory(state, commit(state.history, next));
     }
     case 'makeBackground':
       return withHistory(state, commit(state.history, makeBackground(design, action.id)));

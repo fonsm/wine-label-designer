@@ -7,6 +7,7 @@ import {
   type TextElement,
 } from '../model/schema';
 import { PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
+import { jpegHeader } from '../upload/testing/fixtures';
 import {
   canRedo,
   canUndo,
@@ -562,5 +563,39 @@ describe('createEditorReducer: the format it checks against', () => {
   it('collar templates: works on the front area', () => {
     const reducer = createEditorReducer(collarDesignSchema);
     expect(reducer(front, addGraphic).history.present.elements).toHaveLength(1);
+  });
+});
+
+describe('setImageAsset (photo styles)', () => {
+  const STYLED = `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpegHeader(8, 8)))}`;
+  const start = () => ({ ...createEditorState(sampleDesign()), selectedId: 'logo' });
+  const logoAsset = (state: EditorState) => {
+    const logo = design(state).elements.find((element) => element.id === 'logo');
+    return logo?.type === 'image' ? logo.assetId : undefined;
+  };
+
+  it('shows the styled picture as one undo step, and undo brings the photo back', () => {
+    const styled = run(start(), {
+      type: 'setImageAsset',
+      id: 'logo',
+      assetId: 'styled',
+      dataUrl: STYLED,
+    });
+    expect(logoAsset(styled)).toBe('styled');
+    expect(styled.selectedId).toBe('logo');
+    const undone = run(styled, { type: 'undo' });
+    expect(logoAsset(undone)).toBe('img-1');
+    expect(canUndo(undone)).toBe(false);
+  });
+
+  it('refuses a picture that is not a PNG or JPEG', () => {
+    const state = start();
+    const next = run(state, {
+      type: 'setImageAsset',
+      id: 'logo',
+      assetId: 'bad',
+      dataUrl: 'data:image/svg+xml;base64,PHN2Zz4=',
+    });
+    expect(next).toBe(state);
   });
 });

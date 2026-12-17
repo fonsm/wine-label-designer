@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyDesign, designSchema, type Design, type DesignElement } from '../model/schema';
 import { JPEG_DATA_URL, PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
+import { jpegHeader } from '../upload/testing/fixtures';
 import {
   MIN_ELEMENT_SIZE_MM,
   NEW_IMAGE_MAX_FRACTION,
@@ -13,6 +14,7 @@ import {
   moveElementTo,
   reorderElement,
   resizeLabel,
+  setImageAsset,
   updateElement,
 } from './operations';
 
@@ -191,6 +193,62 @@ describe('deleteElement', () => {
       assets: { ...sampleDesign().assets, extra: { dataUrl: JPEG_DATA_URL } },
     };
     expect(Object.keys(deleteElement(design, 'frame').assets)).toContain('extra');
+  });
+});
+
+describe('setImageAsset (photo styles: the styled picture replaces the photo)', () => {
+  const assetOf = (design: Design, id: string): string => {
+    const element = byId(design, id);
+    if (element.type !== 'image') throw new Error(`${id} is not an image`);
+    return element.assetId;
+  };
+
+  // A picture the sample does not contain yet (it has a 4 × 4 JPEG already).
+  const STYLED = `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpegHeader(8, 8)))}`;
+
+  it('changes only this element; another one using the same photo keeps it', () => {
+    // In the sample, the background and the logo show the same photo (img-1).
+    const next = setImageAsset(sampleDesign(), 'logo', { assetId: 'styled', dataUrl: STYLED });
+    expect(assetOf(next, 'logo')).toBe('styled');
+    expect(assetOf(next, 'bg')).toBe('img-1');
+    expect(next.assets.styled).toEqual({ dataUrl: STYLED });
+    expect(Object.keys(next.assets)).toContain('img-1');
+    valid(next);
+  });
+
+  it('drops the old picture when nothing uses it any more', () => {
+    const once = setImageAsset(sampleDesign(), 'logo', { assetId: 'a', dataUrl: JPEG_DATA_URL });
+    const twice = setImageAsset(once, 'bg', { assetId: 'a', dataUrl: JPEG_DATA_URL });
+    expect(Object.keys(twice.assets)).not.toContain('img-1');
+    valid(twice);
+  });
+
+  it('keeps the old picture while the collar seal uses it', () => {
+    const design: Design = {
+      ...sampleDesign(),
+      collar: { ...sampleDesign().collar, sealPhoto: 'img-1' },
+    };
+    const once = setImageAsset(design, 'logo', { assetId: 'a', dataUrl: JPEG_DATA_URL });
+    const twice = setImageAsset(once, 'bg', { assetId: 'a', dataUrl: JPEG_DATA_URL });
+    expect(Object.keys(twice.assets)).toContain('img-1');
+  });
+
+  it('stores a picture once: the same picture again reuses its asset', () => {
+    const styled = setImageAsset(sampleDesign(), 'logo', {
+      assetId: 'styled',
+      dataUrl: JPEG_DATA_URL,
+    });
+    // "Original": the photo comes back under a new id, but it is still stored as img-1.
+    const original = setImageAsset(styled, 'logo', { assetId: 'new-id', dataUrl: PNG_DATA_URL });
+    expect(assetOf(original, 'logo')).toBe('img-1');
+    expect(Object.keys(original.assets)).not.toContain('new-id');
+    expect(Object.keys(original.assets)).not.toContain('styled');
+  });
+
+  it('leaves the design unchanged for an unknown element or one that is not a photo', () => {
+    const design = sampleDesign();
+    expect(setImageAsset(design, 'nope', { assetId: 'a', dataUrl: JPEG_DATA_URL })).toBe(design);
+    expect(setImageAsset(design, 'title', { assetId: 'a', dataUrl: JPEG_DATA_URL })).toBe(design);
   });
 });
 
