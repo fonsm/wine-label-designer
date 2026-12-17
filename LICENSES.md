@@ -82,26 +82,37 @@ The built-in graphics (`src/graphics/svg/`, listed in `src/graphics/library.ts`;
 
 The Lucide icons above are not among the icons Lucide took from the Feather project (MIT), so only Lucide's ISC licence applies. License texts: `src/graphics/licenses/Lucide-LICENSE.txt` (ISC) and `src/graphics/licenses/Twemoji-LICENSE-GRAPHICS.txt` (CC BY 4.0). Twemoji asks for a mention in an "About" or legal section: the app's "Licences" dialog names it.
 
+## AI photo styles
+
+The photo styles (docs/specs/editor.md, "Photo styles"; AGENTS.md) ship a runtime and one model per style, in `src/styles/`. They are loaded only when a shopper first uses a style, and each file is checked against its SHA-256 hash. A style is offered only once its model **and the picture it was trained on** are cleared.
+
+| Asset                    | Files                                                                                                                 | Source                                                                                                                                                                                                                 | License                                                                       | Copyright / attribution                                                                                                                                                                                                                                        | Cleared                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ONNX Runtime WebAssembly | `onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm`, shipped gzipped as `wine-label-style-runtime-1.31.1.wasm.gz` | npm `onnxruntime-web` 1.31.1 ([microsoft/onnxruntime](https://github.com/microsoft/onnxruntime/tree/v1.31.1))                                                                                                          | MIT; the software inside it under the licences in its `ThirdPartyNotices.txt` | Copyright (c) Microsoft Corporation. Licence: `src/styles/licenses/onnxruntime-LICENSE.txt`; third-party notices: `src/styles/licenses/onnxruntime-ThirdPartyNotices.txt`, shipped as `wine-label-style-runtime-notices.txt` and named in the app's "Licences" | Yes                                                                                                                                                                                      |
+| Udnie style model        | `src/styles/models/udnie.onnx` (`wine-label-style-udnie-1.onnx`)                                                      | ONNX model zoo [`udnie-9`](https://huggingface.co/onnxmodelzoo/udnie-9), trained with PyTorch's example `fast_neural_style`; weights stored at half size and any input size allowed (`scripts/prepare-style-model.py`) | BSD-3-Clause                                                                  | Copyright (c) 2017, Pytorch contributors. Licence: `src/styles/licenses/pytorch-examples-LICENSE.txt`                                                                                                                                                          | Yes: trained on Francis Picabia, "Udnie" (1913); Picabia died in 1953, so the painting is in the public domain in the EU                                                                 |
+| Mosaic style model       | `src/styles/models/mosaic.onnx` (`wine-label-style-mosaic-1.onnx`)                                                    | ONNX model zoo [`mosaic-9`](https://huggingface.co/onnxmodelzoo/mosaic-9), as Udnie                                                                                                                                    | BSD-3-Clause                                                                  | As Udnie                                                                                                                                                                                                                                                       | **No.** Its training picture (a modern stained-glass window) has no findable maker (docs/specs/editor.md). The project owner is asking; **not to be merged** until cleared, or taken out |
+
 ## Other
 
 - **PDF standard font**: the calibration page uses Helvetica, one of the 14 standard PDF fonts. It is referenced by name and **not embedded**; the PDF viewer or printer supplies it. No font file is shipped for it.
 - **Page icon**: an empty `data:` URL (no icon file), so the browser does not request `/favicon.ico`.
-- There are **no other images, icons, sounds, 3D models or fonts** in the app (besides the texture above). The 3D bottles are drawn from the bottle shape data above; the bottle silhouettes in the gallery are drawn as SVG from the same data.
+- There are **no other images, icons, sounds, 3D models, AI models or fonts** in the app (besides the texture and the photo styles above). The 3D bottles are drawn from the bottle shape data above; the bottle silhouettes in the gallery are drawn as SVG from the same data.
 
 ## Code libraries shipped in the app
 
 These npm packages end up in the built JavaScript (`dist/assets/*.js`). All dependency licences, including development tools, are checked by `npm run licenses` (see `scripts/policy.mjs`).
 
-| Package                                         | Version (first package) | Used for                     | License      |
-| ----------------------------------------------- | ----------------------- | ---------------------------- | ------------ |
-| react, react-dom, scheduler                     | 19.3.1                  | User interface               | MIT          |
-| react-konva, react-reconciler, its-fine         | 19.3.2                  | Label canvas (React binding) | MIT          |
-| konva                                           | 10.9.1                  | Label canvas                 | MIT          |
-| three                                           | 0.187.0                 | 3D bottle preview            | MIT          |
-| zod                                             | 4.6.7                   | Validation of files and data | MIT          |
-| i18next                                         | 26.7.2                  | German and English texts     | MIT          |
-| pdf-lib, @pdf-lib/standard-fonts, @pdf-lib/upng | 1.17.1                  | PDF export                   | MIT          |
-| pako (used by pdf-lib)                          | 1.0.11                  | Compression in PDFs          | MIT and Zlib |
-| tslib (used by pdf-lib)                         | 1.14.1                  | TypeScript helpers           | 0BSD         |
+| Package                                         | Version (first package) | Used for                              | License      |
+| ----------------------------------------------- | ----------------------- | ------------------------------------- | ------------ |
+| react, react-dom, scheduler                     | 19.3.1                  | User interface                        | MIT          |
+| react-konva, react-reconciler, its-fine         | 19.3.2                  | Label canvas (React binding)          | MIT          |
+| konva                                           | 10.9.1                  | Label canvas                          | MIT          |
+| three                                           | 0.187.0                 | 3D bottle preview                     | MIT          |
+| zod                                             | 4.6.7                   | Validation of files and data          | MIT          |
+| i18next                                         | 26.7.2                  | German and English texts              | MIT          |
+| pdf-lib, @pdf-lib/standard-fonts, @pdf-lib/upng | 1.17.1                  | PDF export                            | MIT          |
+| pako (used by pdf-lib)                          | 1.0.11                  | Compression in PDFs                   | MIT and Zlib |
+| tslib (used by pdf-lib)                         | 1.14.1                  | TypeScript helpers                    | 0BSD         |
+| onnxruntime-web, onnxruntime-common             | 1.31.1                  | AI photo styles (loaded on first use) | MIT          |
 
 The MIT, Zlib and BSD-style licences ask that their copyright and licence notices are included with copies of the software. The build does not ship these notices yet; see docs/open-issues.md.

@@ -9,8 +9,13 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { STYLE_RUNTIME_NOTICES_NAME } from './notices.mjs';
 
 const MODULE = 'virtual:style-files';
+/** The runtime's third-party notices, shipped with it (named in the app's licence notices). */
+const RUNTIME_NOTICES = fileURLToPath(
+  new URL('../src/styles/licenses/onnxruntime-ThirdPartyNotices.txt', import.meta.url),
+);
 const RESOLVED = '\0virtual:style-files';
 const DEV_PREFIX = '/@style-files/';
 
@@ -109,6 +114,14 @@ export function styleFilesPlugin() {
         });
         return `${JSON.stringify(key)}: import.meta.ROLLUP_FILE_URL_${ref}`;
       });
+      if (building)
+        this.emitFile({
+          type: 'asset',
+          fileName: assetsDir
+            ? `${assetsDir}/${STYLE_RUNTIME_NOTICES_NAME}`
+            : STYLE_RUNTIME_NOTICES_NAME,
+          source: readFileSync(RUNTIME_NOTICES),
+        });
       return `export default { ${entries.join(', ')} };`;
     },
     configureServer(server) {

@@ -6,6 +6,7 @@ export function noticesText(input: {
   moduleIds: Iterable<string>;
   fonts: { name: string; licenseFile: string }[];
   graphics?: { name: string; credit: string; licenseFile: string }[];
+  styles?: { name: string; credit: string; licenseFile: string }[];
   readFile?: (path: string) => string;
   listDir?: (dir: string) => string[];
 }): string;
@@ -20,3 +21,10 @@ export function appGraphicLicences(): {
 }[];
 export const NOTICES_MODULE: string;
 export function thirdPartyNotices(): Plugin;
+export const STYLE_RUNTIME_NOTICES_NAME: string;
+export function appStyleLicences(): {
+  name: string;
+  prefix: string;
+  credit: string;
+  licenseFile: string;
+}[];

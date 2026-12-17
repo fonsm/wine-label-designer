@@ -5,32 +5,19 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { createI18n, type Language } from '../src/i18n';
 import type { Design } from '../src/model/schema';
-import { STYLES_ON_CPU_FOR_TESTS } from '../src/styles/testSwitch';
 import {
   IMAGE_INPUT,
   captureDownloads,
   chooseFile,
   download,
+  hideWebGpu,
   openLayers,
   recordNetworkRequests,
+  runStylesOnCpu,
 } from './helpers';
 
 /** Styles run on the CPU here: slower than on a graphics card, so allow for it. */
 const STYLE_TIMEOUT = 30_000;
-
-/** Runs the styles on the CPU, on every machine (CI has no WebGPU; a Mac's Chrome may have it). */
-async function allowCpu(page: Page) {
-  await page.addInitScript((flag) => {
-    (window as unknown as Record<string, unknown>)[flag] = true;
-  }, STYLES_ON_CPU_FOR_TESTS);
-  await hideWebGpu(page);
-}
-
-async function hideWebGpu(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined });
-  });
-}
 
 async function addPhoto(page: Page) {
   await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
@@ -70,7 +57,7 @@ function photoPicture(design: Design): string {
 for (const language of ['en', 'de'] as const) {
   test(`${language}: a style, another style, Original and undo`, async ({ page }) => {
     const { t } = createI18n(language);
-    await allowCpu(page);
+    await runStylesOnCpu(page);
     await captureDownloads(page);
     await page.goto(language === 'de' ? '/?lang=de' : '/');
     if (language === 'de') await page.getByRole('button', { name: 'Deutsch (DE)' }).click();
@@ -115,7 +102,7 @@ for (const language of ['en', 'de'] as const) {
 
 test('with the keyboard: arrow keys move between the styles', async ({ page }) => {
   const { t } = createI18n('en');
-  await allowCpu(page);
+  await runStylesOnCpu(page);
   await page.goto('/');
   await addPhoto(page);
   const styleButton = page.getByRole('button', { name: t('editor:style.button'), exact: true });
@@ -134,7 +121,7 @@ test('with the keyboard: arrow keys move between the styles', async ({ page }) =
 
 test('says while it works, and the editor stays usable', async ({ page }) => {
   const { t } = createI18n('en');
-  await allowCpu(page);
+  await runStylesOnCpu(page);
   // The model arrives late: the status shows (after 300 ms) until the picture is there.
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
@@ -158,7 +145,7 @@ test('says while it works, and the editor stays usable', async ({ page }) => {
 
 test('a style file that does not match: the photo stays, with a message', async ({ page }) => {
   const { t } = createI18n('en');
-  await allowCpu(page);
+  await runStylesOnCpu(page);
   await captureDownloads(page);
   await page.route('**/wine-label-style-udnie-1*', (route) =>
     route.fulfill({ status: 200, body: 'not the model', contentType: 'application/octet-stream' }),
@@ -191,7 +178,7 @@ test('without WebGPU there is no "Style" button, and no style file is loaded', a
 test('on a small phone, with no accessibility problems', async ({ page }) => {
   const { t } = createI18n('en');
   await page.setViewportSize({ width: 320, height: 568 });
-  await allowCpu(page);
+  await runStylesOnCpu(page);
   await page.goto('/');
   await addPhoto(page);
   await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
