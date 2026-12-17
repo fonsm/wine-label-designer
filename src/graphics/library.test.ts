@@ -109,6 +109,23 @@ describe('graphics library', () => {
     }
   });
 
+  it('has the prints traced from museum collections (2026-12-17), each with its CC0 record', () => {
+    const traced: Record<string, string> = {
+      'engraved-rosette': 'https://www.metmuseum.org/art/collection/search/356741',
+      'rosebud-scroll-border': 'https://www.metmuseum.org/art/collection/search/823989',
+      'medallion-laurel': 'https://collection.cooperhewitt.org/view/objects/asitem/id/35315',
+    };
+    for (const [id, record] of Object.entries(traced)) {
+      expect(
+        GRAPHICS.find((entry) => entry.id === id),
+        id,
+      ).toMatchObject({ colors: 'one' });
+      const row = licenses.split('\n').find((line) => line.includes(`\`${id}.svg\``));
+      expect(row, id).toContain(record);
+      expect(row, id).toContain('CC0');
+    }
+  });
+
   for (const graphic of GRAPHICS) {
     describe(graphic.id, () => {
       const svg = texts.get(graphic.id) ?? '';

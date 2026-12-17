@@ -44,6 +44,9 @@ const en: GraphicsMessages = {
     'wedding-rings': 'Wedding rings',
     'petals-scatter': 'Scattered petals',
     'wreath-round': 'Round wreath',
+    'medallion-laurel': 'Laurel medallion',
+    'engraved-rosette': 'Engraved rosette',
+    'rosebud-scroll-border': 'Rosebud scroll border',
   },
 };
 
@@ -85,6 +88,9 @@ const de: GraphicsMessages = {
     'wedding-rings': 'Eheringe',
     'petals-scatter': 'Blütenblätter',
     'wreath-round': 'Runder Kranz',
+    'medallion-laurel': 'Lorbeer-Medaillon',
+    'engraved-rosette': 'Gestochene Rosette',
+    'rosebud-scroll-border': 'Rosenknospen-Bordüre',
   },
 };
 

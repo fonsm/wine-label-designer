@@ -120,6 +120,28 @@ export const GRAPHICS: readonly GraphicInfo[] = [
     defaultColor: '#f2df72',
   },
   { id: 'star-cookie', category: 'occasions', colors: 'multi', placement: 'object' },
+  // Traced from public-domain museum prints (2026-12-17, resource pack): open access, CC0.
+  {
+    id: 'medallion-laurel',
+    category: 'frames',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: GOLD,
+  },
+  {
+    id: 'engraved-rosette',
+    category: 'emblems',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: GOLD,
+  },
+  {
+    id: 'rosebud-scroll-border',
+    category: 'ornaments',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#5d6b3d',
+  },
   // The wedding set, drawn for this app (2026-12-17, resource pack chosen by the owner).
   {
     id: 'olive-branch',
