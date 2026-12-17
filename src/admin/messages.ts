@@ -512,14 +512,14 @@ const de: AdminMessages = {
   rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
   stylesTitle: 'Fotostile',
   stylesIntro:
-    'Kundinnen und Kunden können ein Foto auf ihrem Etikett in ihrem eigenen Browser in einen gemalten Stil verwandeln (Mosaic, Udnie). Dafür kommen die Stildateien (etwa 14 MB) einmal in die Dateien des Shops. Schalten Sie danach „Photo styles“ in den Einstellungen des Theme-Blocks ein.',
+    'Kundinnen und Kunden können ein Foto auf ihrem Etikett in ihrem eigenen Browser in einen gemalten Stil verwandeln (Mosaic, Udnie). Dafür kommen die Stildateien (etwa 14 MB) einmal in die Dateien des Shops. Schalten Sie danach „Fotostile“ in den Einstellungen des Theme-Blocks ein.',
   stylesRuntime: 'Stil-Laufzeit',
   stylesInstalled: 'In den Dateien des Shops',
   stylesMissing: 'Nicht installiert',
   stylesInstall: 'Installieren',
   stylesInstalling: 'Die Stildateien werden installiert (etwa 14 MB) …',
   stylesDone:
-    'Installiert. Schalten Sie „Photo styles“ in den Einstellungen des Theme-Blocks ein, um sie im Shop anzubieten.',
+    'Installiert. Schalten Sie „Fotostile“ in den Einstellungen des Theme-Blocks ein, um sie im Shop anzubieten.',
   stylesLoading: 'Die Dateien des Shops werden geprüft …',
   stylesFailed: 'Die Dateien des Shops konnten nicht geprüft werden: {{details}}',
   stylesInstallFailed: 'Die Stildateien konnten nicht installiert werden: {{details}}',
