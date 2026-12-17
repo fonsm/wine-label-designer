@@ -199,6 +199,13 @@ export const GRAPHICS: readonly GraphicInfo[] = [
     placement: 'object',
     defaultColor: '#6b7a45',
   },
+  {
+    id: 'festoon-bows',
+    category: 'ornaments',
+    colors: 'one',
+    placement: 'object',
+    defaultColor: '#8a6d3b',
+  },
 ];
 
 /** A shop graphic as the shop page or the admin names it ("Graphic" metaobject entries). */

@@ -101,6 +101,7 @@ describe('graphics library', () => {
       'wedding-rings',
       'petals-scatter',
       'wreath-round',
+      'festoon-bows',
     ];
     for (const id of weddingSet) {
       const graphic = GRAPHICS.find((entry) => entry.id === id);
