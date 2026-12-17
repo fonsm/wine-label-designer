@@ -119,8 +119,9 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 - **Shop:** the fake shop page (`e2e/shop/product.html`) with the files on a different origin (the worker, the hash check).
 - **By hand:** speed on the owner's iMac and phone; a print of each style at label size; in the development store on the owner's phone before anything goes live.
 
-### Open questions
+### Answers and open questions
 
-- Where the Mosaic, Candy and Pointillism training pictures come from (licence).
-- Should devices without WebGPU get the styles anyway, with a longer wait (6–10 s)? Proposed: no.
-- The styles' names in German: "Mosaik", "Candy", "Udnie", "Pointillismus"? Or names of our own ("Glasfenster", "Bonbon", "Kubistisch", "Tupfen")?
+- **Devices without WebGPU** get no styles (the project owner, 2026-12-17).
+- **The names stay** as they are, also in German: Mosaic, Candy, Udnie, Pointillism (the project owner, 2026-12-17).
+- **Where the training pictures come from** (researched 2026-12-17, at the owner's request): no source is documented anywhere. `mosaic.jpg` and `candy.jpg` were added to PyTorch's example (pytorch/examples, pull request #129, 2017, from abhiskk/fast-neural-style) without artist, title or licence; the pull request and the upstream repository name none. The Pointillism model appeared in the ONNX model zoo without its picture or a note. The trained weights are said to be under the example's BSD-3-Clause licence (its author, 2018, read only in a summary). Looking at the pictures: **Mosaic** is a photo of a modern stained-glass window (a young woman with a lily, Art Nouveau after Mucha), **Candy** a modern acrylic painting (swirling trees and round flowers, after Klimt's "Tree of Life"): both most likely recent works still under copyright. **Udnie** is Francis Picabia's painting of 1913 (public domain in the EU). Copies of the three published pictures: `~/projects/wine-drawing-ai-spike/style-images/`.
+- **Open:** a reverse image search (Google Lens, TinEye) by the owner, to find the Mosaic and Candy artists; otherwise **train our own styles** on public-domain or commissioned pictures (same network; a rented graphics card for a few hours; the training photo collection's licences checked first), or start with Udnie only.
