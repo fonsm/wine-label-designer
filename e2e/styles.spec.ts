@@ -99,6 +99,52 @@ for (const language of ['en', 'de'] as const) {
   });
 }
 
+test('a photo whose sides are not a multiple of 4 keeps its picture (not sheared)', async ({
+  page,
+}) => {
+  // The model halves the picture twice and doubles it again, so it returns sides rounded up to a
+  // multiple of 4 (161 × 121 → 164 × 124). Read at the photo's own width, every row started a few
+  // pixels later: the picture came out in diagonal streaks (the development store, 2026-12-17).
+  const { t } = createI18n('en');
+  await runStylesOnCpu(page);
+  await captureDownloads(page);
+  await page.goto('/');
+  await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
+    canvas: { type: 'image/png', width: 161, height: 121, pattern: 'halves' },
+  });
+  const choices = await openStyles(page, 'en');
+  await choices.getByRole('radio', { name: t('editor:style.udnie'), exact: true }).click();
+  await expect(choices.getByRole('radio', { name: t('editor:style.udnie') })).toBeChecked({
+    timeout: STYLE_TIMEOUT,
+  });
+  const picture = photoPicture(await savedDesign(page, 'en'));
+  const measured = await page.evaluate(async (dataUrl) => {
+    const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no 2d context');
+    ctx.drawImage(bitmap, 0, 0);
+    const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    // The photo does not change from top to bottom, so neither should its styled picture: the
+    // mean change between a pixel and the one below it (0..255), the edge rows left out.
+    let sum = 0;
+    let count = 0;
+    for (let y = 4; y < bitmap.height - 5; y++) {
+      for (let x = 0; x < bitmap.width; x++) {
+        for (let c = 0; c < 3; c++) {
+          const i = (y * bitmap.width + x) * 4 + c;
+          sum += Math.abs((data[i] ?? 0) - (data[i + bitmap.width * 4] ?? 0));
+          count++;
+        }
+      }
+    }
+    return { width: bitmap.width, height: bitmap.height, downwards: sum / count };
+  }, picture);
+  expect({ width: measured.width, height: measured.height }).toEqual({ width: 161, height: 121 });
+  // Straight down, as in the photo; sheared rows give diagonal streaks.
+  expect(measured.downwards).toBeLessThan(3);
+});
+
 test('with the keyboard: arrow keys move between the styles', async ({ page }) => {
   const { t } = createI18n('en');
   await runStylesOnCpu(page);

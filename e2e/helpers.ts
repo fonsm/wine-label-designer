@@ -10,9 +10,12 @@ const PHOTO_BUTTON = new RegExp(
 );
 export const DESIGN_INPUT = 'input[type="file"][accept=".json,application/json"]';
 
-/** A gradient image drawn on a canvas in the browser, optionally with an EXIF segment added. */
+/**
+ * An image drawn on a canvas in the browser: a gradient, or (`halves`) a dark left and a light
+ * right half; optionally with an EXIF segment added.
+ */
 export interface CanvasSource {
-  canvas: { type: string; width: number; height: number };
+  canvas: { type: string; width: number; height: number; pattern?: 'gradient' | 'halves' };
   /** A JPEG APP1 segment inserted right after the SOI marker. */
   exifApp1?: number[];
 }
@@ -57,11 +60,18 @@ export async function chooseFile(
         const canvas = new OffscreenCanvas(width, height);
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('no 2d context');
-        const gradient = ctx.createLinearGradient(0, 0, width, height);
-        gradient.addColorStop(0, '#7b1e3a');
-        gradient.addColorStop(1, '#f2e6c9');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
+        if (source.canvas.pattern === 'halves') {
+          ctx.fillStyle = '#202020';
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = '#f0f0f0';
+          ctx.fillRect(Math.ceil(width / 2), 0, width, height);
+        } else {
+          const gradient = ctx.createLinearGradient(0, 0, width, height);
+          gradient.addColorStop(0, '#7b1e3a');
+          gradient.addColorStop(1, '#f2e6c9');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, width, height);
+        }
         const encoded = new Uint8Array(
           await (await canvas.convertToBlob({ type, quality: 0.9 })).arrayBuffer(),
         );

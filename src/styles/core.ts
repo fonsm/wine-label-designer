@@ -111,15 +111,42 @@ export function toModelInput(image: RgbaPixels): Float32Array {
 export function fromModelOutput(
   output: Float32Array,
   photo: RgbaPixels,
+  returned: { width: number; height: number } = photo,
 ): { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> } {
   const { width, height } = photo;
-  const size = width * height;
-  const data = new Uint8ClampedArray(size * 4);
-  for (let i = 0; i < size; i++) {
-    data[i * 4] = Math.round(output[i] ?? 0);
-    data[i * 4 + 1] = Math.round(output[size + i] ?? 0);
-    data[i * 4 + 2] = Math.round(output[2 * size + i] ?? 0);
-    data[i * 4 + 3] = photo.data[i * 4 + 3] ?? 255;
+  // The model may return more than the photo (see padForModel): read its rows at its own width
+  // and keep the photo's part, top left.
+  const plane = returned.width * returned.height;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const from = y * returned.width + x;
+      const to = (y * width + x) * 4;
+      data[to] = Math.round(output[from] ?? 0);
+      data[to + 1] = Math.round(output[plane + from] ?? 0);
+      data[to + 2] = Math.round(output[2 * plane + from] ?? 0);
+      data[to + 3] = photo.data[to + 3] ?? 255;
+    }
+  }
+  return { width, height, data };
+}
+
+/**
+ * The style models halve the picture twice and double it again, so they return sides rounded up
+ * to a multiple of 4. The photo is padded to such sides first, repeating its last column and row
+ * (no dark border for the model to paint), and the result is cut back with fromModelOutput.
+ */
+export function padForModel(photo: RgbaPixels): RgbaPixels {
+  const width = Math.ceil(photo.width / 4) * 4;
+  const height = Math.ceil(photo.height / 4) * 4;
+  if (width === photo.width && height === photo.height) return photo;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const fromY = Math.min(y, photo.height - 1);
+    for (let x = 0; x < width; x++) {
+      const from = (fromY * photo.width + Math.min(x, photo.width - 1)) * 4;
+      data.set(photo.data.subarray(from, from + 4), (y * width + x) * 4);
+    }
   }
   return { width, height, data };
 }

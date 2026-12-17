@@ -5,6 +5,7 @@
 
 import {
   fromModelOutput,
+  padForModel,
   readStyleFile,
   toModelInput,
   type Fetcher,
@@ -88,19 +89,32 @@ export function createStyleRunner(
     },
     async run(style, pixels) {
       const [ort, session] = await Promise.all([loadRuntime(), loadSession(style)]);
-      const input = new ort.Tensor('float32', toModelInput(pixels), [
+      const padded = padForModel(pixels);
+      const input = new ort.Tensor('float32', toModelInput(padded), [
         1,
         3,
-        pixels.height,
-        pixels.width,
+        padded.height,
+        padded.width,
       ]);
       const results = await session.run({ [session.inputNames[0] ?? 'input1']: input });
       const output = results[session.outputNames[0] ?? 'output1'];
       if (!output) throw new Error('The style model gave no output');
+      const [, , returnedHeight, returnedWidth] = output.dims;
+      if (
+        returnedWidth === undefined ||
+        returnedHeight === undefined ||
+        returnedWidth < pixels.width ||
+        returnedHeight < pixels.height
+      ) {
+        throw new Error('The style model returned a picture smaller than the photo');
+      }
       const values = (await output.getData()) as Float32Array;
       output.dispose();
       input.dispose();
-      const { width, height, data } = fromModelOutput(values, pixels);
+      const { width, height, data } = fromModelOutput(values, pixels, {
+        width: returnedWidth,
+        height: returnedHeight,
+      });
       return new ImageData(data, width, height);
     },
   };
