@@ -1,6 +1,7 @@
 // Bottle shapes for the preview, built from shape parameters (data files in data/bottles).
-// Lengths in millimetres. Parameters are checked with Zod when the files are loaded.
-import { z } from 'zod';
+// Lengths in millimetres. Parameters are checked with Zod when the files are loaded: zod/mini, as
+// this is part of the first load (see src/model/schema.ts).
+import * as z from 'zod/mini';
 
 /** A point of the bottle's outline: distance from the axis (r) at height y above the base. */
 export interface ProfilePoint {
@@ -17,12 +18,12 @@ const LIP_STEP_MM = 1.2;
 const BASE_STEPS = 4;
 const SHOULDER_STEPS = 12;
 
-const color = z.string().regex(/^#[0-9a-f]{6}$/i);
-const length = z.number().gt(0).max(1000);
+const color = z.string().check(z.regex(/^#[0-9a-f]{6}$/i));
+const length = z.number().check(z.gt(0), z.lte(1000));
 
 export const bottleParamsSchema = z
   .strictObject({
-    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+    id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]{0,63}$/)),
     heightMm: length,
     bodyDiameterMm: length,
     /** Where the straight body ends and the shoulder starts. */
@@ -34,7 +35,7 @@ export const bottleParamsSchema = z
      * Shape of the shoulder, 0 to 1: 0 slopes evenly from the body top (a Burgundy-style
      * shape), 1 stays wide and turns in late (a Bordeaux-style shape).
      */
-    shoulderCurve: z.number().min(0).max(1),
+    shoulderCurve: z.number().check(z.gte(0), z.lte(1)),
     /** Height range on the straight body that labels may cover. */
     labelZone: z.strictObject({ bottomMm: length, topMm: length }),
     /** Where the capsule (foil over the cork) starts. */
@@ -45,69 +46,77 @@ export const bottleParamsSchema = z
      * Optional: "foil" for a shiny metal foil (sparkling wine), otherwise "satin" (a painted
      * screw cap or a matte capsule).
      */
-    capsuleFinish: z.enum(['satin', 'foil']).optional(),
+    capsuleFinish: z.optional(z.enum(['satin', 'foil'])),
     /**
      * Optional: how the glass glows where light shines through it. "pale" (default) for light
      * glass and white wine; "deep" for dark coloured glass such as Champagne's.
      */
-    glassGlow: z.enum(['pale', 'deep']).optional(),
+    glassGlow: z.optional(z.enum(['pale', 'deep'])),
     /**
      * Optional: where a collar label (neck band) can go: this high, just below the capsule. The
      * shopper switches it on and chooses its text and colour (the design's `collar`).
      */
-    collar: z.strictObject({ heightMm: length }).optional(),
+    collar: z.optional(z.strictObject({ heightMm: length })),
     /**
      * Optional: the measured outline (for example from the glass maker's technical drawing),
      * from the edge of the base (y 0) to the top, going upwards. It replaces the outline built
      * from the parameters above; they still describe the bottle (body width, label zone,
      * capsule) and must match it.
      */
-    outline: z
-      .array(z.strictObject({ r: z.number().min(0).max(1000), y: z.number().min(0).max(1000) }))
-      .min(2)
-      .optional(),
+    outline: z.optional(
+      z
+        .array(
+          z.strictObject({
+            r: z.number().check(z.gte(0), z.lte(1000)),
+            y: z.number().check(z.gte(0), z.lte(1000)),
+          }),
+        )
+        .check(z.minLength(2)),
+    ),
   })
-  .superRefine((bottle, ctx) => {
-    const problem = (path: string, message: string) => {
-      ctx.addIssue({ code: 'custom', path: [path], message });
-    };
-    // The base edge is rounded with BASE_ROUNDING_MM: a narrower body would get a negative radius.
-    if (bottle.bodyDiameterMm / 2 <= BASE_ROUNDING_MM)
-      problem(
-        'bodyDiameterMm',
-        `The body must be wider than ${String(2 * BASE_ROUNDING_MM)} mm (rounded base edge)`,
-      );
-    if (bottle.neckDiameterMm >= bottle.bodyDiameterMm)
-      problem('neckDiameterMm', 'The neck must be narrower than the body');
-    if (bottle.labelZone.bottomMm < BASE_ROUNDING_MM)
-      problem('labelZone', `Labels start at least ${String(BASE_ROUNDING_MM)} mm above the base`);
-    if (
-      bottle.labelZone.topMm <= bottle.labelZone.bottomMm ||
-      bottle.labelZone.topMm > bottle.bodyTopMm
-    )
-      problem('labelZone', 'The label zone must lie on the straight body');
-    if (bottle.bodyTopMm >= bottle.neckBottomMm)
-      problem('bodyTopMm', 'The shoulder must start below the neck');
-    if (bottle.neckBottomMm >= bottle.heightMm - LIP_FROM_TOP_MM)
-      problem('neckBottomMm', 'The neck must start below the lip');
-    if (bottle.capsuleBottomMm <= bottle.bodyTopMm || bottle.capsuleBottomMm >= bottle.heightMm)
-      problem('capsuleBottomMm', 'The capsule must start between the shoulder and the top');
-    const { outline } = bottle;
-    if (outline) {
-      if (outline[0]?.y !== 0 || outline.at(-1)?.y !== bottle.heightMm)
-        problem('outline', 'The outline must run from the base (0) to the top (heightMm)');
-      if (outline.some((point, i) => i > 0 && point.y < (outline[i - 1]?.y ?? 0)))
-        problem('outline', 'The outline must go upwards');
-      const shape = { profile: outline };
-      const body = bottle.bodyDiameterMm / 2;
-      for (let y = bottle.labelZone.bottomMm; y <= bottle.labelZone.topMm; y += 1) {
-        if (Math.abs(radiusAt(shape, y) - body) > 1e-6) {
-          problem('outline', 'The outline must be as wide as the body where labels go');
-          break;
+  .check(
+    z.superRefine((bottle, ctx) => {
+      const problem = (path: string, message: string) => {
+        ctx.addIssue({ code: 'custom', path: [path], message });
+      };
+      // The base edge is rounded with BASE_ROUNDING_MM: a narrower body would get a negative radius.
+      if (bottle.bodyDiameterMm / 2 <= BASE_ROUNDING_MM)
+        problem(
+          'bodyDiameterMm',
+          `The body must be wider than ${String(2 * BASE_ROUNDING_MM)} mm (rounded base edge)`,
+        );
+      if (bottle.neckDiameterMm >= bottle.bodyDiameterMm)
+        problem('neckDiameterMm', 'The neck must be narrower than the body');
+      if (bottle.labelZone.bottomMm < BASE_ROUNDING_MM)
+        problem('labelZone', `Labels start at least ${String(BASE_ROUNDING_MM)} mm above the base`);
+      if (
+        bottle.labelZone.topMm <= bottle.labelZone.bottomMm ||
+        bottle.labelZone.topMm > bottle.bodyTopMm
+      )
+        problem('labelZone', 'The label zone must lie on the straight body');
+      if (bottle.bodyTopMm >= bottle.neckBottomMm)
+        problem('bodyTopMm', 'The shoulder must start below the neck');
+      if (bottle.neckBottomMm >= bottle.heightMm - LIP_FROM_TOP_MM)
+        problem('neckBottomMm', 'The neck must start below the lip');
+      if (bottle.capsuleBottomMm <= bottle.bodyTopMm || bottle.capsuleBottomMm >= bottle.heightMm)
+        problem('capsuleBottomMm', 'The capsule must start between the shoulder and the top');
+      const { outline } = bottle;
+      if (outline) {
+        if (outline[0]?.y !== 0 || outline.at(-1)?.y !== bottle.heightMm)
+          problem('outline', 'The outline must run from the base (0) to the top (heightMm)');
+        if (outline.some((point, i) => i > 0 && point.y < (outline[i - 1]?.y ?? 0)))
+          problem('outline', 'The outline must go upwards');
+        const shape = { profile: outline };
+        const body = bottle.bodyDiameterMm / 2;
+        for (let y = bottle.labelZone.bottomMm; y <= bottle.labelZone.topMm; y += 1) {
+          if (Math.abs(radiusAt(shape, y) - body) > 1e-6) {
+            problem('outline', 'The outline must be as wide as the body where labels go');
+            break;
+          }
         }
       }
-    }
-  });
+    }),
+  );
 
 export type BottleParams = z.infer<typeof bottleParamsSchema>;
 
