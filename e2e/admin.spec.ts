@@ -138,13 +138,14 @@ async function openAdmin(page: Page, answers: Answers | null) {
           data = { metaobjects: { nodes: shop.graphics ?? [] } };
         } else if (query.includes('stagedUploadsCreate')) {
           calls.push({ staged: variables });
+          const filename = (variables.input as { filename: string }[])[0]?.filename ?? '';
           data = {
             stagedUploadsCreate: {
               stagedTargets: [
                 {
                   url: upload,
-                  resourceUrl: `${upload}/divider.svg`,
-                  parameters: [{ name: 'key', value: 'tmp/1/divider.svg' }],
+                  resourceUrl: `${upload}/${filename}`,
+                  parameters: [{ name: 'key', value: `tmp/1/${filename}` }],
                 },
               ],
               userErrors: [],
@@ -152,9 +153,15 @@ async function openAdmin(page: Page, answers: Answers | null) {
           };
         } else if (query.includes('fileCreate')) {
           calls.push({ file: variables });
-          data = { fileCreate: { files: [{ id: 'gid://shopify/GenericFile/7' }], userErrors: [] } };
+          // The new file is in the shop's Files under its name, like Shopify's.
+          const source = (variables.files as { originalSource: string }[])[0]?.originalSource;
+          const name = source?.split('/').pop() ?? '';
+          const id = `gid://shopify/GenericFile/${String(7 + memory.shopFiles.length)}`;
+          memory.shopFiles.push({ id, url: `${files}/files/${name}?v=9` });
+          data = { fileCreate: { files: [{ id }], userErrors: [] } };
         } else if (query.includes('node(id')) {
-          data = { node: { fileStatus: 'READY', url: `${files}/divider.svg?v=9` } };
+          const file = memory.shopFiles.find((each) => each.id === variables.id);
+          data = { node: { fileStatus: 'READY', url: file?.url.replace('/files/', '/') } };
         } else if (query.includes('times_sold')) {
           const value = (entry: unknown, key: string) => {
             const field = (entry as { fields: { key: string; value: string }[] }).fields.find(
@@ -1049,6 +1056,41 @@ test('lists the designs to delete and deletes exactly their files after a confir
   expect(last).toBe('[]');
   // Only the shop's own Admin API (and the page's own files): nothing else.
   expect(requests.every((url) => url.startsWith(ADMIN) || url.startsWith(APP_BRIDGE))).toBe(true);
+});
+
+// "Photo styles" (AGENTS.md, "Photo styles", point 1): the admin page puts its own style files
+// into the shop's Files once.
+test("installs the photo style files into the shop's Files, each once under its own name", async ({
+  page,
+}) => {
+  const requests = await openAdmin(page, shop);
+  const section = page.getByRole('region', { name: t('admin:stylesTitle') });
+  await expect(section.getByText(t('admin:stylesMissing'))).toHaveCount(3);
+
+  await section.getByRole('button', { name: t('admin:stylesInstall') }).click();
+  await expect(section.getByRole('status')).toHaveText(t('admin:stylesDone'), { timeout: 30_000 });
+  await expect(section.getByText(t('admin:stylesInstalled'))).toHaveCount(3);
+  await expect(section.getByRole('button', { name: t('admin:stylesInstall') })).toHaveCount(0);
+
+  const calls = await page.evaluate(
+    () => (window as unknown as { shopCalls?: unknown[] }).shopCalls ?? [],
+  );
+  const staged = calls
+    .filter((call): call is { staged: { input: { filename: string }[] } } =>
+      Object.hasOwn(call as object, 'staged'),
+    )
+    .map((call) => call.staged.input[0]?.filename);
+  expect(staged).toEqual([
+    'wine-label-style-runtime-1.31.1.wasm.gz',
+    'wine-label-style-mosaic-1.onnx',
+    'wine-label-style-udnie-1.onnx',
+  ]);
+  // The admin page's own files, Shopify's upload target and the Admin API: nothing else.
+  expect(
+    requests.every(
+      (url) => url.startsWith(ADMIN) || url.startsWith(APP_BRIDGE) || url.startsWith(UPLOAD_TARGET),
+    ),
+  ).toBe(true);
 });
 
 test('says when there is nothing to delete', async ({ page }) => {

@@ -15,6 +15,7 @@ import {
 import { IdeasSummary } from './BottleIdeas';
 import { CollarTemplateEditor } from './CollarTemplateEditor';
 import { RequestIdeas } from './RequestIdeas';
+import { PhotoStyleFiles } from './PhotoStyleFiles';
 import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
@@ -282,6 +283,7 @@ export function AdminApp() {
             }}
           />
           <DesignsToDelete />
+          <PhotoStyleFiles />
           <h2>{t('admin:graphics')}</h2>
           <p>{t('admin:graphicsIntro')}</p>
           <button
