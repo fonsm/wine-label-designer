@@ -95,7 +95,7 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
    (`design-studio/SHOP-SETUP.md`). Its client ID and secret are in
    `~/.config/wine-label-studio/shop.env` (or the file `STUDIO_SHOP_ENV` names), outside every
    repository, with a warning if others can read it. Each run asks the shop for a 24-hour token
-   (client credentials grant) and keeps it in memory; neither is printed, and Shopify's error
+   (client credentials grant) and keeps it in memory, refusing one without these scopes; neither is printed, and Shopify's error
    answer is reduced to its code (`scripts/studio-shop-lib.mjs`). The token goes only to the
    shop's own Admin API, with the admin page's own calls (`src/admin/api.ts`,
    `src/admin/templateIdeas.ts`, loaded through Vite).
@@ -144,8 +144,8 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
   the expected label size, reading an idea folder, what an idea must not copy, which ideas are
   sent and why others are not, the request's note, and the summary.
 - `scripts/studio-shop.test.mjs` (shop mode): the settings file (outside the repository, the
-  warning, missing or wrong settings), the token request (form, scopes, errors without the
-  secret), sending the admin page's calls to the shop with the token and nothing else, and the
+  warning, missing or wrong settings), the token request (form, scopes: a write scope counts for
+  its read scope, which Shopify leaves out of the list; errors without the secret), sending the admin page's calls to the shop with the token and nothing else, and the
   idea folders.
 - `src/admin/api.test.ts`: the bottles' glass and capsule colours (#rrggbb, otherwise none).
 - Tried by hand on 2026-12-17 against a stand-in shop (no real shop): pull, check (wrong label

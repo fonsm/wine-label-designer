@@ -107,6 +107,16 @@ describe("requestToken (the client credentials grant, for a store in the app's o
     });
   });
 
+  it('counts a write scope for its read scope, which Shopify leaves out of the list', async () => {
+    // As Shopify answered for the owner's development store on 2026-12-17.
+    const { fetch } = fakeFetch(200, {
+      access_token: 'token-1',
+      scope: 'write_metaobjects,read_metaobject_definitions',
+      expires_in: 86399,
+    });
+    expect(await requestToken(settings, fetch)).toBe('token-1');
+  });
+
   it('refuses a token without every scope it needs, naming the missing ones', async () => {
     const { fetch } = fakeFetch(200, { access_token: 't', scope: 'read_metaobjects' });
     await expect(requestToken(settings, fetch)).rejects.toThrow(
