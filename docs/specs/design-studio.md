@@ -25,6 +25,13 @@ added to the built-in template library. The working files are in `design-studio/
     five per category; primary style luxury.
 - **2026-12-16, review page:** the owner asked for a simple page in the browser to see the
   candidates and approve or reject them directly, with feedback.
+- **2026-12-17, template ideas in the shop** (the owner's plan): the shop owner requests label
+  ideas for **bottles they choose**, in the app's admin page; Claude Code (the owner's own Claude
+  account, on their computer) makes them through the shop's data and the shop owner reviews them
+  in the admin page. Each idea is made at **exactly the bottle's label size** (the Bottle entry's
+  `label_width_mm` × `label_height_mm`), never resized from 90 × 120 mm, because fitting a design
+  to another size only recentres it. Built in steps; step 1: the checks take the size a candidate
+  is made for.
 
 ## How it works
 
@@ -34,8 +41,9 @@ added to the built-in template library. The working files are in `design-studio/
    (`src/studio/candidate.ts`: title in German and English, category, rationale, a role for each
    text, status). A revision is a new version folder; old versions stay.
 2. **Hard checks** (`src/studio/check.ts`), all required:
-   - the design file is valid (the app's Zod schema) and 90 × 120 mm; its `templateId` is the
-     candidate's id;
+   - the design file is valid (the app's Zod schema) and of the size it is made for: 90 × 120 mm
+     for the app's own templates (`STANDARD_LABEL_SIZE`), a bottle's label size for a shop's
+     template idea (`checkCandidate`'s `labelSize`); its `templateId` is the candidate's id;
    - bundled fonts only, library graphics only; a picture only with a LICENSES.md entry under
      the candidate's id ("Template pictures", `<id>/<asset id>`);
    - text inside the safe margin, everything else inside the bleed;
@@ -77,7 +85,9 @@ added to the built-in template library. The working files are in `design-studio/
 ## Tests
 
 - `src/studio/candidate.test.ts`: the metadata rules.
-- `src/studio/check.test.ts`: every hard check, the background under a text, the similarity.
+- `src/studio/check.test.ts`: every hard check, the background under a text, the similarity, and
+  a design of the size it is made for (a 60 × 80 mm bottle label passes; the standard size is
+  refused for it; text keeps inside that size's safe margin).
 - `src/studio/stress.test.ts`: the buyer texts and the arc length of curved text.
 - `scripts/studio-review.test.mjs`: the review page's server: the feedback row and its order,
   the next batch, the candidate list, recording a decision (and refusing a wrong one), and
