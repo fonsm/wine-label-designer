@@ -4,9 +4,8 @@
 // it: the runtime gets the WebAssembly and the model as bytes and loads nothing by itself.
 
 import {
-  fromModelOutput,
-  padForModel,
   readStyleFile,
+  styleWithModel,
   toModelInput,
   type Fetcher,
   type RgbaPixels,
@@ -89,31 +88,27 @@ export function createStyleRunner(
     },
     async run(style, pixels) {
       const [ort, session] = await Promise.all([loadRuntime(), loadSession(style)]);
-      const padded = padForModel(pixels);
-      const input = new ort.Tensor('float32', toModelInput(padded), [
-        1,
-        3,
-        padded.height,
-        padded.width,
-      ]);
-      const results = await session.run({ [session.inputNames[0] ?? 'input1']: input });
-      const output = results[session.outputNames[0] ?? 'output1'];
-      if (!output) throw new Error('The style model gave no output');
-      const [, , returnedHeight, returnedWidth] = output.dims;
-      if (
-        returnedWidth === undefined ||
-        returnedHeight === undefined ||
-        returnedWidth < pixels.width ||
-        returnedHeight < pixels.height
-      ) {
-        throw new Error('The style model returned a picture smaller than the photo');
-      }
-      const values = (await output.getData()) as Float32Array;
-      output.dispose();
-      input.dispose();
-      const { width, height, data } = fromModelOutput(values, pixels, {
-        width: returnedWidth,
-        height: returnedHeight,
+      const { width, height, data } = await styleWithModel(pixels, async (padded) => {
+        const input = new ort.Tensor('float32', toModelInput(padded), [
+          1,
+          3,
+          padded.height,
+          padded.width,
+        ]);
+        try {
+          const results = await session.run({ [session.inputNames[0] ?? 'input1']: input });
+          const output = results[session.outputNames[0] ?? 'output1'];
+          if (!output) throw new Error('The style model gave no output');
+          try {
+            const [, , returnedHeight = 0, returnedWidth = 0] = output.dims;
+            const values = (await output.getData()) as Float32Array;
+            return { output: values, width: returnedWidth, height: returnedHeight };
+          } finally {
+            output.dispose();
+          }
+        } finally {
+          input.dispose();
+        }
       });
       return new ImageData(data, width, height);
     },

@@ -136,9 +136,12 @@ export function fromModelOutput(
  * to a multiple of 4. The photo is padded to such sides first, repeating its last column and row
  * (no dark border for the model to paint), and the result is cut back with fromModelOutput.
  */
-export function padForModel(photo: RgbaPixels): RgbaPixels {
-  const width = Math.ceil(photo.width / 4) * 4;
-  const height = Math.ceil(photo.height / 4) * 4;
+export function padForModel(
+  photo: RgbaPixels,
+  extra: { width: number; height: number } = { width: 0, height: 0 },
+): RgbaPixels {
+  const width = Math.ceil(photo.width / 4) * 4 + extra.width;
+  const height = Math.ceil(photo.height / 4) * 4 + extra.height;
   if (width === photo.width && height === photo.height) return photo;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -149,6 +152,39 @@ export function padForModel(photo: RgbaPixels): RgbaPixels {
     }
   }
   return { width, height, data };
+}
+
+/** What a style model returned: planar RGB values and the picture's size. */
+export interface ModelResult {
+  output: Float32Array;
+  width: number;
+  height: number;
+}
+
+const MODEL_TRIES = 4;
+
+/**
+ * Styles a photo with `model`: pads it (padForModel), runs the model and cuts the result back.
+ * onnxruntime's WebGPU code sometimes returns 2 or 3 pixels less than it was given, for sides with
+ * no pattern we could find (96, 720, 768, 816, 836, 960 px; seen on 2026-12-17). Read anyway, that
+ * picture comes out in diagonal streaks. So the result must be exactly the size given; otherwise
+ * the photo is padded 4 pixels more on that side and the model tried again, up to 4 times.
+ */
+export async function styleWithModel(
+  photo: RgbaPixels,
+  model: (padded: RgbaPixels) => Promise<ModelResult>,
+): Promise<{ width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> }> {
+  const extra = { width: 0, height: 0 };
+  for (let attempt = 0; attempt < MODEL_TRIES; attempt++) {
+    const padded = padForModel(photo, extra);
+    const result = await model(padded);
+    const widthRight = result.width === padded.width;
+    const heightRight = result.height === padded.height;
+    if (widthRight && heightRight) return fromModelOutput(result.output, photo, result);
+    if (!widthRight) extra.width += 4;
+    if (!heightRight) extra.height += 4;
+  }
+  throw new Error('The style model kept returning a picture of the wrong size');
 }
 
 /** Numbers requests so that only the last one counts (a second tap, another style, closing). */
