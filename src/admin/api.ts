@@ -21,7 +21,7 @@ export const ADMIN_GRAPHQL_URL = 'shopify:admin/api/graphql.json';
 
 export class AdminApiError extends Error {}
 
-type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 const graphqlResponse = z.object({
   data: z.unknown().optional(),
@@ -74,7 +74,15 @@ export interface AdminBottle {
   collarHeightMm: number | null;
   /** The linked collar templates (field `collar_templates`), in order. */
   collarTemplateIds: string[];
+  /** The glass and capsule colours (fields `glass_color`, `capsule_color`, #rrggbb), or null. */
+  glassColor: string | null;
+  capsuleColor: string | null;
 }
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+/** A colour as #rrggbb in lower case, or null for an empty field or anything else. */
+const colorOf = (value: string | null) =>
+  value !== null && HEX_COLOR.test(value.trim()) ? value.trim().toLowerCase() : null;
 
 /**
  * Label templates and collar templates (the owner's plan, 2026-12-05) are stored alike: each
@@ -102,7 +110,7 @@ const definitionsSchema = z.object({
   }),
 });
 
-interface Definition {
+export interface Definition {
   type: string;
   /** Entries have an Active/Draft status: new ones start as Draft, which shops do not show. */
   publishable: boolean;
@@ -124,7 +132,7 @@ const entriesSchema = z.object({
 });
 
 /** The shop's definition with this name ("Bottle", "Label template", "Graphic"). */
-async function definitionOf(name: string, fetchFn?: Fetch): Promise<Definition> {
+export async function definitionOf(name: string, fetchFn?: Fetch): Promise<Definition> {
   const data = definitionsSchema.parse(
     await adminQuery(
       `{ metaobjectDefinitions(first: 50) {
@@ -195,12 +203,14 @@ export async function listBottles(fetchFn?: Fetch): Promise<AdminBottle[]> {
       collar: field('collar') === 'true',
       collarHeightMm: Number(field('collar_height')) > 0 ? Number(field('collar_height')) : null,
       collarTemplateIds: idList(field('collar_templates')),
+      glassColor: colorOf(field('glass_color')),
+      capsuleColor: colorOf(field('capsule_color')),
     };
   });
 }
 
 /** A list reference field's value: a JSON list of ids (empty if missing or broken). */
-function idList(value: string | null): string[] {
+export function idList(value: string | null): string[] {
   try {
     const parsed: unknown = JSON.parse(value ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
@@ -374,7 +384,7 @@ const mutationSchema = z.object({
 });
 
 /** The changed metaobject's id; Shopify's own errors (userErrors) become AdminApiError. */
-function mutationId(data: unknown, name: 'metaobjectCreate' | 'metaobjectUpdate'): string {
+export function mutationId(data: unknown, name: 'metaobjectCreate' | 'metaobjectUpdate'): string {
   const parsed = z.object({ [name]: mutationSchema }).safeParse(data);
   const result = parsed.success ? parsed.data[name] : undefined;
   if (!result) throw new AdminApiError('Shopify sent no result.');
@@ -394,7 +404,11 @@ function templateFields(name: string, design: unknown) {
   ];
 }
 
-const UPDATE = `mutation Update($id: ID!, $metaobject: MetaobjectUpdateInput!) {
+export const CREATE = `mutation Create($metaobject: MetaobjectCreateInput!) {
+  metaobjectCreate(metaobject: $metaobject) { metaobject { id } userErrors { message } }
+}`;
+
+export const UPDATE = `mutation Update($id: ID!, $metaobject: MetaobjectUpdateInput!) {
   metaobjectUpdate(id: $id, metaobject: $metaobject) { metaobject { id } userErrors { message } }
 }`;
 
@@ -438,13 +452,7 @@ export async function createTemplate(
   const definition = await definitionOf(TEMPLATE_KINDS[kind].definition, fetchFn);
   const type = definition.type;
   const id = mutationId(
-    await adminQuery(
-      `mutation Create($metaobject: MetaobjectCreateInput!) {
-        metaobjectCreate(metaobject: $metaobject) { metaobject { id } userErrors { message } }
-      }`,
-      { metaobject: { type, fields } },
-      fetchFn,
-    ),
+    await adminQuery(CREATE, { metaobject: { type, fields } }, fetchFn),
     'metaobjectCreate',
   );
   // New entries start as Draft, which the shop does not show.

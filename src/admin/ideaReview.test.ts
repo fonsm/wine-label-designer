@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { sampleCandidate, sampleDesign } from '../studio/testing';
+import type { AdminBottle } from './api';
+import {
+  ideaBottles,
+  ideaTitle,
+  issueLabelKey,
+  localDate,
+  requestIdeas,
+  requestsForBottle,
+  sizeText,
+  waitingIdeas,
+} from './ideaReview';
+import { ideaDetailsOf, type TemplateIdea, type TemplateRequest } from './templateIdeas';
+
+function bottle(id: string, name: string, size: [number, number] | null): AdminBottle {
+  return {
+    id,
+    handle: name.toLowerCase(),
+    name,
+    shape: 'bordeaux-750',
+    labelSize: size ? { widthMm: size[0], heightMm: size[1] } : null,
+    templateIds: [],
+    collar: false,
+    collarHeightMm: null,
+    collarTemplateIds: [],
+    glassColor: null,
+    capsuleColor: null,
+  };
+}
+
+function request(id: string, bottleIds: string[]): TemplateRequest {
+  return {
+    id,
+    handle: id,
+    brief: 'Weddings',
+    bottleIds,
+    ideaCount: 3,
+    status: 'done',
+    requestedAt: '2026-12-17T09:00:00Z',
+    note: null,
+  };
+}
+
+function idea(
+  id: string,
+  ideaId: string,
+  version: number,
+  overrides: Partial<TemplateIdea> = {},
+): TemplateIdea {
+  return {
+    id,
+    handle: id,
+    requestId: 'r1',
+    details: ideaDetailsOf(sampleCandidate({ id: ideaId, version })),
+    design: sampleDesign(),
+    status: 'pending_review',
+    comment: null,
+    decidedAt: null,
+    templateId: null,
+    ...overrides,
+  };
+}
+
+const olive = bottle('1', 'Schlegel olive', [90, 120]);
+const bordeaux = bottle('2', 'Bordeaux', [80, 110]);
+const green = bottle('3', 'Schlegel green', [90, 120]);
+const champagne = bottle('4', 'Champagne', null);
+
+describe('ideaBottles (where an idea can go: bottles of exactly its label size)', () => {
+  it('offers the requested bottles of its size first, then the other bottles of that size', () => {
+    const choices = ideaBottles(idea('a', 'quiet-gold', 1), request('r1', ['3']), [
+      olive,
+      bordeaux,
+      green,
+      champagne,
+    ]);
+    expect(choices.fitting).toEqual([
+      { bottle: green, requested: true },
+      { bottle: olive, requested: false },
+    ]);
+    expect(choices.resized).toEqual([]);
+  });
+
+  it('names the requested bottles whose label size changed since, or was removed', () => {
+    const now = { ...olive, labelSize: { widthMm: 85, heightMm: 115 } };
+    const choices = ideaBottles(idea('a', 'quiet-gold', 1), request('r1', ['1', '4']), [
+      now,
+      champagne,
+    ]);
+    expect(choices.fitting).toEqual([]);
+    expect(choices.resized).toEqual([now, champagne]);
+  });
+});
+
+describe('ideaTitle', () => {
+  it('is the German title in German, the English one otherwise', () => {
+    const details = ideaDetailsOf(sampleCandidate());
+    expect(ideaTitle(details, 'de')).toBe('Stilles Gold');
+    expect(ideaTitle(details, 'de-AT')).toBe('Stilles Gold');
+    expect(ideaTitle(details, 'en')).toBe('Quiet Gold');
+    expect(ideaTitle(details, 'fr')).toBe('Quiet Gold');
+  });
+});
+
+describe("a request's ideas", () => {
+  const ideas = [
+    idea('x', 'other', 1, { requestId: 'r2' }),
+    idea('b1', 'botanical', 1, { status: 'revision_requested' }),
+    idea('a', 'quiet-gold', 1),
+    idea('b2', 'botanical', 2),
+  ];
+
+  it('lists its ideas by name, the newest version of each first', () => {
+    expect(requestIdeas(request('r1', ['1']), ideas).map((each) => each.id)).toEqual([
+      'b2',
+      'b1',
+      'a',
+    ]);
+  });
+
+  it('counts the ideas waiting for review', () => {
+    expect(waitingIdeas(ideas)).toBe(3);
+  });
+
+  it('keeps only the requests for a bottle, or all of them without one', () => {
+    const requests = [request('r1', ['1', '3']), request('r2', ['2'])];
+    expect(requestsForBottle(requests, '3').map((each) => each.id)).toEqual(['r1']);
+    expect(requestsForBottle(requests, null)).toEqual(requests);
+  });
+});
+
+describe('what the page writes', () => {
+  it('writes a label size in millimetres', () => {
+    expect(sizeText({ widthMm: 90, heightMm: 120 })).toBe('90 × 120 mm');
+    expect(sizeText({ widthMm: 82.5, heightMm: 110 })).toBe('82.5 × 110 mm');
+  });
+
+  it("names each check's problem in plain words, and any other one as such", () => {
+    expect(issueLabelKey('font-size')).toBe('admin:ideaIssueFontSize');
+    expect(issueLabelKey('near-duplicate')).toBe('admin:ideaIssueNearDuplicate');
+    expect(issueLabelKey('text-fit')).toBe('admin:ideaIssueTextFit');
+    expect(issueLabelKey('something-new')).toBe('admin:ideaIssueOther');
+  });
+
+  it("writes today's date as the shop stores dates, in local time", () => {
+    expect(localDate(new Date(2026, 11, 7, 23, 30))).toBe('2026-12-07');
+  });
+});

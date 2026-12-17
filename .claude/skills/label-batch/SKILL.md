@@ -1,6 +1,6 @@
 ---
 name: label-batch
-description: Make a batch of up to three new wine-label template candidates for the label studio (design-studio/), check and render them, and open one draft pull request per passing candidate. Use when asked to make label candidates or run the label studio batch, and in the daily scheduled task.
+description: Make a batch of up to three new wine-label template candidates for the label studio (design-studio/), check and render them, and open one draft pull request per passing candidate. Use when asked to make label candidates or run the label studio batch, and in the daily scheduled task. In shop mode, make the label ideas a shop owner requested in the admin page ("Template ideas") and send them back to the shop for review; use when asked to make the shop's label ideas or work on its template requests.
 ---
 
 # Label studio: make a batch
@@ -72,3 +72,38 @@ reviewer's main points in the pull request.
 - `design-studio/runs/<run id>.json`: attempted, passed, submitted, failed, and the reason for
   every dropped candidate; commit it with the first candidate (or alone if none passed).
 - Never merge, approve or change a review decision.
+
+## Shop mode: the shop's template requests
+
+When asked to make the shop's label ideas (the requests from the admin page's "Template ideas";
+docs/specs/design-studio.md, "Shop mode"; AGENTS.md, "Template ideas"), work this way instead of
+sections 1, 4 (the folders), 5 and 7. No branch, no commit, no pull request: the ideas go back to
+the shop, and the work folder `design-studio/shop/` stays on this computer (it is git-ignored).
+
+1. **Take the requests:** `npm run studio:shop pull`. It prints what to make; the details are in
+   `design-studio/shop/inbox.json`. If it fails, report its message and stop: never ask for,
+   read or print the shop's credentials (design-studio/SHOP-SETUP.md says how the owner sets them
+   up). "Nothing to do": stop.
+2. **Read the context** as in section 2, and the inbox: each request's brief, its bottles by label
+   size (shape, glass and capsule colour), the revisions asked for with the shop owner's comment,
+   every earlier idea with the decision (rejected ideas and their comments count like
+   feedback.md), and the shop's templates with their sales (what sells).
+3. **Make the ideas:** for each request and each of its label sizes, as many ideas as it asks for
+   (`ideaCount`), each at **exactly that label size** (`labelSize` in design.json), designed for
+   those bottles' colours.
+   - Folder: `design-studio/shop/ideas/<request handle>/<id>/v1/`, with design.json and
+     candidate.json as in section 4. The id is new: not a built-in template and not an idea in
+     the inbox.
+   - **No pictures** (an idea has no licence record for them): shapes, bundled fonts and library
+     graphics only.
+   - A revision: `.../<request handle>/<id>/v<n+1>/` with `revisionNote`, following the comment.
+4. **Check and repair:** `npm run studio:shop check` (`PW_CHANNEL=chrome` on macOS 13). It writes
+   `preview.png`, `preview-stress.png` and `report.json` next to each idea and fails on any hard
+   check at its request's label size (the same check as the admin page). Repair as in section 5:
+   at most two repairs, then delete the idea's folder and say why. Look at both previews yourself
+   every time. Then the creative review of section 6 (under 85: one more repair, or drop it).
+5. **Send:** `npm run studio:shop push`. It sends only the ideas that passed for exactly their
+   current design, at most as many as asked for, and finishes their requests with a note. Never
+   approve, never change a decision: only the shop owner does, in the admin page.
+6. **Report:** for each request, the ideas sent (title, label size, score) and the ones dropped
+   and why. Never include the shop's credentials or token.
