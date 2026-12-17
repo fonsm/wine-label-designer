@@ -26,3 +26,32 @@ These were decided without confirmed requirements and can be changed:
   - **"Tips"** (decided by the project owner, 2026-12-16): the help under the label (how to move, resize, type and the keys) is folded away behind a small **"Tips"** button below the label (at its left edge), closed at first; it opens and closes it (`aria-expanded`). The label keeps the help as its description for screen readers (`aria-describedby`), also while it is folded away. Assumption: it is closed again when the page is opened again (not stored).
   - **Templates as a block** (decided by the project owner, 2026-12-16): where the editor offers templates (the standalone app, and the template editor in the Shopify admin), the first picture button of the toolbar, **"Templates and bottle"** ("Templates" where the bottle is fixed), opens them as a block in the left column below the layers (on phones below the label), like "Graphics" and "Photo", one block at a time. It is closed at first, stays open while templates and bottles are tried, and its cross or Escape closes it. The right column keeps the label size, the collar label, the PDF and the design files. The shop's popup has no such button: its step 1 is the template choice.
   - Shapes from design files are shown, but there is no tool to add shapes yet.
+
+## Photo to drawing (quality spike)
+
+Shoppers will turn a photo on the label into a black line drawing (a coloring-page look) with one tap. It prints sharply on any printer and hides photo quality problems.
+
+**Decisions** (the project owner, 2026-12-16):
+
+- **A local filter only:** classic image processing in the shopper's browser (edge detection and thresholds). No AI model, no cloud service, no server, no new dependency; the AGENTS.md privacy rules stay unchanged. An AI model (in the browser or the cloud) was turned down for now: too big for the Shopify extension, or it sends photos out. Revisit it only if the spike fails or shoppers ask for better drawings.
+- **A quality spike first**, then the feature only if it passes: on 10 test photos (portrait, couple, group of 3, child, dog, house, vineyard landscape, wine bottle, logo on white, dark or low-light photo), at 3 detail levels, the best 4 printed at label size. **Go** if the owner would put at least 7 of the 10 drawings on a label; otherwise stop, and the owner decides on an AI model in the browser (a new approval).
+- **The designer must not get slower:** first load unchanged (the drawing code loads on the first tap, at most 15 kB gzipped); a label-size photo is ready in under 2 s with the CPU slowed 4× and under 1 s on a laptop; the work runs in a Web Worker.
+- Where it will show: wherever the Photo block is (the shop popup, the standalone app and the admin's template editor), not for the collar seal's photo. Saved designs and orders will hold only the drawing, as a normal PNG asset (no design file change); the original photo stays in memory for undo and "Back to photo".
+
+**What exists now (the spike, 2026-12-17):**
+
+- **The filter** (`src/drawing/filter.ts`, tests in `filter.test.ts`): greyscale (transparent parts on white) → contrast stretch (so dark photos still give lines) → Difference of Gaussians → a soft threshold, where the dark side of each edge becomes ink → removal of tiny specks → lines in the line colour on a transparent background (transparent parts of the photo stay transparent). Plain data in and out, no DOM, so it can run in a worker. Detail levels **Less / Medium / More** change the blur, threshold and speck size (`DETAIL_SETTINGS`); `judgeDrawing` finds an almost empty (under 0.5 % line pixels) or almost black (over 35 %) drawing; `recolourDrawing` changes the line colour; `printPixelSize` scales a photo down to its printed size at the export resolution, never up. The unit tests check the size, the transparent background, only line-colour pixels, the same result for the same photo, more lines for more detail, kept transparency, speck removal, dark photos, the empty and black checks and the print size.
+- **The spike page** (`src/drawing/spike.html`, development only, not in any build): `npm run dev`, then open `/src/drawing/spike.html`. Drop photos; each is scaled to the printed size (default: the whole standard label with bleed) and shown next to its 3 drawings with the time each took and a warning for empty or black ones. Tick drawings and print them at their true size. Photos stay in the tab. English only (a tool for the owner, not the shop).
+- **The timing script:** `PW_CHANNEL=chrome node scripts/drawing-spike-timing.mjs [--sheets <folder>] [photos …]` times each level (filter and PNG encoding) at normal speed and with the CPU slowed 4×, in Chrome; `--sheets` also writes each photo with its 3 drawings side by side.
+
+**First results** (2026-12-17, Claude Code, on the owner's Mac; the owner's 10 photos are still to come):
+
+- **Speed** of a label-size photo (1134 × 1701 px), filter and PNG: Less 0.45 s, Medium 0.33 s, More 0.29 s; with the CPU slowed 4×: 1.6 s, 1.1 s, 1.1 s. Within the budget, on the main thread; the feature runs it in a worker.
+- **Quality** on macOS's sample pictures (512 px, animals, a guitar, a sunflower): clear outlines (an owl's eyes and head, the guitar's body, f-holes and frets, the zebra's stripes); "More" adds texture (feathers), "Less" is sparse but clean.
+- **Weakness found:** edges between colours of the same brightness are lost, because the filter looks at brightness only. Example: a red parrot in front of green leaves has no outline. Adding colour edges would roughly double the time.
+
+**Open questions:**
+
+- Does the filter pass on the owner's 10 photos (7 of 10)? Especially groups, landscapes and the low-light photo.
+- Are the colour edges (above) needed, at about twice the time?
+- Not answered yet (from the feature description): version 1 is black line art plus a line colour (pencil or shading later, if shoppers ask); the original photo is kept during the session but never saved.
