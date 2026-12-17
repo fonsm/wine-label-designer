@@ -910,7 +910,6 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
 // shop's Files; the popup loads a style's files only when the shopper first uses it.
 const STYLE_FILES = {
   runtime: '/cdn/shop/files/wine-label-style-runtime-1.31.1.wasm.gz?v=1',
-  mosaic: '/cdn/shop/files/wine-label-style-mosaic-1.onnx?v=1',
   udnie: '/cdn/shop/files/wine-label-style-udnie-1.onnx?v=1',
 };
 

@@ -134,7 +134,7 @@ describe('photo styles in the notices', () => {
     const sources = appStyleLicences();
     expect(sources.map((each) => each.name)).toEqual([
       'ONNX Runtime 1.31.1 (WebAssembly)',
-      'Fast neural style models (Mosaic, Udnie)',
+      'Fast neural style model (Udnie)',
     ]);
     expect(sources.every((each) => each.prefix.startsWith('wine-label-style-'))).toBe(true);
     expect(sources[0]?.credit).toContain('wine-label-style-runtime-notices.txt');

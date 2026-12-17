@@ -269,10 +269,6 @@
   background: linear-gradient(135deg, #c9b79c, #7b6a55);
 }
 
-.style-swatch-mosaic {
-  background: conic-gradient(#b8312f, #e9b949, #2a7f62, #2b5d9b, #7a3e9d, #b8312f);
-}
-
 .style-swatch-udnie {
   background: linear-gradient(120deg, #1c3d6e 0 30%, #d9823b 30% 55%, #e6d3b3 55% 75%, #3a6f9a 75%);
 }

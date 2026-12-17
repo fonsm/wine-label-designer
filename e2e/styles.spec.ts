@@ -55,7 +55,7 @@ function photoPicture(design: Design): string {
 }
 
 for (const language of ['en', 'de'] as const) {
-  test(`${language}: a style, another style, Original and undo`, async ({ page }) => {
+  test(`${language}: a style, Original, the style again and undo`, async ({ page }) => {
     const { t } = createI18n(language);
     await runStylesOnCpu(page);
     await captureDownloads(page);
@@ -82,21 +82,20 @@ for (const language of ['en', 'de'] as const) {
     );
     expect({ ...udniePhoto, assetId: '' }).toEqual({ ...beforePhoto, assetId: '' });
 
-    // Another style starts from the original; Original brings the photo back.
-    await choice(t('editor:style.mosaic')).click();
-    await expect(choice(t('editor:style.mosaic'))).toBeChecked({ timeout: STYLE_TIMEOUT });
-    const mosaic = await savedDesign(page, language);
-    choices = await openStyles(page, language);
-    expect(photoPicture(mosaic)).not.toBe(photoPicture(udnie));
+    // Original brings the photo back; Udnie again is made from the original (the same picture).
     await choice(t('editor:style.original')).click();
     await expect(choice(t('editor:style.original'))).toBeChecked();
     expect(photoPicture(await savedDesign(page, language))).toBe(photoPicture(before));
+    choices = await openStyles(page, language);
+    await choice(t('editor:style.udnie')).click();
+    await expect(choice(t('editor:style.udnie'))).toBeChecked({ timeout: STYLE_TIMEOUT });
+    expect(photoPicture(await savedDesign(page, language))).toBe(photoPicture(udnie));
 
     // Each choice is one undo step.
     await page.getByRole('button', { name: t('editor:undo'), exact: true }).click();
     choices = await openStyles(page, language);
-    await expect(choice(t('editor:style.mosaic'))).toBeChecked();
-    expect(photoPicture(await savedDesign(page, language))).toBe(photoPicture(mosaic));
+    await expect(choice(t('editor:style.original'))).toBeChecked();
+    expect(photoPicture(await savedDesign(page, language))).toBe(photoPicture(before));
   });
 }
 
@@ -111,7 +110,7 @@ test('with the keyboard: arrow keys move between the styles', async ({ page }) =
   const choices = page.getByRole('radiogroup', { name: t('editor:style.choices') });
   await choices.getByRole('radio', { name: t('editor:style.original') }).focus();
   await page.keyboard.press('ArrowDown');
-  await expect(choices.getByRole('radio', { name: t('editor:style.mosaic') })).toBeChecked({
+  await expect(choices.getByRole('radio', { name: t('editor:style.udnie') })).toBeChecked({
     timeout: STYLE_TIMEOUT,
   });
   await page.keyboard.press('Escape');

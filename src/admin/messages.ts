@@ -271,12 +271,12 @@ const en: AdminMessages = {
   rankingFailed: 'The sales could not be loaded: {{details}}',
   stylesTitle: 'Photo styles',
   stylesIntro:
-    'Shoppers can turn a photo on their label into a painted style (Mosaic, Udnie) in their own browser. For this, the style files (about 14 MB) are put into the shop’s Files once. Then switch on "Photo styles" in the theme block’s settings.',
+    'Shoppers can turn a photo on their label into a painted style (Udnie) in their own browser. For this, the style files (about 10 MB) are put into the shop’s Files once. Then switch on "Photo styles" in the theme block’s settings.',
   stylesRuntime: 'Style runtime',
   stylesInstalled: 'In the shop’s Files',
   stylesMissing: 'Not installed',
   stylesInstall: 'Install',
-  stylesInstalling: 'Installing the style files (about 14 MB) …',
+  stylesInstalling: 'Installing the style files (about 10 MB) …',
   stylesDone:
     'Installed. Switch on "Photo styles" in the theme block’s settings to offer them in the shop.',
   stylesLoading: 'Checking the shop’s Files …',
@@ -512,12 +512,12 @@ const de: AdminMessages = {
   rankingFailed: 'Die Verkäufe konnten nicht geladen werden: {{details}}',
   stylesTitle: 'Fotostile',
   stylesIntro:
-    'Kundinnen und Kunden können ein Foto auf ihrem Etikett in ihrem eigenen Browser in einen gemalten Stil verwandeln (Mosaic, Udnie). Dafür kommen die Stildateien (etwa 14 MB) einmal in die Dateien des Shops. Schalten Sie danach „Fotostile“ in den Einstellungen des Theme-Blocks ein.',
+    'Kundinnen und Kunden können ein Foto auf ihrem Etikett in ihrem eigenen Browser in einen gemalten Stil verwandeln (Udnie). Dafür kommen die Stildateien (etwa 10 MB) einmal in die Dateien des Shops. Schalten Sie danach „Fotostile“ in den Einstellungen des Theme-Blocks ein.',
   stylesRuntime: 'Stil-Laufzeit',
   stylesInstalled: 'In den Dateien des Shops',
   stylesMissing: 'Nicht installiert',
   stylesInstall: 'Installieren',
-  stylesInstalling: 'Die Stildateien werden installiert (etwa 14 MB) …',
+  stylesInstalling: 'Die Stildateien werden installiert (etwa 10 MB) …',
   stylesDone:
     'Installiert. Schalten Sie „Fotostile“ in den Einstellungen des Theme-Blocks ein, um sie im Shop anzubieten.',
   stylesLoading: 'Die Dateien des Shops werden geprüft …',

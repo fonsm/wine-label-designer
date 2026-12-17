@@ -28,12 +28,8 @@ async function check(): Promise<State> {
   }
 }
 
-const LABELS: Record<
-  StyleFileId,
-  'admin:stylesRuntime' | 'editor:style.mosaic' | 'editor:style.udnie'
-> = {
+const LABELS: Record<StyleFileId, 'admin:stylesRuntime' | 'editor:style.udnie'> = {
   runtime: 'admin:stylesRuntime',
-  mosaic: 'editor:style.mosaic',
   udnie: 'editor:style.udnie',
 };
 

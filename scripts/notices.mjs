@@ -143,7 +143,7 @@ export function appStyleLicences() {
       licenseFile: join(STYLE_LICENCES_DIR, 'onnxruntime-LICENSE.txt'),
     },
     {
-      name: 'Fast neural style models (Mosaic, Udnie)',
+      name: 'Fast neural style model (Udnie)',
       prefix: 'wine-label-style-udnie-',
       credit:
         "Trained models from PyTorch's examples (pytorch/examples, fast_neural_style), through the ONNX model zoo; weights stored at half size for this app. BSD 3-Clause licence.",

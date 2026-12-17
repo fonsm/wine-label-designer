@@ -1,7 +1,7 @@
 // Types for styleFiles.mjs, used by the Vite configs and src/styles/catalog.test.ts.
 import type { Plugin } from 'vite';
 
-type StyleFileId = 'runtime' | 'mosaic' | 'udnie';
+type StyleFileId = 'runtime' | 'udnie';
 
 export function styleFileSourcePaths(): Record<StyleFileId, string>;
 export function runtimeVersion(): string;

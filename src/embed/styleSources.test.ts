@@ -9,7 +9,6 @@ const FILES = '//shop.example/cdn/shop/files';
 const blockJson = (files: Record<string, unknown>) => JSON.stringify(files);
 const ALL = {
   runtime: `${FILES}/wine-label-style-runtime-1.31.1.wasm.gz?v=17`,
-  mosaic: `${FILES}/wine-label-style-mosaic-1.onnx?v=18`,
   udnie: 'https://cdn.shopify.com/s/files/1/0001/files/wine-label-style-udnie-1.onnx?v=19',
 };
 
@@ -22,10 +21,6 @@ describe("shopStyleSources: the style files' addresses from the theme block", ()
         ...STYLE_FILE_CHECKS.runtime,
       },
       models: {
-        mosaic: {
-          url: 'https://shop.example/cdn/shop/files/wine-label-style-mosaic-1.onnx?v=18',
-          ...STYLE_FILE_CHECKS.mosaic,
-        },
         udnie: { url: ALL.udnie, ...STYLE_FILE_CHECKS.udnie },
       },
     });
@@ -43,8 +38,8 @@ describe("shopStyleSources: the style files' addresses from the theme block", ()
     for (const files of [
       { ...ALL, udnie: undefined },
       { ...ALL, runtime: 'https://elsewhere.example/runtime.wasm.gz' },
-      { ...ALL, mosaic: 'http://shop.example/cdn/shop/files/mosaic.onnx' },
-      { ...ALL, mosaic: 7 },
+      { ...ALL, udnie: 'http://shop.example/cdn/shop/files/udnie.onnx' },
+      { ...ALL, udnie: 7 },
     ]) {
       const warnings: string[] = [];
       expect(shopStyleSources(blockJson(files), PAGE, warnings)).toBeNull();
@@ -57,12 +52,12 @@ describe("shopStyleSources: the style files' addresses from the theme block", ()
 
   it("never sends anything along: only Shopify's file version stays in an address", () => {
     const sources = shopStyleSources(
-      blockJson({ ...ALL, mosaic: `${FILES}/wine-label-style-mosaic-1.onnx?customer=7#x` }),
+      blockJson({ ...ALL, udnie: `${FILES}/wine-label-style-udnie-1.onnx?customer=7#x` }),
       PAGE,
       [],
     );
-    expect(sources?.models.mosaic.url).toBe(
-      'https://shop.example/cdn/shop/files/wine-label-style-mosaic-1.onnx',
+    expect(sources?.models.udnie.url).toBe(
+      'https://shop.example/cdn/shop/files/wine-label-style-udnie-1.onnx',
     );
   });
 });

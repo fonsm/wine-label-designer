@@ -32,7 +32,6 @@ export interface EditorMessages {
     close: string;
     choices: string;
     original: string;
-    mosaic: string;
     udnie: string;
     tip: string;
     loading: string;
@@ -267,7 +266,6 @@ const en: EditorMessages = {
     close: 'Close Style',
     choices: 'Style of the photo',
     original: 'Original',
-    mosaic: 'Mosaic',
     udnie: 'Udnie',
     tip: 'Works best with sharp, well-lit photos.',
     loading: 'Loading the style …',
@@ -419,7 +417,6 @@ const de: EditorMessages = {
     close: 'Stil schließen',
     choices: 'Stil des Fotos',
     original: 'Original',
-    mosaic: 'Mosaic',
     udnie: 'Udnie',
     tip: 'Am besten mit scharfen, gut ausgeleuchteten Fotos.',
     loading: 'Stil wird geladen …',

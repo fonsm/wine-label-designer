@@ -3,7 +3,8 @@
 // The models are prepared from the ONNX model zoo's files with scripts/prepare-style-model.py.
 
 /** The styles, in the order the panel shows them (after "Original"). */
-export const STYLE_IDS = ['mosaic', 'udnie'] as const;
+// Mosaic was left out (the project owner, 2026-12-17): its training picture is not cleared.
+export const STYLE_IDS = ['udnie'] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 
 /** File names in the shop's Files and in the app's build, and the SHA-256 of their content. */
@@ -13,10 +14,6 @@ export const STYLE_FILE_CHECKS = {
     name: 'wine-label-style-runtime-1.31.1.wasm.gz',
     sha256: '5ab8361783822d02a57d1e97cf2514bceb451a628f2b29ae0d7b6e618201ff8f',
     gzip: true,
-  },
-  mosaic: {
-    name: 'wine-label-style-mosaic-1.onnx',
-    sha256: 'ac0c965f921deadfe2a72a6bfc03e45b270f860ff36d99603f8c55c04872958c',
   },
   udnie: {
     name: 'wine-label-style-udnie-1.onnx',

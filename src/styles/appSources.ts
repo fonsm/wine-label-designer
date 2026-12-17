@@ -7,7 +7,6 @@ import type { StyleSources } from './runner';
 export const appStyleSources: StyleSources = {
   runtime: { url: files.runtime, ...STYLE_FILE_CHECKS.runtime },
   models: {
-    mosaic: { url: files.mosaic, ...STYLE_FILE_CHECKS.mosaic },
     udnie: { url: files.udnie, ...STYLE_FILE_CHECKS.udnie },
   },
 };

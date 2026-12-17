@@ -22,7 +22,6 @@ const DEV_PREFIX = '/@style-files/';
 /** The file names, as in src/styles/catalog.ts (checked by src/styles/catalog.test.ts). */
 const NAMES = {
   runtime: (version) => `wine-label-style-runtime-${version}.wasm.gz`,
-  mosaic: () => 'wine-label-style-mosaic-1.onnx',
   udnie: () => 'wine-label-style-udnie-1.onnx',
 };
 
@@ -31,7 +30,6 @@ export function styleFileSourcePaths() {
   const require = createRequire(import.meta.url);
   return {
     runtime: require.resolve('onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm'),
-    mosaic: fileURLToPath(new URL('../src/styles/models/mosaic.onnx', import.meta.url)),
     udnie: fileURLToPath(new URL('../src/styles/models/udnie.onnx', import.meta.url)),
   };
 }

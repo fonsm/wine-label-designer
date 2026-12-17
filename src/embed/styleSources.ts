@@ -10,7 +10,6 @@ import type { StyleSources } from '../styles/runner';
 
 const blockSchema = z.object({
   runtime: z.string().max(2000),
-  mosaic: z.string().max(2000),
   udnie: z.string().max(2000),
 });
 
@@ -35,16 +34,14 @@ export function shopStyleSources(
     return null;
   }
   const runtime = shopFileUrl(parsed.data.runtime, base);
-  const mosaic = shopFileUrl(parsed.data.mosaic, base);
   const udnie = shopFileUrl(parsed.data.udnie, base);
-  if (!runtime || !mosaic || !udnie) {
+  if (!runtime || !udnie) {
     warnings.push("A photo style file is not one of the shop's files; offering no styles.");
     return null;
   }
   return {
     runtime: { url: runtime, ...STYLE_FILE_CHECKS.runtime },
     models: {
-      mosaic: { url: mosaic, ...STYLE_FILE_CHECKS.mosaic },
       udnie: { url: udnie, ...STYLE_FILE_CHECKS.udnie },
     },
   };

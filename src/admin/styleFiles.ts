@@ -11,7 +11,7 @@ import { readStyleFile, type StyleFileCheck } from '../styles/core';
 import type { StyleFile, StyleSources } from '../styles/runner';
 import { adminQuery, uploadToShopFiles, type Fetch } from './api';
 
-export const STYLE_FILE_IDS = ['runtime', 'mosaic', 'udnie'] as const;
+export const STYLE_FILE_IDS = ['runtime', 'udnie'] as const;
 export type StyleFileId = (typeof STYLE_FILE_IDS)[number];
 
 /** Which of the files are in the shop's Files under their own name. */
@@ -44,8 +44,7 @@ export async function listInstalledStyleFiles(fetchFn?: Fetch): Promise<Installe
   );
   return {
     runtime: found[0] ?? false,
-    mosaic: found[1] ?? false,
-    udnie: found[2] ?? false,
+    udnie: found[1] ?? false,
   };
 }
 
