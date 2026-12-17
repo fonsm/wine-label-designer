@@ -311,6 +311,10 @@ export function Editor({
 
   /** Adds a graphic from the library, once its file is loaded (its size gives its proportions). */
   function addGraphic(graphicId: string, at?: { x: number; y: number }) {
+    // With the tools below the step, the sheet can hide the label's middle, where the graphic
+    // goes: the step then scrolls it into view (2026-12-17; on small phones, or when a category
+    // fills the sheet).
+    const reveal = docked !== null && at === undefined;
     void loadGraphicSvg(graphicId).then((svg) => {
       if (!svg) return;
       dispatch({
@@ -320,6 +324,12 @@ export function Editor({
         aspect: graphicAspect(svg),
         at,
       });
+      if (reveal) {
+        // After the toolbar for the new graphic has taken its place below the step.
+        requestAnimationFrame(() => {
+          canvasAreaRef.current?.scrollIntoView({ block: 'center', inline: 'nearest' });
+        });
+      }
     });
   }
 
