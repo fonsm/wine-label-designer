@@ -244,3 +244,156 @@
   gap: 8px;
   align-items: center;
 }
+
+/* "Template ideas": the request form, the requests and their ideas. */
+.admin-request form,
+.admin-idea-decide {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.admin-request textarea,
+.admin-idea-decide textarea,
+.admin-idea-decide input:not([type='checkbox']) {
+  width: min(100%, 40rem);
+  font: inherit;
+}
+
+.admin-request fieldset,
+.admin-idea-decide fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.admin-ideas-filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-ideas-filter select {
+  width: auto;
+  max-width: 20rem;
+}
+
+.admin-idea-request {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-idea-request blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.admin-idea-request p,
+.admin-idea p {
+  margin: 0;
+}
+
+.admin-idea {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.admin-idea h4,
+.admin-idea h5 {
+  margin: 0;
+}
+
+.admin-idea h5 {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.admin-idea-meta {
+  color: var(--color-muted);
+}
+
+.admin-idea-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .admin-idea-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-idea-previews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.admin-idea-previews figure {
+  margin: 0;
+}
+
+.admin-idea-previews figcaption {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.admin-idea-preview {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  background: #fff;
+}
+
+.admin-idea-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.admin-idea-side {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.admin-idea-passed {
+  font-weight: 600;
+}
+
+.admin-idea-failed {
+  padding: 4px 12px;
+  border-left: 3px solid var(--color-error);
+}
+
+.admin-idea-failed ul {
+  margin: 4px 0;
+}
+
+.admin-idea-failed code {
+  overflow-wrap: anywhere;
+}
+
+.admin-idea-bottle {
+  max-width: 360px;
+}
+
+.admin-idea-decision {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

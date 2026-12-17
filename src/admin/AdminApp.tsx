@@ -1,6 +1,6 @@
 // The template editor in the Shopify admin: the shop's bottles; a bottle's label templates;
 // one template in the designer. Everything is read from and written to the shop's metaobjects.
-import { useEffect, useId, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { setShopGraphics } from '../graphics/library';
 import {
@@ -12,7 +12,9 @@ import {
   type AdminTemplate,
   type TemplateKind,
 } from './api';
+import { IdeasSummary } from './BottleIdeas';
 import { CollarTemplateEditor } from './CollarTemplateEditor';
+import { RequestIdeas } from './RequestIdeas';
 import { ShopGraphics, type ShopGraphicsState } from './ShopGraphics';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplateList } from './TemplateList';
@@ -20,6 +22,9 @@ import { TemplateRanking } from './TemplateRanking';
 import { DesignsToDelete } from './DesignsToDelete';
 import './admin.css';
 import { errorText } from './errorText';
+
+// Checks and draws ideas with the label renderer: loaded only when the page is opened.
+const TemplateIdeasPage = lazy(() => import('./TemplateIdeasPage'));
 
 type State =
   | { kind: 'loading' }
@@ -36,7 +41,10 @@ type View =
       templateKind: TemplateKind;
       template: AdminTemplate | null;
     }
-  | { kind: 'graphics' };
+  | { kind: 'graphics' }
+  /** "Template ideas" (docs/specs/admin.md): all of them, or a bottle's (back to its page). */
+  | { kind: 'ideas'; bottleId: string | null }
+  | { kind: 'request'; bottleId: string };
 
 /** Makes the shop's graphics available to the designer (the template editor's gallery). */
 function registerShopGraphics(graphics: readonly AdminShopGraphic[]) {
@@ -111,7 +119,7 @@ export function AdminApp() {
   }
 
   const bottle =
-    state.kind === 'ready' && 'bottleId' in view
+    state.kind === 'ready' && 'bottleId' in view && view.bottleId !== null
       ? state.bottles.find((each) => each.id === view.bottleId)
       : undefined;
 
@@ -138,7 +146,43 @@ export function AdminApp() {
           onTemplateIds={(kind, ids) => {
             updateTemplateIds(bottle.id, kind, ids);
           }}
+          onRequestIdeas={() => {
+            setView({ kind: 'request', bottleId: bottle.id });
+          }}
+          onShowIdeas={() => {
+            setView({ kind: 'ideas', bottleId: bottle.id });
+          }}
         />
+      )}
+      {state.kind === 'ready' && bottle && view.kind === 'request' && (
+        <RequestIdeas
+          bottles={state.bottles}
+          bottleId={bottle.id}
+          onBack={() => {
+            setView({ kind: 'templates', bottleId: bottle.id });
+          }}
+          onShowIdeas={() => {
+            setView({ kind: 'ideas', bottleId: bottle.id });
+          }}
+        />
+      )}
+      {state.kind === 'ready' && view.kind === 'ideas' && (
+        <Suspense fallback={<p role="status">{t('admin:ideasLoading')}</p>}>
+          <TemplateIdeasPage
+            bottles={state.bottles}
+            bottleId={view.bottleId}
+            onBack={() => {
+              setView(
+                view.bottleId === null
+                  ? { kind: 'bottles' }
+                  : { kind: 'templates', bottleId: view.bottleId },
+              );
+            }}
+            onTemplateIds={(bottleId, ids) => {
+              updateTemplateIds(bottleId, 'label', ids);
+            }}
+          />
+        </Suspense>
       )}
       {bottle && view.kind === 'editor' && view.templateKind === 'collar' && (
         <CollarTemplateEditor
@@ -232,6 +276,11 @@ export function AdminApp() {
             ))}
           </ul>
           <TemplateRanking bottles={state.bottles} />
+          <IdeasSummary
+            onOpen={() => {
+              setView({ kind: 'ideas', bottleId: null });
+            }}
+          />
           <DesignsToDelete />
           <h2>{t('admin:graphics')}</h2>
           <p>{t('admin:graphicsIntro')}</p>

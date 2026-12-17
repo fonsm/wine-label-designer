@@ -117,6 +117,87 @@ export interface AdminMessages {
   printDownload: string;
   printWorking: string;
   printFailed: string;
+  ideasTitle: string;
+  ideasIntro: string;
+  ideasOpen: string;
+  ideasWaiting: string;
+  ideasSetup: string;
+  ideasLoading: string;
+  ideasFailed: string;
+  ideasPageIntro: string;
+  ideasFilter: string;
+  ideasAllBottles: string;
+  ideasNone: string;
+  ideasBroken: string;
+  bottleIdeasTitle: string;
+  bottleIdeasIntro: string;
+  bottleIdeasNoSize: string;
+  requestIdeas: string;
+  showBottleIdeas: string;
+  requestBrief: string;
+  requestBriefHint: string;
+  requestCount: string;
+  requestBottles: string;
+  requestBottlesHint: string;
+  requestBottleNoSize: string;
+  requestSend: string;
+  requestSending: string;
+  requestNeedsBrief: string;
+  requestNeedsBottle: string;
+  requestSaved: string;
+  requestHeading: string;
+  requestFor: string;
+  requestOpen: string;
+  requestWorking: string;
+  requestDone: string;
+  requestNote: string;
+  requestNoIdeas: string;
+  ideaMeta: string;
+  ideaPreview: string;
+  ideaStressPreview: string;
+  ideaChecking: string;
+  ideaCheckFailed: string;
+  ideaPassed: string;
+  ideaFailed: string;
+  ideaTechnical: string;
+  ideaIssueSchema: string;
+  ideaIssueLabelSize: string;
+  ideaIssueTemplateId: string;
+  ideaIssueImage: string;
+  ideaIssueGraphic: string;
+  ideaIssueBounds: string;
+  ideaIssueFont: string;
+  ideaIssueFontSize: string;
+  ideaIssueEmptyText: string;
+  ideaIssueContrast: string;
+  ideaIssueFields: string;
+  ideaIssueHierarchy: string;
+  ideaIssueNearDuplicate: string;
+  ideaIssueTextFit: string;
+  ideaIssueOther: string;
+  ideaDescription: string;
+  ideaRationale: string;
+  ideaShowOnBottle: string;
+  ideaHideBottle: string;
+  ideaName: string;
+  ideaBottles: string;
+  ideaResized: string;
+  ideaNoFittingBottle: string;
+  ideaApprove: string;
+  ideaApproveHint: string;
+  ideaCannotApprove: string;
+  ideaNeedsBottle: string;
+  ideaFeedback: string;
+  ideaFeedbackHint: string;
+  ideaRevise: string;
+  ideaReject: string;
+  ideaNeedsComment: string;
+  ideaSaving: string;
+  ideaApproved: string;
+  ideaRevisionRequested: string;
+  ideaRejected: string;
+  ideaNotLinked: string;
+  ideaDecisionFailed: string;
 }
 
 const en: AdminMessages = {
@@ -254,6 +335,96 @@ const en: AdminMessages = {
   printDownload: 'Download print PDF',
   printWorking: 'Making the print PDF …',
   printFailed: 'The print PDF could not be made. Please try again.',
+  ideasTitle: 'Template ideas',
+  ideasIntro:
+    'Ask Claude for new label templates for your bottles, then approve, revise or reject each idea.',
+  ideasOpen: 'Show template ideas',
+  ideasWaiting: 'Ideas waiting for your review: {{count}}',
+  ideasSetup:
+    'To use template ideas, add the metaobject definitions "Template request" and "Template idea" to your shop, as the app\'s setup guide describes.',
+  ideasLoading: 'Loading the ideas…',
+  ideasFailed: 'The ideas could not be loaded. Details: {{details}}',
+  ideasPageIntro:
+    'Each idea is checked and drawn here, in your browser, as designed and with long buyer texts. An idea becomes a template only when you approve it.',
+  ideasFilter: 'Bottle',
+  ideasAllBottles: 'All bottles',
+  ideasNone: "No requests yet. Request label ideas on a bottle's page.",
+  ideasBroken: 'An entry could not be read (field "{{field}}"): {{id}}',
+  bottleIdeasTitle: 'Label ideas',
+  bottleIdeasIntro: "Claude makes ideas at exactly this bottle's label size ({{size}}).",
+  bottleIdeasNoSize:
+    "Set this bottle's label width and height first: ideas are made at exactly that size.",
+  requestIdeas: 'Request label ideas',
+  showBottleIdeas: 'Show the ideas for this bottle',
+  requestBrief: 'What should the labels be like?',
+  requestBriefHint: 'For example: weddings, playful, with a little gold.',
+  requestCount: 'Ideas per label size',
+  requestBottles: 'For these bottles',
+  requestBottlesHint: 'Bottles with the same label size share their ideas.',
+  requestBottleNoSize: '{{name}} (no label size)',
+  requestSend: 'Save request',
+  requestSending: 'Saving…',
+  requestNeedsBrief: 'Please describe the labels you want.',
+  requestNeedsBottle: 'Choose at least one bottle.',
+  requestSaved:
+    'Request saved. Claude Code makes the ideas the next time it runs; they then appear under "Template ideas".',
+  requestHeading: 'Request of {{date}}',
+  requestFor: 'For: {{bottles}}',
+  requestOpen: 'Waiting for Claude Code.',
+  requestWorking: 'Claude Code is working on it.',
+  requestDone: 'Done.',
+  requestNote: 'Note from Claude Code: {{note}}',
+  requestNoIdeas: 'No ideas yet.',
+  ideaMeta: 'Version {{version}} · made for {{size}}',
+  ideaPreview: 'As designed',
+  ideaStressPreview: 'With long buyer texts',
+  ideaChecking: 'Checking…',
+  ideaCheckFailed: 'This idea could not be checked: {{details}}',
+  ideaPassed: 'All checks passed',
+  ideaFailed: 'Checks failed: {{count}}',
+  ideaTechnical: 'Technical details',
+  ideaIssueSchema: 'The design file is not valid',
+  ideaIssueLabelSize: 'Not the label size it was made for',
+  ideaIssueTemplateId: 'The design does not belong to this idea',
+  ideaIssueImage: 'Contains a picture (not allowed in ideas)',
+  ideaIssueGraphic: 'Uses a graphic that is not in the library',
+  ideaIssueBounds: 'Something lies outside the safe area',
+  ideaIssueFont: 'Uses a font that is not built in',
+  ideaIssueFontSize: 'A text is too small to print',
+  ideaIssueEmptyText: 'A text is empty',
+  ideaIssueContrast: 'A text is hard to read against its background',
+  ideaIssueFields: 'A text has no purpose for buyers',
+  ideaIssueHierarchy: 'Needs at least three texts, one a name',
+  ideaIssueNearDuplicate: 'Almost the same as an existing template',
+  ideaIssueTextFit: 'A text does not fit its box',
+  ideaIssueOther: 'Another check failed',
+  ideaDescription: 'Description',
+  ideaRationale: 'Why it works for buyers',
+  ideaShowOnBottle: 'Show on the bottle',
+  ideaHideBottle: 'Hide the bottle',
+  ideaName: 'Template name',
+  ideaBottles: 'Add to these bottles',
+  ideaResized:
+    "{{name}}: made for {{size}}, the bottle's label is now {{now}}. Ask for a revision to get it at the new size.",
+  ideaNoFittingBottle: 'No bottle has this label size any more.',
+  ideaApprove: 'Approve and add',
+  ideaApproveHint: 'Shoppers see the new template on these bottles at once.',
+  ideaCannotApprove:
+    'Only an idea that passes every check can be approved. Ask for a revision instead.',
+  ideaNeedsBottle: 'Choose at least one bottle.',
+  ideaFeedback: 'Feedback',
+  ideaFeedbackHint:
+    'What you like, what to change, or why you reject it. Needed for a revision or a rejection; Claude reads it for the next ideas.',
+  ideaRevise: 'Ask for a revision',
+  ideaReject: 'Reject',
+  ideaNeedsComment: 'Please write why, so the next ideas get better.',
+  ideaSaving: 'Saving…',
+  ideaApproved: 'Approved on {{date}}.',
+  ideaRevisionRequested: 'Revision asked for on {{date}}: {{comment}}',
+  ideaRejected: 'Rejected on {{date}}: {{comment}}',
+  ideaNotLinked:
+    'The template "{{name}}" was created, but {{bottles}} did not take it. Add it there with "Add existing template".',
+  ideaDecisionFailed: 'The template was added, but the decision could not be saved: {{details}}',
 };
 
 const de: AdminMessages = {
@@ -393,6 +564,97 @@ const de: AdminMessages = {
   printDownload: 'Druck-PDF herunterladen',
   printWorking: 'Das Druck-PDF wird erstellt …',
   printFailed: 'Das Druck-PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
+  ideasTitle: 'Vorlagen-Ideen',
+  ideasIntro:
+    'Lassen Sie Claude neue Etikettenvorlagen für Ihre Flaschen entwerfen, und nehmen Sie jede Idee an, lassen Sie sie überarbeiten oder lehnen Sie sie ab.',
+  ideasOpen: 'Vorlagen-Ideen anzeigen',
+  ideasWaiting: 'Ideen, die auf Ihre Prüfung warten: {{count}}',
+  ideasSetup:
+    'Für Vorlagen-Ideen legen Sie in Ihrem Shop die Metaobjekt-Definitionen „Template request“ und „Template idea“ an, wie in der Einrichtungsanleitung der App beschrieben.',
+  ideasLoading: 'Die Ideen werden geladen …',
+  ideasFailed: 'Die Ideen konnten nicht geladen werden. Details: {{details}}',
+  ideasPageIntro:
+    'Jede Idee wird hier in Ihrem Browser geprüft und gezeichnet, wie entworfen und mit langen Käufertexten. Eine Idee wird erst zur Vorlage, wenn Sie sie annehmen.',
+  ideasFilter: 'Flasche',
+  ideasAllBottles: 'Alle Flaschen',
+  ideasNone: 'Noch keine Anfragen. Fragen Sie Etikett-Ideen auf der Seite einer Flasche an.',
+  ideasBroken: 'Ein Eintrag konnte nicht gelesen werden (Feld „{{field}}“): {{id}}',
+  bottleIdeasTitle: 'Etikett-Ideen',
+  bottleIdeasIntro: 'Claude entwirft Ideen genau in der Etikettengröße dieser Flasche ({{size}}).',
+  bottleIdeasNoSize:
+    'Legen Sie zuerst Breite und Höhe des Etiketts dieser Flasche fest: Ideen werden genau in dieser Größe entworfen.',
+  requestIdeas: 'Etikett-Ideen anfragen',
+  showBottleIdeas: 'Ideen für diese Flasche anzeigen',
+  requestBrief: 'Wie sollen die Etiketten sein?',
+  requestBriefHint: 'Zum Beispiel: Hochzeiten, verspielt, mit etwas Gold.',
+  requestCount: 'Ideen je Etikettengröße',
+  requestBottles: 'Für diese Flaschen',
+  requestBottlesHint: 'Flaschen mit derselben Etikettengröße teilen sich ihre Ideen.',
+  requestBottleNoSize: '{{name}} (keine Etikettengröße)',
+  requestSend: 'Anfrage speichern',
+  requestSending: 'Wird gespeichert …',
+  requestNeedsBrief: 'Bitte beschreiben Sie die gewünschten Etiketten.',
+  requestNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
+  requestSaved:
+    'Anfrage gespeichert. Claude Code entwirft die Ideen, wenn es das nächste Mal läuft; sie erscheinen dann unter „Vorlagen-Ideen“.',
+  requestHeading: 'Anfrage vom {{date}}',
+  requestFor: 'Für: {{bottles}}',
+  requestOpen: 'Wartet auf Claude Code.',
+  requestWorking: 'Claude Code arbeitet daran.',
+  requestDone: 'Fertig.',
+  requestNote: 'Hinweis von Claude Code: {{note}}',
+  requestNoIdeas: 'Noch keine Ideen.',
+  ideaMeta: 'Version {{version}} · entworfen für {{size}}',
+  ideaPreview: 'Wie entworfen',
+  ideaStressPreview: 'Mit langen Käufertexten',
+  ideaChecking: 'Wird geprüft …',
+  ideaCheckFailed: 'Diese Idee konnte nicht geprüft werden: {{details}}',
+  ideaPassed: 'Alle Prüfungen bestanden',
+  ideaFailed: 'Nicht bestandene Prüfungen: {{count}}',
+  ideaTechnical: 'Technische Details',
+  ideaIssueSchema: 'Die Entwurfsdatei ist ungültig',
+  ideaIssueLabelSize: 'Nicht die Etikettengröße, für die sie entworfen wurde',
+  ideaIssueTemplateId: 'Der Entwurf gehört nicht zu dieser Idee',
+  ideaIssueImage: 'Enthält ein Bild (in Ideen nicht erlaubt)',
+  ideaIssueGraphic: 'Verwendet eine Grafik, die nicht in der Bibliothek ist',
+  ideaIssueBounds: 'Etwas liegt außerhalb des sicheren Bereichs',
+  ideaIssueFont: 'Verwendet eine Schrift, die nicht eingebaut ist',
+  ideaIssueFontSize: 'Ein Text ist zu klein für den Druck',
+  ideaIssueEmptyText: 'Ein Text ist leer',
+  ideaIssueContrast: 'Ein Text ist vor seinem Hintergrund schwer lesbar',
+  ideaIssueFields: 'Ein Text hat keinen Zweck für Käufer',
+  ideaIssueHierarchy: 'Braucht mindestens drei Texte, einer davon ein Name',
+  ideaIssueNearDuplicate: 'Fast gleich wie eine vorhandene Vorlage',
+  ideaIssueTextFit: 'Ein Text passt nicht in sein Feld',
+  ideaIssueOther: 'Eine andere Prüfung ist fehlgeschlagen',
+  ideaDescription: 'Beschreibung',
+  ideaRationale: 'Warum sie bei Käufern ankommt',
+  ideaShowOnBottle: 'Auf der Flasche zeigen',
+  ideaHideBottle: 'Flasche ausblenden',
+  ideaName: 'Name der Vorlage',
+  ideaBottles: 'Zu diesen Flaschen hinzufügen',
+  ideaResized:
+    '{{name}}: entworfen für {{size}}, das Etikett der Flasche ist jetzt {{now}}. Lassen Sie die Idee überarbeiten, um sie in der neuen Größe zu erhalten.',
+  ideaNoFittingBottle: 'Keine Flasche hat mehr diese Etikettengröße.',
+  ideaApprove: 'Annehmen und hinzufügen',
+  ideaApproveHint: 'Käufer sehen die neue Vorlage sofort auf diesen Flaschen.',
+  ideaCannotApprove:
+    'Nur eine Idee, die alle Prüfungen besteht, kann angenommen werden. Lassen Sie sie stattdessen überarbeiten.',
+  ideaNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
+  ideaFeedback: 'Rückmeldung',
+  ideaFeedbackHint:
+    'Was Ihnen gefällt, was sich ändern soll oder warum Sie ablehnen. Nötig für eine Überarbeitung oder Ablehnung; Claude liest es für die nächsten Ideen.',
+  ideaRevise: 'Überarbeiten lassen',
+  ideaReject: 'Ablehnen',
+  ideaNeedsComment: 'Bitte schreiben Sie, warum, damit die nächsten Ideen besser werden.',
+  ideaSaving: 'Wird gespeichert …',
+  ideaApproved: 'Angenommen am {{date}}.',
+  ideaRevisionRequested: 'Überarbeitung angefragt am {{date}}: {{comment}}',
+  ideaRejected: 'Abgelehnt am {{date}}: {{comment}}',
+  ideaNotLinked:
+    'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Fügen Sie sie dort mit „Vorhandene Vorlage hinzufügen“ hinzu.',
+  ideaDecisionFailed:
+    'Die Vorlage wurde hinzugefügt, aber die Entscheidung konnte nicht gespeichert werden: {{details}}',
 };
 
 export const adminMessages = { en, de } as const;

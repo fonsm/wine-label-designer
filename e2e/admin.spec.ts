@@ -16,6 +16,8 @@ import classicTemplate from '../src/templates/data/templates/classic.json' with 
 import { collarSheet } from '../src/collar/sheet';
 import { COLLAR_TEMPLATE_VERSION } from '../src/collar/templateFile';
 import { bottleShape } from '../src/templates/bottleCatalog';
+import type { Candidate } from '../src/studio/candidate';
+import { sampleCandidate, sampleDesign, sampleText } from '../src/studio/testing';
 
 addMessages('admin', adminMessages);
 const { t } = createI18n('en');
@@ -41,6 +43,9 @@ type Answers = {
   shopFiles?: { id: string; url: string }[];
   /** Refuses this many times to link a template to a bottle (a field set up wrongly). */
   refuseLinks?: number;
+  /** "Template request" and "Template idea" entries (AGENTS.md, "Template ideas"). */
+  requests?: unknown[];
+  ideas?: unknown[];
 };
 
 /** Shopify's upload target for staged uploads (a stand-in records what is sent). */
@@ -170,6 +175,10 @@ async function openAdmin(page: Page, answers: Answers | null) {
                 })),
             },
           };
+        } else if (query.includes('metaobjects(type') && variables.type === 'template_request') {
+          data = { metaobjects: { nodes: shop.requests ?? [] } };
+        } else if (query.includes('metaobjects(type') && variables.type === 'template_idea') {
+          data = { metaobjects: { nodes: shop.ideas ?? [] } };
         } else if (query.includes('metaobjects(type') && variables.type === 'label_template') {
           data = {
             metaobjects: {
@@ -1047,4 +1056,297 @@ test('says when there is nothing to delete', async ({ page }) => {
   const section = page.getByRole('region', { name: t('admin:deletionTitle') });
   await expect(section.getByText(t('admin:deletionNone'))).toBeVisible();
   await expect(section.getByRole('button')).toHaveCount(0);
+});
+
+// "Template ideas" (AGENTS.md, "Template ideas"; docs/specs/admin.md): a request for two bottles,
+// one of them since changed to another label size, and two ideas Claude Code made for it: one
+// that passes every check, and one whose wine text is too small to print.
+const IDEA_REQUEST = 'gid://shopify/Metaobject/50';
+
+function ideaEntry(id: string, candidate: Candidate, design: unknown) {
+  const details = Object.fromEntries(Object.entries(candidate).filter(([key]) => key !== 'status'));
+  return {
+    id,
+    handle: candidate.id,
+    fields: [
+      { key: 'request', value: IDEA_REQUEST },
+      { key: 'details', value: JSON.stringify(details) },
+      { key: 'design', value: JSON.stringify(design) },
+      { key: 'status', value: 'pending_review' },
+    ],
+  };
+}
+
+const bottleEntry = (id: number, name: string, shape: string, size: [number, number] | null) => ({
+  id: `gid://shopify/Metaobject/${String(id)}`,
+  handle: name.toLowerCase().replace(/ /g, '-'),
+  displayName: name,
+  fields: [
+    { key: 'shape', value: shape },
+    ...(size
+      ? [
+          { key: 'label_width_mm', value: String(size[0]) },
+          { key: 'label_height_mm', value: String(size[1]) },
+        ]
+      : []),
+    ...(id === 1 ? [{ key: 'templates', value: '["gid://shopify/Metaobject/10"]' }] : []),
+  ],
+});
+
+const ideasShop: Answers = {
+  ...shop,
+  definitions: {
+    metaobjectDefinitions: {
+      nodes: [
+        { type: 'bottle', name: 'Bottle' },
+        { type: 'label_template', name: 'Label template' },
+        { type: 'template_request', name: 'Template request' },
+        { type: 'template_idea', name: 'Template idea' },
+      ],
+    },
+  },
+  bottles: {
+    metaobjects: {
+      nodes: [
+        bottleEntry(1, 'Schlegel olive', 'schlegel-750', [90, 120]),
+        bottleEntry(2, 'Champagne gold', 'champagne-750', null),
+        bottleEntry(3, 'Schlegel green', 'schlegel-750', [90, 120]),
+        bottleEntry(4, 'Bordeaux', 'bordeaux-750', [80, 110]),
+      ],
+    },
+  },
+  requests: [
+    {
+      id: IDEA_REQUEST,
+      handle: 'request-1',
+      fields: [
+        { key: 'brief', value: 'Weddings, playful' },
+        {
+          key: 'bottles',
+          value: JSON.stringify(['gid://shopify/Metaobject/1', 'gid://shopify/Metaobject/4']),
+        },
+        { key: 'idea_count', value: '2' },
+        { key: 'status', value: 'done' },
+        { key: 'requested_at', value: '2026-12-17T09:00:00Z' },
+        { key: 'note', value: 'Two ideas for 90 × 120 mm.' },
+      ],
+    },
+  ],
+  ideas: [
+    ideaEntry('gid://shopify/Metaobject/60', sampleCandidate({ id: 'quiet-gold' }), {
+      ...sampleDesign(),
+      templateId: 'quiet-gold',
+    }),
+    ideaEntry(
+      'gid://shopify/Metaobject/61',
+      sampleCandidate({ id: 'tiny-type', title: { de: 'Winzige Schrift', en: 'Tiny Type' } }),
+      {
+        // Another layout (no frame, other font and colour), so it is no near copy of the first.
+        ...sampleDesign([
+          sampleText(
+            'estate',
+            { x: 8, y: 8, width: 74 },
+            { fontFamily: 'Inter', color: '#1d3557' },
+          ),
+          sampleText(
+            'wine',
+            { x: 8, y: 60, width: 74 },
+            { fontFamily: 'Inter', color: '#1d3557', fontSizePt: 4 },
+          ),
+          sampleText(
+            'vintage',
+            { x: 8, y: 100, width: 74 },
+            { fontFamily: 'Inter', color: '#1d3557' },
+          ),
+        ]),
+        templateId: 'tiny-type',
+      },
+    ),
+  ],
+};
+
+/** Today as the page writes it (YYYY-MM-DD, local time). */
+function today() {
+  const now = new Date();
+  const two = (value: number) => String(value).padStart(2, '0');
+  return `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+async function openIdeas(page: Page) {
+  const requests = await openAdmin(page, ideasShop);
+  await expect(page.getByText(t('admin:ideasWaiting', { count: 2 }))).toBeVisible();
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await expect(page.getByRole('heading', { level: 2, name: t('admin:ideasTitle') })).toBeVisible();
+  return requests;
+}
+
+test('template ideas: a bottle asks for ideas at exactly its label size', async ({ page }) => {
+  await openAdmin(page, ideasShop);
+  await page
+    .getByRole('list', { name: t('admin:bottles') })
+    .getByRole('button', { name: /Schlegel olive/ })
+    .click();
+  await expect(
+    page.getByRole('heading', { level: 3, name: t('admin:bottleIdeasTitle') }),
+  ).toBeVisible();
+  await expect(page.getByText(t('admin:bottleIdeasIntro', { size: '90 × 120 mm' }))).toBeVisible();
+  await page.getByRole('button', { name: t('admin:requestIdeas') }).click();
+
+  await page.getByRole('button', { name: t('admin:requestSend') }).click();
+  await expect(page.getByRole('alert')).toHaveText(t('admin:requestNeedsBrief'));
+  await page.getByLabel(t('admin:requestBrief')).fill('Weddings, playful');
+  await expect(page.getByLabel('Schlegel olive (90 × 120 mm)')).toBeChecked();
+  await expect(
+    page.getByLabel(t('admin:requestBottleNoSize', { name: 'Champagne gold' })),
+  ).toBeDisabled();
+  await page.getByLabel('Schlegel green (90 × 120 mm)').check();
+  await page.getByLabel(t('admin:requestCount')).selectOption('2');
+  await page.getByRole('button', { name: t('admin:requestSend') }).click();
+  await expect(page.getByText(t('admin:requestSaved'))).toBeVisible();
+
+  const [call] = await shopCalls(page);
+  expect((call?.create?.metaobject as { type: string }).type).toBe('template_request');
+  expect(fieldOf(call, 'brief')).toBe('Weddings, playful');
+  expect(fieldOf(call, 'bottles')).toBe(
+    JSON.stringify(['gid://shopify/Metaobject/1', 'gid://shopify/Metaobject/3']),
+  );
+  expect(fieldOf(call, 'idea_count')).toBe('2');
+  expect(fieldOf(call, 'status')).toBe('open');
+  expect(Date.parse(fieldOf(call, 'requested_at') ?? '')).not.toBeNaN();
+
+  // The bottle's own ideas: the page opens with this bottle chosen.
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await expect(page.getByLabel(t('admin:ideasFilter'))).toHaveValue('gid://shopify/Metaobject/1');
+  await expect(
+    page.getByRole('heading', {
+      level: 3,
+      name: t('admin:requestHeading', { date: '2026-12-17' }),
+    }),
+  ).toBeVisible();
+});
+
+test('template ideas: a bottle without a label size gets no ideas', async ({ page }) => {
+  await openAdmin(page, ideasShop);
+  await page
+    .getByRole('list', { name: t('admin:bottles') })
+    .getByRole('button', { name: /Champagne gold/ })
+    .click();
+  await expect(page.getByText(t('admin:bottleIdeasNoSize'))).toBeVisible();
+  await expect(page.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
+});
+
+test('template ideas: checks and draws each idea here, and approves one onto bottles of its size', async ({
+  page,
+}) => {
+  const requests = await openIdeas(page);
+  const before = requests.length;
+  await expect(page.getByText('Weddings, playful')).toBeVisible();
+  await expect(
+    page.getByText(t('admin:requestNote', { note: 'Two ideas for 90 × 120 mm.' })),
+  ).toBeVisible();
+
+  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  await expect(good.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
+  await expect(
+    good.getByRole('img', { name: `Quiet Gold: ${t('admin:ideaPreview')}` }),
+  ).toBeVisible();
+  await expect(
+    good.getByRole('img', { name: `Quiet Gold: ${t('admin:ideaStressPreview')}` }),
+  ).toBeVisible();
+
+  const tiny = page.getByRole('article', { name: 'Tiny Type' });
+  await expect(tiny.getByText(t('admin:ideaIssueFontSize'))).toBeVisible({ timeout: 20_000 });
+  await expect(tiny.getByText(t('admin:ideaCannotApprove'))).toBeVisible();
+  await expect(tiny.getByRole('button', { name: t('admin:ideaApprove') })).toHaveCount(0);
+
+  // Only bottles of exactly its label size: the requested one ticked, another one offered, and
+  // the requested bottle whose label changed since is named.
+  await expect(good.getByLabel('Schlegel olive')).toBeChecked();
+  await expect(good.getByLabel('Schlegel green')).not.toBeChecked();
+  await expect(good.getByLabel('Bordeaux')).toHaveCount(0);
+  await expect(good.getByLabel('Champagne gold')).toHaveCount(0);
+  await expect(
+    good.getByText(
+      t('admin:ideaResized', { name: 'Bordeaux', size: '90 × 120 mm', now: '80 × 110 mm' }),
+    ),
+  ).toBeVisible();
+
+  await good.getByLabel('Schlegel green').check();
+  await good.getByLabel(t('admin:ideaName')).fill('Quiet gold for weddings');
+  await good.getByRole('button', { name: t('admin:ideaApprove') }).click();
+  await expect(good.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+  await expect(good.getByRole('button', { name: t('admin:ideaApprove') })).toHaveCount(0);
+
+  const [create, linkOlive, linkGreen, decision] = await shopCalls(page);
+  expect((create?.create?.metaobject as { type: string }).type).toBe('label_template');
+  expect(fieldOf(create, 'name')).toBe('Quiet gold for weddings');
+  expect(JSON.parse(fieldOf(create, 'design') ?? '{}')).toMatchObject({
+    templateId: 'quiet-gold',
+    bottleId: 'schlegel-750',
+    labelSize: { widthMm: 90, heightMm: 120 },
+  });
+  expect(linkOlive?.update?.id).toBe('gid://shopify/Metaobject/1');
+  expect(fieldOf(linkOlive, 'templates')).toBe(
+    JSON.stringify(['gid://shopify/Metaobject/10', 'gid://shopify/Metaobject/new']),
+  );
+  expect(linkGreen?.update?.id).toBe('gid://shopify/Metaobject/3');
+  expect(fieldOf(linkGreen, 'templates')).toBe(JSON.stringify(['gid://shopify/Metaobject/new']));
+  expect(decision?.update?.id).toBe('gid://shopify/Metaobject/60');
+  expect(fieldOf(decision, 'status')).toBe('approved');
+  expect(fieldOf(decision, 'decided_at')).toBe(today());
+  expect(fieldOf(decision, 'template')).toBe('gid://shopify/Metaobject/new');
+
+  // Checked and drawn here: only the admin's own files load, nothing is sent elsewhere.
+  expect(
+    requests
+      .slice(before)
+      .filter(
+        (url) =>
+          !url.startsWith(`${ADMIN}/`) && !url.startsWith('data:') && !url.startsWith('blob:'),
+      ),
+  ).toEqual([]);
+});
+
+test('template ideas: a revision or a rejection needs a comment, saved for Claude', async ({
+  page,
+}) => {
+  await openIdeas(page);
+  const tiny = page.getByRole('article', { name: 'Tiny Type' });
+  await tiny.getByRole('button', { name: t('admin:ideaReject') }).click();
+  await expect(tiny.getByRole('alert')).toHaveText(t('admin:ideaNeedsComment'));
+  expect(await shopCalls(page)).toEqual([]);
+  await tiny.getByLabel(t('admin:ideaFeedback')).fill('Far too small to read.');
+  await tiny.getByRole('button', { name: t('admin:ideaReject') }).click();
+  await expect(
+    tiny.getByText(t('admin:ideaRejected', { date: today(), comment: 'Far too small to read.' })),
+  ).toBeVisible();
+
+  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  await good.getByLabel(t('admin:ideaFeedback')).fill('A bigger estate name, please.');
+  await good.getByRole('button', { name: t('admin:ideaRevise') }).click();
+  await expect(
+    good.getByText(
+      t('admin:ideaRevisionRequested', { date: today(), comment: 'A bigger estate name, please.' }),
+    ),
+  ).toBeVisible();
+
+  const [rejected, revision] = await shopCalls(page);
+  expect(rejected?.update?.id).toBe('gid://shopify/Metaobject/61');
+  expect(fieldOf(rejected, 'status')).toBe('rejected');
+  expect(fieldOf(rejected, 'comment')).toBe('Far too small to read.');
+  expect(fieldOf(rejected, 'decided_at')).toBe(today());
+  expect(revision?.update?.id).toBe('gid://shopify/Metaobject/60');
+  expect(fieldOf(revision, 'status')).toBe('revision_requested');
+  expect(fieldOf(revision, 'comment')).toBe('A bigger estate name, please.');
+});
+
+test('template ideas: without the two definitions, the page says how to set them up', async ({
+  page,
+}) => {
+  await openBottle(page, 'Schlegel olive');
+  await expect(page.getByText(t('admin:ideasSetup'))).toBeVisible();
+  await expect(page.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
+  await page.getByRole('button', { name: /Back to the bottles/ }).click();
+  await expect(page.getByText(t('admin:ideasSetup'))).toBeVisible();
+  await expect(page.getByRole('button', { name: t('admin:ideasOpen') })).toHaveCount(0);
 });

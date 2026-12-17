@@ -300,7 +300,8 @@ async function entries(definition: string, fetchFn?: Fetch): Promise<MetaobjectN
   return data.metaobjects.nodes;
 }
 
-type Refused = Extract<Parsed<unknown>, { ok: false }>;
+/** An entry that could not be read, with the broken field. */
+export type Refused = Extract<Parsed<unknown>, { ok: false }>;
 
 function split<T>(parsed: Parsed<T>[]): { values: T[]; broken: Refused[] } {
   const values: T[] = [];

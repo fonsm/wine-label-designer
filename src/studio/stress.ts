@@ -17,7 +17,7 @@ export const STRESS_TEXTS: Readonly<Record<TextRole, string>> = {
 };
 
 /** A copy of the design with each text replaced by its role's stress text, if that is longer. */
-export function stressDesign(design: Design, candidate: Candidate): Design {
+export function stressDesign(design: Design, candidate: Pick<Candidate, 'fields'>): Design {
   return {
     ...design,
     elements: design.elements.map((element) => {

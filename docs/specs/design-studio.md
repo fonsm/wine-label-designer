@@ -32,7 +32,9 @@ added to the built-in template library. The working files are in `design-studio/
   `label_width_mm` × `label_height_mm`), never resized from 90 × 120 mm, because fitting a design
   to another size only recentres it. Built in steps; step 1: the checks take the size a candidate
   is made for; step 2: the shop's entries "Template request" and "Template idea"
-  ([admin spec](admin.md), "Template ideas"; AGENTS.md, "Template ideas").
+  ([admin spec](admin.md), "Template ideas"; AGENTS.md, "Template ideas"); step 3: the admin
+  page's request, review and approval, with the studio's checks run in the browser
+  (`src/studio/fit.ts` is shared by the render page and the admin).
 
 ## How it works
 
