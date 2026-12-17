@@ -29,6 +29,8 @@ These were decided without confirmed requirements and can be changed:
 
 ## Photo to drawing (quality spike)
 
+**Result: no-go** (the project owner, 2026-12-17): on the owner's 10 test photos, only 1 drawing was good enough for a label (the bar was 7 of 10). The feature is not built. Next step only by a new decision of the owner: an AI model in the browser (option B, needs a new approval), or nothing.
+
 Shoppers will turn a photo on the label into a black line drawing (a coloring-page look) with one tap. It prints sharply on any printer and hides photo quality problems.
 
 **Decisions** (the project owner, 2026-12-16):
@@ -44,7 +46,7 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 - **The spike page** (`src/drawing/spike.html`, development only, not in any build): `npm run dev`, then open `/src/drawing/spike.html`. Drop photos; each is scaled to the printed size (default: the whole standard label with bleed) and shown next to its 3 drawings with the time each took and a warning for empty or black ones. Tick drawings and print them at their true size. Photos stay in the tab. English only (a tool for the owner, not the shop).
 - **The timing script:** `PW_CHANNEL=chrome node scripts/drawing-spike-timing.mjs [--sheets <folder>] [photos …]` times each level (filter and PNG encoding) at normal speed and with the CPU slowed 4×, in Chrome; `--sheets` also writes each photo with its 3 drawings side by side.
 
-**First results** (2026-12-17, Claude Code, on the owner's Mac; the owner's 10 photos are still to come):
+**Results** (2026-12-17; speed measured by Claude Code on the owner's Mac):
 
 - **Speed** of a label-size photo (1134 × 1701 px), filter and PNG: Less 0.45 s, Medium 0.33 s, More 0.29 s; with the CPU slowed 4×: 1.6 s, 1.1 s, 1.1 s. Within the budget, on the main thread; the feature runs it in a worker.
 - **Quality** on macOS's sample pictures (512 px, animals, a guitar, a sunflower): clear outlines (an owl's eyes and head, the guitar's body, f-holes and frets, the zebra's stripes); "More" adds texture (feathers), "Less" is sparse but clean.
@@ -52,6 +54,5 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 
 **Open questions:**
 
-- Does the filter pass on the owner's 10 photos (7 of 10)? Especially groups, landscapes and the low-light photo.
-- Are the colour edges (above) needed, at about twice the time?
+- Would an AI model in the browser (option B) be good enough, small enough for the Shopify extension and fast enough? Only with the owner's new approval.
 - Not answered yet (from the feature description): version 1 is black line art plus a line colour (pencil or shading later, if shoppers ask); the original photo is kept during the session but never saved.
