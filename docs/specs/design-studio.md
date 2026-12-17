@@ -23,6 +23,8 @@ added to the built-in template library. The working files are in `design-studio/
     batch's instructions, improve the workflow (the `label-review` skill).
   - The goal: an excellent library of templates **that really work for wine buyers**, about 40,
     five per category; primary style luxury.
+- **2026-12-16, review page:** the owner asked for a simple page in the browser to see the
+  candidates and approve or reject them directly, with feedback.
 
 ## How it works
 
@@ -52,7 +54,19 @@ added to the built-in template library. The working files are in `design-studio/
    20, typography 20, originality 15, colour and balance 10, editability 5); under 85 the
    candidate is repaired once more or dropped. A triage aid only: the owner decides.
 5. **Submit**: one draft pull request per candidate; a run record in `design-studio/runs/`.
-6. **Daily review** (`.claude/skills/label-review/SKILL.md`): decisions into
+6. **Review page** (`npm run studio:review`: `scripts/studio-review.mjs`,
+   `scripts/studio-review-lib.mjs`, `src/studio/review.html`, `review.ts`): the Vite dev server
+   on `127.0.0.1:5199`, opened in the browser. It shows the newest version of every candidate
+   waiting for review with both previews, the check result, the score (from the run records)
+   and the rationale, with **Approve / Revision / Reject** and a feedback field (required for a
+   rejection or a revision), and a field for the next batch's instructions. A decision sets the
+   status line in the version's `candidate.json` (nothing else in the file changes) and puts a
+   row first in `feedback.md`; the instructions replace the list under "Next batch" in
+   `brief.md` (both formatted with Prettier). Only the newest version of a candidate waiting
+   for review can be decided. The server answers only a local host name, and writes only JSON
+   requests from the page's own origin, so another website cannot send decisions.
+7. **Daily review** (`.claude/skills/label-review/SKILL.md`): decisions made on the review page
+   are carried out first; otherwise they are made in the chat. Decisions into
    `design-studio/feedback.md` and the candidate's status; approved candidates copied into the
    built-in templates in one pull request; the next batch's instructions into `brief.md`;
    general taste into `preferences.md` only with the owner's OK. `rules.md` is the owner's.
@@ -65,6 +79,9 @@ added to the built-in template library. The working files are in `design-studio/
 - `src/studio/candidate.test.ts`: the metadata rules.
 - `src/studio/check.test.ts`: every hard check, the background under a text, the similarity.
 - `src/studio/stress.test.ts`: the buyer texts and the arc length of curved text.
+- `scripts/studio-review.test.mjs`: the review page's server: the feedback row and its order,
+  the next batch, the candidate list, recording a decision (and refusing a wrong one), and
+  refusing requests from other websites.
 - `src/studio/candidates.test.ts`: every candidate in `design-studio/` passes the hard checks
   and has a passed report for exactly its current design, with both previews (CI, `npm test`).
 
@@ -74,6 +91,9 @@ added to the built-in template library. The working files are in `design-studio/
   role, not an extreme one.
 - The near-copy limit (80 %) and the 6 pt minimum are first guesses, to be tuned from reviews.
 - The sample copy is German and made up ("Weingut Arventhal").
+- The review page is a local tool for the owner, in English and outside the app (never built or
+  deployed), so its text does not go through i18next. It has no undo: a wrong decision is
+  corrected in the chat.
 
 ## Open questions
 
