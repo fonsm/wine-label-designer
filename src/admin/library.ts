@@ -1,8 +1,8 @@
 // "Add from library" (docs/specs/admin.md): the app's own label templates as templates of the
 // shop. One entry serves every bottle that offers the same label, so its sales are counted together.
-import { resizeLabel } from '../editor/operations';
 import { DEFAULT_TEMPLATE_ID, type Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
+import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM, type LabelSize } from '../print/geometry';
 import { TEMPLATES, type Template } from '../templates/catalog';
 import {
   TemplateNotLinkedError,
@@ -13,16 +13,27 @@ import {
   type AdminTemplate,
   type Fetch,
 } from './api';
+import { sameLabelSize } from './templateIdeas';
 
 /** The app's own templates, without the empty label (the shop always offers that one). */
 export const libraryTemplates = (): readonly Template[] =>
   TEMPLATES.filter((template) => template.id !== DEFAULT_TEMPLATE_ID);
 
-/** A library template for this bottle: its shape and label size, centred like in the editor. */
-export function libraryDesign(template: Template, bottle: AdminBottle): Design {
-  const size = bottle.labelSize ?? template.design.labelSize;
-  return { ...resizeLabel(template.design, size), bottleId: bottle.shape };
-}
+/** The label size of a bottle: the standard one if the shop has not set it, as in the editor. */
+export const labelSizeOf = (bottle: AdminBottle): LabelSize =>
+  bottle.labelSize ?? { widthMm: LABEL_WIDTH_MM, heightMm: LABEL_HEIGHT_MM };
+
+/** The library templates made for exactly this bottle's label size. */
+export const libraryTemplatesFor = (bottle: AdminBottle): readonly Template[] =>
+  libraryTemplates().filter((template) =>
+    sameLabelSize(template.design.labelSize, labelSizeOf(bottle)),
+  );
+
+/** A library template for this bottle: unchanged, with the bottle's shape. */
+export const libraryDesign = (template: Template, bottle: AdminBottle): Design => ({
+  ...template.design,
+  bottleId: bottle.shape,
+});
 
 /** Whether two designs are the same label, whatever bottle they were saved for. */
 export function sameLabel(a: Design, b: Design): boolean {

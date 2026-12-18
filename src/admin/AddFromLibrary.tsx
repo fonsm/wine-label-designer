@@ -1,5 +1,5 @@
-// "Add from library": the app's own templates, several at once, for one bottle. Each is drawn as
-// it will be on this bottle, so a label of another size shows what it does to the design.
+// "Add from library": the app's own templates, several at once, for one bottle: those made
+// for its label size that it does not have yet.
 import { useId, useMemo, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { saveFailureText, type AdminBottle, type AdminTemplate } from './api';
@@ -7,11 +7,11 @@ import { sizeText } from './ideaReview';
 import {
   addFromLibrary,
   libraryDesign,
-  libraryTemplates,
+  labelSizeOf,
+  libraryTemplatesFor,
   onBottle,
   type LibraryResult,
 } from './library';
-import { sameLabelSize } from './templateIdeas';
 import { DrawnPreview } from './TemplateList';
 import { templateMessages } from '../templates/messages';
 
@@ -33,15 +33,12 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
 
   const choices = useMemo(
     () =>
-      libraryTemplates()
+      libraryTemplatesFor(bottle)
         .map((template) => {
           const design = libraryDesign(template, bottle);
           return {
             id: template.id,
             design,
-            madeFor: sameLabelSize(template.design.labelSize, design.labelSize)
-              ? null
-              : sizeText(template.design.labelSize),
           };
         })
         .filter(({ id, design }) => {
@@ -92,12 +89,16 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
         </button>
       </div>
       {choices.length === 0 ? (
-        <p>{t('admin:libraryNone')}</p>
+        <p>
+          {libraryTemplatesFor(bottle).length === 0
+            ? t('admin:libraryNoSize', { size: sizeText(labelSizeOf(bottle)) })
+            : t('admin:libraryNone')}
+        </p>
       ) : (
         <>
           <p className="editor-hint">{t('admin:libraryHint')}</p>
           <ul className="admin-library" aria-labelledby={titleId}>
-            {choices.map(({ id, design, madeFor }) => (
+            {choices.map(({ id, design }) => (
               <li key={id}>
                 <label>
                   <DrawnPreview design={design} />
@@ -113,11 +114,6 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
                     <strong>{nameOf(id)}</strong>
                   </span>
                 </label>
-                {madeFor && (
-                  <span className="editor-hint">
-                    {t('admin:libraryOtherSize', { size: madeFor })}
-                  </span>
-                )}
               </li>
             ))}
           </ul>

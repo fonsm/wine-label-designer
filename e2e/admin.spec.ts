@@ -535,15 +535,16 @@ test('adds several templates from the library at once', async ({ page }) => {
   await expect(choices.first()).toContainText(t('templates:templateNames.elegant'));
 });
 
-test('the library marks templates made for another label size', async ({ page }) => {
+test("the library has only templates of the bottle's label size, and says when there is none", async ({
+  page,
+}) => {
   const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"90.0"', '"100.0"')) as unknown;
   await openAdmin(page, { ...shop, bottles });
   await page.getByRole('button', { name: /Schlegel olive/ }).click();
   await page.getByRole('button', { name: t('admin:addLibrary') }).click();
   const library = page.getByRole('region', { name: t('admin:libraryTitle') });
-  await expect(library.getByRole('listitem').first()).toContainText(
-    t('admin:libraryOtherSize', { size: '90 × 120 mm' }),
-  );
+  await expect(library).toContainText(t('admin:libraryNoSize', { size: '100 × 120 mm' }));
+  await expect(library.getByRole('checkbox')).toHaveCount(0);
 });
 
 test('finds a template to add by its name', async ({ page }) => {

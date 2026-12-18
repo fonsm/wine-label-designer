@@ -38,8 +38,8 @@ export interface AdminMessages {
   libraryHint: string;
   /** The bottle has every template of the library. */
   libraryNone: string;
-  /** Made for another label size than the bottle's. */
-  libraryOtherSize: string;
+  /** The library has nothing in the bottle's label size. */
+  libraryNoSize: string;
   libraryAdd: string;
   libraryAdding: string;
   libraryNothing: string;
@@ -261,9 +261,8 @@ const en: AdminMessages = {
   libraryTitle: 'Template library',
   libraryHint:
     'Choose the templates this bottle should offer. Shoppers see them as soon as they are added; you can edit each one afterwards.',
-  libraryNone: 'This bottle already has every template from the library.',
-  libraryOtherSize:
-    "Made for {{size}} and centred on this bottle's label. Check its edges, and edit it if needed.",
+  libraryNone: 'This bottle already has every library template of its label size.',
+  libraryNoSize: 'The library has no templates for a label of {{size}} yet.',
   libraryAdd: 'Add chosen templates',
   libraryAdding: 'Adding…',
   libraryNothing: 'Choose at least one template.',
@@ -513,9 +512,8 @@ const de: AdminMessages = {
   libraryTitle: 'Vorlagenbibliothek',
   libraryHint:
     'Wählen Sie die Vorlagen, die diese Flasche anbieten soll. Kunden sehen sie, sobald sie hinzugefügt sind; danach können Sie jede bearbeiten.',
-  libraryNone: 'Diese Flasche hat schon alle Vorlagen aus der Bibliothek.',
-  libraryOtherSize:
-    'Für {{size}} gemacht und auf dem Etikett dieser Flasche zentriert. Prüfen Sie die Ränder und bearbeiten Sie die Vorlage bei Bedarf.',
+  libraryNone: 'Diese Flasche hat schon alle Vorlagen aus der Bibliothek in ihrer Etikettengröße.',
+  libraryNoSize: 'Für ein Etikett von {{size}} gibt es noch keine Vorlagen in der Bibliothek.',
   libraryAdd: 'Gewählte Vorlagen hinzufügen',
   libraryAdding: 'Wird hinzugefügt …',
   libraryNothing: 'Wählen Sie mindestens eine Vorlage.',
