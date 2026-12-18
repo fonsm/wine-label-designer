@@ -312,6 +312,37 @@ test('"Filter" shows for a photo selected while a text\'s "Effects" are open', a
   ).toBeVisible();
 });
 
+test('on a phone, a filter makes a smaller picture (768 px), so it takes less time', async ({
+  browser,
+}) => {
+  const { t } = createI18n('en');
+  const context = await browser.newContext({
+    viewport: { width: 412, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await runStylesOnCpu(page);
+  await captureDownloads(page);
+  await page.goto('/');
+  await chooseFile(page, IMAGE_INPUT, 'photo.jpg', 'image/jpeg', {
+    // Wide and low: the limit is on the long side, and the test's CPU has less to do.
+    canvas: { type: 'image/jpeg', width: 1600, height: 320 },
+  });
+  const udnie = page.getByRole('radio', { name: t('editor:style.udnie'), exact: true });
+  await udnie.click();
+  await expect(udnie).toBeChecked({ timeout: STYLE_TIMEOUT });
+  const picture = photoPicture(await savedDesign(page, 'en'));
+  const size = await page.evaluate(async (source) => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, picture);
+  expect(size).toEqual([768, 154]);
+  await context.close();
+});
+
 test('with the keyboard: arrow keys move between the styles', async ({ page }) => {
   const { t } = createI18n('en');
   await runStylesOnCpu(page);

@@ -6,6 +6,11 @@ import { EXPORT_DPI, mmToPx, type LabelSize } from '../print/geometry';
 
 /** A photo is styled at its printed size at the export resolution, but at most this long side. */
 export const STYLE_MAX_SIDE_PX = 1024;
+/**
+ * The same on phones and tablets, whose graphics chips are much slower (the project owner,
+ * 2026-12-18: 8.5 s instead of 14 s on a Pixel 6).
+ */
+export const STYLE_MAX_SIDE_PHONE_PX = 768;
 
 export interface RgbaPixels {
   width: number;
@@ -73,17 +78,18 @@ async function gunzip(packed: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
 
 /**
  * The pixel size a photo is styled at: enough for its printed size at the export resolution,
- * at most STYLE_MAX_SIDE_PX on the long side, keeping its aspect ratio, never enlarged.
+ * at most `maxSidePx` on the long side, keeping its aspect ratio, never enlarged.
  */
 export function workingSize(
   photo: { width: number; height: number },
   printed: LabelSize,
+  maxSidePx: number = STYLE_MAX_SIDE_PX,
 ): { width: number; height: number } {
   const needed = Math.max(
     mmToPx(printed.widthMm, EXPORT_DPI) / photo.width,
     mmToPx(printed.heightMm, EXPORT_DPI) / photo.height,
   );
-  const cap = STYLE_MAX_SIDE_PX / Math.max(photo.width, photo.height);
+  const cap = maxSidePx / Math.max(photo.width, photo.height);
   const scale = Math.min(1, needed, cap);
   if (scale === 1) return { width: photo.width, height: photo.height };
   return {

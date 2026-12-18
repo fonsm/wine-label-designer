@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { EXPORT_DPI, mmToPx } from '../print/geometry';
 import {
+  STYLE_MAX_SIDE_PHONE_PX,
   STYLE_MAX_SIDE_PX,
   createLatestGate,
   fromDrawingOutput,
@@ -97,6 +98,15 @@ describe('workingSize', () => {
     const size = workingSize({ width: 6000, height: 4000 }, { widthMm: 120, heightMm: 80 });
     expect(Math.max(size.width, size.height)).toBe(STYLE_MAX_SIDE_PX);
     expect(size.width / size.height).toBeCloseTo(1.5, 2);
+  });
+
+  it(`is at most ${String(STYLE_MAX_SIDE_PHONE_PX)} px with the limit for phones`, () => {
+    const size = workingSize(
+      { width: 3456, height: 4608 },
+      { widthMm: 80, heightMm: 106.7 },
+      STYLE_MAX_SIDE_PHONE_PX,
+    );
+    expect(size).toEqual({ width: 576, height: 768 });
   });
 
   it('never enlarges a small photo', () => {
