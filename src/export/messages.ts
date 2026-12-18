@@ -35,7 +35,6 @@ export interface ExportMessages {
     back: string;
     pickTitle: string;
     pickHint: string;
-    openSaved: string;
     designTitle: string;
     finishTitle: string;
   };
@@ -94,7 +93,6 @@ const en: ExportMessages = {
     back: 'Back',
     pickTitle: 'Pick a template',
     pickHint: 'You can change everything in the next step.',
-    openSaved: 'Or continue a saved design:',
     designTitle: 'Create your label',
     finishTitle: 'Finish your label',
   },
@@ -157,7 +155,6 @@ const de: ExportMessages = {
     back: 'Zurück',
     pickTitle: 'Wählen Sie eine Vorlage',
     pickHint: 'Im nächsten Schritt können Sie alles ändern.',
-    openSaved: 'Oder ein gespeichertes Design weiterbearbeiten:',
     designTitle: 'Gestalten Sie Ihr Etikett',
     finishTitle: 'Ihr Etikett fertigstellen',
   },

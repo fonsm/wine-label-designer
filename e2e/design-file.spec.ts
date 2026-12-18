@@ -45,6 +45,14 @@ test('round trip: a saved design file opens again', async ({ page }) => {
   );
 });
 
+test("opens a design with the app's own button, not the browser's file field", async ({ page }) => {
+  // The browser's own file field ("Choose file / No file chosen") is not shown.
+  await expect(page.locator(DESIGN_INPUT)).toBeHidden();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: createI18n('en').t('design:open'), exact: true }).click();
+  expect((await chooser).isMultiple()).toBe(false);
+});
+
 test('opens a design with images and HTML-like text without inserting HTML', async ({ page }) => {
   const name = '<img src=x onerror="window.__xss=1">.json';
   await openDesign(page, name, serializeDesign(sampleDesign()));
