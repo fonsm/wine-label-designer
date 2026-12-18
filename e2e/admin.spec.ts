@@ -481,10 +481,9 @@ test('adds several templates from the library at once', async ({ page }) => {
   await page.getByRole('button', { name: t('admin:addLibrary') }).click();
   const library = page.getByRole('region', { name: t('admin:libraryTitle') });
   const choices = library.getByRole('listitem');
-  // "Classic" is on this bottle already (the shop calls it "Gold classic").
+  // "Classic" is on this bottle already (the shop calls it "Gold classic"): not offered.
   const classic = choices.filter({ hasText: t('templates:templateNames.classic') });
-  await expect(classic).toContainText(t('admin:libraryAlready'));
-  await expect(classic.getByRole('checkbox')).toBeDisabled();
+  await expect(classic).toHaveCount(0);
   await expect(choices.first().locator('img')).toBeVisible();
 
   // Nothing chosen: says so, and sends nothing.
@@ -512,17 +511,40 @@ test('adds several templates from the library at once', async ({ page }) => {
       'gid://shopify/Metaobject/new-2',
     ]),
   );
+
+  // Opened again: the ones just added are gone; with the rest added, it says there are no more.
+  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
+  await expect(choices.first()).toBeVisible();
+  for (const id of ['elegant', 'modern'])
+    await expect(
+      library.getByRole('checkbox', { name: t(`templates:templateNames.${id}`), exact: true }),
+    ).toHaveCount(0);
+  for (const box of await library.getByRole('checkbox').all()) await box.check();
+  await add.click();
+  await expect(library).toHaveCount(0);
+  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
+  await expect(library).toContainText(t('admin:libraryNone'));
+  await expect(add).toHaveCount(0);
+
+  // Removed from the bottle: offered again.
+  await page
+    .getByRole('button', { name: `${t('admin:unlink')}: ${t('templates:templateNames.elegant')}` })
+    .click();
+  await page.getByRole('button', { name: t('admin:confirmUnlink') }).click();
+  await expect(choices).toHaveCount(1);
+  await expect(choices.first()).toContainText(t('templates:templateNames.elegant'));
 });
 
-test('the library marks templates made for another label size', async ({ page }) => {
+test("the library has only templates of the bottle's label size, and says when there is none", async ({
+  page,
+}) => {
   const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"90.0"', '"100.0"')) as unknown;
   await openAdmin(page, { ...shop, bottles });
   await page.getByRole('button', { name: /Schlegel olive/ }).click();
   await page.getByRole('button', { name: t('admin:addLibrary') }).click();
   const library = page.getByRole('region', { name: t('admin:libraryTitle') });
-  await expect(library.getByRole('listitem').first()).toContainText(
-    t('admin:libraryOtherSize', { size: '90 × 120 mm' }),
-  );
+  await expect(library).toContainText(t('admin:libraryNoSize', { size: '100 × 120 mm' }));
+  await expect(library.getByRole('checkbox')).toHaveCount(0);
 });
 
 test('finds a template to add by its name', async ({ page }) => {
