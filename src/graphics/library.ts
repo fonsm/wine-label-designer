@@ -18,6 +18,7 @@ export const GRAPHIC_CATEGORIES = [
   'newyear',
   'easter',
   'backgrounds',
+  'patterns',
 ] as const;
 
 /** The built-in kinds, and "shop": the shop's own graphics (AGENTS.md, "Shop graphics"). */
@@ -682,6 +683,77 @@ export const GRAPHICS: readonly GraphicInfo[] = [
     colors: 'one',
     placement: 'background',
     defaultColor: '#8fa68a',
+  },
+  // The pattern series drawn for the app (2026-12-18): one colour, any colourway.
+  {
+    id: 'pattern-wavy-checks',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#2e4a3b',
+  },
+  {
+    id: 'pattern-groovy-stripes',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#c8553d',
+  },
+  {
+    id: 'pattern-sunburst',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#f2b441',
+  },
+  {
+    id: 'pattern-scallops',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#8fa68a',
+  },
+  {
+    id: 'pattern-arches',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#c8553d',
+  },
+  {
+    id: 'pattern-daisies',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#5b2a4e',
+  },
+  {
+    id: 'pattern-big-dots',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#2e4a3b',
+  },
+  {
+    id: 'pattern-gingham',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#c8553d',
+  },
+  {
+    id: 'pattern-hearts-small',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#c8553d',
+  },
+  {
+    id: 'pattern-grapes-small',
+    category: 'patterns',
+    colors: 'one',
+    placement: 'background',
+    defaultColor: '#5b2a4e',
   },
 ];
 

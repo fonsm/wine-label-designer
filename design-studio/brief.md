@@ -24,6 +24,12 @@ owner named Hallmark): their qualities, never their designs (rules.md, rule 3).
 - Still: a clear hierarchy, and it must look good with the buyers' long texts.
 - **The owner's moodboard** (`moodboard/`, when it has pictures) shows the look: study it, never
   copy from it (rules.md, rule 10).
+- **One strong hero, edge to edge:** a big shape, illustration, pattern or the name itself fills
+  the label; not a small ornament in a lot of space.
+- **Series** (the owner, 2026-12-18): one good idea in several colourways or for several
+  occasions makes many templates. The patterns (gallery "Patterns") are one colour on purpose:
+  over a colour field they take any colourway. A series' templates share a title stem
+  ("Wellen Rosé", "Wellen Salbei") and are each a candidate of their own.
 
 **Use:** digital concepts first (the shop's designer and its 3D bottle preview). The label is
 printed later, so the print geometry (bleed, safe margin) is kept from the start.

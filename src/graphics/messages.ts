@@ -21,6 +21,7 @@ const en: GraphicsMessages = {
     newyear: "New Year's Eve",
     easter: 'Easter',
     backgrounds: 'Backgrounds',
+    patterns: 'Patterns',
     shop: 'From the shop',
   },
   names: {
@@ -261,6 +262,16 @@ const en: GraphicsMessages = {
     'background-blobs': 'Soft shapes',
     'background-halftone': 'Halftone dots',
     'background-hills': 'Hills',
+    'pattern-wavy-checks': 'Wavy checks',
+    'pattern-groovy-stripes': 'Wavy stripes',
+    'pattern-sunburst': 'Sunburst',
+    'pattern-scallops': 'Scallops',
+    'pattern-arches': 'Small arches',
+    'pattern-daisies': 'Daisies',
+    'pattern-big-dots': 'Big dots',
+    'pattern-gingham': 'Gingham',
+    'pattern-hearts-small': 'Small hearts',
+    'pattern-grapes-small': 'Small grapes',
   },
 };
 
@@ -279,6 +290,7 @@ const de: GraphicsMessages = {
     newyear: 'Silvester',
     easter: 'Ostern',
     backgrounds: 'Hintergründe',
+    patterns: 'Muster',
     shop: 'Aus dem Shop',
   },
   names: {
@@ -519,6 +531,16 @@ const de: GraphicsMessages = {
     'background-blobs': 'Weiche Formen',
     'background-halftone': 'Rasterpunkte',
     'background-hills': 'Hügel',
+    'pattern-wavy-checks': 'Welliges Schachbrett',
+    'pattern-groovy-stripes': 'Wellenstreifen',
+    'pattern-sunburst': 'Sonnenstrahlen',
+    'pattern-scallops': 'Schuppen',
+    'pattern-arches': 'Kleine Bögen',
+    'pattern-daisies': 'Gänseblümchen',
+    'pattern-big-dots': 'Große Punkte',
+    'pattern-gingham': 'Vichy-Karo',
+    'pattern-hearts-small': 'Kleine Herzen',
+    'pattern-grapes-small': 'Kleine Trauben',
   },
 };
 

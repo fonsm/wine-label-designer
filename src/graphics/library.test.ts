@@ -91,6 +91,33 @@ describe('graphics library', () => {
     for (const graphic of GRAPHICS) expect(GRAPHIC_CATEGORIES).toContain(graphic.category);
   });
 
+  it('has the pattern series drawn for the app (2026-12-18): full-label patterns in one colour', () => {
+    const patterns = [
+      'pattern-wavy-checks',
+      'pattern-groovy-stripes',
+      'pattern-sunburst',
+      'pattern-scallops',
+      'pattern-arches',
+      'pattern-daisies',
+      'pattern-big-dots',
+      'pattern-gingham',
+      'pattern-hearts-small',
+      'pattern-grapes-small',
+    ];
+    expect(GRAPHICS.filter((graphic) => graphic.category === 'patterns').map((g) => g.id)).toEqual(
+      patterns,
+    );
+    for (const id of patterns) {
+      const graphic = GRAPHICS.find((entry) => entry.id === id);
+      // One colour, so a template can give it any colourway over a coloured background.
+      expect(graphic, id).toMatchObject({ colors: 'one', placement: 'background' });
+      expect(graphic?.defaultColor, id).toMatch(/^#[0-9a-f]{6}$/);
+      const row = licenses.split('\n').find((line) => line.includes(`\`${id}.svg\``));
+      expect(row, id).toContain('Drawn for this app');
+      expect(row, id).toContain('CC0 1.0');
+    }
+  });
+
   it('has the modern set drawn for the app (2026-12-18), with its "shapes" category', () => {
     const modernSet: Record<
       string,

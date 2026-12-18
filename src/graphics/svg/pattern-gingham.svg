@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1260" viewBox="0 0 960 1260" preserveAspectRatio="none">
+<defs><pattern id="g" width="60" height="60" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="30" height="60" fill="currentColor" fill-opacity="0.45"/><rect x="0" y="0" width="60" height="30" fill="currentColor" fill-opacity="0.45"/></pattern></defs><rect x="0" y="0" width="960" height="1260" fill="url(#g)"/>
+</svg>
