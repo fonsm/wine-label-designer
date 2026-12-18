@@ -1,7 +1,19 @@
 // Draws a design without any editor overlay (no handles, guides or bleed tint): only the trim
 // area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
-import type { Shape } from 'konva/lib/Shape';
-import { Ellipse, Group, KonvaImage, KonvaText, Layer, Line, Rect, Stage, TextPath } from './konva';
+import {
+  Ellipse,
+  Group,
+  KonvaImage,
+  KonvaText,
+  Layer,
+  Line,
+  Rect,
+  Shape,
+  Stage,
+  TextPath,
+} from './konva';
+import { effectTextConfig } from './drawTextEffects';
+import { NO_REACH, type Reach } from './textEffects';
 import { toNodePosition } from '../editor/units';
 import type { CollarTemplate, Design, DesignElement } from '../model/schema';
 import type { CollarSheet } from '../collar/sheet';
@@ -30,20 +42,22 @@ function fittedCollarText(node: ElementNode): ElementNode {
   return fitted === text ? node : { kind: 'text', config: { ...node.config, text: fitted } };
 }
 
-function createNode({ kind, config }: ElementNode): Shape {
-  switch (kind) {
+function createNode(node: ElementNode): Shape {
+  switch (node.kind) {
+    case 'effectText':
+      return new Shape(effectTextConfig(node));
     case 'text':
-      return new KonvaText(config);
+      return new KonvaText(node.config);
     case 'textPath':
-      return new TextPath(config);
+      return new TextPath(node.config);
     case 'image':
-      return new KonvaImage(config);
+      return new KonvaImage(node.config);
     case 'rect':
-      return new Rect(config);
+      return new Rect(node.config);
     case 'ellipse':
-      return new Ellipse(config);
+      return new Ellipse(node.config);
     case 'line':
-      return new Line(config);
+      return new Line(node.config);
   }
 }
 
@@ -114,14 +128,25 @@ export class LabelRenderer {
 
   /**
    * Draws one element alone, unrotated and without opacity, filling widthPx × heightPx on a
-   * transparent background (for the PDF, which places, rotates and fades it itself).
+   * transparent background (for the PDF, which places, rotates and fades it itself). `reach`:
+   * the room around its box (mm) for a text's effects, included in widthPx × heightPx.
    */
-  drawElement(element: DesignElement, design: Design, widthPx: number, heightPx: number) {
-    const pxPerMm = widthPx / element.width;
+  drawElement(
+    element: DesignElement,
+    design: Design,
+    widthPx: number,
+    heightPx: number,
+    reach: Reach = NO_REACH,
+  ) {
+    const pxPerMm = widthPx / (element.width + reach.left + reach.right);
     this.stage.size({ width: widthPx, height: heightPx });
     this.layer.destroyChildren();
     const node = elementNode(element, design, pxPerMm, cachedImage);
-    if (node) this.layer.add(createNode(node));
+    if (node) {
+      const group = new Group({ x: reach.left * pxPerMm, y: reach.top * pxPerMm });
+      group.add(createNode(node));
+      this.layer.add(group);
+    }
     this.layer.draw();
     return this.layer.getNativeCanvasElement();
   }

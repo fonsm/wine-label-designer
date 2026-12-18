@@ -198,6 +198,7 @@ function CollarDesigner({
         templates={false}
         designFiles={false}
         photos={false}
+        textEffects={false}
         maxTextLength={MAX_COLLAR_TEXT_LENGTH}
         surface={surface}
         sheetLayout

@@ -107,6 +107,19 @@ describe('updateElement', () => {
     });
   });
 
+  it('switches text effects on and off; one outside its limits changes nothing', () => {
+    const outline = { color: '#ffffff', widthMm: 0.4 };
+    const on = updateElement(sampleDesign(), 'title', { style: { outline } });
+    valid(on);
+    expect(byId(on, 'title')).toMatchObject({ style: { outline } });
+    const off = updateElement(on, 'title', { style: { outline: undefined } });
+    valid(off);
+    const title = byId(off, 'title');
+    expect(title.type === 'text' && Object.keys(title.style)).not.toContain('outline');
+    const tooWide = { style: { outline: { color: '#ffffff', widthMm: 50 } } };
+    expect(updateElement(on, 'title', tooWide)).toBe(on);
+  });
+
   it("changes an image's fit, and transparency for any element", () => {
     const design = updateElement(sampleDesign(), 'logo', {
       imageStyle: { fit: 'stretch' },

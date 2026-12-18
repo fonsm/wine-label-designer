@@ -145,11 +145,13 @@ export function updateElement(design: Design, id: string, patch: ElementPatch): 
   if (patch.rotation !== undefined) next.rotation = normalizeRotation(patch.rotation);
   if (patch.opacity !== undefined) next.opacity = clamp(patch.opacity, 0, 1);
   if (next.type === 'text') {
-    next = {
-      ...next,
-      ...(patch.text !== undefined ? { text: patch.text } : {}),
-      style: { ...next.style, ...patch.style },
-    };
+    // A field set to undefined (an effect switched off) is left out, as if it was never there.
+    // The result is checked against the schema below.
+    const merged: Record<string, unknown> = { ...next.style, ...patch.style };
+    const style = Object.fromEntries(
+      Object.entries(merged).filter(([, value]) => value !== undefined),
+    ) as TextElement['style'];
+    next = { ...next, ...(patch.text !== undefined ? { text: patch.text } : {}), style };
   }
   if (next.type === 'image' && patch.imageStyle) {
     next = { ...next, style: { ...next.style, ...patch.imageStyle } };

@@ -69,10 +69,24 @@ export interface EditorMessages {
     larger: string;
     spacing: string;
     curve: string;
+    effects: string;
     /** The letters on the bold, italic and colour buttons (in German F and K, as in Word). */
     boldLetter: string;
     italicLetter: string;
     colorLetter: string;
+  };
+  /** Text effects (docs/specs/editor.md, "Text effects"): each on or off, its colour and size. */
+  effects: {
+    outline: string;
+    outlineColor: string;
+    outlineWidth: string;
+    shadow: string;
+    shadowColor: string;
+    shadowOffset: string;
+    shadowBlur: string;
+    extrude: string;
+    extrudeColor: string;
+    extrudeDepth: string;
   };
   objectToolbar: {
     graphic: string;
@@ -183,9 +197,22 @@ const en: EditorMessages = {
     larger: 'Larger',
     spacing: 'Letter spacing',
     curve: 'Curve',
+    effects: 'Effects',
     boldLetter: 'B',
     italicLetter: 'I',
     colorLetter: 'A',
+  },
+  effects: {
+    outline: 'Outline',
+    outlineColor: 'Outline colour',
+    outlineWidth: 'Outline width (mm)',
+    shadow: 'Shadow',
+    shadowColor: 'Shadow colour',
+    shadowOffset: 'Shadow offset (mm)',
+    shadowBlur: 'Shadow softness (mm)',
+    extrude: '3D block',
+    extrudeColor: 'Block colour',
+    extrudeDepth: 'Block depth (mm)',
   },
   objectToolbar: {
     graphic: 'Graphic',
@@ -331,9 +358,22 @@ const de: EditorMessages = {
     larger: 'Größer',
     spacing: 'Laufweite',
     curve: 'Bogen',
+    effects: 'Effekte',
     boldLetter: 'F',
     italicLetter: 'K',
     colorLetter: 'A',
+  },
+  effects: {
+    outline: 'Kontur',
+    outlineColor: 'Konturfarbe',
+    outlineWidth: 'Konturstärke (mm)',
+    shadow: 'Schatten',
+    shadowColor: 'Schattenfarbe',
+    shadowOffset: 'Schattenabstand (mm)',
+    shadowBlur: 'Schattenweichheit (mm)',
+    extrude: '3D-Block',
+    extrudeColor: 'Blockfarbe',
+    extrudeDepth: 'Blocktiefe (mm)',
   },
   objectToolbar: {
     graphic: 'Grafik',

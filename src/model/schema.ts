@@ -1,7 +1,8 @@
-// The label design data model and its saved-file format (schema version 10; version 2 added the
+// The label design data model and its saved-file format (schema version 11; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
 // built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
-// version 9 the design ID, version 10 the vertical alignment of texts, see migrate.ts).
+// version 9 the design ID, version 10 the vertical alignment of texts, version 11 text effects,
+// see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see docs/specs/design-files-and-uploads.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -30,7 +31,7 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
  * 2026-12-05). Files and shop templates saved under it are read as today's format.
  */
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 10;
+export const CURRENT_SCHEMA_VERSION = 11;
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -41,6 +42,12 @@ export const MAX_CURVE_DEG = 360;
 
 /** Where a text's lines sit in its box, from top to bottom. */
 export const VERTICAL_ALIGNS = ['top', 'middle', 'bottom'] as const;
+
+/** Text effects (version 11): the largest outline, shadow and 3D block, in mm. */
+export const MAX_OUTLINE_MM = 5;
+export const MAX_SHADOW_OFFSET_MM = 20;
+export const MAX_SHADOW_BLUR_MM = 10;
+export const MAX_EXTRUDE_DEPTH_MM = 10;
 
 /** The collar label when the shopper has not switched it on. */
 export const COLLAR_OFF = { enabled: false, text: '', background: '#ffffff' } as const;
@@ -93,29 +100,72 @@ const elementBase = {
   opacity: z.number().check(z.gte(0), z.lte(1)),
 };
 
+/** A text's style: its font, colour, alignment, spacing and curve. */
+const textStyle = {
+  fontFamily: z.string().check(z.minLength(1), z.maxLength(100)),
+  fontSizePt: z.number().check(z.gt(0), z.lte(500)),
+  fontWeight: z.enum(['normal', 'bold']),
+  fontStyle: z.enum(['normal', 'italic']),
+  color,
+  align: z.enum(['left', 'center', 'right']),
+  /**
+   * Where the lines sit in the box (version 10, decided by the project owner on 2026-12-16):
+   * a box made tall enough for a buyer's longer text keeps a short text in place. Without it,
+   * at the top (as before). A curved text is centred on its arc and ignores it.
+   */
+  verticalAlign: z.optional(z.enum(VERTICAL_ALIGNS)),
+  lineHeight: z.number().check(z.gt(0), z.lte(10)),
+  /** Extra space after each letter, as a share of the font size (0.1 = 10 %). */
+  letterSpacingEm: z.number().check(z.gte(MIN_LETTER_SPACING_EM), z.lte(MAX_LETTER_SPACING_EM)),
+  /** 0: straight. Otherwise one line on a circle arc of this angle (src/render/curve.ts). */
+  curveDeg: z.number().check(z.gte(-MAX_CURVE_DEG), z.lte(MAX_CURVE_DEG)),
+};
+
+/**
+ * Text effects (version 11, decided by the project owner on 2026-12-18), each optional, sizes in
+ * mm, drawn by src/render/textEffects.ts: an outline around the letters, a shadow of the whole
+ * text, and a 3D block (the letters repeated behind themselves, `depthMm` towards `angleDeg`,
+ * clockwise from the right, like rotation). Without them, a text looks as before.
+ */
+const textEffects = {
+  outline: z.optional(
+    z.strictObject({
+      color,
+      /** How far the outline reaches out from the letters. */
+      widthMm: z.number().check(z.gt(0), z.lte(MAX_OUTLINE_MM)),
+    }),
+  ),
+  shadow: z.optional(
+    z.strictObject({
+      color,
+      offsetXMm: z.number().check(z.gte(-MAX_SHADOW_OFFSET_MM), z.lte(MAX_SHADOW_OFFSET_MM)),
+      offsetYMm: z.number().check(z.gte(-MAX_SHADOW_OFFSET_MM), z.lte(MAX_SHADOW_OFFSET_MM)),
+      /** 0: a hard shadow. */
+      blurMm: z.number().check(z.gte(0), z.lte(MAX_SHADOW_BLUR_MM)),
+    }),
+  ),
+  extrude: z.optional(
+    z.strictObject({
+      color,
+      depthMm: z.number().check(z.gt(0), z.lte(MAX_EXTRUDE_DEPTH_MM)),
+      angleDeg: z.number().check(z.gte(0), z.lt(360)),
+    }),
+  ),
+};
+
 export const textElementSchema = z.strictObject({
   ...elementBase,
   type: z.literal('text'),
   text: z.string().check(z.maxLength(MAX_TEXT_LENGTH)),
-  style: z.strictObject({
-    fontFamily: z.string().check(z.minLength(1), z.maxLength(100)),
-    fontSizePt: z.number().check(z.gt(0), z.lte(500)),
-    fontWeight: z.enum(['normal', 'bold']),
-    fontStyle: z.enum(['normal', 'italic']),
-    color,
-    align: z.enum(['left', 'center', 'right']),
-    /**
-     * Where the lines sit in the box (version 10, decided by the project owner on 2026-12-16):
-     * a box made tall enough for a buyer's longer text keeps a short text in place. Without it,
-     * at the top (as before). A curved text is centred on its arc and ignores it.
-     */
-    verticalAlign: z.optional(z.enum(VERTICAL_ALIGNS)),
-    lineHeight: z.number().check(z.gt(0), z.lte(10)),
-    /** Extra space after each letter, as a share of the font size (0.1 = 10 %). */
-    letterSpacingEm: z.number().check(z.gte(MIN_LETTER_SPACING_EM), z.lte(MAX_LETTER_SPACING_EM)),
-    /** 0: straight. Otherwise one line on a circle arc of this angle (src/render/curve.ts). */
-    curveDeg: z.number().check(z.gte(-MAX_CURVE_DEG), z.lte(MAX_CURVE_DEG)),
-  }),
+  style: z.strictObject({ ...textStyle, ...textEffects }),
+});
+
+/** A collar template's text: no effects, so the collar template format stays as it is. */
+const collarTextElementSchema = z.strictObject({
+  ...elementBase,
+  type: z.literal('text'),
+  text: z.string().check(z.maxLength(MAX_TEXT_LENGTH)),
+  style: z.strictObject(textStyle),
 });
 
 export const imageElementSchema = z.strictObject({
@@ -156,7 +206,11 @@ export const graphicElementSchema = z.strictObject({
 /** What a collar template is made of: texts, shapes and graphics. */
 const collarElementsSchema = z
   .array(
-    z.discriminatedUnion('type', [textElementSchema, shapeElementSchema, graphicElementSchema]),
+    z.discriminatedUnion('type', [
+      collarTextElementSchema,
+      shapeElementSchema,
+      graphicElementSchema,
+    ]),
   )
   .check(z.maxLength(MAX_ELEMENTS));
 

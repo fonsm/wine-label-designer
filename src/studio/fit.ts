@@ -15,7 +15,9 @@ export function fitIssues(design: Design, pxPerMm: number, label: string): Issue
   const issues: Issue[] = [];
   for (const element of design.elements) {
     if (element.type !== 'text') continue;
-    const node = elementNode(element, design, pxPerMm, () => null);
+    const drawn = elementNode(element, design, pxPerMm, () => null);
+    // A text with effects is measured by its letters: the effects do not take room in its box.
+    const node = drawn?.kind === 'effectText' ? drawn.text : drawn;
     if (!node) continue;
     const width = element.width * pxPerMm;
     const height = element.height * pxPerMm;

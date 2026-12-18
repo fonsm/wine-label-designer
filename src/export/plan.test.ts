@@ -162,6 +162,28 @@ describe('planLabelExport: elements', () => {
     expect(item.opacity).toBe(0.5);
     expect(item.pixelWidth).toBe(mmToPx(70, TEXT_EXPORT_DPI));
     expect(item.pixelHeight).toBe(mmToPx(15, TEXT_EXPORT_DPI));
+    expect(item.reach).toEqual({ left: 0, top: 0, right: 0, bottom: 0 });
+  });
+
+  it('a text with effects: its picture grows by how far they reach, so none is cut off', () => {
+    const plain = text();
+    if (plain.type !== 'text') throw new Error('expected text');
+    const withEffects = {
+      ...plain,
+      style: {
+        ...plain.style,
+        outline: { color: '#ffffff', widthMm: 0.5 },
+        shadow: { color: '#000000', offsetXMm: 1, offsetYMm: 2, blurMm: 0.5 },
+      },
+    };
+    const plan = planLabelExport(design([withEffects]), { layout: 'shop', bleed: true }, noImages);
+    const item = only(plan.items, 'text');
+    // The text's own box stays where it is: the frame is its centre.
+    expect(item.frame).toEqual({ centerX: 3 + 10 + 35, centerY: 3 + 20 + 7.5, rotation: 0 });
+    expect(item.reach).toEqual({ left: 0.5, top: 0.5, right: 2, bottom: 3 });
+    expect(item.box).toEqual({ x: -35.5, y: -8, width: 72.5, height: 18.5 });
+    expect(item.pixelWidth).toBe(mmToPx(72.5, TEXT_EXPORT_DPI));
+    expect(item.pixelHeight).toBe(mmToPx(18.5, TEXT_EXPORT_DPI));
   });
 
   it('keeps the design order (back to front)', () => {

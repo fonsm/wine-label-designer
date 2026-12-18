@@ -113,6 +113,8 @@ interface EditorProps {
   designFiles?: boolean;
   /** Photo upload (a collar template has none). */
   photos?: boolean;
+  /** Text effects (a collar template's format has none). */
+  textEffects?: boolean;
   /** At most this many characters per text (a collar template's texts: 120). */
   maxTextLength?: number;
   /** Bleed, safety margin and paper around the design (a collar template has its own). */
@@ -185,6 +187,7 @@ export function Editor({
   templates = true,
   designFiles = true,
   photos = true,
+  textEffects = true,
   maxTextLength,
   surface,
   sheetLayout = false,
@@ -486,6 +489,7 @@ export function Editor({
         totalWidthMm={totalWidthMm}
         position={position}
         onDelete={deleteSelected}
+        effects={textEffects}
       />
     );
   } else if (selected?.type === 'shape') {

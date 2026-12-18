@@ -212,4 +212,5 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
   scheduled GitHub Action with the existing `CLAUDE_CODE_OAUTH_TOKEN`. Needs branch protection
   on `main` first. (The shop mode runs daily on the owner's Mac since 2026-12-17: see
   "Decisions".)
+- (Added on 2026-12-18: **text effects**. Texts may have an outline, a shadow and a 3D block, in mm (`style.outline`, `style.shadow`, `style.extrude`, version 11; docs/specs/editor.md, "Text effects"); the hard checks and the stress test accept them, the fit check measures the letters only.)
 - (Solved on 2026-12-16: **vertical alignment**. Text boxes made tall enough for long buyer texts left space under a short sample text; the owner decided to add `style.verticalAlign` to the design format, version 10, #96. Candidates use it: see the `label-batch` skill.)

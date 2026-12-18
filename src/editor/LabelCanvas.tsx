@@ -18,6 +18,7 @@ import {
 import '../render/konva';
 import type { Design, DesignElement, TextElement } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
+import { effectTextConfig } from '../render/drawTextEffects';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { designFontSpecs, loadFonts } from '../render/fonts';
 import { cachedImage, loadImage } from '../render/images';
@@ -578,6 +579,8 @@ function ElementContent({
       return <Text key={fontsVersion} {...node.config} />;
     case 'textPath':
       return <TextPath key={fontsVersion} {...node.config} />;
+    case 'effectText':
+      return <Shape key={fontsVersion} {...effectTextConfig(node)} />;
     case 'image':
       return <KonvaImage {...node.config} />;
     case 'ellipse':

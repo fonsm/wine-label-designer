@@ -28,8 +28,8 @@ const layers = (page: Page) => page.getByRole('list', { name: t('editor:layers')
 /** The selected element's name in the layer list: a text's text, spaces and line breaks as one. */
 const selectedLayer = (page: Page) => layers(page).locator('[aria-pressed="true"] .layer-name');
 
-/** Opens a pop-up of the text toolbar: letter spacing or curve. */
-async function openToolbarPopup(page: Page, key: 'spacing' | 'curve') {
+/** Opens a pop-up of the text toolbar: letter spacing, curve or effects. */
+async function openToolbarPopup(page: Page, key: 'spacing' | 'curve' | 'effects') {
   await page
     .getByRole('toolbar', { name: t('editor:textToolbar.label') })
     .getByRole('button', { name: t(`editor:textToolbar.${key}`), exact: true })
@@ -697,6 +697,78 @@ test.describe('the text toolbar over the label', () => {
     await expect(field(page, 'curve')).toBeHidden();
     await expect(curve).toBeFocused();
     await expect(toolbar(page)).toBeVisible();
+  });
+
+  test('effects: an outline, a shadow and a 3D block, each switched on and sized in mm', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
+    await typeOnLabel(page, 'RIESLING');
+    const canvas = page.getByTestId('label-canvas');
+    const effect = (key: string) =>
+      toolbar(page).getByRole('checkbox', { name: t(`editor:effects.${key}`), exact: true });
+    const size = (key: string) =>
+      toolbar(page).getByLabel(t(`editor:effects.${key}`), { exact: true });
+    await openToolbarPopup(page, 'effects');
+    for (const key of ['outline', 'shadow', 'extrude']) {
+      await expect(effect(key)).not.toBeChecked();
+      // Its size and colour only once it is on.
+    }
+    await expect(size('outlineWidth')).toBeDisabled();
+
+    let before = await screenshotBytes(canvas);
+    await effect('outline').check();
+    await expect(size('outlineWidth')).toBeEnabled();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    before = await screenshotBytes(canvas);
+    await size('outlineWidth').fill('1');
+    await size('outlineWidth').press('Tab');
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+
+    before = await screenshotBytes(canvas);
+    await effect('shadow').check();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await expect(size('shadowOffset')).toBeEnabled();
+    await expect(size('shadowBlur')).toBeEnabled();
+
+    before = await screenshotBytes(canvas);
+    await effect('extrude').check();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    before = await screenshotBytes(canvas);
+    await size('extrudeDepth').fill('3');
+    await size('extrudeDepth').press('Tab');
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+
+    // Switching one off is one undo step; undo switches it on again.
+    await effect('extrude').uncheck();
+    await expect(size('extrudeDepth')).toBeDisabled();
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await openToolbarPopup(page, 'effects');
+    await expect(effect('extrude')).toBeChecked();
+    await expect(size('extrudeDepth')).toHaveValue('3');
+  });
+
+  test('effects work with the keyboard: Space switches one on, Escape closes them', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const effects = button(page, 'effects');
+    await effects.focus();
+    await page.keyboard.press('Enter');
+    await expect(effects).toHaveAttribute('aria-expanded', 'true');
+    const outline = toolbar(page).getByRole('checkbox', {
+      name: t('editor:effects.outline'),
+      exact: true,
+    });
+    await outline.focus();
+    await page.keyboard.press('Space');
+    await expect(outline).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(outline).toBeHidden();
+    await expect(effects).toBeFocused();
   });
 
   test('moves to the bottom edge when the text is at the top, so it never hides it', async ({
