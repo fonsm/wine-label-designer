@@ -25,6 +25,17 @@ export const FIRST_SHADOW: Shadow = {
   blurMm: 0.5,
 };
 
+/**
+ * How far the sliders of the "Effects" block go (mm): the sizes that look good on a label, so a
+ * small movement makes a small change. The design format allows more (model/schema.ts).
+ */
+export const EFFECT_SLIDER_MAX_MM = {
+  outlineWidth: 2,
+  shadowOffset: 5,
+  shadowBlur: 5,
+  extrudeDepth: 6,
+} as const;
+
 /** Mixes a colour (#rrggbb) with another by `amount` (0 to 1). */
 function mix(color: string, other: string, amount: number): string {
   const channel = (hex: string, offset: number) => parseInt(hex.slice(offset, offset + 2), 16);
