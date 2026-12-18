@@ -341,7 +341,14 @@
 }
 
 .floating-toolbar-group {
+  /* A long group takes a second row on a small phone (320 px) instead of widening the page. */
+  flex-wrap: wrap;
   max-width: 100%;
+}
+
+/* Docked: one row that scrolls sideways. */
+.floating-toolbar-docked .floating-toolbar-group {
+  flex-wrap: nowrap;
 }
 
 .floating-toolbar-size {
