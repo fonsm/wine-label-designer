@@ -19,7 +19,8 @@ import '../render/konva';
 import type { Design, DesignElement, TextElement } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
 import { effectTextConfig } from '../render/drawTextEffects';
-import { clipPath, tracePath, type PhotoClip } from '../render/clip';
+import { tracePath } from '../render/clip';
+import { drawPhotoSpot } from '../render/photoSpot';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { designFontSpecs, loadFonts } from '../render/fonts';
 import { cachedImage, loadImage } from '../render/images';
@@ -587,11 +588,17 @@ function ElementContent({
   );
   if (element.type === 'image' && element.assetId === null) {
     return (
-      <PhotoSpotPlaceholder
-        width={element.width * pxPerMm}
-        height={element.height * pxPerMm}
-        clip={element.style.clip}
-        label={photoSpotLabel}
+      <Shape
+        listening={false}
+        sceneFunc={(context) => {
+          drawPhotoSpot(
+            context._context,
+            element.style.clip,
+            element.width * pxPerMm,
+            element.height * pxPerMm,
+            photoSpotLabel,
+          );
+        }}
       />
     );
   }
@@ -627,98 +634,6 @@ function ElementContent({
     case 'rect':
       return <Rect {...node.config} />;
   }
-}
-
-/** The placeholder's colours: a warm grey area, a darker dashed edge, its picture and text. */
-const SPOT = { fill: '#ebe4d8', edge: '#8a8178', ink: '#5f574e' };
-
-/**
- * An empty photo spot in the editor only (the print and the previews show nothing there): its
- * outline filled and dashed, a small picture of a photo, and "Your photo".
- */
-function PhotoSpotPlaceholder({
-  width,
-  height,
-  clip,
-  label,
-}: {
-  width: number;
-  height: number;
-  clip: PhotoClip | undefined;
-  label: string;
-}) {
-  const outline = clipPath(clip, width, height) ?? [
-    ['M', 0, 0],
-    ['L', width, 0],
-    ['L', width, height],
-    ['L', 0, height],
-    ['Z'],
-  ];
-  const icon = Math.min(width, height) * 0.22;
-  const fontSize = Math.max(9, Math.min(16, Math.min(width, height) * 0.1));
-  const iconTop = height / 2 - (icon * 0.8 + fontSize * 1.6) / 2;
-  return (
-    <>
-      <Shape
-        listening={false}
-        fill={SPOT.fill}
-        stroke={SPOT.edge}
-        strokeWidth={1.5}
-        dash={[6, 4]}
-        sceneFunc={(context, shape) => {
-          context.beginPath();
-          tracePath(context, outline);
-          context.fillStrokeShape(shape);
-        }}
-      />
-      <Rect
-        listening={false}
-        x={width / 2 - icon / 2}
-        y={iconTop}
-        width={icon}
-        height={icon * 0.8}
-        cornerRadius={icon * 0.08}
-        stroke={SPOT.ink}
-        strokeWidth={1.5}
-      />
-      <Line
-        listening={false}
-        points={[
-          width / 2 - icon * 0.38,
-          iconTop + icon * 0.66,
-          width / 2 - icon * 0.1,
-          iconTop + icon * 0.38,
-          width / 2 + icon * 0.08,
-          iconTop + icon * 0.56,
-          width / 2 + icon * 0.2,
-          iconTop + icon * 0.46,
-          width / 2 + icon * 0.38,
-          iconTop + icon * 0.66,
-        ]}
-        stroke={SPOT.ink}
-        strokeWidth={1.5}
-        lineJoin="round"
-      />
-      <Ellipse
-        listening={false}
-        x={width / 2 + icon * 0.2}
-        y={iconTop + icon * 0.24}
-        radiusX={icon * 0.08}
-        radiusY={icon * 0.08}
-        fill={SPOT.ink}
-      />
-      <Text
-        listening={false}
-        y={iconTop + icon * 0.8 + fontSize * 0.5}
-        width={width}
-        text={label}
-        align="center"
-        fontSize={fontSize}
-        fontFamily="system-ui, sans-serif"
-        fill={SPOT.ink}
-      />
-    </>
-  );
 }
 
 /** Starts decoding an image and re-renders once it is ready. */

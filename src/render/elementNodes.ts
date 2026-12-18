@@ -98,7 +98,7 @@ export function elementNode(
       return { kind: 'effectText', text, effects, width, height };
     }
     case 'image': {
-      // An empty photo spot draws nothing: the editor shows its placeholder itself.
+      // An empty photo spot prints nothing: pictures on screen draw its figure (photoSpot.ts).
       if (element.assetId === null) return null;
       const dataUrl = design.assets[element.assetId]?.dataUrl;
       const image = dataUrl ? lookupImage(dataUrl) : null;

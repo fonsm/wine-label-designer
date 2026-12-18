@@ -1,5 +1,6 @@
 // Draws a design without any editor overlay (no handles, guides or bleed tint): only the trim
-// area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
+// area, as it will look printed, except that an empty photo spot shows its figure (photoSpot.ts;
+// the PDF, drawn element by element, never does). Used for the 3D preview's texture and the 2D fallback.
 import {
   Ellipse,
   Group,
@@ -15,8 +16,9 @@ import {
 import { effectTextConfig } from './drawTextEffects';
 import { NO_REACH, type Reach } from './textEffects';
 import { tracePath } from './clip';
+import { drawPhotoSpot } from './photoSpot';
 import { toNodePosition } from '../editor/units';
-import type { CollarTemplate, Design, DesignElement } from '../model/schema';
+import type { CollarTemplate, Design, DesignElement, ImageElement } from '../model/schema';
 import type { CollarSheet } from '../collar/sheet';
 import { PAPER_COLOR, elementNode, type ElementNode } from './elementNodes';
 import { designFontSpecs, loadFonts } from './fonts';
@@ -73,6 +75,25 @@ function createNode(node: ElementNode): Shape | Group {
   }
 }
 
+function createdNode(node: ElementNode | null): Shape | Group | null {
+  return node && createNode(node);
+}
+
+/** An empty photo spot, for pictures on screen (photoSpot.ts). */
+function emptySpotNode(element: ImageElement, pxPerMm: number): Shape {
+  return new Shape({
+    listening: false,
+    sceneFunc: (context) => {
+      drawPhotoSpot(
+        context._context,
+        element.style.clip,
+        element.width * pxPerMm,
+        element.height * pxPerMm,
+      );
+    },
+  });
+}
+
 /** Waits until the fonts and images a design uses are ready to draw. */
 export async function prepareDesign(design: Design): Promise<void> {
   const template = design.collar.enabled ? design.collar.template : undefined;
@@ -126,14 +147,17 @@ export class LabelRenderer {
     this.layer.destroyChildren();
     this.layer.add(new Rect({ width, height, fill: PAPER_COLOR }));
     for (const element of design.elements) {
-      const node = elementNode(element, design, pxPerMm, cachedImage);
+      const node =
+        element.type === 'image' && element.assetId === null
+          ? emptySpotNode(element, pxPerMm)
+          : createdNode(elementNode(element, design, pxPerMm, cachedImage));
       if (!node) continue;
       const group = new Group({
         ...toNodePosition(element, pxPerMm),
         rotation: element.rotation,
         opacity: element.opacity,
       });
-      group.add(createNode(node));
+      group.add(node);
       this.layer.add(group);
     }
     this.layer.draw();

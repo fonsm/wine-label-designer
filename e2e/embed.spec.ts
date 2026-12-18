@@ -481,6 +481,43 @@ test("a shop template's empty photo spot: the shopper fills it with a photo, sav
   );
 });
 
+test("a shop template's empty photo spot shows its figure in the gallery picture", async ({
+  page,
+}) => {
+  // The same template twice, once with an empty spot.
+  const plain = structuredClone(classicTemplate) as typeof classicTemplate & {
+    elements: unknown[];
+  };
+  plain.elements = [];
+  const withSpot = structuredClone(plain);
+  withSpot.elements.push({
+    id: 'spot',
+    type: 'image',
+    x: 10,
+    y: 10,
+    width: 40,
+    height: 50,
+    rotation: 0,
+    opacity: 1,
+    assetId: null,
+    style: { fit: 'cover', clip: 'arch' },
+  });
+  await openShop(page, {
+    templates: [
+      { id: 'plain', name: 'Ohne Foto', design: plain },
+      { id: 'with-photo', name: 'Mit Foto', design: withSpot },
+    ],
+  });
+  await openPopup(page);
+  const gallery = popup(page).getByRole('group', { name: de('templates:templates') });
+  const picture = async (name: string) => {
+    const image = gallery.getByRole('button', { name }).locator('img');
+    await expect(image).toHaveAttribute('src', /^data:image\/png/);
+    return image.getAttribute('src');
+  };
+  expect(await picture('Mit Foto')).not.toBe(await picture('Ohne Foto'));
+});
+
 test('offers the collar label only when the shop switches it on for the bottle', async ({
   page,
 }) => {
