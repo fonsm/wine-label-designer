@@ -63,8 +63,11 @@ added to the built-in template library. The working files are in `design-studio/
     copy's folder.
   - Rule 5 now says "a new graphic (an ornament, illustration or background)" instead of "a new
     ornament", for the modern graphics drawn for the app.
-  - Also chosen: more modern fonts and graphics drawn for the app, from a shortlist with samples
-    (docs/specs/templates-and-graphics.md, once chosen).
+  - Also chosen: more modern fonts and graphics drawn for the app, from a shortlist with samples:
+    9 fonts, 23 graphics and 10 patterns (docs/specs/templates-and-graphics.md).
+  - Later the same day, after the owner compared mymuesli's personalised tins (local moodboard,
+    with notes): the brief asks for **one strong hero, edge to edge**, and for **series** (one
+    idea in several colourways; the patterns are one colour so a template can recolour them).
 
 ## How it works
 

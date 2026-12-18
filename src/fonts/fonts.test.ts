@@ -20,6 +20,10 @@ describe('fonts', () => {
       'Marcellus',
       'Instrument Serif',
       'Grenze Gotisch',
+      'Young Serif',
+      'Gloock',
+      'Caprasimo',
+      'Shrikhand',
     ]);
     expect(names('sans-serif')).toEqual([
       'Inter',
@@ -27,6 +31,8 @@ describe('fonts', () => {
       'Jost',
       'Bebas Neue',
       'Tenor Sans',
+      'Bricolage Grotesque',
+      'Outfit',
     ]);
     expect(names('cursive')).toEqual([
       'Great Vibes',
@@ -36,8 +42,11 @@ describe('fonts', () => {
       'Parisienne',
       'Alex Brush',
       'Sacramento',
+      'Square Peg',
+      'Delicious Handrawn',
+      'Beth Ellen',
     ]);
-    expect(FONTS).toHaveLength(21);
+    expect(FONTS).toHaveLength(30);
     expect(FONTS.map((font) => font.family)).toContain(DEFAULT_FONT_FAMILY);
   });
 
