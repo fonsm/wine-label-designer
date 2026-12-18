@@ -28,10 +28,12 @@ async function check(): Promise<State> {
   }
 }
 
-const LABELS: Record<StyleFileId, 'admin:stylesRuntime' | 'editor:style.udnie'> = {
+const LABELS = {
   runtime: 'admin:stylesRuntime',
   udnie: 'editor:style.udnie',
-};
+  sketch: 'editor:style.sketch',
+  ink: 'editor:style.ink',
+} as const satisfies Record<StyleFileId, string>;
 
 export function PhotoStyleFiles() {
   const t = useT();

@@ -47,6 +47,8 @@ export interface EditorMessages {
     choices: string;
     original: string;
     udnie: string;
+    sketch: string;
+    ink: string;
     tip: string;
     loading: string;
     painting: string;
@@ -321,9 +323,11 @@ const en: EditorMessages = {
     choices: 'Style of the photo',
     original: 'Original',
     udnie: 'Udnie',
+    sketch: 'Sketch',
+    ink: 'Ink',
     tip: 'Works best with sharp, well-lit photos.',
     loading: 'Loading the style …',
-    painting: 'Painting the photo …',
+    painting: 'Styling the photo …',
     unavailable: 'This style is not available right now.',
   },
   useAsBackground: 'Use as background',
@@ -501,6 +505,8 @@ const de: EditorMessages = {
     choices: 'Stil des Fotos',
     original: 'Original',
     udnie: 'Udnie',
+    sketch: 'Skizze',
+    ink: 'Tusche',
     tip: 'Am besten mit scharfen, gut ausgeleuchteten Fotos.',
     loading: 'Stil wird geladen …',
     painting: 'Foto wird gestaltet …',

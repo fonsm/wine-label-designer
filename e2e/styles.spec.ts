@@ -99,6 +99,57 @@ for (const language of ['en', 'de'] as const) {
   });
 }
 
+for (const style of ['sketch', 'ink'] as const) {
+  test(`${style}: black lines on a transparent background, at the photo's size`, async ({
+    page,
+  }) => {
+    const { t } = createI18n('en');
+    await runStylesOnCpu(page);
+    await captureDownloads(page);
+    await page.goto('/');
+    await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
+      canvas: { type: 'image/png', width: 161, height: 121, pattern: 'halves' },
+    });
+    const choices = await openStyles(page, 'en');
+    const choice = choices.getByRole('radio', { name: t(`editor:style.${style}`), exact: true });
+    await choice.click();
+    await expect(choice).toBeChecked({ timeout: STYLE_TIMEOUT });
+    const picture = photoPicture(await savedDesign(page, 'en'));
+    expect(picture).toMatch(/^data:image\/png;base64,/);
+    const measured = await page.evaluate(async (dataUrl) => {
+      const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no 2d context');
+      ctx.drawImage(bitmap, 0, 0);
+      const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+      let coloured = 0;
+      let clear = 0;
+      // Ink per column, the edges left out.
+      const columns = new Array<number>(bitmap.width).fill(0);
+      for (let i = 0; i < data.length; i += 4) {
+        const alpha = data[i + 3] ?? 0;
+        if (alpha === 0) clear++;
+        else if ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0) > 0) coloured++;
+        const x = (i / 4) % bitmap.width;
+        if (x >= 12 && x < bitmap.width - 12) columns[x] = (columns[x] ?? 0) + alpha;
+      }
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        coloured,
+        clear: clear / (data.length / 4),
+        strongest: columns.indexOf(Math.max(...columns)),
+      };
+    }, picture);
+    expect([measured.width, measured.height]).toEqual([161, 121]);
+    expect(measured.coloured).toBe(0);
+    expect(measured.clear).toBeGreaterThan(0.5);
+    // The line runs along the edge between the photo's dark and light halves (column 81).
+    expect(Math.abs(measured.strongest - 81)).toBeLessThanOrEqual(6);
+  });
+}
+
 test('a photo whose sides are not a multiple of 4 keeps its picture (not sheared)', async ({
   page,
 }) => {

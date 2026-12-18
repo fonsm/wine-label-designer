@@ -8,13 +8,14 @@ const sha256 = (path: string): string =>
   createHash('sha256').update(readFileSync(path)).digest('hex');
 
 describe('the photo style files', () => {
-  it('offers Udnie (the project owner, 2026-12-17; Mosaic left out, its picture not cleared)', () => {
-    expect(STYLE_IDS).toEqual(['udnie']);
+  it('offers Udnie, Sketch and Ink (the project owner, 2026-12-17 and 2026-12-18)', () => {
+    // Mosaic was left out: its training picture is not cleared.
+    expect(STYLE_IDS).toEqual(['udnie', 'sketch', 'ink']);
   });
 
   it('builds every file from a source whose hash is the one built into the app', () => {
     const paths = styleFileSourcePaths();
-    expect(Object.keys(paths).sort()).toEqual(['runtime', 'udnie']);
+    expect(Object.keys(paths).sort()).toEqual(['ink', 'runtime', 'sketch', 'udnie']);
     for (const [id, path] of Object.entries(paths)) {
       expect(sha256(path), id).toBe(STYLE_FILE_CHECKS[id as keyof typeof STYLE_FILE_CHECKS].sha256);
     }

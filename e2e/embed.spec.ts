@@ -1053,6 +1053,58 @@ test("photo styles in the shop: from the shop's Files, only when used, without c
   ).toEqual([]);
 });
 
+test('Sketch in the shop loads the runtime and its own model only', async ({ page }) => {
+  await runStylesOnCpu(page);
+  const recorder = await openShop(page, {
+    styleFiles: {
+      ...STYLE_FILES,
+      sketch: '/cdn/shop/files/wine-label-style-sketch-1.onnx?v=1',
+      ink: '/cdn/shop/files/wine-label-style-ink-1.onnx?v=1',
+    },
+  });
+  await openPopup(page);
+  await toStep(page, 'design');
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 160, height: 120 },
+  });
+  await popup(page)
+    .getByRole('button', { name: de('editor:style.button'), exact: true })
+    .click();
+  await expect(popup(page).getByRole('radio', { name: de('editor:style.ink') })).toBeVisible();
+  const sketch = popup(page).getByRole('radio', { name: de('editor:style.sketch'), exact: true });
+  await sketch.click();
+  await expect(sketch).toBeChecked({ timeout: 30_000 });
+  const loaded = (await recorder.requests()).filter((request) =>
+    request.url.includes('wine-label-style-'),
+  );
+  expect(loaded.map((request) => new URL(request.url).pathname).sort()).toEqual([
+    '/cdn/shop/files/wine-label-style-runtime-1.31.1.wasm.gz',
+    '/cdn/shop/files/wine-label-style-sketch-1.onnx',
+  ]);
+  expect(
+    privacyProblems(await recorder.requests(), { sources: SOURCES, userData: [PHOTO_NAME] }),
+  ).toEqual([]);
+});
+
+test('a shop whose block names only some styles offers only those', async ({ page }) => {
+  await runStylesOnCpu(page);
+  await openShop(page, { styleFiles: STYLE_FILES });
+  await openPopup(page);
+  await toStep(page, 'design');
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 160, height: 120 },
+  });
+  await popup(page)
+    .getByRole('button', { name: de('editor:style.button'), exact: true })
+    .click();
+  await expect(
+    popup(page).getByRole('radio', { name: de('editor:style.udnie'), exact: true }),
+  ).toBeVisible();
+  await expect(
+    popup(page).getByRole('radio', { name: de('editor:style.sketch'), exact: true }),
+  ).toHaveCount(0);
+});
+
 test('no photo styles unless the shop offers them', async ({ page }) => {
   await runStylesOnCpu(page);
   await openShop(page);

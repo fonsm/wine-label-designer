@@ -5,15 +5,21 @@
 
 import { z } from 'zod';
 import { shopFileUrl } from '../util/shopFile';
-import { STYLE_FILE_CHECKS } from '../styles/catalog';
-import type { StyleSources } from '../styles/runner';
+import { STYLE_FILE_CHECKS, STYLE_IDS } from '../styles/catalog';
+import type { StyleFile, StyleSources } from '../styles/runner';
 
 const blockSchema = z.object({
   runtime: z.string().max(2000),
-  udnie: z.string().max(2000),
+  udnie: z.unknown().optional(),
+  sketch: z.unknown().optional(),
+  ink: z.unknown().optional(),
 });
 
-/** The style files, or null: then no styles are offered (with a warning if the data is wrong). */
+/**
+ * The style files, or null: then no styles are offered (with a warning if the data is wrong). Each
+ * style is offered only if the block names its file, so a block from before a new style (the theme
+ * block and this script can be of different versions for a while) keeps the styles it knows.
+ */
 export function shopStyleSources(
   json: string | null | undefined,
   base: string,
@@ -34,15 +40,22 @@ export function shopStyleSources(
     return null;
   }
   const runtime = shopFileUrl(parsed.data.runtime, base);
-  const udnie = shopFileUrl(parsed.data.udnie, base);
-  if (!runtime || !udnie) {
-    warnings.push("A photo style file is not one of the shop's files; offering no styles.");
+  if (!runtime) {
+    warnings.push("The photo styles' runtime is not one of the shop's files; offering no styles.");
     return null;
   }
-  return {
-    runtime: { url: runtime, ...STYLE_FILE_CHECKS.runtime },
-    models: {
-      udnie: { url: udnie, ...STYLE_FILE_CHECKS.udnie },
-    },
-  };
+  const models: Partial<Record<(typeof STYLE_IDS)[number], StyleFile>> = {};
+  for (const style of STYLE_IDS) {
+    const address = parsed.data[style];
+    if (address === undefined || address === null) continue;
+    const url =
+      typeof address === 'string' && address.length <= 2000 ? shopFileUrl(address, base) : null;
+    if (url) models[style] = { url, ...STYLE_FILE_CHECKS[style] };
+    else warnings.push(`The photo style "${style}" is not one of the shop's files; left out.`);
+  }
+  if (Object.keys(models).length === 0) {
+    warnings.push('The photo style files name no style; offering no styles.');
+    return null;
+  }
+  return { runtime: { url: runtime, ...STYLE_FILE_CHECKS.runtime }, models };
 }

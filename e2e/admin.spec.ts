@@ -1065,11 +1065,11 @@ test("installs the photo style files into the shop's Files, each once under its 
 }) => {
   const requests = await openAdmin(page, shop);
   const section = page.getByRole('region', { name: t('admin:stylesTitle') });
-  await expect(section.getByText(t('admin:stylesMissing'))).toHaveCount(2);
+  await expect(section.getByText(t('admin:stylesMissing'))).toHaveCount(4);
 
   await section.getByRole('button', { name: t('admin:stylesInstall') }).click();
   await expect(section.getByRole('status')).toHaveText(t('admin:stylesDone'), { timeout: 30_000 });
-  await expect(section.getByText(t('admin:stylesInstalled'))).toHaveCount(2);
+  await expect(section.getByText(t('admin:stylesInstalled'))).toHaveCount(4);
   await expect(section.getByRole('button', { name: t('admin:stylesInstall') })).toHaveCount(0);
 
   const calls = await page.evaluate(
@@ -1083,6 +1083,8 @@ test("installs the photo style files into the shop's Files, each once under its 
   expect(staged).toEqual([
     'wine-label-style-runtime-1.31.1.wasm.gz',
     'wine-label-style-udnie-1.onnx',
+    'wine-label-style-sketch-1.onnx',
+    'wine-label-style-ink-1.onnx',
   ]);
   // The admin page's own files, Shopify's upload target and the Admin API: nothing else.
   expect(

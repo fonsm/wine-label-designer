@@ -163,6 +163,13 @@ export function appStyleLicences() {
         "Trained models from PyTorch's examples (pytorch/examples, fast_neural_style), through the ONNX model zoo; weights stored at half size for this app. BSD 3-Clause licence.",
       licenseFile: join(STYLE_LICENCES_DIR, 'pytorch-examples-LICENSE.txt'),
     },
+    {
+      name: 'Informative Drawings models (Sketch, Ink)',
+      prefix: 'wine-label-style-sketch-',
+      credit:
+        'Trained models from "Learning to generate line drawings that convey geometry and semantics" (Caroline Chan, Fredo Durand, Phillip Isola, 2022; carolineec/informative-drawings), converted to ONNX and stored at half size for this app. MIT licence.',
+      licenseFile: join(STYLE_LICENCES_DIR, 'informative-drawings-LICENSE.txt'),
+    },
   ];
 }
 
