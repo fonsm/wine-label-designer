@@ -6,6 +6,7 @@ import {
   createLatestGate,
   fromModelOutput,
   padForModel,
+  styleWithModel,
   readStyleFile,
   sha256Hex,
   toModelInput,
@@ -151,6 +152,54 @@ describe('model input and output', () => {
     const result = fromModelOutput(output, photo, { width: 4, height: 2 });
     expect([result.width, result.height]).toEqual([3, 1]);
     expect(Array.from(result.data)).toEqual([10, 20, 30, 255, 11, 21, 31, 255, 12, 22, 32, 255]);
+  });
+});
+
+describe('styleWithModel (the graphics card sometimes returns a smaller picture)', () => {
+  // Seen on WebGPU on 2026-12-17: for some sides (96, 720, 768, 816, 836, 960 px) onnxruntime's
+  // WebGPU code returned 2 or 3 pixels less than it was given; the CPU never did.
+  const photo = (width: number, height: number) => ({
+    width,
+    height,
+    data: new Uint8ClampedArray(width * height * 4).fill(200),
+  });
+  const echo = (shortBy: (side: number) => number) => {
+    const sizes: [number, number][] = [];
+    const model = (padded: { width: number; height: number }) => {
+      sizes.push([padded.width, padded.height]);
+      const width = padded.width - shortBy(padded.width);
+      const height = padded.height - shortBy(padded.height);
+      return Promise.resolve({
+        output: new Float32Array(width * height * 3).fill(50),
+        width,
+        height,
+      });
+    };
+    return { sizes, model };
+  };
+
+  it('runs once and cuts the result to the photo when the model returns what it was given', async () => {
+    const { sizes, model } = echo(() => 0);
+    const result = await styleWithModel(photo(161, 121), model);
+    expect(sizes).toEqual([[164, 124]]);
+    expect([result.width, result.height]).toEqual([161, 121]);
+    expect(result.data[0]).toBe(50);
+  });
+
+  it('pads 4 more pixels on a side the model returned wrongly, and tries again', async () => {
+    const { sizes, model } = echo((side) => (side === 768 ? 2 : 0));
+    const result = await styleWithModel(photo(768, 1024), model);
+    expect(sizes).toEqual([
+      [768, 1024],
+      [772, 1024],
+    ]);
+    expect([result.width, result.height]).toEqual([768, 1024]);
+  });
+
+  it('gives up after 4 tries', async () => {
+    const { sizes, model } = echo(() => 2);
+    await expect(styleWithModel(photo(40, 40), model)).rejects.toThrow(/size/);
+    expect(sizes).toHaveLength(4);
   });
 });
 
