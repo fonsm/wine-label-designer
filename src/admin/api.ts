@@ -437,12 +437,8 @@ export async function setBottleTemplates(
   );
 }
 
-/**
- * Creates a template of a kind and links it to the bottle, after the ones of that kind it has
- * (`bottle.templateIds`). Returns its id.
- */
-export async function createTemplate(
-  bottle: Pick<AdminBottle, 'id' | 'templateIds'>,
+/** Creates a template entry of a kind, shown in the shop, without linking it. Returns its id. */
+export async function createEntry(
   name: string,
   design: unknown,
   fetchFn?: Fetch,
@@ -457,6 +453,21 @@ export async function createTemplate(
   );
   // New entries start as Draft, which the shop does not show.
   if (definition.publishable) await publishEntry(id, fetchFn);
+  return id;
+}
+
+/**
+ * Creates a template of a kind and links it to the bottle, after the ones of that kind it has
+ * (`bottle.templateIds`). Returns its id.
+ */
+export async function createTemplate(
+  bottle: Pick<AdminBottle, 'id' | 'templateIds'>,
+  name: string,
+  design: unknown,
+  fetchFn?: Fetch,
+  kind: TemplateKind = 'label',
+): Promise<string> {
+  const id = await createEntry(name, design, fetchFn, kind);
   try {
     await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn, kind);
   } catch (error) {

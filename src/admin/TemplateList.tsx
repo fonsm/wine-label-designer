@@ -9,6 +9,7 @@ import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
+import { AddFromLibrary } from './AddFromLibrary';
 import { AddTemplate } from './AddTemplate';
 import { BottleIdeas } from './BottleIdeas';
 import {
@@ -84,7 +85,7 @@ function CollarPreview({ template, bottle }: { template: AdminTemplate; bottle: 
   );
 }
 
-function DrawnPreview({ design }: { design: Design }) {
+export function DrawnPreview({ design }: { design: Design }) {
   const src = useLiveThumbnail(design, true);
   const { widthMm, heightMm } = design.labelSize;
   return (
@@ -172,7 +173,9 @@ function TemplateSection({
   const [templates, setTemplates] = useState<AdminTemplate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<'existing' | 'library' | null>(null);
+  /** How many the library just added (a message), or null. */
+  const [added, setAdded] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -206,7 +209,7 @@ function TemplateSection({
     await setBottleTemplates(bottle.id, next, undefined, kind);
     setTemplates((current) => [...(current ?? []), template]);
     onTemplateIds(kind, next);
-    setAdding(false);
+    setAdding(null);
   }
 
   return (
@@ -279,22 +282,54 @@ function TemplateSection({
         </button>
         <button
           type="button"
-          aria-expanded={adding}
+          aria-expanded={adding === 'existing'}
           onClick={() => {
-            setAdding(!adding);
+            setAdded(null);
+            setAdding(adding === 'existing' ? null : 'existing');
           }}
         >
           {t(texts.addExisting)}
         </button>
+        {kind === 'label' && (
+          <button
+            type="button"
+            aria-expanded={adding === 'library'}
+            onClick={() => {
+              setAdded(null);
+              setAdding(adding === 'library' ? null : 'library');
+            }}
+          >
+            {t('admin:addLibrary')}
+          </button>
+        )}
       </div>
-      {adding && (
+      {added !== null && <p role="status">{t('admin:libraryAdded', { number: added })}</p>}
+      {adding === 'library' && templates && (
+        <AddFromLibrary
+          bottle={bottle}
+          templates={templates}
+          onAdded={(result) => {
+            if (result.added.length > 0) {
+              setTemplates((current) => [...(current ?? []), ...result.added]);
+              onTemplateIds(kind, result.ids);
+              setAdded(result.added.length);
+            }
+            // Stays open with its message if it stopped before the last one.
+            if (result.failed === null) setAdding(null);
+          }}
+          onClose={() => {
+            setAdding(null);
+          }}
+        />
+      )}
+      {adding === 'existing' && (
         <AddTemplate
           bottle={bottle}
           kind={kind}
           ids={ids}
           onAdd={addExisting}
           onClose={() => {
-            setAdding(false);
+            setAdding(null);
           }}
         />
       )}

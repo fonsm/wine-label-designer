@@ -32,6 +32,17 @@ export interface AdminMessages {
   tooLarge: string;
   brokenDesign: string;
   addExisting: string;
+  /** "Add from library": the app's own templates, several at once. */
+  addLibrary: string;
+  libraryTitle: string;
+  libraryHint: string;
+  libraryAlready: string;
+  /** Made for another label size than the bottle's. */
+  libraryOtherSize: string;
+  libraryAdd: string;
+  libraryAdding: string;
+  libraryNothing: string;
+  libraryAdded: string;
   otherTemplates: string;
   loadingOther: string;
   noOtherTemplates: string;
@@ -245,6 +256,17 @@ const en: AdminMessages = {
   brokenDesign:
     'This template could not be opened: it is not a valid design. You can start it again from an empty label.',
   addExisting: 'Add existing template',
+  addLibrary: 'Add from library',
+  libraryTitle: 'Template library',
+  libraryHint:
+    'Choose the templates this bottle should offer. Shoppers see them as soon as they are added; you can edit each one afterwards.',
+  libraryAlready: 'Already on this bottle',
+  libraryOtherSize:
+    "Made for {{size}} and centred on this bottle's label. Check its edges, and edit it if needed.",
+  libraryAdd: 'Add chosen templates',
+  libraryAdding: 'Adding…',
+  libraryNothing: 'Choose at least one template.',
+  libraryAdded: 'Templates added: {{number}}',
   otherTemplates: 'Templates in your shop',
   loadingOther: "Loading your shop's templates…",
   noOtherTemplates: 'Every template of your shop is already on this bottle.',
@@ -486,6 +508,17 @@ const de: AdminMessages = {
   brokenDesign:
     'Diese Vorlage konnte nicht geöffnet werden: Sie ist kein gültiges Design. Sie können sie mit einem leeren Etikett neu beginnen.',
   addExisting: 'Vorhandene Vorlage hinzufügen',
+  addLibrary: 'Aus der Bibliothek hinzufügen',
+  libraryTitle: 'Vorlagenbibliothek',
+  libraryHint:
+    'Wählen Sie die Vorlagen, die diese Flasche anbieten soll. Kunden sehen sie, sobald sie hinzugefügt sind; danach können Sie jede bearbeiten.',
+  libraryAlready: 'Schon bei dieser Flasche',
+  libraryOtherSize:
+    'Für {{size}} gemacht und auf dem Etikett dieser Flasche zentriert. Prüfen Sie die Ränder und bearbeiten Sie die Vorlage bei Bedarf.',
+  libraryAdd: 'Gewählte Vorlagen hinzufügen',
+  libraryAdding: 'Wird hinzugefügt …',
+  libraryNothing: 'Wählen Sie mindestens eine Vorlage.',
+  libraryAdded: 'Hinzugefügte Vorlagen: {{number}}',
   otherTemplates: 'Vorlagen in Ihrem Shop',
   loadingOther: 'Die Vorlagen Ihres Shops werden geladen …',
   noOtherTemplates: 'Alle Vorlagen Ihres Shops sind bereits an dieser Flasche.',

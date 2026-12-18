@@ -199,10 +199,17 @@ async function openAdmin(page: Page, answers: Answers | null) {
           const ids = variables.ids as string[];
           data = { nodes: ids.map((id) => shop.templates?.[id] ?? null) };
         } else if (query.includes('metaobjectCreate')) {
+          // The first one is ".../new", then ".../new-2", and so on.
+          const made = calls.filter((call) => (call as { create?: unknown }).create).length + 1;
+          const handle = made === 1 ? 'new' : `new-${String(made)}`;
           calls.push({ create: variables });
+          // Like a real shop, it has the new entry from now on.
+          const id = `gid://shopify/Metaobject/${handle}`;
+          const { fields } = variables.metaobject as { fields: unknown[] };
+          shop.templates = { ...shop.templates, [id]: { id, handle, fields } };
           data = {
             metaobjectCreate: {
-              metaobject: { id: 'gid://shopify/Metaobject/new', handle: 'new' },
+              metaobject: { id, handle },
               userErrors: [],
             },
           };
@@ -466,6 +473,55 @@ test('adds an existing template of the shop to the bottle', async ({ page }) => 
   expect(call?.update?.id).toBe('gid://shopify/Metaobject/1');
   expect(fieldOf(call, 'templates')).toBe(
     JSON.stringify(['gid://shopify/Metaobject/10', 'gid://shopify/Metaobject/20']),
+  );
+});
+
+test('adds several templates from the library at once', async ({ page }) => {
+  await openBottle(page, 'Schlegel olive');
+  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
+  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
+  const choices = library.getByRole('listitem');
+  // "Classic" is on this bottle already (the shop calls it "Gold classic").
+  const classic = choices.filter({ hasText: t('templates:templateNames.classic') });
+  await expect(classic).toContainText(t('admin:libraryAlready'));
+  await expect(classic.getByRole('checkbox')).toBeDisabled();
+  await expect(choices.first().locator('img')).toBeVisible();
+
+  // Nothing chosen: says so, and sends nothing.
+  const add = library.getByRole('button', { name: t('admin:libraryAdd') });
+  await add.click();
+  await expect(library.getByRole('alert')).toHaveText(t('admin:libraryNothing'));
+  expect(await shopCalls(page)).toEqual([]);
+
+  await library.getByRole('checkbox', { name: t('templates:templateNames.elegant') }).check();
+  await library
+    .getByRole('checkbox', { name: t('templates:templateNames.modern'), exact: true })
+    .check();
+  await add.click();
+  const linked = page.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
+  await expect(linked).toHaveCount(3);
+  await expect(page.getByRole('status')).toHaveText(t('admin:libraryAdded', { number: 2 }));
+  const calls = await shopCalls(page);
+  expect(calls.filter((call) => call.create)).toHaveLength(2);
+  const updates = calls.filter((call) => call.update);
+  expect(updates).toHaveLength(1);
+  expect(fieldOf(updates[0], 'templates')).toBe(
+    JSON.stringify([
+      'gid://shopify/Metaobject/10',
+      'gid://shopify/Metaobject/new',
+      'gid://shopify/Metaobject/new-2',
+    ]),
+  );
+});
+
+test('the library marks templates made for another label size', async ({ page }) => {
+  const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"90.0"', '"100.0"')) as unknown;
+  await openAdmin(page, { ...shop, bottles });
+  await page.getByRole('button', { name: /Schlegel olive/ }).click();
+  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
+  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
+  await expect(library.getByRole('listitem').first()).toContainText(
+    t('admin:libraryOtherSize', { size: '90 × 120 mm' }),
   );
 });
 
