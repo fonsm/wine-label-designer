@@ -54,6 +54,8 @@ npm run licenses    # fails on unknown or copyleft dependency licenses
 npm run thumbnails  # render the template thumbnails again after changing a template
 ```
 
+**Two test runs at the same time** (for example in two worktrees) share port 4173: the second stops with "already used", or tests fail with `ERR_CONNECTION_REFUSED` in the middle of a run. Wait for the other run, or use another port for yours: change 4173 in `playwright.config.ts` and `e2e/privacy.spec.ts`, and do not commit that change.
+
 ## Build
 
 ```sh
