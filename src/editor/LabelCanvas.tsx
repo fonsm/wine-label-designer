@@ -51,7 +51,7 @@ interface LabelCanvasProps {
   surface?: EditSurface;
   /** A graphic from the gallery dropped on the label, at this point (label mm). */
   onDropGraphic?: (graphicId: string, at: { x: number; y: number }) => void;
-  /** The text in an empty photo spot ("Your photo"). */
+  /** The text in an empty photo spot ("Upload your photo"). */
   photoSpotLabel?: string;
   /** A click or tap (not a drag) on an empty photo spot: choose its photo. */
   onOpenPhotoSpot?: ((id: string) => void) | undefined;
@@ -104,6 +104,8 @@ export function LabelCanvas({
   // Whether the element pressed was already selected: a click on it then starts typing.
   const pressedSelected = useRef(false);
   const [width, setWidth] = useState(0);
+  // The empty photo spot under the mouse: a hand, as a click chooses its photo.
+  const [hoveredSpot, setHoveredSpot] = useState<string | null>(null);
   const [guides, setGuides] = useState<ActiveGuides | null>(null);
   const fontsVersion = useFontsVersion(design);
   // Bigger handles on touch screens. (No window during server-side rendering in unit tests.)
@@ -134,6 +136,13 @@ export function LabelCanvas({
   const typing = design.elements.find(
     (element): element is TextElement => element.id === typingId && element.type === 'text',
   );
+
+  const handPointer =
+    onOpenPhotoSpot !== undefined &&
+    design.elements.some(
+      (element) =>
+        element.id === hoveredSpot && element.type === 'image' && element.assetId === null,
+    );
 
   // Attach the resize/rotate handles to the selected element.
   useEffect(() => {
@@ -201,7 +210,10 @@ export function LabelCanvas({
     <div
       ref={wrapperRef}
       className="label-canvas"
-      style={surface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : undefined}
+      style={{
+        ...(surface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : {}),
+        ...(handPointer ? { cursor: 'pointer' } : {}),
+      }}
       data-testid="label-canvas"
       role="application"
       aria-label={label}
@@ -259,6 +271,12 @@ export function LabelCanvas({
                   rotation={element.rotation}
                   opacity={element.opacity}
                   draggable
+                  onMouseEnter={() => {
+                    if (element.type === 'image') setHoveredSpot(element.id);
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredSpot(null);
+                  }}
                   onMouseDown={() => {
                     press(element);
                   }}

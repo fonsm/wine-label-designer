@@ -1518,6 +1518,18 @@ test.describe("photo spots: a template leaves a photo's place for the buyer's ow
     await expect(spotButton(page, 'add')).toBeVisible();
     await expect(page.getByRole('region', { name: t('editor:photoSpot.title') })).toHaveCount(0);
 
+    // A hand over the spot, as over a button; none beside it.
+    const cursorAt = async (point: { x: number; y: number }) => {
+      await page.mouse.move(point.x, point.y);
+      return page.evaluate(({ x, y }) => {
+        const target = document.elementFromPoint(x, y);
+        return target ? getComputedStyle(target).cursor : '';
+      }, point);
+    };
+    const beside = await screenPoint(page, 10, 50);
+    await expect.poll(() => cursorAt({ x, y })).toBe('pointer');
+    await expect.poll(() => cursorAt(beside)).toBe('auto');
+
     for (const opened of [1, 2]) {
       // Closed without a photo, the next click opens it again.
       const chooser = page.waitForEvent('filechooser');
@@ -1547,7 +1559,8 @@ test.describe("photo spots: a template leaves a photo's place for the buyer's ow
     await expect(page.getByTestId('label-canvas')).toBeFocused();
     expect(choosers).toBe(3);
 
-    // A click on a photo does not ask for another one.
+    // A click on a photo does not ask for another one, and the hand is gone.
+    await expect.poll(() => cursorAt({ x: x + 15, y: y + 15 })).toBe('auto');
     await page.mouse.click(x + 15, y + 15);
     await expect(spotButton(page, 'replace')).toBeVisible();
     await expect(page.getByRole('region', { name: t('editor:photoSpot.title') })).toHaveCount(0);
