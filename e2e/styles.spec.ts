@@ -292,6 +292,25 @@ test('"Filter" does not take the place of another block that is open', async ({ 
   await expect(page.getByRole('region', { name: t('editor:style.title') })).toHaveCount(0);
 });
 
+test('"Filter" shows for a photo selected while a text\'s "Effects" are open', async ({ page }) => {
+  const { t } = createI18n('en');
+  await runStylesOnCpu(page);
+  await page.goto('/');
+  await addPhoto(page);
+  await page.getByRole('button', { name: t('editor:addText') }).click();
+  await page.getByRole('button', { name: t('editor:effects.title'), exact: true }).click();
+  const effects = page.getByRole('region', { name: t('editor:effects.title'), exact: true });
+  await expect(effects).toBeVisible();
+  await openLayers(page);
+  const layers = page.getByRole('list', { name: t('editor:layers') });
+  // The text is on top, the photo below it.
+  await layers.getByRole('listitem').nth(1).getByRole('button').first().click();
+  await expect(effects).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: t('editor:style.title'), exact: true }),
+  ).toBeVisible();
+});
+
 test('with the keyboard: arrow keys move between the styles', async ({ page }) => {
   const { t } = createI18n('en');
   await runStylesOnCpu(page);

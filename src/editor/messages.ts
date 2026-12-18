@@ -93,6 +93,20 @@ export interface EditorMessages {
   };
   /** Text effects (docs/specs/editor.md, "Text effects"): each on or off, its colour and size. */
   effects: {
+    title: string;
+    close: string;
+    /** The ready-made styles (textEffectStyles.ts): the group's name and each style's. */
+    styles: string;
+    style: {
+      none: string;
+      soft: string;
+      sticker: string;
+      retro: string;
+      comic: string;
+      neon: string;
+    };
+    /** A size; `number` writes it as the language does (0.4 or 0,4). */
+    size: string;
     outline: string;
     outlineColor: string;
     outlineWidth: string;
@@ -222,16 +236,28 @@ const en: EditorMessages = {
     colorLetter: 'A',
   },
   effects: {
+    title: 'Effects',
+    close: 'Close effects',
+    styles: 'Ready-made styles',
+    style: {
+      none: 'None',
+      soft: 'Soft',
+      sticker: 'Sticker',
+      retro: 'Retro',
+      comic: 'Comic',
+      neon: 'Neon',
+    },
+    size: '{{value, number}} mm',
     outline: 'Outline',
     outlineColor: 'Outline colour',
-    outlineWidth: 'Outline width (mm)',
+    outlineWidth: 'Width',
     shadow: 'Shadow',
     shadowColor: 'Shadow colour',
-    shadowOffset: 'Shadow offset (mm)',
-    shadowBlur: 'Shadow softness (mm)',
+    shadowOffset: 'Distance',
+    shadowBlur: 'Softness',
     extrude: '3D block',
     extrudeColor: 'Block colour',
-    extrudeDepth: 'Block depth (mm)',
+    extrudeDepth: 'Depth',
   },
   objectToolbar: {
     graphic: 'Graphic',
@@ -396,16 +422,28 @@ const de: EditorMessages = {
     colorLetter: 'A',
   },
   effects: {
+    title: 'Effekte',
+    close: 'Effekte schließen',
+    styles: 'Fertige Stile',
+    style: {
+      none: 'Ohne',
+      soft: 'Sanft',
+      sticker: 'Sticker',
+      retro: 'Retro',
+      comic: 'Comic',
+      neon: 'Neon',
+    },
+    size: '{{value, number}} mm',
     outline: 'Kontur',
     outlineColor: 'Konturfarbe',
-    outlineWidth: 'Konturstärke (mm)',
+    outlineWidth: 'Stärke',
     shadow: 'Schatten',
     shadowColor: 'Schattenfarbe',
-    shadowOffset: 'Schattenabstand (mm)',
-    shadowBlur: 'Schattenweichheit (mm)',
+    shadowOffset: 'Abstand',
+    shadowBlur: 'Weichheit',
     extrude: '3D-Block',
     extrudeColor: 'Blockfarbe',
-    extrudeDepth: 'Blocktiefe (mm)',
+    extrudeDepth: 'Tiefe',
   },
   objectToolbar: {
     graphic: 'Grafik',

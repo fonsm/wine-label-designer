@@ -30,8 +30,8 @@ const layers = (page: Page) => page.getByRole('list', { name: t('editor:layers')
 /** The selected element's name in the layer list: a text's text, spaces and line breaks as one. */
 const selectedLayer = (page: Page) => layers(page).locator('[aria-pressed="true"] .layer-name');
 
-/** Opens a pop-up of the text toolbar: letter spacing, curve or effects. */
-async function openToolbarPopup(page: Page, key: 'spacing' | 'curve' | 'effects') {
+/** Opens a pop-up of the text toolbar: letter spacing or curve. */
+async function openToolbarPopup(page: Page, key: 'spacing' | 'curve') {
   await page
     .getByRole('toolbar', { name: t('editor:textToolbar.label') })
     .getByRole('button', { name: t(`editor:textToolbar.${key}`), exact: true })
@@ -701,7 +701,15 @@ test.describe('the text toolbar over the label', () => {
     await expect(toolbar(page)).toBeVisible();
   });
 
-  test('effects: an outline, a shadow and a 3D block, each switched on and sized in mm', async ({
+  /** The "Effects" block under the layers (2026-12-18, like "Position"). */
+  const effectsBlock = (page: Page) =>
+    page.getByRole('region', { name: t('editor:effects.title'), exact: true });
+  const effectSwitch = (page: Page, key: string) =>
+    effectsBlock(page).getByRole('checkbox', { name: t(`editor:effects.${key}`), exact: true });
+  const effectSlider = (page: Page, key: string) =>
+    effectsBlock(page).getByRole('slider', { name: t(`editor:effects.${key}`), exact: true });
+
+  test('effects: an outline, a shadow and a 3D block, each switched on and sized with a slider', async ({
     page,
   }) => {
     await page.goto('/');
@@ -709,50 +717,110 @@ test.describe('the text toolbar over the label', () => {
     await openProperties(page);
     await typeOnLabel(page, 'RIESLING');
     const canvas = page.getByTestId('label-canvas');
-    const effect = (key: string) =>
-      toolbar(page).getByRole('checkbox', { name: t(`editor:effects.${key}`), exact: true });
-    const size = (key: string) =>
-      toolbar(page).getByLabel(t(`editor:effects.${key}`), { exact: true });
-    await openToolbarPopup(page, 'effects');
+    const changed = (before: Awaited<ReturnType<typeof screenshotBytes>>) =>
+      expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await button(page, 'effects').click();
     for (const key of ['outline', 'shadow', 'extrude']) {
-      await expect(effect(key)).not.toBeChecked();
-      // Its size and colour only once it is on.
+      await expect(effectSwitch(page, key)).not.toBeChecked();
     }
-    await expect(size('outlineWidth')).toBeDisabled();
+    // Sizes and colours only once an effect is on.
+    await expect(effectsBlock(page).getByRole('slider')).toHaveCount(0);
 
     let before = await screenshotBytes(canvas);
-    await effect('outline').check();
-    await expect(size('outlineWidth')).toBeEnabled();
-    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await effectSwitch(page, 'outline').check();
+    await changed(before);
+    await expect(effectSlider(page, 'outlineWidth')).toHaveAttribute('aria-valuetext', '0.4 mm');
     before = await screenshotBytes(canvas);
-    await size('outlineWidth').fill('1');
-    await size('outlineWidth').press('Tab');
-    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await effectSlider(page, 'outlineWidth').fill('1');
+    await expect(effectSlider(page, 'outlineWidth')).toHaveAttribute('aria-valuetext', '1 mm');
+    await changed(before);
 
     before = await screenshotBytes(canvas);
-    await effect('shadow').check();
-    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
-    await expect(size('shadowOffset')).toBeEnabled();
-    await expect(size('shadowBlur')).toBeEnabled();
+    await effectSwitch(page, 'shadow').check();
+    await changed(before);
+    for (const key of ['shadowOffset', 'shadowBlur']) {
+      before = await screenshotBytes(canvas);
+      await effectSlider(page, key).fill('3');
+      await changed(before);
+    }
 
     before = await screenshotBytes(canvas);
-    await effect('extrude').check();
-    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await effectSwitch(page, 'extrude').check();
+    await changed(before);
     before = await screenshotBytes(canvas);
-    await size('extrudeDepth').fill('3');
-    await size('extrudeDepth').press('Tab');
-    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await effectSlider(page, 'extrudeDepth').fill('3');
+    await changed(before);
 
-    // Switching one off is one undo step; undo switches it on again.
-    await effect('extrude').uncheck();
-    await expect(size('extrudeDepth')).toBeDisabled();
+    // Switching one off is one undo step; undo switches it on again, in the open block.
+    await effectSwitch(page, 'extrude').uncheck();
+    await expect(effectSlider(page, 'extrudeDepth')).toHaveCount(0);
     await page.getByRole('button', { name: t('editor:undo') }).click();
-    await openToolbarPopup(page, 'effects');
-    await expect(effect('extrude')).toBeChecked();
-    await expect(size('extrudeDepth')).toHaveValue('3');
+    await expect(effectSwitch(page, 'extrude')).toBeChecked();
+    await expect(effectSlider(page, 'extrudeDepth')).toHaveValue('3');
   });
 
-  test('effects work with the keyboard: Space switches one on, Escape closes them', async ({
+  test('effects: a ready-made style in one click, one undo step, and "None" takes it off', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const canvas = page.getByTestId('label-canvas');
+    await button(page, 'effects').click();
+    const styles = effectsBlock(page).getByRole('group', { name: t('editor:effects.styles') });
+    const style = (key: string) =>
+      styles.getByRole('button', { name: t(`editor:effects.style.${key}`), exact: true });
+    await expect(styles.getByRole('button')).toHaveCount(6);
+    await expect(style('none')).toHaveAttribute('aria-pressed', 'true');
+    // Each has its picture.
+    await expect(styles.locator('img[src^="data:image/png"]')).toHaveCount(6);
+
+    const plain = await screenshotBytes(canvas);
+    await style('sticker').click();
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'true');
+    await expect(style('none')).toHaveAttribute('aria-pressed', 'false');
+    await expect(effectSwitch(page, 'outline')).toBeChecked();
+    await expect(effectSwitch(page, 'shadow')).toBeChecked();
+    await expect(effectSwitch(page, 'extrude')).not.toBeChecked();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), plain)).toBe(false);
+
+    // Another style takes its place, as one undo step.
+    await style('retro').click();
+    await expect(effectSwitch(page, 'extrude')).toBeChecked();
+    await expect(effectSwitch(page, 'outline')).not.toBeChecked();
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'true');
+
+    // Changed with a slider, it is no ready-made style any more.
+    await effectSlider(page, 'outlineWidth').fill('1.7');
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'false');
+    await style('none').click();
+    await expect(effectsBlock(page).getByRole('slider')).toHaveCount(0);
+  });
+
+  test('the effects open as a block under the layers, in place of "Position", and close with the selection', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
+    await button(page, 'effects').click();
+    await expect(effectsBlock(page)).toBeVisible();
+    await expect(page.getByRole('region', { name: t('editor:properties') })).toHaveCount(0);
+    const layersBox = await page
+      .getByRole('region', { name: t('editor:layers') })
+      .first()
+      .boundingBox();
+    const block = await effectsBlock(page).boundingBox();
+    if (!layersBox || !block) throw new Error('not visible');
+    expect(block.x).toBeCloseTo(layersBox.x, 0);
+    expect(block.y).toBeGreaterThanOrEqual(layersBox.y + layersBox.height);
+    // Escape on the label ends the selection; the block goes with it.
+    await page.getByTestId('label-canvas').focus();
+    await page.keyboard.press('Escape');
+    await expect(effectsBlock(page)).toHaveCount(0);
+  });
+
+  test('effects work with the keyboard: Space switches one on, arrows move a slider, Escape closes them', async ({
     page,
   }) => {
     await page.goto('/');
@@ -761,15 +829,14 @@ test.describe('the text toolbar over the label', () => {
     await effects.focus();
     await page.keyboard.press('Enter');
     await expect(effects).toHaveAttribute('aria-expanded', 'true');
-    const outline = toolbar(page).getByRole('checkbox', {
-      name: t('editor:effects.outline'),
-      exact: true,
-    });
-    await outline.focus();
+    await effectSwitch(page, 'outline').focus();
     await page.keyboard.press('Space');
-    await expect(outline).toBeChecked();
+    await expect(effectSwitch(page, 'outline')).toBeChecked();
+    await effectSlider(page, 'outlineWidth').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(effectSlider(page, 'outlineWidth')).toHaveValue('0.5');
     await page.keyboard.press('Escape');
-    await expect(outline).toBeHidden();
+    await expect(effectsBlock(page)).toHaveCount(0);
     await expect(effects).toBeFocused();
   });
 
