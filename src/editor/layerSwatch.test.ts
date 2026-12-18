@@ -40,6 +40,12 @@ describe('layerSwatch (the coloured indicator of a layer)', () => {
       src: PNG_DATA_URL,
     });
   });
+
+  it('is an outline for an empty photo spot', () => {
+    const image = byType('image');
+    if (image.type !== 'image') throw new Error('not an image');
+    expect(layerSwatch({ ...image, assetId: null }, design).kind).toBe('outline');
+  });
 });
 
 describe('layerSwatch of a graphic', () => {

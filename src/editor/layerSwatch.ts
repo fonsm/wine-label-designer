@@ -10,7 +10,7 @@ export type LayerSwatch =
   | { kind: 'outline'; color: string }
   | { kind: 'image'; src: string };
 
-/** Text: its colour. Shape: its fill, else its outline. Image: a small picture of it. */
+/** Text: its colour. Shape: its fill, else its outline. Image: a small picture of it, if any. */
 export function layerSwatch(element: DesignElement, design: Design): LayerSwatch {
   switch (element.type) {
     case 'text':
@@ -20,7 +20,8 @@ export function layerSwatch(element: DesignElement, design: Design): LayerSwatch
         ? { kind: 'color', color: element.style.fill.slice(0, 7) }
         : { kind: 'outline', color: element.style.stroke?.slice(0, 7) ?? NO_COLOR };
     case 'image': {
-      const src = design.assets[element.assetId]?.dataUrl;
+      // An empty photo spot: an outline.
+      const src = element.assetId === null ? undefined : design.assets[element.assetId]?.dataUrl;
       return src ? { kind: 'image', src } : { kind: 'outline', color: NO_COLOR };
     }
     case 'graphic': {

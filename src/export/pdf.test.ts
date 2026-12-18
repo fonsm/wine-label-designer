@@ -157,6 +157,39 @@ describe('writeLabelPdf', () => {
     }
   });
 
+  it("cuts a photo to its outline (an arch): a clip path over the element's box", async () => {
+    const arch: DesignElement = {
+      id: 'photo',
+      type: 'image',
+      x: 10,
+      y: 20,
+      width: 40,
+      height: 60,
+      rotation: 0,
+      opacity: 1,
+      assetId: 'a1',
+      style: { fit: 'cover', clip: 'arch' },
+    };
+    const expected = planLabelExport(
+      { ...createEmptyDesign(), assets: { a1: { dataUrl: PNG_DATA_URL } }, elements: [arch] },
+      { layout: 'shop', bleed: false },
+      () => ({ width: 4, height: 6 }),
+    );
+    const [page] = await inspectPdf(await writeLabelPdf(expected, new Map([['photo', png]])));
+    expect(page?.images).toHaveLength(1);
+    expect(page?.clipPaths).toHaveLength(1);
+    const points = page?.clipPaths[0] ?? [];
+    const xs = points.map((point) => point[0]);
+    const ys = points.map((point) => point[1]);
+    expect(Math.min(...xs)).toBeCloseTo(10, digits);
+    expect(Math.max(...xs)).toBeCloseTo(50, digits);
+    expect(Math.min(...ys)).toBeCloseTo(20, digits);
+    expect(Math.max(...ys)).toBeCloseTo(80, digits);
+    // The top is round: its highest point is in the middle.
+    const top = points.find((point) => Math.abs(point[1] - 20) < TOLERANCE_MM);
+    expect(top?.[0]).toBeCloseTo(30, digits);
+  });
+
   it('embeds each picture once per element, keeping JPEG photos as JPEG', async () => {
     const bytes = await writeLabelPdf(plan('shop', true), rasters);
     const [page] = (await PDFDocument.load(bytes)).getPages();

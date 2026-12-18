@@ -15,6 +15,8 @@ export interface EditorMessages {
   layers: string;
   noLayers: string;
   imageLayer: string;
+  /** An empty photo spot in the layers. */
+  photoSpotLayer: string;
   shapeLayer: string;
   emptyText: string;
   properties: string;
@@ -25,6 +27,18 @@ export interface EditorMessages {
   graphicLayer: string;
   graphics: { title: string; close: string; category: string; hint: string; hintTouch: string };
   photo: { title: string; close: string };
+  /**
+   * Photo spots (docs/specs/editor.md, "Photo spots"): the placeholder's text, the toolbar's
+   * buttons, and the block that fills a spot.
+   */
+  photoSpot: {
+    placeholder: string;
+    add: string;
+    replace: string;
+    remove: string;
+    title: string;
+    close: string;
+  };
   /** Photo styles (docs/specs/editor.md): the button, its panel, and the work's status. */
   style: {
     button: string;
@@ -95,6 +109,8 @@ export interface EditorMessages {
     keepRatio: string;
     fit: string;
     fits: { cover: string; contain: string; stretch: string };
+    clip: string;
+    clips: { rect: string; rounded: string; ellipse: string; arch: string };
   };
   shapeToolbar: {
     label: string;
@@ -162,6 +178,7 @@ const en: EditorMessages = {
   layers: 'Layers',
   noLayers: 'No elements yet. Add text or an image.',
   imageLayer: 'Image',
+  photoSpotLayer: 'Photo spot',
   shapeLayer: 'Shape',
   emptyText: 'Empty text',
   properties: 'Position',
@@ -221,6 +238,8 @@ const en: EditorMessages = {
     keepRatio: 'Keep proportions',
     fit: 'Fit in its box',
     fits: { cover: 'Fill the box (crop)', contain: 'Show all of it', stretch: 'Stretch' },
+    clip: 'Photo shape',
+    clips: { rect: 'Rectangle', rounded: 'Rounded corners', ellipse: 'Oval', arch: 'Arch' },
   },
   shapeToolbar: {
     label: 'Shape',
@@ -287,6 +306,14 @@ const en: EditorMessages = {
     hintTouch: 'Tap a graphic to place it in the middle of the label.',
   },
   photo: { title: 'Photo', close: 'Close Photo' },
+  photoSpot: {
+    placeholder: 'Your photo',
+    add: 'Add photo',
+    replace: 'Replace photo',
+    remove: 'Remove photo (keep its place)',
+    title: 'Your photo',
+    close: 'Close Your photo',
+  },
   style: {
     button: 'Style',
     title: 'Style',
@@ -323,6 +350,7 @@ const de: EditorMessages = {
   layers: 'Ebenen',
   noLayers: 'Noch keine Elemente. Fügen Sie Text oder ein Bild hinzu.',
   imageLayer: 'Bild',
+  photoSpotLayer: 'Fotoplatz',
   shapeLayer: 'Form',
   emptyText: 'Leerer Text',
   properties: 'Position',
@@ -382,6 +410,13 @@ const de: EditorMessages = {
     keepRatio: 'Seitenverhältnis beibehalten',
     fit: 'Einpassen in den Rahmen',
     fits: { cover: 'Rahmen füllen (zuschneiden)', contain: 'Ganz zeigen', stretch: 'Strecken' },
+    clip: 'Fotoform',
+    clips: {
+      rect: 'Rechteck',
+      rounded: 'Abgerundete Ecken',
+      ellipse: 'Oval',
+      arch: 'Rundbogen',
+    },
   },
   shapeToolbar: {
     label: 'Form',
@@ -451,6 +486,14 @@ const de: EditorMessages = {
     hintTouch: 'Tippen Sie auf eine Grafik, um sie in die Mitte des Etiketts zu setzen.',
   },
   photo: { title: 'Foto', close: 'Foto schließen' },
+  photoSpot: {
+    placeholder: 'Ihr Foto',
+    add: 'Foto hinzufügen',
+    replace: 'Foto ersetzen',
+    remove: 'Foto entfernen (Platz bleibt)',
+    title: 'Ihr Foto',
+    close: 'Ihr Foto schließen',
+  },
   style: {
     button: 'Stil',
     title: 'Stil',

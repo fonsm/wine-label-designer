@@ -101,6 +101,19 @@ describe('checkCandidate', () => {
       expect(checkCandidate(photo, sampleCandidate(), [], { licensedPictures })).toEqual([]);
     });
 
+    it("accepts an empty photo spot for the buyer's photo: it has no picture to license", () => {
+      const spot = {
+        ...photo,
+        assets: {},
+        elements: photo.elements.map((element) =>
+          element.type === 'image'
+            ? { ...element, assetId: null, style: { fit: 'cover', clip: 'arch' } }
+            : element,
+        ),
+      } as Design;
+      expect(checkCandidate(spot, sampleCandidate(), [])).toEqual([]);
+    });
+
     it('does not take the entry of another template for it', () => {
       const licensedPictures = new Set(['classic/vineyard']);
       expect(codes(checkCandidate(photo, sampleCandidate(), [], { licensedPictures }))).toContain(

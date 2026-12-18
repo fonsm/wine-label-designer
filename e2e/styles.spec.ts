@@ -48,7 +48,7 @@ async function savedDesign(page: Page, language: Language): Promise<Design> {
 
 function photoPicture(design: Design): string {
   const photo = design.elements.find((element) => element.type === 'image');
-  if (photo?.type !== 'image') throw new Error('no photo on the label');
+  if (photo?.type !== 'image' || photo.assetId === null) throw new Error('no photo on the label');
   const asset = design.assets[photo.assetId];
   if (!asset) throw new Error('the photo has no picture');
   return asset.dataUrl;

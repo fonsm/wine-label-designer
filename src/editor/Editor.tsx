@@ -212,6 +212,10 @@ export function Editor({
   const graphicsButtonRef = useRef<HTMLButtonElement>(null);
   const styleId = useId();
   const styleButtonRef = useRef<HTMLButtonElement>(null);
+  // The photo the "Photo" block fills ("Add photo" / "Replace photo" of a selected photo, photo
+  // spots), or null: the block adds a new photo.
+  const [photoTarget, setPhotoTarget] = useState<string | null>(null);
+  const pictureButtonRef = useRef<HTMLButtonElement>(null);
   // The photo styles: where they run (undefined: not offered), and the originals in memory.
   const [styleBackendFound, setStyleBackendFound] = useState<StyleBackend | undefined>();
   const [styleMemory] = useState<StyleMemory>(createStyleMemory);
@@ -227,6 +231,12 @@ export function Editor({
       current = false;
     };
   }, [styleSources, photos]);
+  // The photo to fill, while it is there.
+  const fillTarget = design.elements.some(
+    (element) => element.id === photoTarget && element.type === 'image',
+  )
+    ? photoTarget
+    : null;
   if (!selected && sideBlock === 'position') setSideBlock(null);
   if (selected?.type !== 'image' && sideBlock === 'style') setSideBlock(null);
   const toggleBlock = (block: SideBlockName) => {
@@ -260,7 +270,8 @@ export function Editor({
   };
   const closePhoto = () => {
     setSideBlock(null);
-    photoButtonRef.current?.focus();
+    (fillTarget ? pictureButtonRef : photoButtonRef).current?.focus();
+    setPhotoTarget(null);
   };
   const deleteSelected = () => {
     if (selected) dispatch({ type: 'delete', id: selected.id });
@@ -298,6 +309,12 @@ export function Editor({
       widthPx: image.width,
       heightPx: image.height,
     });
+  }
+
+  /** Puts the photo into a photo element (a photo spot), keeping its place, size and outline. */
+  async function fillPhoto(id: string, image: CleanImage) {
+    const dataUrl = await blobToDataUrl(image.blob);
+    dispatch({ type: 'setImageAsset', id, assetId: newId(), dataUrl });
   }
 
   const onCanvas = (target: EventTarget) =>
@@ -409,27 +426,34 @@ export function Editor({
       />
     );
   } else if (photos && sideBlock === 'photo') {
+    const target = fillTarget;
     openBlock = (
       <SideBlock
         id={photoId}
-        title={t('editor:photo.title')}
-        closeLabel={t('editor:photo.close')}
+        title={t(target ? 'editor:photoSpot.title' : 'editor:photo.title')}
+        closeLabel={t(target ? 'editor:photoSpot.close' : 'editor:photo.close')}
         onClose={closePhoto}
         className="photo-block"
       >
         <Suspense fallback={null}>
-          <UploadField labelSize={design.labelSize} onImage={(image) => void addImage(image)} />
+          <UploadField
+            key={target ?? ''}
+            labelSize={design.labelSize}
+            onImage={(image) => void (target ? fillPhoto(target, image) : addImage(image))}
+          />
         </Suspense>
       </SideBlock>
     );
   } else if (
     sideBlock === 'style' &&
     selected?.type === 'image' &&
+    selected.assetId !== null &&
     styleSources &&
     styleBackendFound &&
     design.assets[selected.assetId]
   ) {
     const photo = selected;
+    const shown = design.assets[selected.assetId]?.dataUrl ?? '';
     openBlock = (
       <SideBlock
         id={styleId}
@@ -442,7 +466,7 @@ export function Editor({
           <StylePanel
             key={photo.id}
             element={photo}
-            shown={design.assets[photo.assetId]?.dataUrl ?? ''}
+            shown={shown}
             sources={styleSources}
             backend={styleBackendFound}
             memory={styleMemory}
@@ -522,8 +546,31 @@ export function Editor({
         totalWidthMm={totalWidthMm}
         position={position}
         onDelete={deleteSelected}
+        picture={
+          selected.type === 'image' && photos
+            ? {
+                open: sideBlock === 'photo' && fillTarget === selected.id,
+                panelId: photoId,
+                onFill: () => {
+                  // Opens the "Photo" block for this photo, or closes it if it is open for it.
+                  const open = sideBlock === 'photo' && fillTarget === selected.id;
+                  setPhotoTarget(open ? null : selected.id);
+                  setSideBlock(open ? null : 'photo');
+                },
+                onRemove: () => {
+                  dispatch({ type: 'clearImageAsset', id: selected.id });
+                },
+                setButton: (button: HTMLButtonElement | null) => {
+                  pictureButtonRef.current = button;
+                },
+              }
+            : null
+        }
         style={
-          selected.type === 'image' && styleSources && styleBackendFound
+          selected.type === 'image' &&
+          selected.assetId !== null &&
+          styleSources &&
+          styleBackendFound
             ? {
                 open: sideBlock === 'style',
                 panelId: styleId,
@@ -598,10 +645,12 @@ export function Editor({
             <IconButton
               buttonRef={photoButtonRef}
               label={t('editor:photo.title')}
-              expanded={sideBlock === 'photo'}
+              expanded={sideBlock === 'photo' && !fillTarget}
               controls={photoId}
               onClick={() => {
-                toggleBlock('photo');
+                // Open for a photo spot: it now adds a new photo instead.
+                setPhotoTarget(null);
+                if (!(sideBlock === 'photo' && fillTarget)) toggleBlock('photo');
               }}
             >
               <PhotoIcon />
@@ -669,6 +718,7 @@ export function Editor({
             surface={surface}
             selectedId={state.selectedId}
             label={t('editor:canvasLabel')}
+            photoSpotLabel={t('editor:photoSpot.placeholder')}
             helpId={helpId}
             onSelect={(id) => {
               dispatch({ type: 'select', id });

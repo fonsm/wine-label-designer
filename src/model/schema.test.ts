@@ -162,6 +162,34 @@ describe('designSchema', () => {
     expect(issuesOf(withElement({ assetId: 'nope' }, 0))).toEqual(['elements.0.assetId']);
   });
 
+  describe('photo spots (version 11)', () => {
+    const logo = 3;
+    const photo = (patch: Record<string, unknown>) => withElement(patch, logo);
+
+    it('accepts an empty photo spot: a photo element without a picture, for the buyer', () => {
+      expect(issuesOf(photo({ assetId: null, style: { fit: 'cover' } }))).toEqual([]);
+    });
+
+    it("accepts a photo's outline: rectangle, rounded, ellipse or arch, and none (as before)", () => {
+      for (const clip of ['rect', 'rounded', 'ellipse', 'arch']) {
+        expect(issuesOf(photo({ style: { fit: 'cover', clip } }))).toEqual([]);
+        expect(issuesOf(photo({ assetId: null, style: { fit: 'cover', clip } }))).toEqual([]);
+      }
+      expect(issuesOf(sampleDesign())).toEqual([]);
+      expect(issuesOf(photo({ style: { fit: 'cover', clip: 'star' } }))).toEqual([
+        `elements.${String(logo)}.style.clip`,
+      ]);
+    });
+
+    it('a photo is never left without its asset id field', () => {
+      const design = sampleDesign();
+      const noAsset: Record<string, unknown> = { ...design.elements[logo] };
+      delete noAsset.assetId;
+      const elements = design.elements.map((element, i) => (i === logo ? noAsset : element));
+      expect(issuesOf({ ...design, elements })).toEqual([`elements.${String(logo)}.assetId`]);
+    });
+  });
+
   it('accepts PNG and JPEG data URLs whose content matches the declared type', () => {
     expect(
       issuesOf({ ...sampleDesign(), assets: { 'img-1': { dataUrl: JPEG_DATA_URL } } }),

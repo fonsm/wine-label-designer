@@ -14,6 +14,7 @@ import {
 } from './konva';
 import { effectTextConfig } from './drawTextEffects';
 import { NO_REACH, type Reach } from './textEffects';
+import { tracePath } from './clip';
 import { toNodePosition } from '../editor/units';
 import type { CollarTemplate, Design, DesignElement } from '../model/schema';
 import type { CollarSheet } from '../collar/sheet';
@@ -42,7 +43,7 @@ function fittedCollarText(node: ElementNode): ElementNode {
   return fitted === text ? node : { kind: 'text', config: { ...node.config, text: fitted } };
 }
 
-function createNode(node: ElementNode): Shape {
+function createNode(node: ElementNode): Shape | Group {
   switch (node.kind) {
     case 'effectText':
       return new Shape(effectTextConfig(node));
@@ -50,8 +51,19 @@ function createNode(node: ElementNode): Shape {
       return new KonvaText(node.config);
     case 'textPath':
       return new TextPath(node.config);
-    case 'image':
-      return new KonvaImage(node.config);
+    case 'image': {
+      const image = new KonvaImage(node.config);
+      const { clip } = node;
+      if (!clip) return image;
+      // Cut to the photo's outline (clip.ts).
+      const group = new Group({
+        clipFunc: (context) => {
+          tracePath(context, clip);
+        },
+      });
+      group.add(image);
+      return group;
+    }
     case 'rect':
       return new Rect(node.config);
     case 'ellipse':
@@ -66,7 +78,9 @@ export async function prepareDesign(design: Design): Promise<void> {
   const template = design.collar.enabled ? design.collar.template : undefined;
   const dataUrls = [
     ...design.elements.flatMap((element) =>
-      element.type === 'image' ? [design.assets[element.assetId]?.dataUrl ?? ''] : [],
+      element.type === 'image' && element.assetId !== null
+        ? [design.assets[element.assetId]?.dataUrl ?? '']
+        : [],
     ),
     // The shopper's photo in the seal.
     template ? (sealPhotoUrl(design) ?? '') : '',

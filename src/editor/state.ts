@@ -30,6 +30,7 @@ import {
   reorderElement,
   resizeLabel,
   setImageAsset,
+  clearImageAsset,
   updateElement,
 } from './operations';
 
@@ -60,6 +61,8 @@ export type EditorAction =
   | { type: 'makeBackground'; id: string }
   /** Photo styles: another picture in a photo element (the styled one, or the original). */
   | { type: 'setImageAsset'; id: string; assetId: string; dataUrl: string }
+  /** "Remove photo": the photo element stays as an empty photo spot. */
+  | { type: 'clearImageAsset'; id: string }
   /** `merge`: consecutive changes to the same fields of the same element become one undo step (typing). */
   | { type: 'update'; id: string; patch: ElementPatch; merge?: boolean }
   | { type: 'delete'; id: string }
@@ -162,6 +165,10 @@ function reduce(
       // The picture comes from outside the editor: validate the whole design once.
       if (next === design || !schema.safeParse(next).success) return state;
       return withHistory(state, commit(state.history, next));
+    }
+    case 'clearImageAsset': {
+      const next = clearImageAsset(design, action.id);
+      return next === design ? state : withHistory(state, commit(state.history, next));
     }
     case 'makeBackground':
       return withHistory(state, commit(state.history, makeBackground(design, action.id)));

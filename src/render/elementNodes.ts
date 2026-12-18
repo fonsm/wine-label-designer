@@ -3,6 +3,7 @@
 import type Konva from 'konva';
 import { pointsToMm } from '../editor/units';
 import { cssFontFamily } from '../fonts/fonts';
+import { clipPath, type PathCommand } from './clip';
 import { curvedTextPath } from './curve';
 import { graphicImageUrl } from '../graphics/load';
 import type { Design, DesignElement, TextElement } from '../model/schema';
@@ -19,7 +20,8 @@ export type ElementNode =
   | TextNode
   /** A text with effects (drawTextEffects.ts), in its box of width × height pixels. */
   | { kind: 'effectText'; text: TextNode; effects: TextEffectsPx; width: number; height: number }
-  | { kind: 'image'; config: Konva.ImageConfig }
+  /** `clip`: the outline the picture is cut to (clip.ts), in its box; none for a plain box. */
+  | { kind: 'image'; config: Konva.ImageConfig; clip?: PathCommand[] }
   | { kind: 'rect'; config: Konva.RectConfig }
   | { kind: 'ellipse'; config: Konva.EllipseConfig }
   | { kind: 'line'; config: Konva.LineConfig };
@@ -96,6 +98,8 @@ export function elementNode(
       return { kind: 'effectText', text, effects, width, height };
     }
     case 'image': {
+      // An empty photo spot draws nothing: the editor shows its placeholder itself.
+      if (element.assetId === null) return null;
       const dataUrl = design.assets[element.assetId]?.dataUrl;
       const image = dataUrl ? lookupImage(dataUrl) : null;
       if (!image) return null;
@@ -106,7 +110,9 @@ export function elementNode(
         width,
         height,
       );
-      return { kind: 'image', config: { image, ...placement, listening: false } };
+      const config = { image, ...placement, listening: false };
+      const clip = clipPath(element.style.clip, width, height);
+      return clip ? { kind: 'image', config, clip } : { kind: 'image', config };
     }
     case 'graphic': {
       const url = graphicImageUrl(element);

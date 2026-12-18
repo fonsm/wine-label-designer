@@ -233,6 +233,34 @@ describe('planLabelExport: elements', () => {
     expect(item.crop).toEqual({ x: 0, y: 0, width: 200, height: 100 });
   });
 
+  it('prints nothing for an empty photo spot', () => {
+    const spot = { ...image('cover'), assetId: null } as DesignElement;
+    const asked: string[] = [];
+    const plan = planLabelExport(design([spot]), { layout: 'shop', bleed: false }, (assetId) => {
+      asked.push(assetId);
+      return { width: 100, height: 100 };
+    });
+    expect(plan.items).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+
+  it("a photo with an outline: cut to it, the outline over the element's whole box", () => {
+    const base = image('cover', { width: 20, height: 30 });
+    if (base.type !== 'image') throw new Error('expected an image');
+    const arch = { ...base, style: { fit: 'cover' as const, clip: 'arch' as const } };
+    const plan = planLabelExport(
+      design([arch]),
+      { layout: 'shop', bleed: false },
+      sizeOf(200, 200),
+    );
+    const item = only(plan.items, 'image');
+    expect(item.clip).toEqual({ shape: 'arch', box: { x: -10, y: -15, width: 20, height: 30 } });
+    // A rectangle (or none) needs no cut.
+    const rect = { ...arch, style: { fit: 'cover' as const, clip: 'rect' as const } };
+    const plain = planLabelExport(design([rect]), { layout: 'shop', bleed: false }, sizeOf(9, 9));
+    expect(only(plain.items, 'image').clip).toBeUndefined();
+  });
+
   it('leaves out images that could not be decoded', () => {
     const plan = planLabelExport(
       design([image('cover')]),

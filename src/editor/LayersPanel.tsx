@@ -31,7 +31,7 @@ export function layerName(t: TFunction, element: DesignElement): string {
       return text.length > MAX_NAME_LENGTH ? `${text.slice(0, MAX_NAME_LENGTH)}…` : text;
     }
     case 'image':
-      return t('editor:imageLayer');
+      return t(element.assetId === null ? 'editor:photoSpotLayer' : 'editor:imageLayer');
     case 'shape':
       return t('editor:shapeLayer');
     case 'graphic':

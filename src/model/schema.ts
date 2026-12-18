@@ -1,8 +1,8 @@
 // The label design data model and its saved-file format (schema version 11; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
 // built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
-// version 9 the design ID, version 10 the vertical alignment of texts, version 11 text effects,
-// see migrate.ts).
+// version 9 the design ID, version 10 the vertical alignment of texts, version 11 text effects
+// and photo spots, see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see docs/specs/design-files-and-uploads.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -48,6 +48,9 @@ export const MAX_OUTLINE_MM = 5;
 export const MAX_SHADOW_OFFSET_MM = 20;
 export const MAX_SHADOW_BLUR_MM = 10;
 export const MAX_EXTRUDE_DEPTH_MM = 10;
+
+/** A photo's outline (version 11): its box, with rounded corners, an ellipse, or an arch. */
+export const PHOTO_CLIPS = ['rect', 'rounded', 'ellipse', 'arch'] as const;
 
 /** The collar label when the shopper has not switched it on. */
 export const COLLAR_OFF = { enabled: false, text: '', background: '#ffffff' } as const;
@@ -168,12 +171,20 @@ const collarTextElementSchema = z.strictObject({
   style: z.strictObject(textStyle),
 });
 
+/**
+ * A photo. Photo spots (version 11, decided by the project owner on 2026-12-18): a template may
+ * leave a photo empty (`assetId` null) for the buyer's own photo; the editor shows a placeholder
+ * there, the print shows nothing. `clip` cuts the photo to an outline of its box; without it, the
+ * box (as before).
+ */
 export const imageElementSchema = z.strictObject({
   ...elementBase,
   type: z.literal('image'),
-  assetId: id,
+  /** The picture, one of `assets`; null: an empty photo spot. */
+  assetId: z.nullable(id),
   style: z.strictObject({
     fit: z.enum(['cover', 'contain', 'stretch']),
+    clip: z.optional(z.enum(PHOTO_CLIPS)),
   }),
 });
 
@@ -347,7 +358,11 @@ const makeDesignSchema = (side: z.ZodMiniNumber) =>
             });
           }
           seen.add(element.id);
-          if (element.type === 'image' && !Object.hasOwn(design.assets, element.assetId)) {
+          if (
+            element.type === 'image' &&
+            element.assetId !== null &&
+            !Object.hasOwn(design.assets, element.assetId)
+          ) {
             ctx.addIssue({
               code: 'custom',
               path: ['elements', index, 'assetId'],
