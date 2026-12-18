@@ -1,0 +1,22 @@
+{
+  "id": "neonnacht",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Neonnacht",
+    "en": "Neon Night"
+  },
+  "category": "contemporary-art",
+  "description": "A bar sign at night: a glowing pink script on deep violet, under a tilted wine glass in neon blue.",
+  "rationale": "For hen nights, birthdays and club evenings. The Neon effect needs no picture and takes any name.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

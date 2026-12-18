@@ -1,0 +1,168 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "katzenkoenigin",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#9fe6cf",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 28,
+      "y": 20,
+      "width": 65,
+      "height": 82,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ff6fae",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 28,
+      "y": 20,
+      "width": 65,
+      "height": 82,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "ellipse"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 51,
+      "y": 17,
+      "width": 20,
+      "height": 7,
+      "rotation": 10,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-4",
+      "type": "graphic",
+      "x": 45,
+      "y": 3,
+      "width": 32,
+      "height": 25,
+      "rotation": 10,
+      "opacity": 1,
+      "graphicId": "game-icons-crown",
+      "style": {
+        "color": "#14323a",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": -38,
+      "y": 50,
+      "width": 104,
+      "height": 20,
+      "rotation": 270,
+      "opacity": 1,
+      "text": "Mimi die Unbestechliche",
+      "style": {
+        "fontFamily": "Bebas Neue",
+        "fontSizePt": 28,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "line",
+      "type": "text",
+      "x": 34,
+      "y": 103,
+      "width": 53,
+      "height": 7.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Königin des Sofas",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 34,
+      "y": 110.5,
+      "width": 53,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Silvaner trocken",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

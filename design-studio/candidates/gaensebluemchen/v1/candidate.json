@@ -1,0 +1,22 @@
+{
+  "id": "gaensebluemchen",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Gänseblümchen",
+    "en": "Daisies"
+  },
+  "category": "botanical-organic",
+  "description": "White daisies on cornflower blue, two large pink flowers and a yellow arch that carries the words.",
+  "rationale": "Fresh and friendly for spring, garden parties and thank-yous; the arch gives long messages room.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "message": "message",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

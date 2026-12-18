@@ -1,0 +1,22 @@
+{
+  "id": "gemalte-liebe",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Gemalte Liebe",
+    "en": "Painted Love"
+  },
+  "category": "contemporary-art",
+  "description": "Pink hearts on red, edge to edge, around a large painted portrait of the couple, with the names on burgundy.",
+  "rationale": "For engagements and Valentine's Day: bold and funny instead of sweet. The pattern can take any two colours.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "photoFilter": "udnie",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "zwei-farben",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Zwei Farben",
+    "en": "Two Colours"
+  },
+  "category": "contemporary-art",
+  "description": "Four fields in apricot and sage, like a woven cloth. A couple's photo is drawn across the upper two, with their names in a large serif below.",
+  "rationale": "For weddings and anniversaries: two people, two halves, one drawing across both. The names are the hero and have room for long double names.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "photoFilter": "sketch",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

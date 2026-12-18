@@ -1,0 +1,22 @@
+{
+  "id": "familienbild",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Familienbild",
+    "en": "Family Picture"
+  },
+  "category": "contemporary-art",
+  "description": "The painting runs off three edges of the label. A tilted yellow band carries the family name as a sticker.",
+  "rationale": "The strongest use of the filter: no frame at all, the buyer's own painting on the bottle, with one bold band for the words.",
+  "placeholderCopy": true,
+  "fields": {
+    "name": "name",
+    "occasion": "occasion",
+    "wine": "wine"
+  },
+  "photoFilter": "udnie",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

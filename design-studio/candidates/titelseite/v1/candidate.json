@@ -1,0 +1,22 @@
+{
+  "id": "titelseite",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Titelseite",
+    "en": "Cover Story"
+  },
+  "category": "modern-luxury",
+  "description": "A magazine cover: a big two-line masthead over a full-width photo, and a headline box at the foot.",
+  "rationale": "Puts the person on the front page, a gift idea everyone understands. The headlines are fun to rewrite.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "line": "message"
+  },
+  "photoFilter": "original",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

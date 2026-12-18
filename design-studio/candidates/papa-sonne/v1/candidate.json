@@ -1,0 +1,22 @@
+{
+  "id": "papa-sonne",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Papa in der Sonne",
+    "en": "Dad in the Sun"
+  },
+  "category": "contemporary-art",
+  "description": "A coral label with one big yellow sun. The buyer's photo stands in front of it as a line drawing, above a dark band with the name.",
+  "rationale": "A gift for Father's Day or a birthday: with the Sketch filter the photo becomes black lines and the coral and the sun show through, so any snapshot turns into a two-colour poster.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "photoFilter": "sketch",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
