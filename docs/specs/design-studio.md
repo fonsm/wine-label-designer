@@ -22,7 +22,7 @@ added to the built-in template library. The working files are in `design-studio/
   - A **daily review chat** with the owner: approve and copy into the library, give the next
     batch's instructions, improve the workflow (the `label-review` skill).
   - The goal: an excellent library of templates **that really work for wine buyers**, about 40,
-    five per category; primary style luxury.
+    five per category; primary style luxury (replaced on 2026-12-18 by a contemporary look, below).
 - **2026-12-16, review page:** the owner asked for a simple page in the browser to see the
   candidates and approve or reject them directly, with feedback.
 - **2026-12-17, template ideas in the shop** (the owner's plan): the shop owner requests label
@@ -36,6 +36,35 @@ added to the built-in template library. The working files are in `design-studio/
   page's request, review and approval, with the studio's checks run in the browser
   (`src/studio/fit.ts` is shared by the render page and the admin); step 4: the **shop mode**
   below (Claude Code's script and the `label-batch` skill's "Shop mode").
+
+- **2026-12-17, the daily shop run on the owner's Mac** (the owner approved the setup): a launchd
+  job (`com.fonsultancy.label-studio.daily`, 06:00 every day; the Mac wakes at 05:55 with
+  `pmset repeat`) runs a script outside the repository (`~/.config/wine-label-studio/daily.sh`)
+  in its own copy of the repository (`~/projects/wine-studio-daily`, always the latest `main`).
+  It runs `npm run studio:shop pull` first, without Claude; only when there is something to make
+  does it start Claude Code (`claude -p`, the `label-batch` skill's shop mode, the owner's own
+  sign-in, never API billing) with only the permissions it needs: reading files, editing in
+  `design-studio/shop/`, the `studio:shop` commands and deleting dropped ideas; reading the
+  credentials folder is denied. A run is stopped after 2 hours. The Mac shows a notification;
+  the log is in `~/Library/Logs/wine-label-studio/`. First run: 2026-12-18 (2 wedding ideas
+  sent, one dropped).
+- **2026-12-18, a contemporary look** (the owner: the first ideas "look so old-fashioned"; aim for
+  the look of 2026, like current greeting cards, naming Hallmark):
+  - The brief's **primary style is now contemporary** (illustration and bold colour, expressive
+    type, asymmetric layered layouts, a warm tone; classic ornaments only where asked), replacing
+    luxury; `preferences.md` says the same. Hallmark is a reference for qualities only; rule 3
+    (original work) is unchanged.
+  - **The review score has "contemporary look" (15)**: technical 25, composition 15, typography
+    15, contemporary look 15, originality 15, colour and balance 10, editability 5; still 85 to
+    pass.
+  - **The owner's moodboard** (`design-studio/moodboard/`, rule 10): pictures the owner likes,
+    studied for the look and never copied. Other people's work, so git ignores everything there
+    but its README (`scripts/studio-files.test.mjs`); for the daily run they go into the daily
+    copy's folder.
+  - Rule 5 now says "a new graphic (an ornament, illustration or background)" instead of "a new
+    ornament", for the modern graphics drawn for the app.
+  - Also chosen: more modern fonts and graphics drawn for the app, from a shortlist with samples
+    (docs/specs/templates-and-graphics.md, once chosen).
 
 ## How it works
 
@@ -62,8 +91,9 @@ added to the built-in template library. The working files are in `design-studio/
    role (`src/studio/stress.ts`) into `preview-stress.png`. Every text must fit its box in both,
    measured with Konva's own line breaking: its height, no word wider than the box, a curved
    text no longer than its arc. The result is `report.json`, with the design's checksum.
-4. **Creative review**: an independent subagent scores the previews (technical 30, composition
-   20, typography 20, originality 15, colour and balance 10, editability 5); under 85 the
+4. **Creative review**: an independent subagent scores the previews (technical 25, composition
+   15, typography 15, contemporary look 15, originality 15, colour and balance 10, editability
+   5; since 2026-12-18, before: technical 30, composition 20, typography 20); under 85 the
    candidate is repaired once more or dropped. A triage aid only: the owner decides.
 5. **Submit**: one draft pull request per candidate; a run record in `design-studio/runs/`.
 6. **Review page** (`npm run studio:review`: `scripts/studio-review.mjs`,
@@ -130,6 +160,8 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 ## Tests
 
 - `src/studio/candidate.test.ts`: the metadata rules.
+- `scripts/studio-files.test.mjs`: the owner's moodboard pictures and the shop mode's work folder
+  stay local (git ignores them; the moodboard's README stays in the repository).
 - `src/studio/check.test.ts`: every hard check, the background under a text, the similarity, and
   a design of the size it is made for (a 60 × 80 mm bottle label passes; the standard size is
   refused for it; text keeps inside that size's safe margin).
@@ -172,7 +204,9 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 - **Shop mode with a live shop:** whether a live shop (not a development store) can be in the
   app's organization for the client credentials grant, or needs another way to get a token.
 
-- **Daily scheduling** (phase 4, needs the owner's OK): a Claude Code cloud scheduled task (Pro:
-  available, research preview; runs count against the Pro usage) or a scheduled GitHub Action
-  with the existing `CLAUDE_CODE_OAUTH_TOKEN`. Needs branch protection on `main` first.
+- **Daily scheduling of the GitHub batch** (phase 4, needs the owner's OK): a Claude Code cloud
+  scheduled task (Pro: available, research preview; runs count against the Pro usage) or a
+  scheduled GitHub Action with the existing `CLAUDE_CODE_OAUTH_TOKEN`. Needs branch protection
+  on `main` first. (The shop mode runs daily on the owner's Mac since 2026-12-17: see
+  "Decisions".)
 - (Solved on 2026-12-16: **vertical alignment**. Text boxes made tall enough for long buyer texts left space under a short sample text; the owner decided to add `style.verticalAlign` to the design format, version 10, #96. Candidates use it: see the `label-batch` skill.)
