@@ -61,6 +61,9 @@ function graphicsOf(category: GraphicCategory): readonly GraphicInfo[] {
 
 export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps) {
   const t = useT();
+  // The names load with this block's code (I18nProvider); never a raw key, should they be late.
+  const categoryName = (each: GraphicCategory) =>
+    t(`graphics:categories.${each}`, { defaultValue: t('editor:graphics.category') });
   const categoryId = useId();
   const hintId = useId();
   // Dragging from the gallery needs a mouse: on touch screens a tap places the graphic.
@@ -100,7 +103,7 @@ export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps
         >
           {categories.map((each) => (
             <option key={each} value={each}>
-              {t(`graphics:categories.${each}`)}
+              {categoryName(each)}
             </option>
           ))}
         </select>
@@ -108,9 +111,11 @@ export default function GraphicsPanel({ id, onAdd, onClose }: GraphicsPanelProps
       <p id={hintId} className="editor-hint">
         {t(touch ? 'editor:graphics.hintTouch' : 'editor:graphics.hint')}
       </p>
-      <ul className="graphics-grid" aria-label={t(`graphics:categories.${category}`)}>
+      <ul className="graphics-grid" aria-label={categoryName(category)}>
         {shown.map((graphic) => {
-          const name = graphicName(graphic.id) ?? t(`graphics:names.${graphic.id}`);
+          const name =
+            graphicName(graphic.id) ??
+            t(`graphics:names.${graphic.id}`, { defaultValue: t('editor:graphicLayer') });
           return (
             <li key={graphic.id}>
               <button

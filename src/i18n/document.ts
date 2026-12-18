@@ -1,4 +1,5 @@
-import { createI18n, type Language } from './index';
+import { createAppI18n } from './app';
+import type { Language } from './core';
 
 interface DocumentLike {
   documentElement: { lang: string };
@@ -8,5 +9,5 @@ interface DocumentLike {
 /** Sets <html lang> (pronunciation, hyphenation) and the translated page title. */
 export function applyDocumentLanguage(doc: DocumentLike, language: Language): void {
   doc.documentElement.lang = language;
-  doc.title = createI18n(language).t('app:title');
+  doc.title = createAppI18n(language).t('app:title');
 }

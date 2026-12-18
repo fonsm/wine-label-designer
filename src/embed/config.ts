@@ -10,8 +10,8 @@
 // exactly the bottle of the standalone app (decided by the project owner, 2026-12-01); without
 // a valid one, the app uses the standard bottle. Its glass and capsule colours may come from the
 // shop (its "Bottle" entry), so one shape serves products in several colours.
-import { z } from 'zod';
-import type { Language } from '../i18n';
+import * as z from 'zod/mini';
+import type { Language } from '../i18n/core';
 import { parseBlockConfig, type EmbedInput, type LabelOrderConfig } from './blockConfig';
 
 export type { EmbedInput, LabelOrderConfig, ProductVariant } from './blockConfig';
@@ -55,9 +55,13 @@ export interface EmbedConfig {
   warnings: string[];
 }
 
-function describe(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+/** What is wrong, for the console: zod/mini brings no messages of its own, so its codes. */
+function describe(issues: readonly z.core.$ZodIssue[]): string {
   return issues
-    .map((issue) => `${issue.path.map(String).join('.') || '-'}: ${issue.message}`)
+    .map((issue) => {
+      const problem = issue.code === 'invalid_type' ? `expected ${issue.expected}` : issue.code;
+      return `${issue.path.map(String).join('.') || '-'}: ${problem}`;
+    })
     .join('; ');
 }
 
@@ -140,8 +144,8 @@ function shopLabelSize(input: EmbedInput, warnings: string[]): LabelSize {
 }
 
 const shopTemplateSchema = z.object({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
-  name: z.string().trim().min(1).max(MAX_TEMPLATE_NAME_LENGTH),
+  id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]{0,63}$/)),
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(MAX_TEMPLATE_NAME_LENGTH)),
   design: z.unknown(),
 });
 
@@ -225,10 +229,10 @@ function shopCollarTemplates(
 }
 
 const shopGraphicSchema = z.object({
-  handle: z.string().regex(/^[a-z0-9][a-z0-9-]{0,58}$/),
-  name: z.string().trim().min(1).max(MAX_TEMPLATE_NAME_LENGTH),
-  url: z.string().min(1).max(2000),
-  one_colour: z.boolean().nullish(),
+  handle: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]{0,58}$/)),
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(MAX_TEMPLATE_NAME_LENGTH)),
+  url: z.string().check(z.minLength(1), z.maxLength(2000)),
+  one_colour: z.nullish(z.boolean()),
 });
 
 /** The shop's own graphics ("Graphic" entries); a broken one is left out, with a warning. */

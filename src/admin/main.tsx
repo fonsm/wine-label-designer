@@ -1,7 +1,8 @@
 // Entry of the admin page (admin/index.html), shown by Shopify in the shop's admin.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { addMessages, detectLanguage } from '../i18n';
+import { addMessages } from '../i18n/app';
+import { detectLanguage } from '../i18n/core';
 import { I18nProvider } from '../i18n/I18nContext';
 import '../fonts/fonts.css';
 import '../styles.css';

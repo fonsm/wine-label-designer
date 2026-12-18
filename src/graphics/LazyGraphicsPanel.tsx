@@ -8,6 +8,7 @@ const GraphicsPanel = lazy(load);
 /** Loads the gallery's code ahead (as when it was always shown), so it opens without a wait. */
 export function preloadGraphicsPanel(): void {
   void load();
+  void import('./files');
 }
 
 export function LazyGraphicsPanel(props: ComponentProps<typeof GraphicsPanel>) {

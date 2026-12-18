@@ -2,7 +2,7 @@
 // after the page has loaded, or at the latest when the shopper opens the popup (LabelOption.tsx).
 // The product page itself loads only the block (main.tsx, blockConfig.ts).
 import type { Design } from '../model/schema';
-import type { Language } from '../i18n';
+import type { Language } from '../i18n/core';
 import { I18nProvider } from '../i18n/I18nContext';
 import { setShopGraphics } from '../graphics/library';
 import { setBottleCatalog, setTemplateCatalog } from '../templates/catalog';

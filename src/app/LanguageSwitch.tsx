@@ -1,4 +1,4 @@
-import type { Language } from '../i18n';
+import type { Language } from '../i18n/core';
 import { useT } from '../i18n/I18nContext';
 
 interface LanguageSwitchProps {

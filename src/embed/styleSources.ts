@@ -3,16 +3,16 @@
 // offers photo styles. Each must be one of the shop's files (Shopify's CDN or the shop's domain,
 // https); the hashes are the app's own, so a replaced file is refused when it is loaded.
 
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { shopFileUrl } from '../util/shopFile';
 import { STYLE_FILE_CHECKS, STYLE_IDS } from '../styles/catalog';
 import type { StyleFile, StyleSources } from '../styles/runner';
 
 const blockSchema = z.object({
-  runtime: z.string().max(2000),
-  udnie: z.unknown().optional(),
-  sketch: z.unknown().optional(),
-  ink: z.unknown().optional(),
+  runtime: z.string().check(z.maxLength(2000)),
+  udnie: z.optional(z.unknown()),
+  sketch: z.optional(z.unknown()),
+  ink: z.optional(z.unknown()),
 });
 
 /**

@@ -1,7 +1,7 @@
 // The shopper's photo in the collar's seal, in the shop popup's last step (when the chosen
 // collar template has a photo spot): the upload with all its checks, then fitting the photo into
 // the seal like a profile picture (SealPhotoCrop), "Adjust photo" and "Remove photo".
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { EditorDispatch } from '../editor/useEditorState';
 import { blobToDataUrl, newId } from '../editor/ids';
 import { useT } from '../i18n/I18nContext';
@@ -9,7 +9,12 @@ import { INITIAL_CROP, type CropView } from '../upload/crop';
 import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
 import type { CropSource } from '../upload/PhotoCrop';
-import { SealPhotoCrop } from './SealPhotoCrop';
+
+// The cropper is its own file: fetched as soon as a seal offers a photo, not with the designer.
+const loadSealPhotoCrop = () => import('./SealPhotoCrop');
+const SealPhotoCrop = lazy(() =>
+  loadSealPhotoCrop().then((module) => ({ default: module.SealPhotoCrop })),
+);
 
 interface SealPhotoFieldProps {
   /** The photo's circle in print, inside its frame (sealPhotoDiameterMm). */
@@ -23,6 +28,10 @@ interface SealPhotoFieldProps {
 
 export function SealPhotoField({ diameterMm, photoId, photoUrl, dispatch }: SealPhotoFieldProps) {
   const t = useT();
+  useEffect(() => {
+    // Offline, for example: tried again when the cropper is shown.
+    loadSealPhotoCrop().catch(() => undefined);
+  }, []);
   // After "Remove photo", the upload field starts afresh (no old file name or preview).
   const [uploads, setUploads] = useState(0);
   // The photo being fitted into the seal, and where its window starts.
@@ -71,18 +80,20 @@ export function SealPhotoField({ diameterMm, photoId, photoUrl, dispatch }: Seal
       />
       <p className="editor-hint">{t('editor:collar.sealPhotoHint')}</p>
       {cropping && (
-        <SealPhotoCrop
-          source={cropping.source}
-          view={cropping.view}
-          // The photo's circle in print, inside its frame.
-          diameterMm={diameterMm}
-          onApply={(image, view) => void applyCrop(image, view)}
-          onCancel={() => {
-            setCropping(null);
-            // Nothing used: the upload field starts afresh.
-            if (!photoId) setUploads((count) => count + 1);
-          }}
-        />
+        <Suspense fallback={null}>
+          <SealPhotoCrop
+            source={cropping.source}
+            view={cropping.view}
+            // The photo's circle in print, inside its frame.
+            diameterMm={diameterMm}
+            onApply={(image, view) => void applyCrop(image, view)}
+            onCancel={() => {
+              setCropping(null);
+              // Nothing used: the upload field starts afresh.
+              if (!photoId) setUploads((count) => count + 1);
+            }}
+          />
+        </Suspense>
       )}
       {photoId && !cropping && (
         <div className="photo-crop-buttons">
