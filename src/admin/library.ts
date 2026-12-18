@@ -1,0 +1,97 @@
+// "Add from library" (docs/specs/admin.md): the app's own label templates as templates of the
+// shop. One entry serves every bottle that offers the same label, so its sales are counted together.
+import { resizeLabel } from '../editor/operations';
+import { DEFAULT_TEMPLATE_ID, type Design } from '../model/schema';
+import { parseDesignJson } from '../model/serialize';
+import { TEMPLATES, type Template } from '../templates/catalog';
+import {
+  TemplateNotLinkedError,
+  createEntry,
+  listAllTemplates,
+  setBottleTemplates,
+  type AdminBottle,
+  type AdminTemplate,
+  type Fetch,
+} from './api';
+
+/** The app's own templates, without the empty label (the shop always offers that one). */
+export const libraryTemplates = (): readonly Template[] =>
+  TEMPLATES.filter((template) => template.id !== DEFAULT_TEMPLATE_ID);
+
+/** A library template for this bottle: its shape and label size, centred like in the editor. */
+export function libraryDesign(template: Template, bottle: AdminBottle): Design {
+  const size = bottle.labelSize ?? template.design.labelSize;
+  return { ...resizeLabel(template.design, size), bottleId: bottle.shape };
+}
+
+/** Whether two designs are the same label, whatever bottle they were saved for. */
+export function sameLabel(a: Design, b: Design): boolean {
+  const content = ({ labelSize, elements, assets }: Design) =>
+    JSON.stringify([labelSize.widthMm, labelSize.heightMm, elements, assets]);
+  return content(a) === content(b);
+}
+
+/** A shop's template that is this label, or undefined. */
+export function findLabel(
+  templates: readonly AdminTemplate[],
+  design: Design,
+): AdminTemplate | undefined {
+  return templates.find((template) => {
+    const stored = parseDesignJson(JSON.stringify(template.design));
+    return stored.ok && sameLabel(stored.design, design);
+  });
+}
+
+export interface LibraryItem {
+  name: string;
+  design: Design;
+}
+
+export interface LibraryResult {
+  /** The bottle's new list. */
+  ids: string[];
+  /** The templates added to it, in order. */
+  added: AdminTemplate[];
+  /** Why it stopped before the last one, or null if all were added. */
+  failed: unknown;
+}
+
+/**
+ * Adds library templates to the bottle, after its others, with one change of its list. A label
+ * the shop already has is linked, not copied; so trying again after a failure makes no second
+ * entries. If the shop refuses one, the ones before it are still added (`failed` says why).
+ * Throws TemplateNotLinkedError when the bottle refuses the list.
+ */
+export async function addFromLibrary(
+  bottle: AdminBottle,
+  items: readonly LibraryItem[],
+  fetchFn?: Fetch,
+): Promise<LibraryResult> {
+  const existing = await listAllTemplates(fetchFn);
+  const ids = [...bottle.templateIds];
+  const added: AdminTemplate[] = [];
+  let failed: unknown = null;
+  for (const { name, design } of items) {
+    let template = findLabel(existing, design);
+    if (!template) {
+      try {
+        const id = await createEntry(name, design, fetchFn);
+        template = { id, handle: '', name, design };
+      } catch (error) {
+        failed = error;
+        break;
+      }
+    }
+    if (ids.includes(template.id)) continue;
+    ids.push(template.id);
+    added.push(template);
+  }
+  if (added.length > 0) {
+    try {
+      await setBottleTemplates(bottle.id, ids, fetchFn);
+    } catch (error) {
+      throw new TemplateNotLinkedError(added[0]?.id ?? '', error);
+    }
+  }
+  return { ids, added, failed };
+}

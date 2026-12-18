@@ -397,3 +397,33 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* "Add from library": the app's own templates as tiles. */
+.admin-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-library li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.admin-library label {
+  display: grid;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.admin-library .admin-preview {
+  width: 100%;
+}
