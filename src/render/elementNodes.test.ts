@@ -3,6 +3,7 @@ import { loadGraphicSvg } from '../graphics/load';
 import { sampleDesign } from '../model/testing/fixtures';
 import type { DesignElement, ShapeElement } from '../model/schema';
 import { pointsToMm } from '../editor/units';
+import { clipPath } from './clip';
 import { elementNode, imagePlacement, konvaFontStyle } from './elementNodes';
 
 const PX_PER_MM = 4;
@@ -175,6 +176,44 @@ describe('elementNode', () => {
       kind: 'image',
       config: { image, x: 20, y: 0, width: 40, height: 80, listening: false },
     });
+  });
+
+  it('draws nothing for an empty photo spot (the editor shows its placeholder itself)', () => {
+    const logo = element('logo');
+    if (logo.type !== 'image') throw new Error('expected an image');
+    const requested: string[] = [];
+    const spot = { ...logo, assetId: null };
+    expect(
+      elementNode(spot, sampleDesign(), PX_PER_MM, (dataUrl) => {
+        requested.push(dataUrl);
+        return null;
+      }),
+    ).toBeNull();
+    expect(requested).toEqual([]);
+  });
+
+  it("a photo with an outline: its picture covers the box, cut to the outline's path", () => {
+    const logo = element('logo');
+    if (logo.type !== 'image') throw new Error('expected an image');
+    const arch = { ...logo, style: { fit: 'cover' as const, clip: 'arch' as const } };
+    const image = { naturalWidth: 10, naturalHeight: 20 } as HTMLImageElement;
+    const node = elementNode(arch, sampleDesign(), PX_PER_MM, () => image);
+    expect(node).toEqual({
+      kind: 'image',
+      config: {
+        image,
+        x: 0,
+        y: 0,
+        width: 80,
+        height: 80,
+        crop: { x: 0, y: 5, width: 10, height: 10 },
+        listening: false,
+      },
+      clip: clipPath('arch', 80, 80),
+    });
+    // A rectangle needs no path.
+    const rect = { ...arch, style: { fit: 'cover' as const, clip: 'rect' as const } };
+    expect(elementNode(rect, sampleDesign(), PX_PER_MM, () => image)).not.toHaveProperty('clip');
   });
 
   it('describes rectangles with stroke and rounded corners', () => {

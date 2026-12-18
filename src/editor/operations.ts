@@ -145,11 +145,13 @@ export function updateElement(design: Design, id: string, patch: ElementPatch): 
   if (patch.rotation !== undefined) next.rotation = normalizeRotation(patch.rotation);
   if (patch.opacity !== undefined) next.opacity = clamp(patch.opacity, 0, 1);
   if (next.type === 'text') {
-    next = {
-      ...next,
-      ...(patch.text !== undefined ? { text: patch.text } : {}),
-      style: { ...next.style, ...patch.style },
-    };
+    // A field set to undefined (an effect switched off) is left out, as if it was never there.
+    // The result is checked against the schema below.
+    const merged: Record<string, unknown> = { ...next.style, ...patch.style };
+    const style = Object.fromEntries(
+      Object.entries(merged).filter(([, value]) => value !== undefined),
+    ) as TextElement['style'];
+    next = { ...next, ...(patch.text !== undefined ? { text: patch.text } : {}), style };
   }
   if (next.type === 'image' && patch.imageStyle) {
     next = { ...next, style: { ...next.style, ...patch.imageStyle } };
@@ -260,7 +262,7 @@ export function deleteElement(design: Design, id: string): Design {
   const removed = design.elements.find((element) => element.id === id);
   if (!removed) return design;
   const elements = design.elements.filter((element) => element.id !== id);
-  if (removed.type !== 'image') return { ...design, elements };
+  if (removed.type !== 'image' || removed.assetId === null) return { ...design, elements };
 
   const stillUsed = elements.some(
     (element) => element.type === 'image' && element.assetId === removed.assetId,
@@ -272,11 +274,24 @@ export function deleteElement(design: Design, id: string): Design {
   return { ...design, assets, elements };
 }
 
+/** The design without the asset `assetId` if no element and no collar seal uses it any more. */
+function withoutUnused(design: Design, assetId: string | null): Design {
+  if (assetId === null) return design;
+  const used =
+    design.collar.sealPhoto === assetId ||
+    design.elements.some((element) => element.type === 'image' && element.assetId === assetId);
+  if (used) return design;
+  const assets = Object.fromEntries(
+    Object.entries(design.assets).filter(([key]) => key !== assetId),
+  );
+  return { ...design, assets };
+}
+
 /**
  * Shows another picture in a photo element (photo styles: the styled picture, or the original
- * again), keeping its place, size, rotation and fit. Only this element changes, even if others
- * show the same picture. A picture already stored is reused; the old one is dropped when no
- * element and no collar seal uses it any more.
+ * again; a photo spot: the buyer's photo), keeping its place, size, rotation, fit and outline.
+ * Only this element changes, even if others show the same picture. A picture already stored is
+ * reused; the old one is dropped when no element and no collar seal uses it any more.
  */
 export function setImageAsset(
   design: Design,
@@ -293,15 +308,22 @@ export function setImageAsset(
   const elements = design.elements.map((element) =>
     element.id === id ? { ...current, assetId } : element,
   );
-  const oldStillUsed =
-    design.collar.sealPhoto === current.assetId ||
-    elements.some((element) => element.type === 'image' && element.assetId === current.assetId);
-  const assets = Object.fromEntries(
-    Object.entries({ ...design.assets, [assetId]: { dataUrl: picture.dataUrl } }).filter(
-      ([key]) => oldStillUsed || key !== current.assetId,
-    ),
+  const assets = { ...design.assets, [assetId]: { dataUrl: picture.dataUrl } };
+  return withoutUnused({ ...design, assets, elements }, current.assetId);
+}
+
+/**
+ * "Remove photo": the photo element stays as an empty photo spot (same place, size, rotation,
+ * fit and outline), for a template or for another photo. Its picture is dropped when nothing
+ * else uses it.
+ */
+export function clearImageAsset(design: Design, id: string): Design {
+  const current = design.elements.find((element) => element.id === id);
+  if (current?.type !== 'image' || current.assetId === null) return design;
+  const elements = design.elements.map((element) =>
+    element.id === id ? { ...current, assetId: null } : element,
   );
-  return { ...design, assets, elements };
+  return withoutUnused({ ...design, elements }, current.assetId);
 }
 
 /** Changes the layer order. Elements are stored back to front. */

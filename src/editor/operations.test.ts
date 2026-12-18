@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyDesign, designSchema, type Design, type DesignElement } from '../model/schema';
+import {
+  createEmptyDesign,
+  designSchema,
+  type Design,
+  type DesignElement,
+  type ImageElement,
+} from '../model/schema';
 import { JPEG_DATA_URL, PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
 import { jpegHeader } from '../upload/testing/fixtures';
 import {
@@ -9,6 +15,7 @@ import {
   addImageElement,
   makeBackground,
   addTextElement,
+  clearImageAsset,
   deleteElement,
   normalizeRotation,
   moveElementTo,
@@ -107,6 +114,19 @@ describe('updateElement', () => {
     });
   });
 
+  it('switches text effects on and off; one outside its limits changes nothing', () => {
+    const outline = { color: '#ffffff', widthMm: 0.4 };
+    const on = updateElement(sampleDesign(), 'title', { style: { outline } });
+    valid(on);
+    expect(byId(on, 'title')).toMatchObject({ style: { outline } });
+    const off = updateElement(on, 'title', { style: { outline: undefined } });
+    valid(off);
+    const title = byId(off, 'title');
+    expect(title.type === 'text' && Object.keys(title.style)).not.toContain('outline');
+    const tooWide = { style: { outline: { color: '#ffffff', widthMm: 50 } } };
+    expect(updateElement(on, 'title', tooWide)).toBe(on);
+  });
+
   it("changes an image's fit, and transparency for any element", () => {
     const design = updateElement(sampleDesign(), 'logo', {
       imageStyle: { fit: 'stretch' },
@@ -197,7 +217,7 @@ describe('deleteElement', () => {
 });
 
 describe('setImageAsset (photo styles: the styled picture replaces the photo)', () => {
-  const assetOf = (design: Design, id: string): string => {
+  const assetOf = (design: Design, id: string): string | null => {
     const element = byId(design, id);
     if (element.type !== 'image') throw new Error(`${id} is not an image`);
     return element.assetId;
@@ -249,6 +269,66 @@ describe('setImageAsset (photo styles: the styled picture replaces the photo)', 
     const design = sampleDesign();
     expect(setImageAsset(design, 'nope', { assetId: 'a', dataUrl: JPEG_DATA_URL })).toBe(design);
     expect(setImageAsset(design, 'title', { assetId: 'a', dataUrl: JPEG_DATA_URL })).toBe(design);
+  });
+});
+
+describe("photo spots: filled with the buyer's photo, emptied again, deleted", () => {
+  // The buyer's photo: a picture the sample does not contain yet.
+  const MINE = `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpegHeader(16, 16)))}`;
+
+  /** The sample with its logo as an empty arch-shaped spot; the background keeps img-1. */
+  const withSpot = (): Design => ({
+    ...sampleDesign(),
+    elements: sampleDesign().elements.map((element) =>
+      element.id === 'logo' && element.type === 'image'
+        ? { ...element, assetId: null, style: { fit: 'cover', clip: 'arch' } }
+        : element,
+    ),
+  });
+
+  it('filling a spot puts the photo in it: same place, size and outline (setImageAsset)', () => {
+    const filled = setImageAsset(withSpot(), 'logo', { assetId: 'mine', dataUrl: MINE });
+    valid(filled);
+    const { assetId, x, y, width, height, style } = byId(filled, 'logo') as ImageElement;
+    expect(assetId).toBe('mine');
+    expect(filled.assets.mine).toEqual({ dataUrl: MINE });
+    const spot = byId(withSpot(), 'logo') as ImageElement;
+    expect({ x, y, width, height, style }).toEqual({
+      x: spot.x,
+      y: spot.y,
+      width: spot.width,
+      height: spot.height,
+      style: spot.style,
+    });
+    // The background's picture stays.
+    expect(Object.keys(filled.assets)).toContain('img-1');
+  });
+
+  it('emptying a photo leaves its spot: same place, size and outline; its picture goes when unused', () => {
+    const filled = setImageAsset(withSpot(), 'logo', { assetId: 'mine', dataUrl: MINE });
+    const emptied = clearImageAsset(filled, 'logo');
+    valid(emptied);
+    expect(byId(emptied, 'logo')).toEqual(byId(withSpot(), 'logo'));
+    expect(Object.keys(emptied.assets)).not.toContain('mine');
+    // A picture another element still shows stays.
+    const background = clearImageAsset(sampleDesign(), 'bg');
+    expect((byId(background, 'bg') as ImageElement).assetId).toBeNull();
+    expect(Object.keys(background.assets)).toContain('img-1');
+  });
+
+  it('leaves the design unchanged for an empty spot, an unknown element or a text', () => {
+    const design = withSpot();
+    expect(clearImageAsset(design, 'logo')).toBe(design);
+    expect(clearImageAsset(design, 'nope')).toBe(design);
+    expect(clearImageAsset(design, 'title')).toBe(design);
+  });
+
+  it('deleting an empty spot keeps every picture', () => {
+    const design = withSpot();
+    const deleted = deleteElement(design, 'logo');
+    expect(ids(deleted)).toEqual(['bg', 'frame', 'title']);
+    expect(deleted.assets).toEqual(design.assets);
+    valid(deleted);
   });
 });
 

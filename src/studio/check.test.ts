@@ -101,6 +101,19 @@ describe('checkCandidate', () => {
       expect(checkCandidate(photo, sampleCandidate(), [], { licensedPictures })).toEqual([]);
     });
 
+    it("accepts an empty photo spot for the buyer's photo: it has no picture to license", () => {
+      const spot = {
+        ...photo,
+        assets: {},
+        elements: photo.elements.map((element) =>
+          element.type === 'image'
+            ? { ...element, assetId: null, style: { fit: 'cover', clip: 'arch' } }
+            : element,
+        ),
+      } as Design;
+      expect(checkCandidate(spot, sampleCandidate(), [])).toEqual([]);
+    });
+
     it('does not take the entry of another template for it', () => {
       const licensedPictures = new Set(['classic/vineyard']);
       expect(codes(checkCandidate(photo, sampleCandidate(), [], { licensedPictures }))).toContain(
@@ -114,6 +127,19 @@ describe('checkCandidate', () => {
     expect(codes(checkCandidate(sampleDesign(elements), sampleCandidate(), []))).toContain(
       'graphic',
     );
+  });
+
+  it('accepts text effects: an outline, a shadow and a 3D block', () => {
+    const vintage = sampleText(
+      'vintage',
+      { y: 70 },
+      {
+        outline: { color: '#ffffff', widthMm: 0.4 },
+        shadow: { color: '#00000066', offsetXMm: 0.6, offsetYMm: 0.6, blurMm: 0.8 },
+        extrude: { color: '#5c2a2a', depthMm: 1.5, angleDeg: 45 },
+      },
+    );
+    expect(checkCandidate(withVintage(vintage), sampleCandidate(), [])).toEqual([]);
   });
 
   it('accepts a graphic from the library', () => {

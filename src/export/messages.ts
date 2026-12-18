@@ -7,6 +7,8 @@ export interface ExportMessages {
   layoutLabel: string;
   layout: { printer: string; shop: string };
   bleed: string;
+  /** A photo spot without a photo: said before the label is saved or downloaded. */
+  emptyPhotoSpot: string;
   instructions: string;
   instructionsDetail: string;
   download: string;
@@ -63,6 +65,7 @@ const en: ExportMessages = {
     shop: 'For a print shop: page is the label size',
   },
   bleed: 'Add {{mm}} mm bleed',
+  emptyPhotoSpot: 'Your photo is still missing. This place will stay empty in print.',
   instructions: 'Print at 100%, no scaling.',
   instructionsDetail:
     'In the print dialog, choose “Actual size” or “100%” and turn off “Fit to page”. Check your printer with the calibration page first.',
@@ -125,6 +128,7 @@ const de: ExportMessages = {
     shop: 'Für eine Druckerei: Seite in Etikettengröße',
   },
   bleed: '{{mm}} mm Beschnitt hinzufügen',
+  emptyPhotoSpot: 'Ihr Foto fehlt noch. Dieser Platz bleibt im Druck leer.',
   instructions: 'Mit 100 % drucken, ohne Skalierung.',
   instructionsDetail:
     'Wählen Sie im Druckdialog „Tatsächliche Größe“ oder „100 %“ und schalten Sie „An Seite anpassen“ aus. Prüfen Sie Ihren Drucker vorher mit der Kalibrierseite.',

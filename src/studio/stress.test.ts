@@ -19,6 +19,15 @@ describe('stress texts', () => {
     expect(texts).toEqual([STRESS_TEXTS.estate, 'Jahrgang 2024 · Spätlese']);
   });
 
+  it('keeps the text effects of a text whose words it replaces', () => {
+    const outline = { color: '#ffffff', widthMm: 0.4 };
+    const extrude = { color: '#5c2a2a', depthMm: 1.5, angleDeg: 45 };
+    const design = sampleDesign([sampleText('estate', {}, { outline, extrude })]);
+    const [stressed] = stressDesign(design, sampleCandidate()).elements;
+    expect(stressed?.type === 'text' && stressed.text).toBe(STRESS_TEXTS.estate);
+    expect(stressed?.type === 'text' && stressed.style).toMatchObject({ outline, extrude });
+  });
+
   it('does not change the design it was given', () => {
     const design = sampleDesign();
     const before = JSON.stringify(design);

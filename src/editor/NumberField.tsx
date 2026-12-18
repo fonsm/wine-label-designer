@@ -12,6 +12,7 @@ export function NumberField({
   min,
   max,
   describedBy,
+  disabled = false,
   onCommit,
 }: {
   label: string;
@@ -21,6 +22,7 @@ export function NumberField({
   max?: number;
   /** Id of a hint, for example the allowed range. */
   describedBy?: string;
+  disabled?: boolean;
   onCommit: (value: number) => void;
 }) {
   const id = useId();
@@ -36,6 +38,7 @@ export function NumberField({
         min={min}
         max={max}
         aria-describedby={describedBy}
+        disabled={disabled}
         value={draft ?? formatNumber(value)}
         onChange={(event) => {
           const text = event.target.value;

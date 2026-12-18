@@ -3,6 +3,7 @@
 import {
   PDFDocument,
   StandardFonts,
+  appendBezierCurve,
   clip,
   closePath,
   concatTransformationMatrix,
@@ -33,6 +34,7 @@ import {
   CROP_MARK_LINE_MM,
   mmToPt,
 } from '../print/geometry';
+import { clipPath, type PhotoClip } from '../render/clip';
 import type { CollarPlan, LabelPlan, PlacedItem, Rect } from './plan';
 
 /** A picture for a text or image element, already at the planned pixel size. */
@@ -150,6 +152,37 @@ function drawShape(page: PDFPage, element: ShapeElement, box: Rect, opacity: num
     'Z',
   ].join(' ');
   page.drawSvgPath(path, { x, y: top, ...paint });
+}
+
+/**
+ * Cuts what follows to a photo's outline (src/render/clip.ts) over `box`, inside an element's
+ * frame (enterFrame: y goes up there, the box's y down).
+ */
+function clipToOutline(page: PDFPage, shape: PhotoClip, box: Rect): void {
+  const path = clipPath(shape, box.width, box.height);
+  if (!path) return;
+  const x = (value: number) => mmToPt(box.x + value);
+  const y = (value: number) => -mmToPt(box.y + value);
+  const operators = path.map((command) => {
+    switch (command[0]) {
+      case 'M':
+        return moveTo(x(command[1]), y(command[2]));
+      case 'L':
+        return lineTo(x(command[1]), y(command[2]));
+      case 'C':
+        return appendBezierCurve(
+          x(command[1]),
+          y(command[2]),
+          x(command[3]),
+          y(command[4]),
+          x(command[5]),
+          y(command[6]),
+        );
+      case 'Z':
+        return closePath();
+    }
+  });
+  page.pushOperators(...operators, clip(), endPath());
 }
 
 /** The collar's picture and the plan of its page. */
@@ -284,6 +317,7 @@ export async function writeLabelPdf(
         ? await pdf.embedJpg(raster.bytes)
         : await pdf.embedPng(raster.bytes);
     enterFrame(page, item, pageHeight);
+    if (item.kind === 'image' && item.clip) clipToOutline(page, item.clip.shape, item.clip.box);
     page.drawImage(image, {
       x: mmToPt(item.box.x),
       y: -mmToPt(item.box.y + item.box.height),

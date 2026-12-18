@@ -1,7 +1,9 @@
 import { expect, test, type Page, type TestInfo } from './fixtures';
 import { createI18n } from '../src/i18n';
+import { createEmptyDesign } from '../src/model/schema';
 import { BLEED_MM, LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../src/print/geometry';
 import {
+  DESIGN_INPUT,
   IMAGE_INPUT,
   chooseFile,
   openLayers,
@@ -28,8 +30,8 @@ const layers = (page: Page) => page.getByRole('list', { name: t('editor:layers')
 /** The selected element's name in the layer list: a text's text, spaces and line breaks as one. */
 const selectedLayer = (page: Page) => layers(page).locator('[aria-pressed="true"] .layer-name');
 
-/** Opens a pop-up of the text toolbar: letter spacing or curve. */
-async function openToolbarPopup(page: Page, key: 'spacing' | 'curve') {
+/** Opens a pop-up of the text toolbar: letter spacing, curve or effects. */
+async function openToolbarPopup(page: Page, key: 'spacing' | 'curve' | 'effects') {
   await page
     .getByRole('toolbar', { name: t('editor:textToolbar.label') })
     .getByRole('button', { name: t(`editor:textToolbar.${key}`), exact: true })
@@ -699,6 +701,78 @@ test.describe('the text toolbar over the label', () => {
     await expect(toolbar(page)).toBeVisible();
   });
 
+  test('effects: an outline, a shadow and a 3D block, each switched on and sized in mm', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await openProperties(page);
+    await typeOnLabel(page, 'RIESLING');
+    const canvas = page.getByTestId('label-canvas');
+    const effect = (key: string) =>
+      toolbar(page).getByRole('checkbox', { name: t(`editor:effects.${key}`), exact: true });
+    const size = (key: string) =>
+      toolbar(page).getByLabel(t(`editor:effects.${key}`), { exact: true });
+    await openToolbarPopup(page, 'effects');
+    for (const key of ['outline', 'shadow', 'extrude']) {
+      await expect(effect(key)).not.toBeChecked();
+      // Its size and colour only once it is on.
+    }
+    await expect(size('outlineWidth')).toBeDisabled();
+
+    let before = await screenshotBytes(canvas);
+    await effect('outline').check();
+    await expect(size('outlineWidth')).toBeEnabled();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    before = await screenshotBytes(canvas);
+    await size('outlineWidth').fill('1');
+    await size('outlineWidth').press('Tab');
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+
+    before = await screenshotBytes(canvas);
+    await effect('shadow').check();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    await expect(size('shadowOffset')).toBeEnabled();
+    await expect(size('shadowBlur')).toBeEnabled();
+
+    before = await screenshotBytes(canvas);
+    await effect('extrude').check();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    before = await screenshotBytes(canvas);
+    await size('extrudeDepth').fill('3');
+    await size('extrudeDepth').press('Tab');
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+
+    // Switching one off is one undo step; undo switches it on again.
+    await effect('extrude').uncheck();
+    await expect(size('extrudeDepth')).toBeDisabled();
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await openToolbarPopup(page, 'effects');
+    await expect(effect('extrude')).toBeChecked();
+    await expect(size('extrudeDepth')).toHaveValue('3');
+  });
+
+  test('effects work with the keyboard: Space switches one on, Escape closes them', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const effects = button(page, 'effects');
+    await effects.focus();
+    await page.keyboard.press('Enter');
+    await expect(effects).toHaveAttribute('aria-expanded', 'true');
+    const outline = toolbar(page).getByRole('checkbox', {
+      name: t('editor:effects.outline'),
+      exact: true,
+    });
+    await outline.focus();
+    await page.keyboard.press('Space');
+    await expect(outline).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(outline).toBeHidden();
+    await expect(effects).toBeFocused();
+  });
+
   test('moves to the bottom edge when the text is at the top, so it never hides it', async ({
     page,
   }) => {
@@ -1249,5 +1323,126 @@ test.describe('tips, templates as a block, more room for the label', () => {
       // The whole label fits in the window, without scrolling.
       expect(label.y + label.height).toBeLessThanOrEqual(800);
     });
+  });
+});
+
+test.describe("photo spots: a template leaves a photo's place for the buyer's own", () => {
+  /** A label with one empty, arch-shaped photo spot (and a text). */
+  const spotDesign = (clip = 'arch') =>
+    JSON.stringify({
+      ...createEmptyDesign(),
+      elements: [
+        {
+          id: 'spot',
+          type: 'image',
+          x: 20,
+          y: 15,
+          width: 50,
+          height: 70,
+          rotation: 0,
+          opacity: 1,
+          assetId: null,
+          style: { fit: 'cover', clip },
+        },
+      ],
+    });
+  const openSpotDesign = async (page: Page) => {
+    await chooseFile(page, DESIGN_INPUT, 'spot.json', 'application/json', { text: spotDesign() });
+    await openLayers(page);
+    await expect(layers(page).getByRole('button')).toHaveCount(1);
+  };
+  const layerButton = (page: Page, name: string) =>
+    layers(page).getByRole('button', { name, exact: true });
+  const photoToolbar = (page: Page) =>
+    page.getByRole('toolbar', { name: t('editor:objectToolbar.photo') });
+  const spotButton = (page: Page, key: 'add' | 'replace' | 'remove') =>
+    photoToolbar(page).getByRole('button', { name: t(`editor:photoSpot.${key}`), exact: true });
+  /** "Add photo": the "Your photo" block opens with its photo field, for this spot. */
+  const openSpotUpload = async (page: Page) => {
+    await spotButton(page, 'add').click();
+    const block = page.getByRole('region', { name: t('editor:photoSpot.title') });
+    await expect(block.locator(IMAGE_INPUT)).toBeAttached();
+    return block;
+  };
+
+  test('empty, it shows a placeholder and "Add photo"; the photo fills it in its place and outline; undo empties it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const canvas = page.getByTestId('label-canvas');
+    const blank = await screenshotBytes(canvas);
+    await openSpotDesign(page);
+    // The placeholder ("Your photo") is drawn in the editor.
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), blank)).toBe(false);
+    await layerButton(page, t('editor:photoSpotLayer')).click();
+    await expect(spotButton(page, 'add')).toBeVisible();
+    // Nothing to style or to replace yet.
+    await expect(spotButton(page, 'replace')).toBeHidden();
+
+    await expect(await openSpotUpload(page)).toBeVisible();
+    const empty = await screenshotBytes(canvas);
+    await uploadPhoto(page, 1200, 800);
+    // The spot now shows the photo: still one element, in the same place and size.
+    await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
+    await expect(layers(page).getByRole('button')).toHaveCount(1);
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), empty)).toBe(false);
+    await openProperties(page);
+    expect(await readMm(page, 'x')).toBe(20);
+    expect(await readMm(page, 'y')).toBe(15);
+    expect(await readMm(page, 'width')).toBe(50);
+    expect(await readMm(page, 'height')).toBe(70);
+    await expect(spotButton(page, 'replace')).toBeVisible();
+
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
+  });
+
+  test('"Remove photo" empties a photo and keeps its place: the spot can be filled again', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await openSpotDesign(page);
+    await layerButton(page, t('editor:photoSpotLayer')).click();
+    await openSpotUpload(page);
+    await uploadPhoto(page, 800, 1200);
+    await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
+    await spotButton(page, 'remove').click();
+    await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
+    await expect(layers(page).getByRole('button')).toHaveCount(1);
+    // The "Your photo" block is still open for it (with any warning about the last photo):
+    // filled again, still in its place.
+    await expect(spotButton(page, 'add')).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      page.getByRole('region', { name: t('editor:photoSpot.title') }).locator(IMAGE_INPUT),
+    ).toBeAttached();
+    await uploadPhoto(page, 1200, 800);
+    await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
+    await expect(layers(page).getByRole('button')).toHaveCount(1);
+  });
+
+  test("a photo's outline: rectangle, rounded corners, oval or arch; each one undo step", async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await uploadPhoto(page, 1200, 800);
+    await openLayers(page);
+    await layerButton(page, t('editor:imageLayer')).click();
+    const canvas = page.getByTestId('label-canvas');
+    const shapeButton = photoToolbar(page).getByRole('button', {
+      name: t('editor:objectToolbar.clip'),
+      exact: true,
+    });
+    await shapeButton.click();
+    const choice = (key: string) =>
+      photoToolbar(page).getByRole('radio', { name: t(`editor:objectToolbar.clips.${key}`) });
+    await expect(choice('rect')).toBeChecked();
+    for (const key of ['rounded', 'ellipse', 'arch']) {
+      const before = await screenshotBytes(canvas);
+      await choice(key).check();
+      await expect.poll(async () => sameBytes(await screenshotBytes(canvas), before)).toBe(false);
+    }
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await shapeButton.click();
+    await expect(choice('ellipse')).toBeChecked();
   });
 });

@@ -42,10 +42,12 @@ async function rasterize(
   const element = design.elements.find((candidate) => candidate.id === item.elementId);
   if (!element) return null;
   if (item.kind === 'text' || item.kind === 'graphic') {
+    // A text's picture includes the room its effects need around its box.
+    const reach = item.kind === 'text' ? item.reach : undefined;
     return {
       format: 'png',
       bytes: await canvasBytes(
-        renderer.drawElement(element, design, item.pixelWidth, item.pixelHeight),
+        renderer.drawElement(element, design, item.pixelWidth, item.pixelHeight, reach),
         'png',
       ),
     };

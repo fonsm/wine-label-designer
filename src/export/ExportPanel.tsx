@@ -3,6 +3,7 @@ import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { BLEED_MM, EXPORT_DPI } from '../print/geometry';
 import { saveFile } from '../util/download';
+import { EmptySpotNotice } from './EmptySpotNotice';
 import type { ExportLayout } from './plan';
 import './export.css';
 
@@ -81,6 +82,7 @@ export function ExportPanel({ design }: { design: Design }) {
         />
         <span>{t('export:bleed', { mm: BLEED_MM })}</span>
       </label>
+      <EmptySpotNotice design={design} />
       <div id={instructionsId} className="export-instructions" role="note">
         <strong>{t('export:instructions')}</strong>
         <p>{t('export:instructionsDetail')}</p>

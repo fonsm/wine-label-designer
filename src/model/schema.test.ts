@@ -3,8 +3,12 @@ import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import {
   CURRENT_SCHEMA_VERSION,
   DESIGN_FILE_FORMAT,
+  MAX_EXTRUDE_DEPTH_MM,
+  MAX_OUTLINE_MM,
+  MAX_SHADOW_OFFSET_MM,
   createEmptyDesign,
   collarDesignSchema,
+  collarTemplateSchema,
   designSchema,
   type Design,
 } from './schema';
@@ -158,6 +162,34 @@ describe('designSchema', () => {
     expect(issuesOf(withElement({ assetId: 'nope' }, 0))).toEqual(['elements.0.assetId']);
   });
 
+  describe('photo spots (version 11)', () => {
+    const logo = 3;
+    const photo = (patch: Record<string, unknown>) => withElement(patch, logo);
+
+    it('accepts an empty photo spot: a photo element without a picture, for the buyer', () => {
+      expect(issuesOf(photo({ assetId: null, style: { fit: 'cover' } }))).toEqual([]);
+    });
+
+    it("accepts a photo's outline: rectangle, rounded, ellipse or arch, and none (as before)", () => {
+      for (const clip of ['rect', 'rounded', 'ellipse', 'arch']) {
+        expect(issuesOf(photo({ style: { fit: 'cover', clip } }))).toEqual([]);
+        expect(issuesOf(photo({ assetId: null, style: { fit: 'cover', clip } }))).toEqual([]);
+      }
+      expect(issuesOf(sampleDesign())).toEqual([]);
+      expect(issuesOf(photo({ style: { fit: 'cover', clip: 'star' } }))).toEqual([
+        `elements.${String(logo)}.style.clip`,
+      ]);
+    });
+
+    it('a photo is never left without its asset id field', () => {
+      const design = sampleDesign();
+      const noAsset: Record<string, unknown> = { ...design.elements[logo] };
+      delete noAsset.assetId;
+      const elements = design.elements.map((element, i) => (i === logo ? noAsset : element));
+      expect(issuesOf({ ...design, elements })).toEqual([`elements.${String(logo)}.assetId`]);
+    });
+  });
+
   it('accepts PNG and JPEG data URLs whose content matches the declared type', () => {
     expect(
       issuesOf({ ...sampleDesign(), assets: { 'img-1': { dataUrl: JPEG_DATA_URL } } }),
@@ -210,6 +242,101 @@ describe('designSchema', () => {
     expect(issuesOf(withAlign('center'))).toEqual([
       `elements.${String(index)}.style.verticalAlign`,
     ]);
+  });
+
+  describe('text effects (version 11): an outline, a shadow and a 3D block, in mm', () => {
+    const design = sampleDesign();
+    const index = design.elements.findIndex((element) => element.type === 'text');
+    const withEffects = (effects: Record<string, unknown>) => ({
+      ...design,
+      elements: design.elements.map((element, i) =>
+        i === index && element.type === 'text'
+          ? { ...element, style: { ...element.style, ...effects } }
+          : element,
+      ),
+    });
+    const path = (key: string) => `elements.${String(index)}.style.${key}`;
+
+    it('accepts each effect, all three together, and a text without any (as before)', () => {
+      const outline = { color: '#ffffff', widthMm: 0.4 };
+      const shadow = { color: '#00000066', offsetXMm: 0.6, offsetYMm: -0.6, blurMm: 0.8 };
+      const extrude = { color: '#5c2a2a', depthMm: 1.5, angleDeg: 45 };
+      expect(issuesOf(withEffects({ outline }))).toEqual([]);
+      expect(issuesOf(withEffects({ shadow }))).toEqual([]);
+      expect(issuesOf(withEffects({ extrude }))).toEqual([]);
+      expect(issuesOf(withEffects({ outline, shadow, extrude }))).toEqual([]);
+      expect(issuesOf(design)).toEqual([]);
+      // A hard shadow: no blur.
+      expect(issuesOf(withEffects({ shadow: { ...shadow, blurMm: 0 } }))).toEqual([]);
+    });
+
+    it('rejects sizes outside the limits, bad colours and unknown fields', () => {
+      expect(issuesOf(withEffects({ outline: { color: '#ffffff', widthMm: 0 } }))).toEqual([
+        path('outline.widthMm'),
+      ]);
+      expect(
+        issuesOf(withEffects({ outline: { color: '#ffffff', widthMm: MAX_OUTLINE_MM + 0.1 } })),
+      ).toEqual([path('outline.widthMm')]);
+      expect(
+        issuesOf(
+          withEffects({
+            shadow: {
+              color: '#000000',
+              offsetXMm: MAX_SHADOW_OFFSET_MM + 1,
+              offsetYMm: 0,
+              blurMm: -1,
+            },
+          }),
+        ),
+      ).toEqual([path('shadow.offsetXMm'), path('shadow.blurMm')]);
+      expect(
+        issuesOf(
+          withEffects({
+            extrude: { color: '#000000', depthMm: MAX_EXTRUDE_DEPTH_MM + 1, angleDeg: 360 },
+          }),
+        ),
+      ).toEqual([path('extrude.depthMm'), path('extrude.angleDeg')]);
+      expect(issuesOf(withEffects({ outline: { color: 'white', widthMm: 1 } }))).toEqual([
+        path('outline.color'),
+      ]);
+      expect(
+        issuesOf(withEffects({ outline: { color: '#ffffff', widthMm: 1, glow: true } })),
+      ).toEqual([path('outline')]);
+    });
+
+    it('a collar template has no text effects: its own format stays as it is', () => {
+      const text = {
+        id: 't',
+        type: 'text',
+        x: 0,
+        y: 0,
+        width: 40,
+        height: 8,
+        rotation: 0,
+        opacity: 1,
+        text: 'Cheers',
+        style: {
+          fontFamily: 'Jost',
+          fontSizePt: 10,
+          fontWeight: 'normal',
+          fontStyle: 'normal',
+          color: '#000000',
+          align: 'center',
+          lineHeight: 1.2,
+          letterSpacingEm: 0,
+          curveDeg: 0,
+        },
+      };
+      const template = { id: 'band', seal: null, widthMm: 100, heightMm: 40, elements: [text] };
+      expect(collarTemplateSchema.safeParse(template).success).toBe(true);
+      const outlined = {
+        ...template,
+        elements: [
+          { ...text, style: { ...text.style, outline: { color: '#ffffff', widthMm: 1 } } },
+        ],
+      };
+      expect(collarTemplateSchema.safeParse(outlined).success).toBe(false);
+    });
   });
 
   it('accepts label sizes from 30 to 300 mm only', () => {

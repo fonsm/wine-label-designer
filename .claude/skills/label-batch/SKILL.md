@@ -48,6 +48,11 @@ the rationale: why it works for wine buyers who type their own texts.
   `style.verticalAlign` (`top`, `middle`, `bottom`) so a short text sits where the design wants
   it: usually `middle` for a main name, `bottom` for a text above an ornament, `top` for one below.
   A curved text ignores it.
+- A word can be a picture: `style.outline`, `style.shadow` and `style.extrude` (a 3D block of
+  the letters, `depthMm` towards `angleDeg`) in mm; see docs/specs/editor.md, "Text effects".
+- A photo spot for the buyer's own photo: an image with `"assetId": null` and
+  `"style": { "fit": "cover", "clip": "arch" }` (`rect`, `rounded`, `ellipse` or `arch`); the
+  editor shows "Your photo" there, the print nothing; see docs/specs/editor.md, "Photo spots".
 - `candidate.json` next to it (see `src/studio/candidate.ts`): status `pending_review`,
   `placeholderCopy: true`, a role for every text, `createdBy: "label-studio/<model id>"`.
 

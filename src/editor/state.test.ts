@@ -599,3 +599,22 @@ describe('setImageAsset (photo styles)', () => {
     expect(next).toBe(state);
   });
 });
+
+describe('clearImageAsset ("Remove photo": the photo spot stays)', () => {
+  const start = () => ({ ...createEditorState(sampleDesign()), selectedId: 'logo' });
+  const logo = (state: EditorState) =>
+    design(state).elements.find((element) => element.id === 'logo');
+
+  it('empties the photo as one undo step; the spot stays selected; undo brings the photo back', () => {
+    const emptied = run(start(), { type: 'clearImageAsset', id: 'logo' });
+    expect(logo(emptied)).toMatchObject({ type: 'image', assetId: null });
+    expect(emptied.selectedId).toBe('logo');
+    const undone = run(emptied, { type: 'undo' });
+    expect(logo(undone)).toMatchObject({ assetId: 'img-1' });
+  });
+
+  it('changes nothing for an empty spot', () => {
+    const emptied = run(start(), { type: 'clearImageAsset', id: 'logo' });
+    expect(run(emptied, { type: 'clearImageAsset', id: 'logo' })).toBe(emptied);
+  });
+});

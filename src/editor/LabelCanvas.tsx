@@ -18,6 +18,9 @@ import {
 import '../render/konva';
 import type { Design, DesignElement, TextElement } from '../model/schema';
 import { elementNode } from '../render/elementNodes';
+import { effectTextConfig } from '../render/drawTextEffects';
+import { tracePath } from '../render/clip';
+import { drawPhotoSpot } from '../render/photoSpot';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { designFontSpecs, loadFonts } from '../render/fonts';
 import { cachedImage, loadImage } from '../render/images';
@@ -48,6 +51,8 @@ interface LabelCanvasProps {
   surface?: EditSurface;
   /** A graphic from the gallery dropped on the label, at this point (label mm). */
   onDropGraphic?: (graphicId: string, at: { x: number; y: number }) => void;
+  /** The text in an empty photo spot ("Your photo"). */
+  photoSpotLabel?: string;
 }
 
 interface ActiveGuides {
@@ -84,6 +89,7 @@ export function LabelCanvas({
   onTyping,
   onTypeText,
   typingLabel = '',
+  photoSpotLabel = '',
   maxTextLength,
   onDropGraphic,
   surface = LABEL_SURFACE,
@@ -291,6 +297,7 @@ export function LabelCanvas({
                       design={design}
                       pxPerMm={pxPerMm}
                       fontsVersion={fontsVersion}
+                      photoSpotLabel={photoSpotLabel}
                     />
                   )}
                 </Group>
@@ -301,7 +308,11 @@ export function LabelCanvas({
               rotateEnabled
               flipEnabled={false}
               keepRatio={
-                selected?.type === 'image' ||
+                // A photo keeps its proportions; a photo spot (empty, or cut to an outline) is
+                // shaped freely, its photo covering it.
+                (selected?.type === 'image' &&
+                  selected.assetId !== null &&
+                  (selected.style.clip ?? 'rect') === 'rect') ||
                 (selected?.type === 'graphic' && selected.style.fit === 'contain')
               }
               rotationSnaps={[0, 90, 180, 270]}
@@ -558,17 +569,39 @@ function ElementContent({
   design,
   pxPerMm,
   fontsVersion,
+  photoSpotLabel,
 }: {
   element: DesignElement;
   design: Design;
   pxPerMm: number;
   fontsVersion: number;
+  photoSpotLabel: string;
 }) {
-  useLoadedImage(element.type === 'image' ? design.assets[element.assetId]?.dataUrl : undefined);
+  useLoadedImage(
+    element.type === 'image' && element.assetId !== null
+      ? design.assets[element.assetId]?.dataUrl
+      : undefined,
+  );
   useLoadedGraphic(
     element.type === 'graphic' ? element.graphicId : undefined,
     element.type === 'graphic' ? element.style.color : null,
   );
+  if (element.type === 'image' && element.assetId === null) {
+    return (
+      <Shape
+        listening={false}
+        sceneFunc={(context) => {
+          drawPhotoSpot(
+            context._context,
+            element.style.clip,
+            element.width * pxPerMm,
+            element.height * pxPerMm,
+            photoSpotLabel,
+          );
+        }}
+      />
+    );
+  }
   const node = elementNode(element, design, pxPerMm, cachedImage);
   switch (node?.kind) {
     case undefined:
@@ -578,8 +611,22 @@ function ElementContent({
       return <Text key={fontsVersion} {...node.config} />;
     case 'textPath':
       return <TextPath key={fontsVersion} {...node.config} />;
-    case 'image':
-      return <KonvaImage {...node.config} />;
+    case 'effectText':
+      return <Shape key={fontsVersion} {...effectTextConfig(node)} />;
+    case 'image': {
+      const { clip } = node;
+      if (!clip) return <KonvaImage {...node.config} />;
+      // Cut to the photo's outline (render/clip.ts).
+      return (
+        <Group
+          clipFunc={(context) => {
+            tracePath(context, clip);
+          }}
+        >
+          <KonvaImage {...node.config} />
+        </Group>
+      );
+    }
     case 'ellipse':
       return <Ellipse {...node.config} />;
     case 'line':

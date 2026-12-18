@@ -3,17 +3,25 @@
 import type Konva from 'konva';
 import { pointsToMm } from '../editor/units';
 import { cssFontFamily } from '../fonts/fonts';
+import { clipPath, type PathCommand } from './clip';
 import { curvedTextPath } from './curve';
 import { graphicImageUrl } from '../graphics/load';
-import type { Design, DesignElement } from '../model/schema';
+import type { Design, DesignElement, TextElement } from '../model/schema';
+import { hasTextEffects, textEffectsPx, type TextEffectsPx } from './textEffects';
 
 /** Paper colour behind all elements. */
 export const PAPER_COLOR = '#ffffff';
 
+/** A text's letters: on lines in its box, or along an arc. */
+export type TextNode =
+  { kind: 'text'; config: Konva.TextConfig } | { kind: 'textPath'; config: Konva.TextPathConfig };
+
 export type ElementNode =
-  | { kind: 'text'; config: Konva.TextConfig }
-  | { kind: 'textPath'; config: Konva.TextPathConfig }
-  | { kind: 'image'; config: Konva.ImageConfig }
+  | TextNode
+  /** A text with effects (drawTextEffects.ts), in its box of width × height pixels. */
+  | { kind: 'effectText'; text: TextNode; effects: TextEffectsPx; width: number; height: number }
+  /** `clip`: the outline the picture is cut to (clip.ts), in its box; none for a plain box. */
+  | { kind: 'image'; config: Konva.ImageConfig; clip?: PathCommand[] }
   | { kind: 'rect'; config: Konva.RectConfig }
   | { kind: 'ellipse'; config: Konva.EllipseConfig }
   | { kind: 'line'; config: Konva.LineConfig };
@@ -84,59 +92,14 @@ export function elementNode(
   const height = element.height * pxPerMm;
   switch (element.type) {
     case 'text': {
-      const { style } = element;
-      const fontSize = pointsToMm(style.fontSizePt) * pxPerMm;
-      const letterSpacing = style.letterSpacingEm * fontSize;
-      if (style.curveDeg !== 0) {
-        return {
-          kind: 'textPath',
-          config: {
-            data: curvedTextPath({ width, height, curveDeg: style.curveDeg, fontSize }).data,
-            // A curved text is one line.
-            text: element.text.replace(/\s*\n\s*/g, ' '),
-            fontFamily: cssFontFamily(style.fontFamily),
-            fontSize,
-            fontStyle: konvaFontStyle(style.fontStyle, style.fontWeight),
-            align: style.align,
-            fill: style.color,
-            letterSpacing,
-            textBaseline: 'alphabetic',
-            listening: false,
-          },
-        };
-      }
-      return {
-        kind: 'text',
-        config: {
-          width,
-          height,
-          text: element.text,
-          fontFamily: cssFontFamily(style.fontFamily),
-          fontSize,
-          fontStyle: konvaFontStyle(style.fontStyle, style.fontWeight),
-          lineHeight: style.lineHeight,
-          align: style.align,
-          fill: style.color,
-          wrap: 'word',
-          listening: false,
-          // Konva's default is the top: only other alignments are set, so nothing else changes.
-          ...(style.verticalAlign !== undefined &&
-            style.verticalAlign !== 'top' && { verticalAlign: style.verticalAlign }),
-          ...(letterSpacing !== 0 && {
-            letterSpacing,
-            // Konva also adds the spacing after a line's last letter: move centred and
-            // right-aligned lines back by that much, so they stay where they belong.
-            x:
-              style.align === 'center'
-                ? letterSpacing / 2
-                : style.align === 'right'
-                  ? letterSpacing
-                  : 0,
-          }),
-        },
-      };
+      const text = textNode(element, pxPerMm, width, height);
+      if (!hasTextEffects(element.style)) return text;
+      const effects = textEffectsPx(element.style, pxPerMm);
+      return { kind: 'effectText', text, effects, width, height };
     }
     case 'image': {
+      // An empty photo spot prints nothing: pictures on screen draw its figure (photoSpot.ts).
+      if (element.assetId === null) return null;
       const dataUrl = design.assets[element.assetId]?.dataUrl;
       const image = dataUrl ? lookupImage(dataUrl) : null;
       if (!image) return null;
@@ -147,7 +110,9 @@ export function elementNode(
         width,
         height,
       );
-      return { kind: 'image', config: { image, ...placement, listening: false } };
+      const config = { image, ...placement, listening: false };
+      const clip = clipPath(element.style.clip, width, height);
+      return clip ? { kind: 'image', config, clip } : { kind: 'image', config };
     }
     case 'graphic': {
       const url = graphicImageUrl(element);
@@ -217,4 +182,59 @@ export function elementNode(
       };
     }
   }
+}
+
+/** A text's letters in its box of width × height pixels, without effects. */
+function textNode(element: TextElement, pxPerMm: number, width: number, height: number): TextNode {
+  const { style } = element;
+  const fontSize = pointsToMm(style.fontSizePt) * pxPerMm;
+  const letterSpacing = style.letterSpacingEm * fontSize;
+  if (style.curveDeg !== 0) {
+    return {
+      kind: 'textPath',
+      config: {
+        data: curvedTextPath({ width, height, curveDeg: style.curveDeg, fontSize }).data,
+        // A curved text is one line.
+        text: element.text.replace(/\s*\n\s*/g, ' '),
+        fontFamily: cssFontFamily(style.fontFamily),
+        fontSize,
+        fontStyle: konvaFontStyle(style.fontStyle, style.fontWeight),
+        align: style.align,
+        fill: style.color,
+        letterSpacing,
+        textBaseline: 'alphabetic',
+        listening: false,
+      },
+    };
+  }
+  return {
+    kind: 'text',
+    config: {
+      width,
+      height,
+      text: element.text,
+      fontFamily: cssFontFamily(style.fontFamily),
+      fontSize,
+      fontStyle: konvaFontStyle(style.fontStyle, style.fontWeight),
+      lineHeight: style.lineHeight,
+      align: style.align,
+      fill: style.color,
+      wrap: 'word',
+      listening: false,
+      // Konva's default is the top: only other alignments are set, so nothing else changes.
+      ...(style.verticalAlign !== undefined &&
+        style.verticalAlign !== 'top' && { verticalAlign: style.verticalAlign }),
+      ...(letterSpacing !== 0 && {
+        letterSpacing,
+        // Konva also adds the spacing after a line's last letter: move centred and
+        // right-aligned lines back by that much, so they stay where they belong.
+        x:
+          style.align === 'center'
+            ? letterSpacing / 2
+            : style.align === 'right'
+              ? letterSpacing
+              : 0,
+      }),
+    },
+  };
 }

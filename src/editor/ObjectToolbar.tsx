@@ -1,7 +1,7 @@
 import { useId, type RefObject } from 'react';
 import { graphicInfo } from '../graphics/library';
 import { useT } from '../i18n/I18nContext';
-import type { GraphicElement, ImageElement } from '../model/schema';
+import { PHOTO_CLIPS, type GraphicElement, type ImageElement } from '../model/schema';
 import {
   ColorTool,
   FloatingToolbar,
@@ -12,7 +12,7 @@ import {
 } from './FloatingToolbar';
 import type { ElementPatch } from './operations';
 
-type Popup = 'opacity' | 'fit';
+type Popup = 'opacity' | 'fit' | 'clip';
 
 const PHOTO_FITS: readonly ImageElement['style']['fit'][] = ['cover', 'contain', 'stretch'];
 
@@ -34,6 +34,17 @@ interface ObjectToolbarProps {
     onToggle: () => void;
     setButton: (button: HTMLButtonElement | null) => void;
   } | null;
+  /**
+   * A photo's own picture (photo spots): "Add photo" for an empty spot, "Replace photo" and
+   * "Remove photo" for a photo; `onFill` opens the block that fills it. None: no photo upload.
+   */
+  picture?: {
+    open: boolean;
+    panelId: string;
+    onFill: () => void;
+    onRemove: () => void;
+    setButton: (button: HTMLButtonElement | null) => void;
+  } | null;
 }
 
 /**
@@ -52,9 +63,12 @@ export function ObjectToolbar({
   position,
   onDelete,
   style = null,
+  picture = null,
 }: ObjectToolbarProps) {
   const t = useT();
   const fitName = useId();
+  const clipName = useId();
+  const empty = element.type === 'image' && element.assetId === null;
   const graphic = element.type === 'graphic' ? graphicInfo(element.graphicId) : undefined;
   const kind = element.type === 'graphic' ? 'graphic' : 'photo';
 
@@ -70,10 +84,31 @@ export function ObjectToolbar({
       popupLabels={{
         opacity: t('editor:objectToolbar.opacity'),
         fit: t('editor:objectToolbar.fit'),
+        clip: t('editor:objectToolbar.clip'),
       }}
       renderPopup={(popup) =>
         popup === 'opacity' ? (
           <OpacityField opacity={element.opacity} onChange={onChange} />
+        ) : popup === 'clip' ? (
+          element.type === 'image' && (
+            <fieldset className="floating-toolbar-choices">
+              <legend>{t('editor:objectToolbar.clip')}</legend>
+              {PHOTO_CLIPS.map((clip) => (
+                <label key={clip}>
+                  <input
+                    type="radio"
+                    name={clipName}
+                    value={clip}
+                    checked={(element.style.clip ?? 'rect') === clip}
+                    onChange={() => {
+                      onChange({ imageStyle: { clip } }, false);
+                    }}
+                  />
+                  {t(`editor:objectToolbar.clips.${clip}`)}
+                </label>
+              ))}
+            </fieldset>
+          )
         ) : (
           element.type === 'image' && (
             <fieldset className="floating-toolbar-choices">
@@ -99,6 +134,18 @@ export function ObjectToolbar({
     >
       {(popupButton) => (
         <div className="floating-toolbar-group">
+          {empty && picture && (
+            <button
+              ref={picture.setButton}
+              type="button"
+              className="floating-toolbar-button floating-toolbar-text-button"
+              aria-expanded={picture.open}
+              aria-controls={picture.open ? picture.panelId : undefined}
+              onClick={picture.onFill}
+            >
+              {t('editor:photoSpot.add')}
+            </button>
+          )}
           {element.type === 'graphic' && graphic?.colors === 'one' && (
             <ColorTool
               label={t('editor:fields.color')}
@@ -140,7 +187,10 @@ export function ObjectToolbar({
               <KeepRatioIcon />
             </button>
           ) : (
-            popupButton('fit', <FitIcon />)
+            <>
+              {popupButton('fit', <FitIcon />)}
+              {popupButton('clip', <ClipIcon />)}
+            </>
           )}
           <button
             type="button"
@@ -160,6 +210,31 @@ export function ObjectToolbar({
             >
               {t('editor:style.button')}
             </button>
+          )}
+          {element.type === 'image' && !empty && picture && (
+            <>
+              <button
+                ref={picture.setButton}
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:photoSpot.replace')}
+                data-tooltip={t('editor:photoSpot.replace')}
+                aria-expanded={picture.open}
+                aria-controls={picture.open ? picture.panelId : undefined}
+                onClick={picture.onFill}
+              >
+                <ReplaceIcon />
+              </button>
+              <button
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:photoSpot.remove')}
+                data-tooltip={t('editor:photoSpot.remove')}
+                onClick={picture.onRemove}
+              >
+                <RemovePictureIcon />
+              </button>
+            </>
           )}
         </div>
       )}
@@ -184,6 +259,36 @@ function FitIcon() {
       <rect x="2.5" y="4" width="15" height="12" rx="1.5" />
       <path d="M4.5 14l4-4.5 3 3 2-2 2.5 3.5" />
       <circle cx="13" cy="7.5" r="1.2" />
+    </ToolIcon>
+  );
+}
+
+/** A photo's outline: an arch over a rounded frame. */
+function ClipIcon() {
+  return (
+    <ToolIcon>
+      <path d="M5 17V9a5 5 0 0 1 10 0v8z" />
+    </ToolIcon>
+  );
+}
+
+/** A picture with two arrows turning round: another photo in its place. */
+function ReplaceIcon() {
+  return (
+    <ToolIcon>
+      <rect x="2.5" y="5" width="10" height="8" rx="1" />
+      <path d="M4 11.5l2.5-3 2 2 1.5-1.5 1.5 2.5" />
+      <path d="M14.5 6.5a4 4 0 0 1 1 6.5M16.5 14.5l-1 -1.5 1.8-.6" />
+    </ToolIcon>
+  );
+}
+
+/** A picture with a cross: the photo goes, its place stays. */
+function RemovePictureIcon() {
+  return (
+    <ToolIcon>
+      <rect x="2.5" y="4" width="15" height="12" rx="1.5" strokeDasharray="2 2" />
+      <path d="M7.5 7.5l5 5M12.5 7.5l-5 5" />
     </ToolIcon>
   );
 }

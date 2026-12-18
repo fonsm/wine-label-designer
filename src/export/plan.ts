@@ -13,6 +13,8 @@ import {
 import type { Point } from '../collar/geometry';
 import { collarSheet, type CollarSheet } from '../collar/sheet';
 import { imagePlacement } from '../render/elementNodes';
+import { textEffectReachMm, type Reach } from '../render/textEffects';
+import type { PhotoClip } from '../render/clip';
 import type { BottleShape } from '../templates/bottles';
 
 const MM_PER_INCH = 25.4;
@@ -48,12 +50,20 @@ interface PlacedBase {
 }
 
 export type PlacedItem =
-  | (PlacedBase & { kind: 'text'; pixelWidth: number; pixelHeight: number })
+  | (PlacedBase & {
+      kind: 'text';
+      pixelWidth: number;
+      pixelHeight: number;
+      /** How far its effects reach out of the text's box (mm): the box includes it. */
+      reach: Reach;
+    })
   /** A library graphic: drawn as a sharp picture, like text. */
   | (PlacedBase & { kind: 'graphic'; pixelWidth: number; pixelHeight: number })
   | (PlacedBase & {
       kind: 'image';
       assetId: string;
+      /** The outline it is cut to (src/render/clip.ts), over the element's whole box. */
+      clip?: { shape: PhotoClip; box: Rect };
       /** Part of the source image that is shown, in source pixels. */
       crop: Rect;
       /** Pixel size of the picture put into the PDF. */
@@ -161,16 +171,29 @@ export function planLabelExport(
     };
     const base = { elementId: element.id, frame, opacity: element.opacity };
     switch (element.type) {
-      case 'text':
+      case 'text': {
+        // Its effects (an outline, a shadow, a 3D block) may reach out of its box.
+        const reach = textEffectReachMm(element.style);
+        const box: Rect = {
+          x: whole.x - reach.left,
+          y: whole.y - reach.top,
+          width: whole.width + reach.left + reach.right,
+          height: whole.height + reach.top + reach.bottom,
+        };
         items.push({
           ...base,
           kind: 'text',
-          box: whole,
-          pixelWidth: mmToPx(element.width, TEXT_EXPORT_DPI),
-          pixelHeight: mmToPx(element.height, TEXT_EXPORT_DPI),
+          box,
+          reach,
+          pixelWidth: mmToPx(box.width, TEXT_EXPORT_DPI),
+          pixelHeight: mmToPx(box.height, TEXT_EXPORT_DPI),
         });
         break;
+      }
       case 'image': {
+        // An empty photo spot prints nothing.
+        if (element.assetId === null) break;
+        const { clip } = element.style;
         const source = imageSize(element.assetId);
         if (!source || source.width === 0 || source.height === 0) break;
         const placement = imagePlacement(
@@ -197,6 +220,8 @@ export function planLabelExport(
           pixelWidth: horizontal.pixels,
           pixelHeight: vertical.pixels,
           dpi: { x: horizontal.dpi, y: vertical.dpi },
+          // Cut to its outline, if it has one other than its box.
+          ...(clip && clip !== 'rect' && { clip: { shape: clip, box: whole } }),
         });
         break;
       }

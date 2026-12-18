@@ -419,6 +419,111 @@ test("offers the bottle's own label templates from the shop, and the empty label
   ).toBeVisible();
 });
 
+test("a shop template's empty photo spot: the shopper fills it with a photo, saved for the order as before", async ({
+  page,
+}) => {
+  await captureDownloads(page);
+  // The Classic template with a photo spot for the buyer's photo, in an arch.
+  const withSpot = structuredClone(classicTemplate) as typeof classicTemplate & {
+    elements: unknown[];
+  };
+  withSpot.elements.push({
+    id: 'spot',
+    type: 'image',
+    x: 25,
+    y: 30,
+    width: 40,
+    height: 50,
+    rotation: 0,
+    opacity: 1,
+    assetId: null,
+    style: { fit: 'cover', clip: 'arch' },
+  });
+  const { requests } = await openShop(page, {
+    templates: [{ id: 'with-photo', name: 'Mit Foto', design: withSpot }],
+  });
+  await openPopup(page);
+  await popup(page)
+    .getByRole('group', { name: de('templates:templates') })
+    .getByRole('button', { name: 'Mit Foto' })
+    .click();
+  // Still empty: the last step says so.
+  const missing = popup(page).getByText(de('export:emptyPhotoSpot'));
+  await toStep(page, 'finish');
+  await expect(missing).toBeVisible();
+  await toStep(page, 'design');
+  await openLayers(page);
+  const layers = popup(page).getByRole('list', { name: de('editor:layers') });
+  const count = await layers.getByRole('button').count();
+  await layers.getByRole('button', { name: de('editor:photoSpotLayer'), exact: true }).click();
+  await popup(page)
+    .getByRole('toolbar', { name: de('editor:objectToolbar.photo') })
+    .getByRole('button', { name: de('editor:photoSpot.add'), exact: true })
+    .click();
+  const block = popup(page).getByRole('region', { name: de('editor:photoSpot.title') });
+  await expect(block.locator(IMAGE_INPUT)).toBeAttached();
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 1200, height: 900 },
+  });
+  // The spot shows the photo: no new element.
+  await expect(
+    layers.getByRole('button', { name: de('editor:imageLayer'), exact: true }),
+  ).toBeVisible();
+  await expect(layers.getByRole('button')).toHaveCount(count);
+
+  await toStep(page, 'finish');
+  await expect(missing).toHaveCount(0);
+  await popup(page)
+    .getByRole('button', { name: de('export:label.save') })
+    .click();
+  await expect(popup(page)).toBeHidden({ timeout: 20_000 });
+  expect(
+    await page
+      .locator('#product-form-main input[name="properties[Label PDF]"]')
+      .evaluate((field: HTMLInputElement) => field.files?.[0]?.type ?? ''),
+  ).toBe('application/pdf');
+  expect(privacyProblems(await requests(), { sources: SOURCES, userData: [PHOTO_NAME] })).toEqual(
+    [],
+  );
+});
+
+test("a shop template's empty photo spot shows its figure in the gallery picture", async ({
+  page,
+}) => {
+  // The same template twice, once with an empty spot.
+  const plain = structuredClone(classicTemplate) as typeof classicTemplate & {
+    elements: unknown[];
+  };
+  plain.elements = [];
+  const withSpot = structuredClone(plain);
+  withSpot.elements.push({
+    id: 'spot',
+    type: 'image',
+    x: 10,
+    y: 10,
+    width: 40,
+    height: 50,
+    rotation: 0,
+    opacity: 1,
+    assetId: null,
+    style: { fit: 'cover', clip: 'arch' },
+  });
+  await openShop(page, {
+    templates: [
+      { id: 'plain', name: 'Ohne Foto', design: plain },
+      { id: 'with-photo', name: 'Mit Foto', design: withSpot },
+    ],
+  });
+  await openPopup(page);
+  const gallery = popup(page).getByRole('group', { name: de('templates:templates') });
+  const picture = async (name: string) => {
+    const image = gallery.getByRole('button', { name }).locator('img');
+    await expect(image).toHaveAttribute('src', /^data:image\/png/);
+    return image.getAttribute('src');
+  };
+  expect(await picture('Mit Foto')).not.toBe(await picture('Ohne Foto'));
+});
+
 test('offers the collar label only when the shop switches it on for the bottle', async ({
   page,
 }) => {

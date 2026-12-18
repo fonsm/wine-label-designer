@@ -51,6 +51,8 @@ export interface InspectedPage {
   paths: PaintedPath[];
   /** Clipping rectangles (re W n), in mm from the top-left corner. */
   clips: { x: number; y: number; width: number; height: number }[];
+  /** Other clipping paths (m, l, c … W n): the points they go through, in mm. */
+  clipPaths: [number, number][][];
   /** Raw text strings shown with Tj. */
   texts: string[];
 }
@@ -108,6 +110,7 @@ export async function inspectPdf(bytes: Uint8Array): Promise<InspectedPage[]> {
       images: [],
       paths: [],
       clips: [],
+      clipPaths: [],
       texts: [],
     };
     let ctm: Matrix = IDENTITY;
@@ -180,6 +183,7 @@ export async function inspectPdf(bytes: Uint8Array): Promise<InspectedPage[]> {
           break;
         case 'n':
           if (clipNext && pendingRect) result.clips.push(pendingRect);
+          else if (clipNext && path.length > 0) result.clipPaths.push(path);
           clipNext = false;
           pendingRect = null;
           path = [];

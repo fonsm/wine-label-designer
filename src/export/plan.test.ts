@@ -162,6 +162,28 @@ describe('planLabelExport: elements', () => {
     expect(item.opacity).toBe(0.5);
     expect(item.pixelWidth).toBe(mmToPx(70, TEXT_EXPORT_DPI));
     expect(item.pixelHeight).toBe(mmToPx(15, TEXT_EXPORT_DPI));
+    expect(item.reach).toEqual({ left: 0, top: 0, right: 0, bottom: 0 });
+  });
+
+  it('a text with effects: its picture grows by how far they reach, so none is cut off', () => {
+    const plain = text();
+    if (plain.type !== 'text') throw new Error('expected text');
+    const withEffects = {
+      ...plain,
+      style: {
+        ...plain.style,
+        outline: { color: '#ffffff', widthMm: 0.5 },
+        shadow: { color: '#000000', offsetXMm: 1, offsetYMm: 2, blurMm: 0.5 },
+      },
+    };
+    const plan = planLabelExport(design([withEffects]), { layout: 'shop', bleed: true }, noImages);
+    const item = only(plan.items, 'text');
+    // The text's own box stays where it is: the frame is its centre.
+    expect(item.frame).toEqual({ centerX: 3 + 10 + 35, centerY: 3 + 20 + 7.5, rotation: 0 });
+    expect(item.reach).toEqual({ left: 0.5, top: 0.5, right: 2, bottom: 3 });
+    expect(item.box).toEqual({ x: -35.5, y: -8, width: 72.5, height: 18.5 });
+    expect(item.pixelWidth).toBe(mmToPx(72.5, TEXT_EXPORT_DPI));
+    expect(item.pixelHeight).toBe(mmToPx(18.5, TEXT_EXPORT_DPI));
   });
 
   it('keeps the design order (back to front)', () => {
@@ -209,6 +231,34 @@ describe('planLabelExport: elements', () => {
     const item = only(plan.items, 'image');
     expect(item.box).toEqual({ x: -20, y: -10, width: 40, height: 20 });
     expect(item.crop).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+  });
+
+  it('prints nothing for an empty photo spot', () => {
+    const spot = { ...image('cover'), assetId: null } as DesignElement;
+    const asked: string[] = [];
+    const plan = planLabelExport(design([spot]), { layout: 'shop', bleed: false }, (assetId) => {
+      asked.push(assetId);
+      return { width: 100, height: 100 };
+    });
+    expect(plan.items).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+
+  it("a photo with an outline: cut to it, the outline over the element's whole box", () => {
+    const base = image('cover', { width: 20, height: 30 });
+    if (base.type !== 'image') throw new Error('expected an image');
+    const arch = { ...base, style: { fit: 'cover' as const, clip: 'arch' as const } };
+    const plan = planLabelExport(
+      design([arch]),
+      { layout: 'shop', bleed: false },
+      sizeOf(200, 200),
+    );
+    const item = only(plan.items, 'image');
+    expect(item.clip).toEqual({ shape: 'arch', box: { x: -10, y: -15, width: 20, height: 30 } });
+    // A rectangle (or none) needs no cut.
+    const rect = { ...arch, style: { fit: 'cover' as const, clip: 'rect' as const } };
+    const plain = planLabelExport(design([rect]), { layout: 'shop', bleed: false }, sizeOf(9, 9));
+    expect(only(plain.items, 'image').clip).toBeUndefined();
   });
 
   it('leaves out images that could not be decoded', () => {

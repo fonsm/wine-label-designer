@@ -1,9 +1,24 @@
 // Draws a design without any editor overlay (no handles, guides or bleed tint): only the trim
-// area, as it will look printed. Used for the 3D preview's texture and the 2D fallback.
-import type { Shape } from 'konva/lib/Shape';
-import { Ellipse, Group, KonvaImage, KonvaText, Layer, Line, Rect, Stage, TextPath } from './konva';
+// area, as it will look printed, except that an empty photo spot shows its figure (photoSpot.ts;
+// the PDF, drawn element by element, never does). Used for the 3D preview's texture and the 2D fallback.
+import {
+  Ellipse,
+  Group,
+  KonvaImage,
+  KonvaText,
+  Layer,
+  Line,
+  Rect,
+  Shape,
+  Stage,
+  TextPath,
+} from './konva';
+import { effectTextConfig } from './drawTextEffects';
+import { NO_REACH, type Reach } from './textEffects';
+import { tracePath } from './clip';
+import { drawPhotoSpot } from './photoSpot';
 import { toNodePosition } from '../editor/units';
-import type { CollarTemplate, Design, DesignElement } from '../model/schema';
+import type { CollarTemplate, Design, DesignElement, ImageElement } from '../model/schema';
 import type { CollarSheet } from '../collar/sheet';
 import { PAPER_COLOR, elementNode, type ElementNode } from './elementNodes';
 import { designFontSpecs, loadFonts } from './fonts';
@@ -30,21 +45,53 @@ function fittedCollarText(node: ElementNode): ElementNode {
   return fitted === text ? node : { kind: 'text', config: { ...node.config, text: fitted } };
 }
 
-function createNode({ kind, config }: ElementNode): Shape {
-  switch (kind) {
+function createNode(node: ElementNode): Shape | Group {
+  switch (node.kind) {
+    case 'effectText':
+      return new Shape(effectTextConfig(node));
     case 'text':
-      return new KonvaText(config);
+      return new KonvaText(node.config);
     case 'textPath':
-      return new TextPath(config);
-    case 'image':
-      return new KonvaImage(config);
+      return new TextPath(node.config);
+    case 'image': {
+      const image = new KonvaImage(node.config);
+      const { clip } = node;
+      if (!clip) return image;
+      // Cut to the photo's outline (clip.ts).
+      const group = new Group({
+        clipFunc: (context) => {
+          tracePath(context, clip);
+        },
+      });
+      group.add(image);
+      return group;
+    }
     case 'rect':
-      return new Rect(config);
+      return new Rect(node.config);
     case 'ellipse':
-      return new Ellipse(config);
+      return new Ellipse(node.config);
     case 'line':
-      return new Line(config);
+      return new Line(node.config);
   }
+}
+
+function createdNode(node: ElementNode | null): Shape | Group | null {
+  return node && createNode(node);
+}
+
+/** An empty photo spot, for pictures on screen (photoSpot.ts). */
+function emptySpotNode(element: ImageElement, pxPerMm: number): Shape {
+  return new Shape({
+    listening: false,
+    sceneFunc: (context) => {
+      drawPhotoSpot(
+        context._context,
+        element.style.clip,
+        element.width * pxPerMm,
+        element.height * pxPerMm,
+      );
+    },
+  });
 }
 
 /** Waits until the fonts and images a design uses are ready to draw. */
@@ -52,7 +99,9 @@ export async function prepareDesign(design: Design): Promise<void> {
   const template = design.collar.enabled ? design.collar.template : undefined;
   const dataUrls = [
     ...design.elements.flatMap((element) =>
-      element.type === 'image' ? [design.assets[element.assetId]?.dataUrl ?? ''] : [],
+      element.type === 'image' && element.assetId !== null
+        ? [design.assets[element.assetId]?.dataUrl ?? '']
+        : [],
     ),
     // The shopper's photo in the seal.
     template ? (sealPhotoUrl(design) ?? '') : '',
@@ -98,14 +147,17 @@ export class LabelRenderer {
     this.layer.destroyChildren();
     this.layer.add(new Rect({ width, height, fill: PAPER_COLOR }));
     for (const element of design.elements) {
-      const node = elementNode(element, design, pxPerMm, cachedImage);
+      const node =
+        element.type === 'image' && element.assetId === null
+          ? emptySpotNode(element, pxPerMm)
+          : createdNode(elementNode(element, design, pxPerMm, cachedImage));
       if (!node) continue;
       const group = new Group({
         ...toNodePosition(element, pxPerMm),
         rotation: element.rotation,
         opacity: element.opacity,
       });
-      group.add(createNode(node));
+      group.add(node);
       this.layer.add(group);
     }
     this.layer.draw();
@@ -114,14 +166,25 @@ export class LabelRenderer {
 
   /**
    * Draws one element alone, unrotated and without opacity, filling widthPx × heightPx on a
-   * transparent background (for the PDF, which places, rotates and fades it itself).
+   * transparent background (for the PDF, which places, rotates and fades it itself). `reach`:
+   * the room around its box (mm) for a text's effects, included in widthPx × heightPx.
    */
-  drawElement(element: DesignElement, design: Design, widthPx: number, heightPx: number) {
-    const pxPerMm = widthPx / element.width;
+  drawElement(
+    element: DesignElement,
+    design: Design,
+    widthPx: number,
+    heightPx: number,
+    reach: Reach = NO_REACH,
+  ) {
+    const pxPerMm = widthPx / (element.width + reach.left + reach.right);
     this.stage.size({ width: widthPx, height: heightPx });
     this.layer.destroyChildren();
     const node = elementNode(element, design, pxPerMm, cachedImage);
-    if (node) this.layer.add(createNode(node));
+    if (node) {
+      const group = new Group({ x: reach.left * pxPerMm, y: reach.top * pxPerMm });
+      group.add(createNode(node));
+      this.layer.add(group);
+    }
     this.layer.draw();
     return this.layer.getNativeCanvasElement();
   }

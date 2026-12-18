@@ -57,6 +57,8 @@ export const MIGRATIONS: Migrations = {
   8: (raw) => raw,
   // Version 10 added the vertical alignment of texts (optional): older texts stay at the top.
   9: (raw) => raw,
+  // Version 11 added text effects and photo spots (optional): older designs have none.
+  10: (raw) => raw,
 };
 
 const isRecord = (value: unknown): value is RawDesign =>
