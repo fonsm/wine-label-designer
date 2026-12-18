@@ -8,6 +8,7 @@ import {
   download,
   openLayers,
   openTemplates,
+  openFilter,
   runStylesOnCpu,
   typeOnLabel,
 } from './helpers';
@@ -270,7 +271,7 @@ test('photo styles: only the style files from the app, without credentials, noth
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 160, height: 120 },
   });
-  await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
+  await openFilter(page.getByRole('button', { name: t('editor:style.button'), exact: true }));
   const udnie = page.getByRole('radio', { name: t('editor:style.udnie'), exact: true });
   await udnie.click();
   await expect(udnie).toBeChecked({ timeout: 30_000 });

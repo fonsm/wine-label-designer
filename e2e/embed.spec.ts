@@ -13,6 +13,7 @@ import {
   IMAGE_INPUT,
   captureDownloads,
   chooseFile,
+  openFilter,
   runStylesOnCpu,
   download,
   openGraphics,
@@ -1031,9 +1032,9 @@ test("photo styles in the shop: from the shop's Files, only when used, without c
   const styleRequests = async () =>
     (await recorder.requests()).filter((request) => request.url.includes('wine-label-style-'));
   // Nothing loaded before a style is chosen.
-  await popup(page)
-    .getByRole('button', { name: de('editor:style.button'), exact: true })
-    .click();
+  await openFilter(
+    popup(page).getByRole('button', { name: de('editor:style.button'), exact: true }),
+  );
   expect(await styleRequests()).toEqual([]);
 
   const udnie = popup(page).getByRole('radio', { name: de('editor:style.udnie'), exact: true });
@@ -1067,9 +1068,9 @@ test('Sketch in the shop loads the runtime and its own model only', async ({ pag
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 160, height: 120 },
   });
-  await popup(page)
-    .getByRole('button', { name: de('editor:style.button'), exact: true })
-    .click();
+  await openFilter(
+    popup(page).getByRole('button', { name: de('editor:style.button'), exact: true }),
+  );
   await expect(popup(page).getByRole('radio', { name: de('editor:style.ink') })).toBeVisible();
   const sketch = popup(page).getByRole('radio', { name: de('editor:style.sketch'), exact: true });
   await sketch.click();
@@ -1094,9 +1095,9 @@ test('a shop whose block names only some styles offers only those', async ({ pag
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 160, height: 120 },
   });
-  await popup(page)
-    .getByRole('button', { name: de('editor:style.button'), exact: true })
-    .click();
+  await openFilter(
+    popup(page).getByRole('button', { name: de('editor:style.button'), exact: true }),
+  );
   await expect(
     popup(page).getByRole('radio', { name: de('editor:style.udnie'), exact: true }),
   ).toBeVisible();

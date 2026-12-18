@@ -250,6 +250,12 @@ export async function openTemplates(root: Page | Locator): Promise<void> {
   await expect(button).toHaveAttribute('aria-expanded', 'true');
 }
 
+/** Opens "Filter" for the selected photo, if it is not open already (it opens by itself). */
+export async function openFilter(filterButton: Locator): Promise<void> {
+  await filterButton.waitFor();
+  if ((await filterButton.getAttribute('aria-expanded')) !== 'true') await filterButton.click();
+}
+
 /** Hides WebGPU from the page (CI's browser has none; a Mac's Chrome may have it). */
 export async function hideWebGpu(page: Page): Promise<void> {
   await page.addInitScript(() => {

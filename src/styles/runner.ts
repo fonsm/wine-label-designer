@@ -1,5 +1,5 @@
 // Runs a photo style's model in the browser with ONNX Runtime Web (docs/specs/editor.md,
-// "Photo styles"). Loaded only when a shopper first opens "Style". Every file goes through
+// "Photo styles"). Loaded only when a shopper first uses a filter. Every file goes through
 // readStyleFile (a GET without credentials, checked against its hash) before the runtime sees
 // it: the runtime gets the WebAssembly and the model as bytes and loads nothing by itself.
 
