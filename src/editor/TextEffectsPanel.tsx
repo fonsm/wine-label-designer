@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { TextElement } from '../model/schema';
+import { useLiveThumbnail } from '../templates/liveThumbnail';
 import { SideBlock } from './SideBlock';
 import {
   EFFECT_SLIDER_MAX_MM,
@@ -10,6 +11,13 @@ import {
   shadowOffsetMm,
   withShadowOffset,
 } from './textEffectDefaults';
+import {
+  EFFECT_STYLES,
+  effectStyle,
+  effectStyleSample,
+  isEffectStyle,
+  type EffectStyleName,
+} from './textEffectStyles';
 
 type Style = TextElement['style'];
 
@@ -24,7 +32,8 @@ interface TextEffectsPanelProps {
 
 /**
  * The "Effects" block below the layers (decided by the project owner, 2026-12-18): an outline, a
- * shadow and a 3D block for the selected text. Each has a switch; switched on, it starts with
+ * shadow and a 3D block for the selected text. On top, ready-made styles (textEffectStyles.ts) in
+ * one click; below, each effect has a switch; switched on, it starts with
  * values that suit the text's colour (textEffectDefaults.ts) and shows its colour and sliders.
  */
 export function TextEffectsPanel({ id, style, onChange, onClose }: TextEffectsPanelProps) {
@@ -41,6 +50,18 @@ export function TextEffectsPanel({ id, style, onChange, onClose }: TextEffectsPa
       onClose={onClose}
       className="text-effects"
     >
+      <div className="text-effect-styles" role="group" aria-label={t('editor:effects.styles')}>
+        {EFFECT_STYLES.map((name) => (
+          <StyleButton
+            key={name}
+            name={name}
+            style={style}
+            onPick={() => {
+              onChange(effectStyle(name, style), false);
+            }}
+          />
+        ))}
+      </div>
       <Effect
         name={t('editor:effects.outline')}
         onToggle={(on) => {
@@ -125,6 +146,37 @@ export function TextEffectsPanel({ id, style, onChange, onClose }: TextEffectsPa
         )}
       </Effect>
     </SideBlock>
+  );
+}
+
+/** A ready-made style: "Aa" in it, in the text's font and colour, and its name. */
+function StyleButton({
+  name,
+  style,
+  onPick,
+}: {
+  name: EffectStyleName;
+  style: Style;
+  onPick: () => void;
+}) {
+  const t = useT();
+  const { color, fontFamily, fontWeight, fontStyle } = style;
+  // Drawn again only when the letters change, not with every size of an effect.
+  const sample = useMemo(
+    () => effectStyleSample(name, { color, fontFamily, fontWeight, fontStyle }),
+    [name, color, fontFamily, fontWeight, fontStyle],
+  );
+  const src = useLiveThumbnail(sample, true);
+  return (
+    <button
+      type="button"
+      className="text-effect-style"
+      aria-pressed={isEffectStyle(name, style)}
+      onClick={onPick}
+    >
+      <span className="text-effect-sample">{src && <img src={src} alt="" />}</span>
+      {t(`editor:effects.style.${name}`)}
+    </button>
   );
 }
 

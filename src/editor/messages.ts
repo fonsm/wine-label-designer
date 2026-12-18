@@ -95,6 +95,16 @@ export interface EditorMessages {
   effects: {
     title: string;
     close: string;
+    /** The ready-made styles (textEffectStyles.ts): the group's name and each style's. */
+    styles: string;
+    style: {
+      none: string;
+      soft: string;
+      sticker: string;
+      retro: string;
+      comic: string;
+      neon: string;
+    };
     /** A size; `number` writes it as the language does (0.4 or 0,4). */
     size: string;
     outline: string;
@@ -228,6 +238,15 @@ const en: EditorMessages = {
   effects: {
     title: 'Effects',
     close: 'Close effects',
+    styles: 'Ready-made styles',
+    style: {
+      none: 'None',
+      soft: 'Soft',
+      sticker: 'Sticker',
+      retro: 'Retro',
+      comic: 'Comic',
+      neon: 'Neon',
+    },
     size: '{{value, number}} mm',
     outline: 'Outline',
     outlineColor: 'Outline colour',
@@ -405,6 +424,15 @@ const de: EditorMessages = {
   effects: {
     title: 'Effekte',
     close: 'Effekte schließen',
+    styles: 'Fertige Stile',
+    style: {
+      none: 'Ohne',
+      soft: 'Sanft',
+      sticker: 'Sticker',
+      retro: 'Retro',
+      comic: 'Comic',
+      neon: 'Neon',
+    },
     size: '{{value, number}} mm',
     outline: 'Kontur',
     outlineColor: 'Konturfarbe',

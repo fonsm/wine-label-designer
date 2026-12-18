@@ -759,6 +759,44 @@ test.describe('the text toolbar over the label', () => {
     await expect(effectSlider(page, 'extrudeDepth')).toHaveValue('3');
   });
 
+  test('effects: a ready-made style in one click, one undo step, and "None" takes it off', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    const canvas = page.getByTestId('label-canvas');
+    await button(page, 'effects').click();
+    const styles = effectsBlock(page).getByRole('group', { name: t('editor:effects.styles') });
+    const style = (key: string) =>
+      styles.getByRole('button', { name: t(`editor:effects.style.${key}`), exact: true });
+    await expect(styles.getByRole('button')).toHaveCount(6);
+    await expect(style('none')).toHaveAttribute('aria-pressed', 'true');
+    // Each has its picture.
+    await expect(styles.locator('img[src^="data:image/png"]')).toHaveCount(6);
+
+    const plain = await screenshotBytes(canvas);
+    await style('sticker').click();
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'true');
+    await expect(style('none')).toHaveAttribute('aria-pressed', 'false');
+    await expect(effectSwitch(page, 'outline')).toBeChecked();
+    await expect(effectSwitch(page, 'shadow')).toBeChecked();
+    await expect(effectSwitch(page, 'extrude')).not.toBeChecked();
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), plain)).toBe(false);
+
+    // Another style takes its place, as one undo step.
+    await style('retro').click();
+    await expect(effectSwitch(page, 'extrude')).toBeChecked();
+    await expect(effectSwitch(page, 'outline')).not.toBeChecked();
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'true');
+
+    // Changed with a slider, it is no ready-made style any more.
+    await effectSlider(page, 'outlineWidth').fill('1.7');
+    await expect(style('sticker')).toHaveAttribute('aria-pressed', 'false');
+    await style('none').click();
+    await expect(effectsBlock(page).getByRole('slider')).toHaveCount(0);
+  });
+
   test('the effects open as a block under the layers, in place of "Position", and close with the selection', async ({
     page,
   }) => {
