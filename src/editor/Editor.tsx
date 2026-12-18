@@ -54,11 +54,10 @@ const loadUploadField = () => import('../upload/UploadField');
 const UploadField = lazy(() =>
   loadUploadField().then((module) => ({ default: module.UploadField })),
 );
-// Photo styles (docs/specs/editor.md): the "Style" block's code, and the check for WebGPU,
+// Photo styles (docs/specs/editor.md): the "Filter" block's code, and the check for WebGPU,
 // loaded only when the editor offers styles.
-const StylePanel = lazy(() =>
-  import('../styles/StylePanel').then((module) => ({ default: module.StylePanel })),
-);
+const loadStylePanel = () => import('../styles/StylePanel');
+const StylePanel = lazy(() => loadStylePanel().then((module) => ({ default: module.StylePanel })));
 const LabelSizePanel = lazy(() =>
   import('./LabelSizePanel').then((module) => ({ default: module.LabelSizePanel })),
 );
@@ -131,7 +130,7 @@ interface EditorProps {
    */
   dock?: HTMLElement | null;
   /**
-   * The photo styles' files (AGENTS.md, "Photo styles"): a selected photo gets "Style" where the
+   * The photo styles' files (AGENTS.md, "Photo styles"): a selected photo gets "Filter" where the
    * browser has WebGPU. None: no styles.
    */
   styleSources?: StyleSources | null;
@@ -226,6 +225,9 @@ export function Editor({
       .then((module) => module.styleBackend(stylesOnCpuForTests()))
       .then((backend) => {
         if (current) setStyleBackendFound(backend);
+        // The panel shows by itself for a photo: its code is ready before the first one, so that
+        // nothing at all is loaded during an upload.
+        if (current && backend) void loadStylePanel();
       });
     return () => {
       current = false;
@@ -238,8 +240,42 @@ export function Editor({
     ? photoTarget
     : null;
   if (!selected && sideBlock === 'position') setSideBlock(null);
-  if (selected?.type !== 'image' && sideBlock === 'style') setSideBlock(null);
+  // "Filter" shows by itself for a photo that is added or selected (decided by the project owner,
+  // 2026-12-18). Next to an open "Photo" block it shows above it, as that one still says how the
+  // upload went (its preview, "too small for print"). Any other open block stays, without it. A
+  // photo whose "Filter" was closed keeps it closed.
+  const filterPhoto =
+    selected?.type === 'image' && selected.assetId !== null && styleSources && styleBackendFound
+      ? selected.id
+      : null;
+  const [filterShownFor, setFilterShownFor] = useState<string | null>(null);
+  const [filterClosedFor, setFilterClosedFor] = useState<ReadonlySet<string>>(new Set());
+  const [filterAbovePhoto, setFilterAbovePhoto] = useState(false);
+  const [filterTakesFocus, setFilterTakesFocus] = useState(false);
+  const showFilter = () => {
+    setFilterTakesFocus(false);
+    if (sideBlock === 'photo') setFilterAbovePhoto(true);
+    else setSideBlock('style');
+  };
+  if (filterPhoto !== filterShownFor) {
+    setFilterShownFor(filterPhoto);
+    setFilterAbovePhoto(false);
+    if (filterPhoto === null || filterClosedFor.has(filterPhoto)) {
+      if (sideBlock === 'style') setSideBlock(null);
+    } else if (sideBlock === null || sideBlock === 'photo') {
+      showFilter();
+    }
+  }
+  const filterOpen = sideBlock === 'style' || (sideBlock === 'photo' && filterAbovePhoto);
+  const rememberFilter = (closed: boolean) => {
+    if (!filterPhoto) return;
+    const next = new Set(filterClosedFor);
+    if (closed) next.add(filterPhoto);
+    else next.delete(filterPhoto);
+    setFilterClosedFor(next);
+  };
   const toggleBlock = (block: SideBlockName) => {
+    setFilterAbovePhoto(false);
     setSideBlock((open) => (open === block ? null : block));
   };
   const position = {
@@ -265,11 +301,15 @@ export function Editor({
     templatesButtonRef.current?.focus();
   };
   const closeStyle = () => {
-    setSideBlock(null);
+    rememberFilter(true);
+    setFilterAbovePhoto(false);
+    if (sideBlock === 'style') setSideBlock(null);
     styleButtonRef.current?.focus();
   };
   const closePhoto = () => {
-    setSideBlock(null);
+    // "Filter" above it stays.
+    setSideBlock(filterOpen ? 'style' : null);
+    setFilterAbovePhoto(false);
     (fillTarget ? pictureButtonRef : photoButtonRef).current?.focus();
     setPhotoTarget(null);
   };
@@ -315,6 +355,11 @@ export function Editor({
   async function fillPhoto(id: string, image: CleanImage) {
     const dataUrl = await blobToDataUrl(image.blob);
     dispatch({ type: 'setImageAsset', id, assetId: newId(), dataUrl });
+    // Another photo in the same place: its filters, as for a new one.
+    if (id === filterPhoto) {
+      rememberFilter(false);
+      showFilter();
+    }
   }
 
   const onCanvas = (target: EventTarget) =>
@@ -399,6 +444,44 @@ export function Editor({
     });
   }
 
+  // "Filter": alone, or above the "Photo" block right after an upload.
+  let filterBlock: ReactNode = null;
+  if (
+    filterOpen &&
+    selected?.type === 'image' &&
+    selected.assetId !== null &&
+    styleSources &&
+    styleBackendFound &&
+    design.assets[selected.assetId]
+  ) {
+    const photo = selected;
+    const shown = design.assets[selected.assetId]?.dataUrl ?? '';
+    filterBlock = (
+      <SideBlock
+        id={styleId}
+        title={t('editor:style.title')}
+        closeLabel={t('editor:style.close')}
+        onClose={closeStyle}
+        className="style-block"
+        takesFocus={filterTakesFocus}
+      >
+        <Suspense fallback={null}>
+          <StylePanel
+            key={photo.id}
+            element={photo}
+            shown={shown}
+            sources={styleSources}
+            backend={styleBackendFound}
+            memory={styleMemory}
+            onPicture={(dataUrl) => {
+              dispatch({ type: 'setImageAsset', id: photo.id, assetId: newId(), dataUrl });
+            }}
+          />
+        </Suspense>
+      </SideBlock>
+    );
+  }
+
   // The open block (one at a time): below the layers, on phones below the label, or in the dock.
   let openBlock: ReactNode = null;
   if (templates && sideBlock === 'templates') {
@@ -440,39 +523,6 @@ export function Editor({
             key={target ?? ''}
             labelSize={design.labelSize}
             onImage={(image) => void (target ? fillPhoto(target, image) : addImage(image))}
-          />
-        </Suspense>
-      </SideBlock>
-    );
-  } else if (
-    sideBlock === 'style' &&
-    selected?.type === 'image' &&
-    selected.assetId !== null &&
-    styleSources &&
-    styleBackendFound &&
-    design.assets[selected.assetId]
-  ) {
-    const photo = selected;
-    const shown = design.assets[selected.assetId]?.dataUrl ?? '';
-    openBlock = (
-      <SideBlock
-        id={styleId}
-        title={t('editor:style.title')}
-        closeLabel={t('editor:style.close')}
-        onClose={closeStyle}
-        className="style-block"
-      >
-        <Suspense fallback={null}>
-          <StylePanel
-            key={photo.id}
-            element={photo}
-            shown={shown}
-            sources={styleSources}
-            backend={styleBackendFound}
-            memory={styleMemory}
-            onPicture={(dataUrl) => {
-              dispatch({ type: 'setImageAsset', id: photo.id, assetId: newId(), dataUrl });
-            }}
           />
         </Suspense>
       </SideBlock>
@@ -572,9 +622,15 @@ export function Editor({
           styleSources &&
           styleBackendFound
             ? {
-                open: sideBlock === 'style',
+                open: filterOpen,
                 panelId: styleId,
                 onToggle: () => {
+                  if (filterOpen) {
+                    closeStyle();
+                    return;
+                  }
+                  rememberFilter(false);
+                  setFilterTakesFocus(true);
                   toggleBlock('style');
                 },
                 setButton: (button: HTMLButtonElement | null) => {
@@ -697,7 +753,12 @@ export function Editor({
             }}
           />
         </div>
-        {!docked && openBlock && <div className="editor-side-block">{openBlock}</div>}
+        {!docked && (filterBlock || openBlock) && (
+          <div className="editor-side-block">
+            {filterBlock}
+            {openBlock}
+          </div>
+        )}
       </div>
 
       <div
@@ -817,10 +878,15 @@ export function Editor({
       {/* On phones in the shop's popup: the open block and the toolbar below the step, so they
           never lie over the label (the label stays in view above them). */}
       {docked &&
-        (openBlock || elementToolbar) &&
+        (filterBlock || openBlock || elementToolbar) &&
         createPortal(
           <EditorDock>
-            {openBlock && <div className="editor-dock-sheet">{openBlock}</div>}
+            {(filterBlock || openBlock) && (
+              <div className="editor-dock-sheet">
+                {filterBlock}
+                {openBlock}
+              </div>
+            )}
             {elementToolbar && (
               <div className="editor-dock-bar">
                 <ToolbarDocked.Provider value>{elementToolbar}</ToolbarDocked.Provider>

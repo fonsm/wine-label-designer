@@ -1,7 +1,11 @@
-// The "Style" block of a selected photo (docs/specs/editor.md, "Photo styles"): Original and the
-// styles as a radio group, a tip, and the work's status. Loaded only when "Style" is first opened.
+// The "Filter" block of a selected photo (docs/specs/editor.md, "Photo styles"): Original and the
+// styles as a radio group, a tip, and the work's status. Loaded right after the editor; the filters' own files only when one is first used.
 
 import { useEffect, useId, useRef, useState } from 'react';
+import inkPicture from '../assets/filters/ink.webp?inline';
+import originalPicture from '../assets/filters/original.webp?inline';
+import sketchPicture from '../assets/filters/sketch.webp?inline';
+import udniePicture from '../assets/filters/udnie.webp?inline';
 import { useT } from '../i18n/I18nContext';
 import type { ImageElement } from '../model/schema';
 import { STYLE_IDS, type StyleId } from './catalog';
@@ -14,6 +18,17 @@ import {
   type StyleRunner,
   type StyleSources,
 } from './runner';
+
+/**
+ * The tiles' pictures: one photo, with each real filter (the project owner's picture, 2026-12-18).
+ * Part of this file's code, so that showing the panel loads nothing.
+ */
+const PICTURES: Record<ShownStyle, string> = {
+  original: originalPicture,
+  udnie: udniePicture,
+  sketch: sketchPicture,
+  ink: inkPicture,
+};
 
 /** The status shows only if the work takes longer than this (AC3). */
 const STATUS_DELAY_MS = 300;
@@ -150,7 +165,7 @@ export function StylePanel({
                 choose(choice);
               }}
             />
-            <span className={`style-swatch style-swatch-${choice}`} aria-hidden="true" />
+            <img className="style-picture" src={PICTURES[choice]} alt="" width="320" height="213" />
             <span>{t(`editor:style.${choice}`)}</span>
           </label>
         ))}

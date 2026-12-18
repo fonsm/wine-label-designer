@@ -11,6 +11,7 @@ import {
   chooseFile,
   download,
   hideWebGpu,
+  openFilter,
   openLayers,
   recordNetworkRequests,
   runStylesOnCpu,
@@ -27,7 +28,7 @@ async function addPhoto(page: Page) {
 
 /**
  * Selects the photo (in the layers panel, as a click outside the label ends the selection) and
- * opens "Style". Returns the style choices.
+ * opens "Filter", unless it is open. Returns the choices.
  */
 async function openStyles(page: Page, language: Language) {
   const { t } = createI18n(language);
@@ -37,7 +38,7 @@ async function openStyles(page: Page, language: Language) {
     .getByRole('button')
     .first()
     .click();
-  await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
+  await openFilter(page.getByRole('button', { name: t('editor:style.button'), exact: true }));
   return page.getByRole('radiogroup', { name: t('editor:style.choices') });
 }
 
@@ -196,13 +197,112 @@ test('a photo whose sides are not a multiple of 4 keeps its picture (not sheared
   expect(measured.downwards).toBeLessThan(3);
 });
 
+test('"Filter" shows by itself for a photo, without loading a filter, and stays closed once closed', async ({
+  page,
+}) => {
+  const { t } = createI18n('en');
+  await runStylesOnCpu(page);
+  const requests = recordNetworkRequests(page);
+  await page.goto('/');
+  await addPhoto(page);
+  // Above the "Photo" block, which says how the upload went.
+  const filter = page.getByRole('region', { name: t('editor:style.title'), exact: true });
+  await expect(filter).toBeVisible();
+  const photoBlock = page.getByRole('region', { name: t('editor:photo.title'), exact: true });
+  await expect(photoBlock).toBeVisible();
+  const [above, below] = [await filter.boundingBox(), await photoBlock.boundingBox()];
+  expect((above?.y ?? 0) + (above?.height ?? 0)).toBeLessThanOrEqual(below?.y ?? 0);
+  await photoBlock.getByRole('button', { name: t('editor:photo.close') }).click();
+  await expect(photoBlock).toHaveCount(0);
+  await expect(filter).toBeVisible();
+  expect(requests.filter((url) => url.includes('wine-label-style-'))).toEqual([]);
+
+  // Each tile shows its filter's own picture, without a request for it.
+  const pictures = filter.locator('.style-choice img');
+  await expect(pictures).toHaveCount(4);
+  const sources = await pictures.evaluateAll((images) =>
+    images.map((image) =>
+      image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
+        ? image.src
+        : '',
+    ),
+  );
+  expect(new Set(sources).size).toBe(4);
+  expect(sources.every((source) => source.startsWith('data:image/webp'))).toBe(true);
+
+  // Not selected: closed. Selected again: there again, and the focus stays where it was.
+  const photo = page
+    .getByRole('list', { name: t('editor:layers') })
+    .getByRole('button')
+    .first();
+  await openLayers(page);
+  await page.getByTestId('bottle-preview').click();
+  await expect(filter).toHaveCount(0);
+  await photo.click();
+  await expect(filter).toBeVisible();
+  await expect(photo).toBeFocused();
+
+  // Closed by the user: it stays closed for this photo, until its button opens it.
+  await filter.getByRole('button', { name: t('editor:style.close') }).click();
+  await page.getByTestId('bottle-preview').click();
+  await photo.click();
+  const button = page.getByRole('button', { name: t('editor:style.button'), exact: true });
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(filter).toHaveCount(0);
+  await button.click();
+  await expect(filter).toBeVisible();
+
+  // Another photo has it again.
+  await page.getByRole('button', { name: t('editor:photo.title'), exact: true }).click();
+  await addPhoto(page);
+  await expect(filter).toBeVisible();
+});
+
+test('on a phone, "Filter" is above the "Photo" block, not over it', async ({ page }) => {
+  const { t } = createI18n('en');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await runStylesOnCpu(page);
+  await page.goto('/');
+  await addPhoto(page);
+  const filter = page.getByRole('region', { name: t('editor:style.title'), exact: true });
+  const photoBlock = page.getByRole('region', { name: t('editor:photo.title'), exact: true });
+  await expect(filter.locator('.style-choice')).toHaveCount(4);
+  await expect(photoBlock).toBeVisible();
+  const [above, below] = [await filter.boundingBox(), await photoBlock.boundingBox()];
+  expect((above?.y ?? 0) + (above?.height ?? 0)).toBeLessThanOrEqual(below?.y ?? 0);
+});
+
+test('"Filter" does not take the place of another block that is open', async ({ page }) => {
+  const { t } = createI18n('en');
+  await runStylesOnCpu(page);
+  await page.goto('/');
+  await addPhoto(page);
+  await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).click();
+  await page.getByTestId('bottle-preview').click();
+  await openLayers(page);
+  await page
+    .getByRole('list', { name: t('editor:layers') })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(
+    page.getByRole('button', { name: t('editor:style.button'), exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: t('editor:graphics.title') })).toBeVisible();
+  await expect(page.getByRole('region', { name: t('editor:style.title') })).toHaveCount(0);
+});
+
 test('with the keyboard: arrow keys move between the styles', async ({ page }) => {
   const { t } = createI18n('en');
   await runStylesOnCpu(page);
   await page.goto('/');
   await addPhoto(page);
   const styleButton = page.getByRole('button', { name: t('editor:style.button'), exact: true });
+  // It opened by itself: the button closes it and opens it again.
+  await expect(styleButton).toHaveAttribute('aria-expanded', 'true');
   await styleButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(styleButton).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('Enter');
   const choices = page.getByRole('radiogroup', { name: t('editor:style.choices') });
   await choices.getByRole('radio', { name: t('editor:style.original') }).focus();
@@ -229,13 +329,13 @@ test('says while it works, and the editor stays usable', async ({ page }) => {
   });
   await page.goto('/');
   await addPhoto(page);
-  await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
+  await openFilter(page.getByRole('button', { name: t('editor:style.button'), exact: true }));
   await page.getByRole('radio', { name: t('editor:style.udnie'), exact: true }).click();
   const status = page.getByRole('status').filter({ hasText: t('editor:style.loading') });
   await expect(status).toBeVisible();
   // Usable meanwhile: another block opens.
-  await page.getByRole('button', { name: t('editor:photo.title'), exact: true }).click();
-  await expect(page.getByRole('heading', { name: t('editor:photo.title') })).toBeVisible();
+  await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).click();
+  await expect(page.getByRole('heading', { name: t('editor:graphics.title') })).toBeVisible();
   release();
 });
 
@@ -258,7 +358,9 @@ test('a style file that does not match: the photo stays, with a message', async 
   expect(photoPicture(await savedDesign(page, 'en'))).toBe(photoPicture(before));
 });
 
-test('without WebGPU there is no "Style" button, and no style file is loaded', async ({ page }) => {
+test('without WebGPU there is no "Filter" button, and no style file is loaded', async ({
+  page,
+}) => {
   const { t } = createI18n('en');
   await hideWebGpu(page);
   const requests = recordNetworkRequests(page);
@@ -277,7 +379,7 @@ test('on a small phone, with no accessibility problems', async ({ page }) => {
   await runStylesOnCpu(page);
   await page.goto('/');
   await addPhoto(page);
-  await page.getByRole('button', { name: t('editor:style.button'), exact: true }).click();
+  await openFilter(page.getByRole('button', { name: t('editor:style.button'), exact: true }));
   const udnie = page.getByRole('radio', { name: t('editor:style.udnie'), exact: true });
   await udnie.click();
   await expect(udnie).toBeChecked({ timeout: STYLE_TIMEOUT });
