@@ -91,6 +91,46 @@ describe('graphics library', () => {
     for (const graphic of GRAPHICS) expect(GRAPHIC_CATEGORIES).toContain(graphic.category);
   });
 
+  it('has the modern set drawn for the app (2026-12-18), with its "shapes" category', () => {
+    const modernSet: Record<
+      string,
+      [category: string, colors: 'one' | 'multi', placement: string]
+    > = {
+      'shape-blob': ['shapes', 'one', 'object'],
+      'shape-pebble': ['shapes', 'one', 'object'],
+      'shape-arch': ['shapes', 'one', 'object'],
+      'shape-rainbow': ['shapes', 'one', 'object'],
+      'sun-rays': ['shapes', 'one', 'object'],
+      'sun-rising': ['shapes', 'one', 'object'],
+      'sparkles-trio': ['shapes', 'one', 'object'],
+      'squiggle-line': ['shapes', 'one', 'object'],
+      'cutout-flower': ['nature', 'one', 'object'],
+      'cutout-leaf': ['nature', 'one', 'object'],
+      'cutout-leaves': ['nature', 'one', 'object'],
+      'cutout-vine-leaf': ['nature', 'one', 'object'],
+      'cutout-fir': ['nature', 'one', 'object'],
+      'bouquet-bright': ['nature', 'multi', 'object'],
+      'cutout-grapes': ['nature', 'one', 'object'],
+      'lineart-bottle-glass': ['occasions', 'one', 'object'],
+      'lineart-cheers': ['occasions', 'one', 'object'],
+      'heart-doodle': ['shapes', 'one', 'object'],
+      'confetti-bright': ['occasions', 'multi', 'object'],
+      'background-arches': ['backgrounds', 'one', 'background'],
+      'background-blobs': ['backgrounds', 'one', 'background'],
+      'background-halftone': ['backgrounds', 'one', 'background'],
+      'background-hills': ['backgrounds', 'one', 'background'],
+    };
+    expect(GRAPHIC_CATEGORIES).toContain('shapes');
+    for (const [id, [category, colors, placement]] of Object.entries(modernSet)) {
+      const graphic = GRAPHICS.find((entry) => entry.id === id);
+      expect(graphic, id).toMatchObject({ category, colors, placement });
+      if (colors === 'one') expect(graphic?.defaultColor, id).toMatch(/^#[0-9a-f]{6}$/);
+      const row = licenses.split('\n').find((line) => line.includes(`\`${id}.svg\``));
+      expect(row, id).toContain('Drawn for this app');
+      expect(row, id).toContain('CC0 1.0');
+    }
+  });
+
   it('has the wedding set drawn for the app (2026-12-17), in one colour that can be chosen', () => {
     const weddingSet = [
       'olive-branch',
