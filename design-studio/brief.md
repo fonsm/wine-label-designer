@@ -31,6 +31,11 @@ owner named Hallmark): their qualities, never their designs (rules.md, rule 3).
   over a colour field they take any colourway. A series' templates share a title stem
   ("Wellen Rosé", "Wellen Salbei") and are each a candidate of their own.
 
+- **Photo templates** (the owner, 2026-12-18): templates made for the photo filters (Sketch, Ink,
+  Udnie), where the buyer's own photo becomes the artwork. Keep a good part of the library for
+  them; the `label-batch` skill says what each filter needs.
+- **The word as the picture:** the text effects (outline, shadow, 3D block, neon) on one big word.
+
 **Use:** digital concepts first (the shop's designer and its 3D bottle preview). The label is
 printed later, so the print geometry (bleed, safe margin) is kept from the start.
 
@@ -41,13 +46,13 @@ Rotate through them, starting with those that have the fewest templates.
 | Category             | Id                     | Approved | Open candidates |
 | -------------------- | ---------------------- | -------- | --------------- |
 | French Heritage      | `french-heritage`      | 0        | 0               |
-| Modern Luxury        | `modern-luxury`        | 0        | 1               |
-| Botanical & Organic  | `botanical-organic`    | 0        | 0               |
-| Contemporary Art     | `contemporary-art`     | 0        | 0               |
-| Vineyard & Estate    | `vineyard-estate`      | 0        | 0               |
+| Modern Luxury        | `modern-luxury`        | 0        | 3               |
+| Botanical & Organic  | `botanical-organic`    | 0        | 2               |
+| Contemporary Art     | `contemporary-art`     | 0        | 12              |
+| Vineyard & Estate    | `vineyard-estate`      | 0        | 1               |
 | Champagne & Prestige | `champagne-prestige`   | 0        | 0               |
-| Scandinavian Minimal | `scandinavian-minimal` | 0        | 0               |
-| Vintage & Artisan    | `vintage-artisan`      | 0        | 0               |
+| Scandinavian Minimal | `scandinavian-minimal` | 0        | 1               |
+| Vintage & Artisan    | `vintage-artisan`      | 0        | 2               |
 
 ## Next batch
 

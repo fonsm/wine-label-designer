@@ -1,6 +1,6 @@
 // Renders and checks the label studio's candidates (design-studio/candidates/<id>/v<n>/): writes
-// preview.png, preview-stress.png (with long buyer texts) and report.json into each version's
-// folder, and fails (exit code 1) if any candidate breaks a hard check. See
+// preview.png, preview-stress.png (with long buyer texts), preview-photo.png (a template with a
+// photo spot: with a sample photo and its filter) and report.json into each version's folder, and fails (exit code 1) if any candidate breaks a hard check. See
 // docs/specs/design-studio.md. Run: npm run studio:render
 // Uses the Vite dev server and Playwright's Chromium; PW_CHANNEL=chrome uses Google Chrome (Macs
 // without a Playwright Chromium build), CHROME_PATH a browser at that path (Claude Code's cloud).
@@ -27,10 +27,11 @@ try {
   page.on('pageerror', (error) => console.error(error));
   await page.goto(`http://127.0.0.1:${String(address.port)}/src/studio/render.html`);
   const results = await page.evaluate(() => globalThis.studio);
-  for (const { dir, checksum, preview, stressPreview, issues } of results) {
+  for (const { dir, checksum, preview, stressPreview, photoPreview, issues } of results) {
     const png = (dataUrl) => Buffer.from(dataUrl.split(',')[1], 'base64');
     writeFileSync(`${root}${dir}/preview.png`, png(preview));
     writeFileSync(`${root}${dir}/preview-stress.png`, png(stressPreview));
+    if (photoPreview) writeFileSync(`${root}${dir}/preview-photo.png`, png(photoPreview));
     const report = { checksum, passed: issues.length === 0, issues };
     writeFileSync(`${root}${dir}/report.json`, `${JSON.stringify(report, null, 2)}\n`);
     console.log(`${issues.length === 0 ? 'PASS' : 'FAIL'} ${dir}`);

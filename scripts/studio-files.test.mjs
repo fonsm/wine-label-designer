@@ -21,6 +21,11 @@ describe('the label studio keeps local material out of the repository', () => {
     expect(ignored('design-studio/moodboard/README.md')).toBe(false);
   });
 
+  it('keeps the previews with the sample photo local: it shows people (LICENSES.md)', () => {
+    expect(ignored('design-studio/candidates/galerie/v1/preview-photo.png')).toBe(true);
+    expect(ignored('design-studio/candidates/galerie/v1/preview.png')).toBe(false);
+  });
+
   it("keeps the shop mode's work folder local", () => {
     expect(ignored('design-studio/shop/inbox.json')).toBe(true);
   });

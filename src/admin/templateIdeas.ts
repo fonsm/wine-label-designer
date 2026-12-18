@@ -42,14 +42,19 @@ export const IDEA_STATUSES = [
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export type IdeaStatus = (typeof IDEA_STATUSES)[number];
 
-/** An idea's details: a studio candidate's metadata, without its status (the entry has it). */
-export const ideaDetailsSchema = candidateSchema.omit({ status: true });
+/**
+ * An idea's details: a studio candidate's metadata, without its status (the entry has it) and the
+ * photo filter of the studio's own preview.
+ */
+export const ideaDetailsSchema = candidateSchema.omit({ status: true, photoFilter: true });
 export type IdeaDetails = z.infer<typeof ideaDetailsSchema>;
 
 /** A candidate's metadata as an idea's details. */
 export function ideaDetailsOf(candidate: Candidate): IdeaDetails {
   return ideaDetailsSchema.parse(
-    Object.fromEntries(Object.entries(candidate).filter(([key]) => key !== 'status')),
+    Object.fromEntries(
+      Object.entries(candidate).filter(([key]) => key !== 'status' && key !== 'photoFilter'),
+    ),
   );
 }
 

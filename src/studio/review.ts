@@ -22,6 +22,8 @@ interface ReviewItem {
   score: number | null;
   preview: string;
   stressPreview: string;
+  /** With a sample photo (a template with a photo spot). */
+  photoPreview: string | null;
 }
 
 type Decision = 'approve' | 'revision' | 'reject';
@@ -182,6 +184,7 @@ function card(item: ReviewItem, onDecided: (status: string) => void): HTMLElemen
     { className: 'previews' },
     preview(item.preview, 'As designed'),
     preview(item.stressPreview, 'With long buyer texts'),
+    ...(item.photoPreview ? [preview(item.photoPreview, 'With a sample photo')] : []),
   );
   return element('article', { className: 'card' }, previews, info);
 }

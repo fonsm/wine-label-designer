@@ -27,6 +27,9 @@ a revision is a new folder `v<n+1>` with `revisionNote`, on the candidate's exis
 
 ## 3. Choose up to three concepts
 
+(More only when the owner asks for a number in the chat; then all in one branch and pull request,
+and the run record says so.)
+
 In the brief's primary style (contemporary, the look of 2026), and different from each other and
 from everything before: composition, type pairing, palette,
 ornament and category (the categories with the fewest templates first). For each, write the
@@ -48,24 +51,45 @@ the rationale: why it works for wine buyers who type their own texts.
   `style.verticalAlign` (`top`, `middle`, `bottom`) so a short text sits where the design wants
   it: usually `middle` for a main name, `bottom` for a text above an ornament, `top` for one below.
   A curved text ignores it.
-- A word can be a picture: `style.outline`, `style.shadow` and `style.extrude` (a 3D block of
-  the letters, `depthMm` towards `angleDeg`) in mm; see docs/specs/editor.md, "Text effects".
-- A photo spot for the buyer's own photo: an image with `"assetId": null` and
+- **Text effects: the word as the picture.** `style.outline`, `style.shadow` and `style.extrude`
+  (a 3D block of the letters, `depthMm` towards `angleDeg`) in mm; see docs/specs/editor.md,
+  "Text effects". Use the editor's ready-made looks as shares of the text size
+  (`src/editor/textEffectStyles.ts`: soft, sticker, retro, comic, neon). One effect per label, on
+  the main word only, in a fat face (Shrikhand, Caprasimo, Bebas Neue) from about 24 pt; neon
+  only on a dark ground. The fit check measures the letters only: leave room for the block.
+- **Photo spots: the buyer's own photo.** An image with `"assetId": null` and
   `"style": { "fit": "cover", "clip": "arch" }` (`rect`, `rounded`, `ellipse` or `arch`); the
   editor shows "Your photo" there, the print nothing; see docs/specs/editor.md, "Photo spots".
+  Make it big (at least half the label's width) and the hero. Faces sit in the upper middle of a
+  photo: keep bands and texts off that part.
+- **Made for a photo filter:** `"photoFilter"` in candidate.json (`sketch`, `ink`, `udnie`, or
+  `original` for the photo as it is). It is a note for the studio's preview and the review, not
+  part of the design: the buyer chooses the filter in the editor.
+  - **Sketch** (fine lines, keeps faces best: family, babies, couples) and **Ink** (bold, lively
+    strokes: pets, parties, posters) are black lines on a **transparent** ground. Put light, bright
+    colour behind the spot (a field, a sun, two colours, a blob): it shows through and becomes the
+    picture. Never a dark ground (the lines vanish), no busy pattern behind the face.
+  - **Udnie** is a dense painting in muted colours: a big spot, calm flat colour around it, one
+    warm accent; dark grounds work.
+  - Texts never lie over the spot: the lines run through small type. Give them their own band or
+    field. The checks do not measure this: look at it, with the long texts too (a spot drawn after
+    a text covers it).
+  - The label must also work with the untouched photo.
 - `candidate.json` next to it (see `src/studio/candidate.ts`): status `pending_review`,
   `placeholderCopy: true`, a role for every text, `createdBy: "label-studio/<model id>"`.
 
 ## 5. Check, render, repair
 
 Run `npm run studio:render` (`PW_CHANNEL=chrome` on macOS 13). It writes `preview.png`,
-`preview-stress.png` and `report.json` and fails on any hard check. Fix what it reports and run
+`preview-stress.png`, `report.json` and, with a photo spot, `preview-photo.png` (the sample photo
+with the filter it is made for; git-ignored, as it shows people: never commit or publish it) and fails on any hard check. Fix what it reports and run
 it again, at most **two repairs** per candidate; then drop the candidate (delete its folder) and
-write why in the run record. Look at both previews yourself every time.
+write why in the run record. Look at every preview yourself every time. If the sample copy
+looks small in its box, write a longer sample ("Bester Papa der Welt") rather than leave it timid.
 
 ## 6. Creative review (independent)
 
-For each passing candidate, start a fresh subagent with only the two preview images, the
+For each passing candidate, start a fresh subagent with only the preview images, the
 candidate.json, the brief's primary style and the rubric below; not your own opinion. Score:
 technical 25 (from the report), composition 15, typography 15, contemporary look 15 (would it
 look current next to this year's best greeting cards, or old-fashioned?), originality 15, colour

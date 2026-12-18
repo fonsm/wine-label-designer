@@ -3,6 +3,7 @@
 // the editor can open it and an approved candidate becomes a built-in template unchanged.
 // See docs/specs/design-studio.md.
 import { z } from 'zod';
+import { STYLE_IDS } from '../styles/catalog';
 
 /** The library's categories (the owner's brief, 2026-12-16), about five templates each. */
 export const CATEGORIES = [
@@ -35,6 +36,10 @@ export const TEXT_ROLES = [
 /** Roles that can carry the label's main name: one of them is required. */
 export const NAME_ROLES: readonly TextRole[] = ['estate', 'name'];
 
+/** The photo filters a template can be made for (src/styles/catalog.ts), or the photo as it is. */
+export const PHOTO_FILTERS = ['original', ...STYLE_IDS] as const;
+export type PhotoFilter = (typeof PHOTO_FILTERS)[number];
+
 export const CANDIDATE_STATUSES = [
   'pending_review',
   'revision_requested',
@@ -65,6 +70,8 @@ export const candidateSchema = z.strictObject({
   placeholderCopy: z.literal(true),
   /** Text element id → what the text is for. Every text has one. */
   fields: z.record(elementId, z.enum(TEXT_ROLES)),
+  /** A template with a photo spot: the filter it is made for (its preview shows it). */
+  photoFilter: z.enum(PHOTO_FILTERS).optional(),
   createdAt: z.iso.datetime(),
   /** The workflow and model that made it, e.g. "label-studio/claude-opus-5-5". */
   createdBy: z.string().trim().min(1).max(100),

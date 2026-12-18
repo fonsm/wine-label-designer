@@ -202,6 +202,31 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 - Shop mode: the client credentials grant works only for a shop in the same organization as the
   app (Shopify's documentation; a development store is). Not yet tried with a real shop.
 
+## Photo templates (2026-12-18)
+
+**Decided** (the project owner, 2026-12-18): the studio learns the new tools (text effects, photo
+spots, photo filters) and makes templates especially for the photo filters. For this first time the
+owner asked for **20 templates at once** to approve, revise or reject, instead of three (an
+exception to rules.md, rule 2; the rule stays). Assumption: one pull request for all 20.
+All 20 pass the hard checks; the creative review scored 9 at 85 or more and 11 below (74 to 84).
+Those 11 are kept, not dropped, because the owner wants to decide on 20
+(`design-studio/runs/2026-12-18-manual.json`).
+
+- **`photoFilter`** in candidate.json (optional: `original`, `udnie`, `sketch`, `ink`): the filter a
+  template with a photo spot is made for. The hard check `photo-filter` refuses it without an empty
+  photo spot. It is only for the studio: the design format has no field for it, the buyer chooses
+  the filter, and a shop idea sent to the admin page goes without it (`ideaDetailsOf`).
+- **`preview-photo.png`:** `npm run studio:render` and `studio:shop check` also draw a design with a
+  photo spot with a sample photo in it, as its filter makes it (the "Filter" block's own example
+  pictures, `src/studio/samplePhoto.ts`; the drawings made transparent again). The review page
+  shows it as "With a sample photo". The photo shows people and is licensed only for those examples
+  (LICENSES.md), so these files are **git-ignored** and stay on the computer.
+- **What the filters need** (colour behind the drawings, calm around the painting, no text over the
+  spot) is in the `label-batch` skill, section 4.
+- **Tests:** `src/studio/samplePhoto.test.ts`, `scripts/studio-files.test.mjs`,
+  `scripts/studio-review.test.mjs`.
+- Not checked: a photo spot that covers a text (the creative review looks for it).
+
 ## Open questions
 
 - **Shop mode with a live shop:** whether a live shop (not a development store) can be in the

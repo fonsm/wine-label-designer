@@ -146,6 +146,7 @@ try {
           details: ideas.ideaDetailsOf(idea.candidate),
           design: idea.design,
           labelSize,
+          photoFilter: idea.candidate.photoFilter,
           checksum,
         });
       }
@@ -184,20 +185,22 @@ try {
         const results = await page.evaluate(
           ([list, designs]) => globalThis.checkShopIdeas(list, designs),
           [
-            items.map(({ dir, details, design, labelSize }) => ({
+            items.map(({ dir, details, design, labelSize, photoFilter }) => ({
               dir,
               details,
               design,
               labelSize,
+              photoFilter,
             })),
             others,
           ],
         );
-        for (const { dir, preview, stressPreview, issues } of results) {
+        for (const { dir, preview, stressPreview, photoPreview, issues } of results) {
           const item = items.find((each) => each.dir === dir);
           const png = (dataUrl) => Buffer.from(dataUrl.split(',')[1], 'base64');
           writeFileSync(join(root, dir, 'preview.png'), png(preview));
           writeFileSync(join(root, dir, 'preview-stress.png'), png(stressPreview));
+          if (photoPreview) writeFileSync(join(root, dir, 'preview-photo.png'), png(photoPreview));
           report(dir, item.checksum, item.labelSize, issues);
           console.log(`${issues.length === 0 ? 'PASS' : 'FAIL'} ${dir}`);
           for (const issue of issues) console.log(`  - [${issue.code}] ${issue.message}`);
