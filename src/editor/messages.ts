@@ -35,10 +35,13 @@ export interface EditorMessages {
     placeholder: string;
     add: string;
     replace: string;
+    adjust: string;
     remove: string;
     title: string;
     close: string;
   };
+  /** Choosing the part of a photo that fills its spot (its controls: `collar.crop…`). */
+  photoCrop: { title: string; help: string; canvas: string };
   /** Photo styles (docs/specs/editor.md): the button, its panel, and the work's status. */
   style: {
     button: string;
@@ -338,9 +341,15 @@ const en: EditorMessages = {
     placeholder: 'Your photo',
     add: 'Add photo',
     replace: 'Replace photo',
+    adjust: 'Adjust photo',
     remove: 'Remove photo (keep its place)',
     title: 'Your photo',
     close: 'Close Your photo',
+  },
+  photoCrop: {
+    title: 'Choose the part of your photo',
+    help: 'Drag the photo to move it (or use the arrow keys), zoom in and turn it. The bright part goes on your label.',
+    canvas: 'Your photo in its shape on the label',
   },
   style: {
     button: 'Filter',
@@ -532,9 +541,15 @@ const de: EditorMessages = {
     placeholder: 'Ihr Foto',
     add: 'Foto hinzufügen',
     replace: 'Foto ersetzen',
+    adjust: 'Foto anpassen',
     remove: 'Foto entfernen (Platz bleibt)',
     title: 'Ihr Foto',
     close: 'Ihr Foto schließen',
+  },
+  photoCrop: {
+    title: 'Bildausschnitt wählen',
+    help: 'Ziehen Sie das Foto, um es zu verschieben (oder mit den Pfeiltasten), vergrößern und drehen Sie es. Der helle Teil kommt auf Ihr Etikett.',
+    canvas: 'Ihr Foto in seiner Form auf dem Etikett',
   },
   style: {
     button: 'Filter',

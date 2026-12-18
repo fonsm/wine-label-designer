@@ -32,9 +32,21 @@ interface UploadFieldProps {
   label?: string | undefined;
   /** Where the image goes, for the wording of the low-resolution warning. */
   target?: UploadTarget;
+  /**
+   * Asked after every render: true once when the device's file window should open by itself (a
+   * click on a photo spot). Browsers allow it only shortly after the click; "Choose a photo"
+   * stays for all other cases.
+   */
+  takeOpenRequest?: () => boolean;
 }
 
-export function UploadField({ onImage, labelSize, label, target = 'label' }: UploadFieldProps) {
+export function UploadField({
+  onImage,
+  labelSize,
+  label,
+  target = 'label',
+  takeOpenRequest,
+}: UploadFieldProps) {
   const t = useT();
   const inputId = useId();
   const hintId = useId();
@@ -49,6 +61,10 @@ export function UploadField({ onImage, labelSize, label, target = 'label' }: Upl
     },
     [previewUrl],
   );
+
+  useEffect(() => {
+    if (takeOpenRequest?.()) inputRef.current?.click();
+  });
 
   async function handleFile(file: File) {
     const request = ++latestRequest.current;
@@ -72,7 +88,8 @@ export function UploadField({ onImage, labelSize, label, target = 'label' }: Upl
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (file) void handleFile(file);
+    // The same file can be chosen again (after "Cancel" in the cropper).
+    if (file) void handleFile(file).finally(() => (event.target.value = ''));
   }
 
   return (

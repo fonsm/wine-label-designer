@@ -5,7 +5,9 @@ import { BLEED_MM, LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../src/print/geometry
 import {
   DESIGN_INPUT,
   IMAGE_INPUT,
+  captureDownloads,
   chooseFile,
+  download,
   openLayers,
   openProperties,
   openTemplates,
@@ -1424,6 +1426,15 @@ test.describe("photo spots: a template leaves a photo's place for the buyer's ow
     page.getByRole('toolbar', { name: t('editor:objectToolbar.photo') });
   const spotButton = (page: Page, key: 'add' | 'replace' | 'remove') =>
     photoToolbar(page).getByRole('button', { name: t(`editor:photoSpot.${key}`), exact: true });
+  /** The window to choose the photo's part (it opens after every photo for a spot). */
+  const cropWindow = (page: Page) =>
+    page.getByRole('dialog', { name: t('editor:photoCrop.title') });
+  const cropButton = (page: Page, key: 'cropApply' | 'cropCancel' | 'cropTurn90') =>
+    cropWindow(page).getByRole('button', { name: t(`editor:collar.${key}`), exact: true });
+  const applyCrop = async (page: Page) => {
+    await cropButton(page, 'cropApply').click();
+    await expect(cropWindow(page)).toHaveCount(0);
+  };
   /** "Add photo": the "Your photo" block opens with its photo field, for this spot. */
   const openSpotUpload = async (page: Page) => {
     await spotButton(page, 'add').click();
@@ -1449,6 +1460,10 @@ test.describe("photo spots: a template leaves a photo's place for the buyer's ow
     await expect(await openSpotUpload(page)).toBeVisible();
     const empty = await screenshotBytes(canvas);
     await uploadPhoto(page, 1200, 800);
+    // First the part to use; nothing is on the label until "Apply".
+    await expect(cropWindow(page)).toBeVisible();
+    await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
+    await applyCrop(page);
     // The spot now shows the photo: still one element, in the same place and size.
     await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
     await expect(layers(page).getByRole('button')).toHaveCount(1);
@@ -1472,19 +1487,156 @@ test.describe("photo spots: a template leaves a photo's place for the buyer's ow
     await layerButton(page, t('editor:photoSpotLayer')).click();
     await openSpotUpload(page);
     await uploadPhoto(page, 800, 1200);
+    await applyCrop(page);
     await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
     await spotButton(page, 'remove').click();
     await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
     await expect(layers(page).getByRole('button')).toHaveCount(1);
-    // The "Your photo" block is still open for it (with any warning about the last photo):
-    // filled again, still in its place.
-    await expect(spotButton(page, 'add')).toHaveAttribute('aria-expanded', 'true');
-    await expect(
-      page.getByRole('region', { name: t('editor:photoSpot.title') }).locator(IMAGE_INPUT),
-    ).toBeAttached();
+    // Filled again, still in its place ("Apply" closed the "Your photo" block).
+    await openSpotUpload(page);
     await uploadPhoto(page, 1200, 800);
+    await applyCrop(page);
     await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
     await expect(layers(page).getByRole('button')).toHaveCount(1);
+  });
+
+  test('a click on the empty spot opens the file window; dragging it does not', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await openSpotDesign(page);
+    let choosers = 0;
+    page.on('filechooser', () => choosers++);
+    const { x, y } = await screenPoint(page, 45, 50);
+
+    // Dragged: it only moves.
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 30, y + 30, { steps: 5 });
+    await page.mouse.move(x + 15, y + 15, { steps: 5 });
+    await page.mouse.up();
+    await expect(spotButton(page, 'add')).toBeVisible();
+    await expect(page.getByRole('region', { name: t('editor:photoSpot.title') })).toHaveCount(0);
+
+    for (const opened of [1, 2]) {
+      // Closed without a photo, the next click opens it again.
+      const chooser = page.waitForEvent('filechooser');
+      await page.mouse.click(x, y);
+      expect((await chooser).isMultiple()).toBe(false);
+      await expect.poll(() => choosers).toBe(opened);
+    }
+    // By keyboard: Enter on the selected spot.
+    await page.getByTestId('label-canvas').focus();
+    const chooser = page.waitForEvent('filechooser');
+    await page.keyboard.press('Enter');
+    const photo = await page.evaluate(async () => {
+      const canvas = new OffscreenCanvas(1200, 800);
+      canvas.getContext('2d')?.fillRect(0, 0, 600, 800);
+      return [...new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())];
+    });
+    await (
+      await chooser
+    ).setFiles({
+      name: 'photo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(photo),
+    });
+    await applyCrop(page);
+    await expect(layerButton(page, t('editor:imageLayer'))).toBeVisible();
+    // The label has the focus again.
+    await expect(page.getByTestId('label-canvas')).toBeFocused();
+    expect(choosers).toBe(3);
+
+    // A click on a photo does not ask for another one.
+    await page.mouse.click(x + 15, y + 15);
+    await expect(spotButton(page, 'replace')).toBeVisible();
+    await expect(page.getByRole('region', { name: t('editor:photoSpot.title') })).toHaveCount(0);
+    expect(choosers).toBe(3);
+  });
+
+  test("the shopper chooses the photo's part; it is cut to the spot, and can be adjusted later", async ({
+    page,
+  }) => {
+    await captureDownloads(page);
+    await page.goto('/');
+    await openSpotDesign(page);
+    await layerButton(page, t('editor:photoSpotLayer')).click();
+    const canvas = page.getByTestId('label-canvas');
+    const empty = await screenshotBytes(canvas);
+
+    // "Cancel" changes nothing.
+    await openSpotUpload(page);
+    await uploadPhoto(page, 2400, 1200);
+    await cropButton(page, 'cropCancel').click();
+    await expect(cropWindow(page)).toHaveCount(0);
+    await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
+    // Neither does Escape.
+    await uploadPhoto(page, 2400, 1200);
+    await expect(cropWindow(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cropWindow(page)).toHaveCount(0);
+    await expect(layerButton(page, t('editor:photoSpotLayer'))).toBeVisible();
+
+    await uploadPhoto(page, 2400, 1200);
+    const photo = cropWindow(page).getByRole('application', { name: t('editor:photoCrop.canvas') });
+    await expect(cropButton(page, 'cropApply')).toBeEnabled();
+    await expect(photo).toBeFocused();
+    // "Apply" is in view, also on a low screen.
+    const screen = page.viewportSize();
+    await page.setViewportSize({ width: 360, height: 560 });
+    await expect(cropButton(page, 'cropApply')).toBeInViewport({ ratio: 1 });
+    if (screen) await page.setViewportSize(screen);
+    const start = await screenshotBytes(photo);
+    // Dragged all the way: the photo's left end. The arrow keys move the photo, not the spot.
+    const box = await photo.boundingBox();
+    if (!box) throw new Error('no crop window');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 3, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(async () => sameBytes(await screenshotBytes(photo), start)).toBe(false);
+    await page.keyboard.press('ArrowLeft');
+    await applyCrop(page);
+    await expect.poll(async () => sameBytes(await screenshotBytes(canvas), empty)).toBe(false);
+    await openProperties(page);
+    expect(await readMm(page, 'x')).toBe(20);
+
+    // The design has only the cut picture, in the spot's shape (50 × 70 mm at 300 dpi).
+    const savedPicture = async () => {
+      const { bytes } = await download(page, t('design:save'));
+      const saved = JSON.parse(new TextDecoder().decode(bytes)) as {
+        assets: Record<string, { dataUrl: string }>;
+      };
+      const pictures = Object.values(saved.assets);
+      expect(pictures).toHaveLength(1);
+      return pictures[0]?.dataUrl ?? '';
+    };
+    const sizeOf = (picture: string) =>
+      page.evaluate(async (url) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }, picture);
+    const first = await savedPicture();
+    expect(await sizeOf(first)).toEqual([591, 827]);
+
+    // "Adjust photo": all of the photo is still there, from where it was left. (The click on
+    // "Save design" ended the selection.)
+    await layerButton(page, t('editor:imageLayer')).click();
+    await photoToolbar(page)
+      .getByRole('button', { name: t('editor:photoSpot.adjust'), exact: true })
+      .click();
+    await expect(cropButton(page, 'cropApply')).toBeEnabled();
+    await cropWindow(page).getByLabel(t('editor:collar.cropZoom')).fill('1.2');
+    await applyCrop(page);
+    const adjusted = await savedPicture();
+    expect(adjusted).not.toBe(first);
+    // Cut from the whole photo, not from the cut picture: it has the pixels for 300 dpi.
+    expect(await sizeOf(adjusted)).toEqual([591, 827]);
+    // One undo step.
+    await page.getByRole('button', { name: t('editor:undo') }).click();
+    expect(await savedPicture()).toBe(first);
   });
 
   test("a photo's outline: rectangle, rounded corners, oval or arch; each one undo step", async ({

@@ -53,6 +53,8 @@ interface LabelCanvasProps {
   onDropGraphic?: (graphicId: string, at: { x: number; y: number }) => void;
   /** The text in an empty photo spot ("Your photo"). */
   photoSpotLabel?: string;
+  /** A click or tap (not a drag) on an empty photo spot: choose its photo. */
+  onOpenPhotoSpot?: ((id: string) => void) | undefined;
 }
 
 interface ActiveGuides {
@@ -90,6 +92,7 @@ export function LabelCanvas({
   onTypeText,
   typingLabel = '',
   photoSpotLabel = '',
+  onOpenPhotoSpot,
   maxTextLength,
   onDropGraphic,
   surface = LABEL_SURFACE,
@@ -151,8 +154,12 @@ export function LabelCanvas({
     onSelect(element.id);
   }
 
-  /** A click or tap without a drag: on a text that was already selected, start typing. */
+  /**
+   * A click or tap without a drag: on a text that was already selected, start typing; on an empty
+   * photo spot, choose its photo at once.
+   */
   function release(element: DesignElement) {
+    if (element.type === 'image' && element.assetId === null) onOpenPhotoSpot?.(element.id);
     if (element.type === 'text' && pressedSelected.current) onTyping?.(element.id);
   }
 
@@ -258,8 +265,8 @@ export function LabelCanvas({
                   onTouchStart={() => {
                     press(element);
                   }}
-                  onClick={() => {
-                    release(element);
+                  onClick={(event) => {
+                    if (event.evt.button === 0) release(element);
                   }}
                   onTap={() => {
                     release(element);

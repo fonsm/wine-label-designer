@@ -3,6 +3,7 @@
 // Shopify's App Bridge that answers the Admin API like a shop would.
 import { expect, test, type Page } from './fixtures';
 import {
+  IMAGE_INPUT,
   captureDownloads,
   chooseFile,
   download,
@@ -424,6 +425,32 @@ test('edits a template at the bottle size and saves it to the shop', async ({ pa
   };
   expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 120 });
   expect(design.elements.length).toBe(classicTemplate.elements.length);
+});
+
+test('a click on an empty photo spot only selects it here: the spot is left for the shopper', async ({
+  page,
+}) => {
+  await openBottle(page, 'Schlegel olive');
+  await page.getByRole('button', { name: t('admin:newTemplate'), exact: true }).click();
+  await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
+    canvas: { type: 'image/png', width: 600, height: 800 },
+  });
+  const toolbar = page.getByRole('toolbar', { name: t('editor:objectToolbar.photo') });
+  await toolbar.getByRole('button', { name: t('editor:photoSpot.remove') }).click();
+  const add = toolbar.getByRole('button', { name: t('editor:photoSpot.add') });
+  await expect(add).toBeVisible();
+  let choosers = 0;
+  page.on('filechooser', () => choosers++);
+  const label = page.getByTestId('label-canvas');
+  await label.press('Escape');
+  await expect(add).toHaveCount(0);
+  await label.click();
+  await expect(add).toBeVisible();
+  expect(choosers).toBe(0);
+  // "Add photo" still opens it.
+  const chooser = page.waitForEvent('filechooser');
+  await add.click();
+  await chooser;
 });
 
 test('creates a new template for the bottle and links it', async ({ page }) => {

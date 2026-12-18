@@ -1191,3 +1191,107 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Choosing a photo's part (src/upload/PhotoCrop.tsx): the window, its controls and buttons. */
+.photo-crop {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.photo-crop h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.photo-crop-window {
+  border-radius: var(--radius);
+  cursor: grab;
+  /* Dragging on the window moves the photo, not the page. */
+  touch-action: none;
+}
+
+.photo-crop-window:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.photo-crop .editor-field {
+  width: 100%;
+}
+
+.photo-crop input[type='range'] {
+  width: 100%;
+}
+
+.photo-crop-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photo-crop-apply {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.photo-crop-warning {
+  margin: 0;
+  color: var(--color-warning, #8a4b00);
+}
+
+/* In a window of its own for a photo spot (PhotoCropDialog.tsx). */
+.photo-crop-dialog {
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.photo-crop-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.photo-crop-dialog .photo-crop {
+  box-sizing: border-box;
+  justify-items: center;
+  width: min-content;
+  min-width: 100%;
+  padding: 16px;
+  border: 0;
+}
+
+/* Low screens: each slider on one line with its name, and "Apply" always in view. */
+.photo-crop-dialog .editor-field {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.photo-crop-dialog .photo-crop p {
+  margin: 0;
+}
+
+.photo-crop-dialog .photo-crop-end {
+  position: sticky;
+  bottom: -1px;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 0 12px;
+  background: var(--color-surface);
+}
+
+.photo-crop-dialog .photo-crop {
+  padding-bottom: 0;
+}

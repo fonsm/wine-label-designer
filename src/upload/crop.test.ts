@@ -9,6 +9,7 @@ import {
   clampCrop,
   cropAngleDeg,
   cropOutputPx,
+  cropOutputSize,
   cropScale,
   dragCrop,
   turnQuarter,
@@ -94,6 +95,70 @@ describe('cropOutputPx (the cut photo’s size)', () => {
     // At zoom 4, 400 pixels become 100 across the circle.
     expect(cropOutputPx({ ...INITIAL_CROP, zoom: 4 }, { width: 400, height: 400 }, 32)).toEqual({
       px: 100,
+      sharp: false,
+    });
+  });
+});
+
+describe('a box to fill (a photo spot on the label)', () => {
+  const tall = { width: 50, height: 100 };
+
+  /** Whether the photo covers the whole box: each corner of the box lies on the photo. */
+  const covers = (view: typeof INITIAL_CROP, photo: typeof wide, box: typeof tall) => {
+    const scale = cropScale(view, photo, box);
+    const angle = (cropAngleDeg(view) * Math.PI) / 180;
+    return [-1, 1].every((sx) =>
+      [-1, 1].every((sy) => {
+        const x = (sx * box.width) / 2;
+        const y = (sy * box.height) / 2;
+        const px = view.panX + (x * Math.cos(angle) + y * Math.sin(angle)) / scale;
+        const py = view.panY + (-x * Math.sin(angle) + y * Math.cos(angle)) / scale;
+        return Math.abs(px) <= photo.width / 2 + 1e-6 && Math.abs(py) <= photo.height / 2 + 1e-6;
+      }),
+    );
+  };
+
+  it('at zoom 1 the photo just covers the box', () => {
+    // 200 photo pixels of height for 100 of the box; the width would need only 1/8.
+    expect(cropScale(INITIAL_CROP, wide, tall)).toBe(0.5);
+    expect(cropScale(INITIAL_CROP, wide, { width: 400, height: 100 })).toBe(1);
+  });
+
+  it('a photo turned a quarter covers it with its other side', () => {
+    expect(cropScale({ ...INITIAL_CROP, quarterTurns: 1 }, wide, tall)).toBeCloseTo(0.25, 9);
+  });
+
+  it('moves only as far as the photo reaches', () => {
+    // At scale 0.5 the box is 100 × 200 photo pixels: 150 to either side, not up or down.
+    const moved = clampCrop({ ...INITIAL_CROP, panX: 999, panY: 50 }, wide, tall);
+    expect(moved.panX).toBe(150);
+    expect(moved.panY).toBeCloseTo(0, 9);
+    expect(dragCrop(INITIAL_CROP, wide, tall, { x: -10, y: 0 }).panX).toBe(20);
+  });
+
+  it('never leaves a corner of the box empty, however the photo is turned, zoomed and moved', () => {
+    for (const photo of [wide, { width: 300, height: 900 }])
+      for (const quarterTurns of [0, 1, 2, 3])
+        for (const fineDeg of [-45, -20, 0, 7, 45])
+          for (const zoom of [1, 2.5])
+            for (const pan of [-5000, 0, 5000]) {
+              const view = { zoom, quarterTurns, fineDeg, panX: pan, panY: -pan };
+              expect(covers(clampCrop(view, photo, tall), photo, tall)).toBe(true);
+            }
+  });
+
+  it("the cut photo has the box's shape, at 300 dpi in print or the photo's own pixels", () => {
+    const photo = { width: 4000, height: 3000 };
+    // 25.4 × 50.8 mm: 300 × 600 px.
+    const box = { width: 25.4, height: 50.8 };
+    expect(cropOutputSize(INITIAL_CROP, photo, box)).toEqual({
+      width: 300,
+      height: 600,
+      sharp: true,
+    });
+    expect(cropOutputSize(INITIAL_CROP, { width: 400, height: 300 }, box)).toEqual({
+      width: 150,
+      height: 300,
       sharp: false,
     });
   });
