@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminBottle } from './api';
 import { TemplateNotLinkedError } from './api';
-import { addFromLibrary, libraryDesign, libraryTemplates, sameLabel } from './library';
+import {
+  addFromLibrary,
+  libraryDesign,
+  libraryTemplates,
+  libraryTemplatesFor,
+  onBottle,
+  sameLabel,
+} from './library';
 
 const bottle: AdminBottle = {
   id: 'gid://shopify/Metaobject/1',
@@ -70,19 +77,26 @@ describe('the template library for a bottle', () => {
     expect(ids).not.toContain('blank');
   });
 
-  it("draws a template at the bottle's label size and shape, centred", () => {
-    const wide = { ...bottle, labelSize: { widthMm: 100, heightMm: 80 } };
-    const design = libraryDesign(templateOf('classic'), wide);
-    expect(design.labelSize).toEqual({ widthMm: 100, heightMm: 80 });
-    expect(design.bottleId).toBe('schlegel-750');
-    const [first] = design.elements;
-    const [original] = templateOf('classic').design.elements;
-    expect(first?.x).toBeCloseTo((original?.x ?? 0) + 5);
+  it('offers a bottle only the templates made for exactly its label size', () => {
+    const sized = (widthMm: number, heightMm: number) =>
+      libraryTemplatesFor({ ...bottle, labelSize: { widthMm, heightMm } }).map((each) => each.id);
+    expect(sized(90, 120)).toContain('classic');
+    expect(sized(90, 120)).not.toContain('blank');
+    expect(sized(100, 120)).toEqual([]);
+    expect(sized(120, 90)).toEqual([]);
   });
 
-  it('keeps its own size for a bottle without a label size', () => {
-    const design = libraryDesign(templateOf('classic'), { ...bottle, labelSize: null });
-    expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 120 });
+  it('offers a bottle without a label size the standard ones, as the editor uses that size', () => {
+    const ids = libraryTemplatesFor({ ...bottle, labelSize: null }).map((each) => each.id);
+    expect(ids).toContain('classic');
+  });
+
+  it("saves a template unchanged, with the bottle's shape", () => {
+    const template = templateOf('classic');
+    expect(libraryDesign(template, bottle)).toEqual({
+      ...template.design,
+      bottleId: 'schlegel-750',
+    });
   });
 
   it('knows the same label again on another bottle, and a changed one not', () => {
@@ -90,6 +104,30 @@ describe('the template library for a bottle', () => {
     expect(sameLabel(design, { ...design, bottleId: 'bordeaux-750' })).toBe(true);
     expect(sameLabel(design, { ...design, elements: design.elements.slice(1) })).toBe(false);
     expect(sameLabel(design, item('modern').design)).toBe(false);
+  });
+});
+
+describe('onBottle (what the library no longer offers)', () => {
+  const names = ['Klassisch', 'Classic'];
+  const { design } = item('classic');
+  const changed = { ...design, elements: design.elements.slice(1) };
+  const stored = (name: string, content: unknown) => [
+    { id: '1', handle: 'h', name, design: content },
+  ];
+
+  it('is the same label, whatever its name', () => {
+    expect(onBottle(stored('Gold', design), design, names)).toBe(true);
+  });
+
+  it('is also the template edited afterwards, as long as it keeps its name in either language', () => {
+    expect(onBottle(stored('Klassisch', changed), design, names)).toBe(true);
+    expect(onBottle(stored('Classic', changed), design, names)).toBe(true);
+  });
+
+  it('is not another label made from it under its own name, nor another template', () => {
+    expect(onBottle(stored('Gold', changed), design, names)).toBe(false);
+    expect(onBottle(stored('Classic', item('modern').design), design, names)).toBe(false);
+    expect(onBottle([], design, names)).toBe(false);
   });
 });
 

@@ -10,7 +10,6 @@ import { Editor } from '../editor/Editor';
 import { resizeLabel } from '../editor/operations';
 import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
-import { DesignFileControls } from '../model/DesignFileControls';
 import { newDesignId, withDesignId } from '../model/designId';
 import { createEmptyDesign, type Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
@@ -46,7 +45,7 @@ interface PopupStepsProps {
   labelSize: LabelSize;
   /** Counts the saved labels: after a save, the popup opens again at step 2 ("Edit label"). */
   saves: number;
-  /** A design from "My label designs" ("Use this design"): loaded like a file, at step 2. */
+  /** A design from "My label designs" ("Use this design"): opened at step 2. */
   linkedDesign?: Design | null;
   /** The photo styles' files in the shop's Files, when the shop offers them; else none. */
   styleSources?: StyleSources | null;
@@ -96,7 +95,7 @@ export function PopupSteps({
     go(2);
   }
 
-  /** A design from a file: the shop's bottle and label size stay, and so does its ID. */
+  /** An ordered design ("Use this design"): the shop's bottle and label size stay, and so does its ID. */
   function load(loaded: Design) {
     const kept = { ...withDesignId(loaded), bottleId: design.bottleId };
     dispatch({ type: 'load', design: resizeLabel(kept, labelSize) });
@@ -164,8 +163,6 @@ export function PopupSteps({
               ))}
             </div>
             <p className="editor-hint">{t('export:steps.pickHint')}</p>
-            <p>{t('export:steps.openSaved')}</p>
-            <DesignFileControls design={design} show="open" onLoad={load} />
           </div>
         )}
 
@@ -280,7 +277,6 @@ function FinishStep({
           />
         )}
         <SaveLabelPanel design={design} save={labelSave} paper={paper} />
-        <DesignFileControls design={design} show="save" onLoad={() => undefined} />
       </div>
     </div>
   );

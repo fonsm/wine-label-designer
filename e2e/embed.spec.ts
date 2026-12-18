@@ -15,7 +15,6 @@ import {
   chooseFile,
   openFilter,
   runStylesOnCpu,
-  download,
   openGraphics,
   openLayers,
   openProperties,
@@ -292,6 +291,30 @@ async function toStep(page: Page, key: StepKey) {
   await expect(stepButton(page, key)).toHaveAttribute('aria-current', 'step');
 }
 
+/**
+ * Saves the label and gives the design file that goes with the order (the theme's product form).
+ * The popup closes; `reopen` opens it again at step 3 ("Edit label").
+ */
+async function orderedDesign(page: Page, { reopen = false } = {}): Promise<string> {
+  await popup(page)
+    .getByRole('button', { name: de('export:label.save') })
+    .click();
+  await expect(popup(page)).toBeHidden({ timeout: 20_000 });
+  const field = page.locator('#product-form-main input[name="properties[_Label design]"]');
+  await expect(field).toHaveCount(1);
+  const text = await field.evaluate(async (input) => {
+    const file = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
+    if (!file) throw new Error('no design file in the form');
+    return file.text();
+  });
+  if (reopen) {
+    await page.getByRole('button', { name: de('export:label.edit') }).click();
+    await expect(popup(page)).toBeVisible();
+    await toStep(page, 'finish');
+  }
+  return text;
+}
+
 /** The designer opens in a popup when the shopper picks "Personalised label" in the theme. */
 async function openPopup(page: Page) {
   await radio(page, 'Personalised label').check();
@@ -326,20 +349,26 @@ test("runs in the shop page in the shop's language, with the product's bottle", 
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
 });
 
-test('opening a design file for another bottle keeps the standard bottle', async ({ page }) => {
-  // Without the product's bottle, the standard bottle is used; the shopper cannot change it.
-  await openShop(page, { withoutBottle: true });
+test('the popup neither opens nor saves design files (the project owner, 2026-12-18)', async ({
+  page,
+}) => {
+  await openShop(page);
   await openPopup(page);
-
-  // A design saved in the standalone app, for another bottle, opened in step 1: it continues
-  // in step 2, on the standard bottle.
-  const design = { ...sampleDesign(), bottleId: 'champagne-750' };
-  await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
-    text: serializeDesign(design),
+  await toStep(page, 'finish');
+  await expect(popup(page).getByRole('button', { name: de('export:label.save') })).toBeVisible({
+    timeout: 20_000,
   });
-  await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
-  const preview = page.getByTestId('bottle-preview');
-  await expect(preview).toHaveAttribute('data-bottle', 'bordeaux-750');
+  await expect(popup(page).getByRole('button', { name: de('design:save') })).toHaveCount(0);
+});
+
+test('step 1 offers the templates only, no design files (the project owner, 2026-12-18)', async ({
+  page,
+}) => {
+  await openShop(page);
+  await openPopup(page);
+  await expect(popup(page).locator('.steps-templates')).toBeVisible();
+  await expect(popup(page).getByRole('button', { name: de('design:open') })).toHaveCount(0);
+  await expect(popup(page).locator(DESIGN_INPUT)).toHaveCount(0);
 });
 
 test("uses the bottle's label size from the shop, which the shopper does not change", async ({
@@ -2064,7 +2093,6 @@ const collarSection = (page: Page) =>
 test("step 3 offers the bottle's collar templates: none by default, then its texts and colour", async ({
   page,
 }) => {
-  await captureDownloads(page);
   await openShop(page, { collar: true, collarTemplates: [goldBand] });
   await openPopup(page);
   await toStep(page, 'finish');
@@ -2108,8 +2136,7 @@ test("step 3 offers the bottle's collar templates: none by default, then its tex
   await page.setViewportSize({ width: 1280, height: 900 });
 
   // The design file holds the chosen template with the shopper's text and colour.
-  const { bytes } = await download(page, de('design:save'));
-  const saved = JSON.parse(new TextDecoder().decode(bytes)) as {
+  const saved = JSON.parse(await orderedDesign(page, { reopen: true })) as {
     collar: {
       enabled: boolean;
       background: string;
@@ -2151,7 +2178,6 @@ const sealBand = {
 test("step 3: the template's texts (band and seal alike) and the shopper's photo in the seal", async ({
   page,
 }) => {
-  await captureDownloads(page);
   await openShop(page, { collar: true, collarTemplates: [sealBand] });
   await openPopup(page);
   await toStep(page, 'finish');
@@ -2183,8 +2209,7 @@ test("step 3: the template's texts (band and seal alike) and the shopper's photo
   await expect(remove).toBeVisible();
 
   const save = async () => {
-    const { bytes } = await download(page, de('design:save'));
-    return JSON.parse(new TextDecoder().decode(bytes)) as {
+    return JSON.parse(await orderedDesign(page, { reopen: true })) as {
       assets: Record<string, { dataUrl: string }>;
       collar: {
         sealPhoto?: string;
@@ -2223,10 +2248,9 @@ async function halfRedHalfBlue(page: Page, width: number, height: number): Promi
   );
 }
 
-/** The seal photo of the saved design: its size and colours ("red", "blue", or "other"). */
+/** Saves the label; the seal photo of its design: its size and colours ("red", "blue", or "other"). */
 async function savedSealPhoto(page: Page, points: { x: number; y: number }[]) {
-  const { bytes } = await download(page, de('design:save'));
-  const saved = JSON.parse(new TextDecoder().decode(bytes)) as {
+  const saved = JSON.parse(await orderedDesign(page)) as {
     assets: Record<string, { dataUrl: string }>;
     collar: { sealPhoto?: string };
   };
@@ -2259,10 +2283,8 @@ async function savedSealPhoto(page: Page, points: { x: number; y: number }[]) {
   );
 }
 
-test('the seal photo is cut and turned before it is used, like a profile picture', async ({
-  page,
-}) => {
-  await captureDownloads(page);
+/** Step 3 with the seal's photo, half red and half blue, uploaded: its window to cut it. */
+async function cropSealPhoto(page: Page) {
   await openShop(page, { collar: true, collarTemplates: [sealBand] });
   await openPopup(page);
   await toStep(page, 'finish');
@@ -2276,7 +2298,19 @@ test('the seal photo is cut and turned before it is used, like a profile picture
   });
   const crop = section.getByRole('group', { name: de('editor:collar.cropTitle') });
   await expect(crop).toBeVisible();
-  const remove = section.getByRole('button', { name: de('editor:collar.removeSealPhoto') });
+  return {
+    crop,
+    circle: crop.getByRole('application', { name: de('editor:collar.cropCanvas') }),
+    apply: crop.getByRole('button', { name: de('editor:collar.cropApply') }),
+    adjust: section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }),
+    remove: section.getByRole('button', { name: de('editor:collar.removeSealPhoto') }),
+  };
+}
+
+test('the window to cut the seal photo: accessible, and nothing is used before "Apply"', async ({
+  page,
+}) => {
+  const { remove } = await cropSealPhoto(page);
   // Not used before "Apply".
   await expect(remove).toHaveCount(0);
   // No accessibility problems in the window, on a desktop and on a small phone; it fits.
@@ -2297,69 +2331,105 @@ test('the seal photo is cut and turned before it is used, like a profile picture
       size.width,
     );
   }
-  await page.setViewportSize({ width: 1280, height: 900 });
-
-  // Ready when the photo is shown ("Apply" waits for it).
-  await expect(crop.getByRole('button', { name: de('editor:collar.cropApply') })).toBeEnabled();
-
-  // Dragged to the right: the circle shows the photo's left, red half.
-  const circle = crop.getByRole('application', { name: de('editor:collar.cropCanvas') });
-  await circle.scrollIntoViewIfNeeded();
-  const box = await circle.boundingBox();
-  if (!box) throw new Error('no circle');
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
-  await page.mouse.up();
-  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
-  await expect(crop).toHaveCount(0);
-  await expect(remove).toBeVisible();
-  const dragged = await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }]);
-  expect(dragged.colours).toEqual(['red']);
-  // The photo circle's size in print at 300 dpi (the 36 mm seal less its 2 mm frame: 32 mm,
-  // 378 px); the photo has the pixels for it.
-  expect(dragged.width).toBe(378);
-  expect(dragged.height).toBe(378);
-
-  // "Adjust photo" starts again from the uploaded photo; "Cancel" keeps the photo as it was.
-  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
-  await expect(crop).toBeVisible();
-  await crop.getByRole('button', { name: de('editor:collar.cropCancel') }).click();
-  await expect(crop).toHaveCount(0);
-  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).colours).toEqual(['red']);
-
-  // With the keyboard: arrow keys move the photo; to the left, the circle shows the blue half.
-  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
-  await circle.focus();
-  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowLeft');
-  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
-  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).colours).toEqual(['blue']);
-
-  // A quarter turn clockwise: the photo's left (red) is at the top, its right (blue) below.
-  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
-  await crop.getByRole('button', { name: de('editor:collar.cropTurn90') }).click();
-  // Back to the middle (the keyboard moved it): along the photo's width, now up and down.
-  const turned = crop.getByLabel(de('editor:collar.cropTurn'));
-  await expect(turned).toHaveValue('0');
-  await crop.getByRole('button', { name: de('editor:collar.cropCentre') }).click();
-  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
-  expect(
-    (
-      await savedSealPhoto(page, [
-        { x: 0.5, y: 0.2 },
-        { x: 0.5, y: 0.8 },
-      ])
-    ).colours,
-  ).toEqual(['red', 'blue']);
-
-  // Zoomed in too far for print: the window says so, and the cut photo has only what it shows.
-  await section.getByRole('button', { name: de('editor:collar.adjustSealPhoto') }).click();
-  await expect(crop.getByText(de('editor:collar.cropBlurry'))).toHaveCount(0);
-  await crop.getByLabel(de('editor:collar.cropZoom')).fill('2');
-  await expect(crop.getByText(de('editor:collar.cropBlurry'))).toBeVisible();
-  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
-  expect((await savedSealPhoto(page, [{ x: 0.5, y: 0.5 }])).width).toBe(300);
 });
+
+type SealCrop = Awaited<ReturnType<typeof cropSealPhoto>>;
+/**
+ * The shopper cuts the photo step by step. Each test does the steps up to its own and then saves
+ * the label (which closes the popup) to look at the photo of the order's design.
+ */
+const CROP_STEPS: {
+  name: string;
+  act: (page: Page, parts: SealCrop) => Promise<void>;
+  points: { x: number; y: number }[];
+  colours?: string[];
+  size?: number;
+}[] = [
+  {
+    name: 'dragged to the right: the circle shows its left, red half',
+    act: async (page, { crop, circle, apply, remove }) => {
+      // Ready when the photo is shown ("Apply" waits for it).
+      await expect(apply).toBeEnabled();
+      await circle.scrollIntoViewIfNeeded();
+      const box = await circle.boundingBox();
+      if (!box) throw new Error('no circle');
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+      await page.mouse.up();
+      await apply.click();
+      await expect(crop).toHaveCount(0);
+      await expect(remove).toBeVisible();
+    },
+    points: [{ x: 0.5, y: 0.5 }],
+    colours: ['red'],
+    // The photo circle's size in print at 300 dpi (the 36 mm seal less its 2 mm frame: 32 mm,
+    // 378 px); the photo has the pixels for it.
+    size: 378,
+  },
+  {
+    name: '"Cancel" keeps the photo as it was',
+    act: async (_page, { crop, adjust }) => {
+      await adjust.click();
+      await expect(crop).toBeVisible();
+      await crop.getByRole('button', { name: de('editor:collar.cropCancel') }).click();
+      await expect(crop).toHaveCount(0);
+    },
+    points: [{ x: 0.5, y: 0.5 }],
+    colours: ['red'],
+  },
+  {
+    // "Adjust photo" starts again from the uploaded photo: its blue half is still there.
+    name: 'adjusted with the arrow keys: the circle shows its blue half',
+    act: async (page, { adjust, circle, apply }) => {
+      await adjust.click();
+      await circle.focus();
+      for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowLeft');
+      await apply.click();
+    },
+    points: [{ x: 0.5, y: 0.5 }],
+    colours: ['blue'],
+  },
+  {
+    name: 'a quarter turn clockwise: its left (red) is at the top, its right (blue) below',
+    act: async (_page, { crop, adjust, apply }) => {
+      await adjust.click();
+      await crop.getByRole('button', { name: de('editor:collar.cropTurn90') }).click();
+      // Back to the middle (the keyboard moved it): along the photo's width, now up and down.
+      await expect(crop.getByLabel(de('editor:collar.cropTurn'))).toHaveValue('0');
+      await crop.getByRole('button', { name: de('editor:collar.cropCentre') }).click();
+      await apply.click();
+    },
+    points: [
+      { x: 0.5, y: 0.2 },
+      { x: 0.5, y: 0.8 },
+    ],
+    colours: ['red', 'blue'],
+  },
+  {
+    name: 'zoomed in too far for print: the window says so, and it has only what it shows',
+    act: async (_page, { crop, adjust, apply }) => {
+      await adjust.click();
+      await expect(crop.getByText(de('editor:collar.cropBlurry'))).toHaveCount(0);
+      await crop.getByLabel(de('editor:collar.cropZoom')).fill('2');
+      await expect(crop.getByText(de('editor:collar.cropBlurry'))).toBeVisible();
+      await apply.click();
+    },
+    points: [{ x: 0.5, y: 0.5 }],
+    size: 300,
+  },
+];
+
+for (const [index, step] of CROP_STEPS.entries()) {
+  test(`the seal photo, ${step.name}`, async ({ page }) => {
+    const parts = await cropSealPhoto(page);
+    for (const { act } of CROP_STEPS.slice(0, index + 1)) await act(page, parts);
+    await expect(parts.crop).toHaveCount(0);
+    const photo = await savedSealPhoto(page, step.points);
+    if (step.colours) expect(photo.colours).toEqual(step.colours);
+    if (step.size) expect([photo.width, photo.height]).toEqual([step.size, step.size]);
+  });
+}
 
 test('a seal without a photo spot offers no photo upload', async ({ page }) => {
   const noPhoto = {
@@ -2432,6 +2502,20 @@ test.describe('"Use this design" from "My label designs" (?design=<ID>)', () => 
     const requests = await recorder.requests();
     expect(designRequests(requests)).toEqual([`${SHOP}/cdn/shop/files/${fileOf(1024, ID)}?v=1`]);
     expect(privacyProblems(requests, { sources: SOURCES, userData: [] })).toEqual([]);
+  });
+
+  test('keeps the standard bottle when the design was made for another one', async ({ page }) => {
+    const design = { ...sampleDesign(), designId: ID, bottleId: 'champagne-750' };
+    designFiles[fileOf(1020, ID)] = serializeDesign(design);
+    // Without the product's bottle, the standard bottle is used; the shopper cannot change it.
+    await openShop(page, {
+      withoutBottle: true,
+      myDesigns: [entry(1020, ID)],
+      search: `?design=${ID}`,
+    });
+    await useButton(page, '#1020').click();
+    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-bottle', 'bordeaux-750');
   });
 
   test('loads nothing for an ID that is not in the list', async ({ page }) => {
@@ -2565,26 +2649,6 @@ test.describe('on a phone, the shopper', () => {
       expect(bottle.y).toBeGreaterThanOrEqual(0);
       expect(glossy.y + glossy.height).toBeLessThanOrEqual(bar.y);
     }).toPass({ timeout: LAYOUT_SETTLE_MS });
-  });
-
-  test("opens a saved design with the app's own button, in the shop's language", async ({
-    page,
-  }) => {
-    await openShop(page);
-    await openPopup(page);
-    // The browser's own file field ("Choose file / No file chosen") is not shown.
-    await expect(popup(page).locator(DESIGN_INPUT)).toBeHidden();
-    // The app's own button opens the device's file chooser.
-    const chooser = page.waitForEvent('filechooser');
-    await popup(page)
-      .getByRole('button', { name: de('design:open'), exact: true })
-      .click();
-    expect((await chooser).isMultiple()).toBe(false);
-    // The file itself, as the chooser hands it to the (hidden) field.
-    await chooseFile(page, DESIGN_INPUT, 'design.json', 'application/json', {
-      text: serializeDesign(sampleDesign()),
-    });
-    await expect(stepButton(page, 'design')).toHaveAttribute('aria-current', 'step');
   });
 
   /** The part of the element that can be seen: its box, cut by what it scrolls in. */

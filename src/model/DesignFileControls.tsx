@@ -9,8 +9,6 @@ interface DesignFileControlsProps {
   design: Design;
   /** Called with a validated design. Not called for invalid files: the current design stays. */
   onLoad: (design: Design) => void;
-  /** Which controls: both (default), or only opening or only saving (the shop popup's steps). */
-  show?: 'both' | 'open' | 'save';
 }
 
 // Messages are formatted when rendering, so they follow a language switch.
@@ -19,7 +17,7 @@ type Status =
   | { kind: 'loaded'; fileName: string; count: number }
   | { kind: 'error'; fileName: string; error: DesignFileError };
 
-export function DesignFileControls({ design, onLoad, show = 'both' }: DesignFileControlsProps) {
+export function DesignFileControls({ design, onLoad }: DesignFileControlsProps) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -46,37 +44,31 @@ export function DesignFileControls({ design, onLoad, show = 'both' }: DesignFile
 
   return (
     <section className="design-file">
-      {show !== 'open' && (
-        <button
-          type="button"
-          onClick={() => {
-            downloadDesign(design);
-          }}
-        >
-          {t('design:save')}
-        </button>
-      )}
-      {show !== 'save' && (
-        <>
-          {/* The app's own button: the browser's file field shows its own text in the browser's
-              language ("Choose file / No file chosen"), not the page's. */}
-          <button
-            type="button"
-            onClick={() => {
-              inputRef.current?.click();
-            }}
-          >
-            {t('design:open')}
-          </button>
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={handleChange}
-          />
-        </>
-      )}
+      <button
+        type="button"
+        onClick={() => {
+          downloadDesign(design);
+        }}
+      >
+        {t('design:save')}
+      </button>
+      {/* The app's own button: the browser's file field shows its own text in the browser's
+          language ("Choose file / No file chosen"), not the page's. */}
+      <button
+        type="button"
+        onClick={() => {
+          inputRef.current?.click();
+        }}
+      >
+        {t('design:open')}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={handleChange}
+      />
       {/* Messages contain the user's file name: rendered as text only, never as HTML. */}
       {status.kind !== 'idle' && (
         <p data-testid="design-file-status" role={status.kind === 'error' ? 'alert' : 'status'}>
