@@ -23,14 +23,19 @@ const DEV_PREFIX = '/@style-files/';
 const NAMES = {
   runtime: (version) => `wine-label-style-runtime-${version}.wasm.gz`,
   udnie: () => 'wine-label-style-udnie-1.onnx',
+  sketch: () => 'wine-label-style-sketch-1.onnx',
+  ink: () => 'wine-label-style-ink-1.onnx',
 };
 
 /** Where each style file's content comes from (the runtime: unpacked, as installed). */
 export function styleFileSourcePaths() {
   const require = createRequire(import.meta.url);
+  const model = (id) => fileURLToPath(new URL(`../src/styles/models/${id}.onnx`, import.meta.url));
   return {
     runtime: require.resolve('onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm'),
-    udnie: fileURLToPath(new URL('../src/styles/models/udnie.onnx', import.meta.url)),
+    udnie: model('udnie'),
+    sketch: model('sketch'),
+    ink: model('ink'),
   };
 }
 

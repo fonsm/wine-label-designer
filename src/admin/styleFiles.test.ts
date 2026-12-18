@@ -9,7 +9,12 @@ const TARGET = 'https://shopify-staged-uploads.storage.googleapis.com/tmp/1';
 const CDN = 'https://cdn.shopify.com/s/files/1/0001/files';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
-const CONTENT = { runtime: bytes('runtime'), udnie: bytes('udnie') };
+const CONTENT = {
+  runtime: bytes('runtime'),
+  udnie: bytes('udnie'),
+  sketch: bytes('sketch'),
+  ink: bytes('ink'),
+};
 
 /** The app's own style files, with hashes for the test content. */
 async function testSources(): Promise<StyleSources> {
@@ -17,6 +22,8 @@ async function testSources(): Promise<StyleSources> {
     runtime: { url: '/assets/rt.wasm.gz', sha256: await sha256Hex(CONTENT.runtime), gzip: true },
     models: {
       udnie: { url: '/assets/udnie.onnx', sha256: await sha256Hex(CONTENT.udnie) },
+      sketch: { url: '/assets/sketch.onnx', sha256: await sha256Hex(CONTENT.sketch) },
+      ink: { url: '/assets/ink.onnx', sha256: await sha256Hex(CONTENT.ink) },
     },
   };
 }
@@ -24,6 +31,8 @@ async function testSources(): Promise<StyleSources> {
 const NAMES = {
   runtime: 'wine-label-style-runtime-1.31.1.wasm.gz',
   udnie: 'wine-label-style-udnie-1.onnx',
+  sketch: 'wine-label-style-sketch-1.onnx',
+  ink: 'wine-label-style-ink-1.onnx',
 };
 
 interface Call {
@@ -110,8 +119,8 @@ async function uploaded(calls: Call[]): Promise<Record<string, Uint8Array>> {
 }
 
 describe('the photo styles\' files in the shop\'s Files (admin, AGENTS.md "Photo styles")', () => {
-  it('knows the two files: the runtime and the Udnie model', () => {
-    expect(STYLE_FILE_IDS).toEqual(['runtime', 'udnie']);
+  it('knows the files: the runtime and a model per style', () => {
+    expect(STYLE_FILE_IDS).toEqual(['runtime', 'udnie', 'sketch', 'ink']);
   });
 
   it('finds which files are installed, by their exact name (not a renamed copy)', async () => {
@@ -126,25 +135,33 @@ describe('the photo styles\' files in the shop\'s Files (admin, AGENTS.md "Photo
     expect(await listInstalledStyleFiles(fetch)).toEqual({
       runtime: true,
       udnie: false,
+      sketch: false,
+      ink: false,
     });
   });
 
   it('uploads only the missing files, each checked against its hash first', async () => {
     const sources = await testSources();
     const { fetch, calls } = fakeShop(
-      { [NAMES.runtime]: 'gid://shopify/GenericFile/1' },
-      { '/assets/udnie.onnx': CONTENT.udnie },
+      // As in a shop that installed the styles before Sketch and Ink.
+      { [NAMES.runtime]: 'gid://shopify/GenericFile/1', [NAMES.udnie]: 'gid://2' },
+      { '/assets/sketch.onnx': CONTENT.sketch, '/assets/ink.onnx': CONTENT.ink },
     );
     await installStyleFiles(sources, { fetchFn: fetch, wait });
-    expect(await uploaded(calls)).toEqual({ [NAMES.udnie]: CONTENT.udnie });
+    expect(await uploaded(calls)).toEqual({
+      [NAMES.sketch]: CONTENT.sketch,
+      [NAMES.ink]: CONTENT.ink,
+    });
     // The app's own files: GET without credentials.
     const reads = calls.filter((call) => call.url.startsWith('/assets/'));
     expect(reads.map((call) => [call.url, call.init?.credentials, call.init?.method])).toEqual([
-      ['/assets/udnie.onnx', 'omit', 'GET'],
+      ['/assets/sketch.onnx', 'omit', 'GET'],
+      ['/assets/ink.onnx', 'omit', 'GET'],
     ]);
     const staged = calls.filter((call) => call.query?.includes('stagedUploadsCreate'));
     expect(staged.map((call) => (call.variables?.input as unknown[])[0])).toEqual([
-      expect.objectContaining({ filename: NAMES.udnie, resource: 'FILE', fileSize: '5' }),
+      expect.objectContaining({ filename: NAMES.sketch, resource: 'FILE', fileSize: '6' }),
+      expect.objectContaining({ filename: NAMES.ink, resource: 'FILE', fileSize: '3' }),
     ]);
   });
 
@@ -152,7 +169,7 @@ describe('the photo styles\' files in the shop\'s Files (admin, AGENTS.md "Photo
     const sources = await testSources();
     for (const served of [gzipSync(CONTENT.runtime), CONTENT.runtime]) {
       const { fetch, calls } = fakeShop(
-        { [NAMES.udnie]: 'gid://2' },
+        { [NAMES.udnie]: 'gid://2', [NAMES.sketch]: 'gid://3', [NAMES.ink]: 'gid://4' },
         { '/assets/rt.wasm.gz': Uint8Array.from(served) },
       );
       await installStyleFiles(sources, { fetchFn: fetch, wait });
@@ -175,7 +192,9 @@ describe('the photo styles\' files in the shop\'s Files (admin, AGENTS.md "Photo
       {},
       {
         '/assets/rt.wasm.gz': gzipSync(CONTENT.runtime),
-        '/assets/udnie.onnx': bytes('replaced'),
+        '/assets/udnie.onnx': CONTENT.udnie,
+        '/assets/sketch.onnx': bytes('replaced'),
+        '/assets/ink.onnx': CONTENT.ink,
       },
     );
     await expect(installStyleFiles(sources, { fetchFn: fetch, wait })).rejects.toThrow(/hash/);

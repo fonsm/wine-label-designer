@@ -8,5 +8,7 @@ export const appStyleSources: StyleSources = {
   runtime: { url: files.runtime, ...STYLE_FILE_CHECKS.runtime },
   models: {
     udnie: { url: files.udnie, ...STYLE_FILE_CHECKS.udnie },
+    sketch: { url: files.sketch, ...STYLE_FILE_CHECKS.sketch },
+    ink: { url: files.ink, ...STYLE_FILE_CHECKS.ink },
   },
 };

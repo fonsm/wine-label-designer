@@ -6,12 +6,12 @@
 // there is not uploaded again (Shopify would store a second one under another name).
 
 import { z } from 'zod';
-import { STYLE_FILE_CHECKS } from '../styles/catalog';
+import { STYLE_FILE_CHECKS, STYLE_IDS } from '../styles/catalog';
 import { readStyleFile, type StyleFileCheck } from '../styles/core';
 import type { StyleFile, StyleSources } from '../styles/runner';
 import { adminQuery, uploadToShopFiles, type Fetch } from './api';
 
-export const STYLE_FILE_IDS = ['runtime', 'udnie'] as const;
+export const STYLE_FILE_IDS = ['runtime', ...STYLE_IDS] as const;
 export type StyleFileId = (typeof STYLE_FILE_IDS)[number];
 
 /** Which of the files are in the shop's Files under their own name. */
@@ -42,14 +42,15 @@ export async function listInstalledStyleFiles(fetchFn?: Fetch): Promise<Installe
   const found = await Promise.all(
     STYLE_FILE_IDS.map((id) => isInstalled(STYLE_FILE_CHECKS[id].name, fetchFn)),
   );
-  return {
-    runtime: found[0] ?? false,
-    udnie: found[1] ?? false,
-  };
+  const [runtime = false, udnie = false, sketch = false, ink = false] = found;
+  return { runtime, udnie, sketch, ink };
 }
 
-const sourceOf = (sources: StyleSources, id: StyleFileId): StyleFile =>
-  id === 'runtime' ? sources.runtime : sources.models[id];
+function sourceOf(sources: StyleSources, id: StyleFileId): StyleFile {
+  const source = id === 'runtime' ? sources.runtime : sources.models[id];
+  if (!source) throw new Error(`The app has no style file "${id}"`);
+  return source;
+}
 
 async function gzip(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const packed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));

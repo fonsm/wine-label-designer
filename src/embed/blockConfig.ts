@@ -26,7 +26,7 @@ export interface EmbedInput {
   /** The text of the JSON script with the shop's own graphics (a list), or none. */
   graphicsJson?: string | null;
   /**
-   * The JSON script with the photo styles' files in the shop's Files (runtime, udnie),
+   * The JSON script with the photo styles' files in the shop's Files (runtime, udnie, sketch, ink),
    * written only when the shop offers photo styles; none: no styles.
    */
   styleFilesJson?: string | null;

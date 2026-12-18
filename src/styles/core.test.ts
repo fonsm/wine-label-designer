@@ -4,11 +4,13 @@ import { EXPORT_DPI, mmToPx } from '../print/geometry';
 import {
   STYLE_MAX_SIDE_PX,
   createLatestGate,
+  fromDrawingOutput,
   fromModelOutput,
   padForModel,
   styleWithModel,
   readStyleFile,
   sha256Hex,
+  toDrawingInput,
   toModelInput,
   workingSize,
   StyleFileError,
@@ -155,6 +157,39 @@ describe('model input and output', () => {
   });
 });
 
+describe('drawing styles: input and output (Sketch, Ink)', () => {
+  it('gives the model RGB values 0..1, with transparent parts on white paper', () => {
+    const photo = {
+      width: 3,
+      height: 1,
+      // Opaque, fully transparent (black underneath), half transparent black.
+      data: new Uint8ClampedArray([255, 51, 0, 255, 0, 0, 0, 0, 0, 0, 0, 127.5]),
+    };
+    const input = Array.from(toDrawingInput(photo));
+    const half = 1 - 128 / 255;
+    [1, 1, half, 0.2, 1, half, 0, 1, half].forEach((value, index) => {
+      expect(input[index]).toBeCloseTo(value, 5);
+    });
+  });
+
+  it('turns the grey output into black lines on a transparent background', () => {
+    // 4 × 1 returned for a 3 × 1 photo: paper (almost white), full ink, half ink.
+    const photo = { width: 3, height: 1, data: new Uint8ClampedArray(12).fill(255) };
+    const drawing = fromDrawingOutput(new Float32Array([0.93, 0.1, 0.59, 0]), photo, {
+      width: 4,
+      height: 1,
+    });
+    expect([drawing.width, drawing.height]).toEqual([3, 1]);
+    expect(Array.from(drawing.data)).toEqual([0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 132]);
+  });
+
+  it('keeps transparent parts of the photo transparent', () => {
+    const photo = { width: 2, height: 1, data: new Uint8ClampedArray([9, 9, 9, 0, 9, 9, 9, 128]) };
+    const drawing = fromDrawingOutput(new Float32Array([0, 0]), photo);
+    expect([drawing.data[3], drawing.data[7]]).toEqual([0, 128]);
+  });
+});
+
 describe('styleWithModel (the graphics card sometimes returns a smaller picture)', () => {
   // Seen on WebGPU on 2026-12-17: for some sides (96, 720, 768, 816, 836, 960 px) onnxruntime's
   // WebGPU code returned 2 or 3 pixels less than it was given; the CPU never did.
@@ -194,6 +229,21 @@ describe('styleWithModel (the graphics card sometimes returns a smaller picture)
       [772, 1024],
     ]);
     expect([result.width, result.height]).toEqual([768, 1024]);
+  });
+
+  it('reads the output as the style says (a drawing: one grey value per pixel)', async () => {
+    const result = await styleWithModel(
+      photo(3, 3),
+      (padded) =>
+        Promise.resolve({
+          output: new Float32Array(padded.width * padded.height).fill(1),
+          width: padded.width,
+          height: padded.height,
+        }),
+      fromDrawingOutput,
+    );
+    expect([result.width, result.height]).toEqual([3, 3]);
+    expect(result.data.every((value) => value === 0)).toBe(true);
   });
 
   it('gives up after 4 tries', async () => {

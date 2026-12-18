@@ -76,6 +76,18 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 
 **Built** in one pull request (#114, branch `feature/photo-drawing-spike`; the owner, 2026-12-17: one pull request, the shop part added to it), first planned as two: first the app (the style code, the "Style" button and panel, tests; working in the standalone app and the admin's template editor, where the style files are the app's own static files), then the shop (the admin page's "Install", the theme block passing the files' addresses, the development store test).
 
+### Sketch and Ink: black line drawings (2026-12-18)
+
+**Decided** (the project owner, 2026-12-18): two drawing styles next to Udnie, for a black and white sketch of a photo. Claude Code chose the names **Sketch / Skizze** and **Ink / Tusche** (the owner can change them).
+
+- **The models:** "Informative Drawings" (Chan, Durand and Isola, 2022), the same network trained on two kinds of drawings. **Sketch** (the author's `anime_style`): fine lines, keeps faces best, the owner's favourite. **Ink** (`opensketch_style`): bold, lively strokes; eyes can get lost in small faces. 8.6 MB each, built from the author's own weights (`scripts/prepare-drawing-model.py`). Limit per drawing model: 8.7 MB (the paintings keep 3.5 MB).
+- **Rights:** the author's MIT licence; the owner accepted the small remaining risk about the origin of Sketch's training drawings (`LICENSES.md`). The author has not answered a public question whether MIT covers the weights ([issue 25](https://github.com/carolineec/informative-drawings/issues/25)). Her third style, contour, must never ship (non-commercial training drawings).
+- **The picture:** black lines on a **transparent background** (a PNG), so the label's colour shows through, as decided for the line drawing on 2026-12-16. Transparent parts of a photo count as white paper and stay transparent. The model's grey becomes ink from 10 % dark and full black from 70 % (`fromDrawingOutput` in `src/styles/core.ts`): this cleans the paper and makes the lines strong enough for print. Assumption: one strength for both, no line colour to choose yet.
+- **Speed** on the owner's iMac (graphics card): 1.7 s at 768 px, 3.1 to 3.8 s at the 1024 px limit.
+- **Each style is offered on its own:** the shop shows the styles whose files the theme block names, so a block from before Sketch and Ink keeps offering Udnie. "Install" uploads only the files that are missing.
+- **Tried and turned down** (2026-12-18): [photo-to-sketch-unet](https://huggingface.co/Willie999/photo-to-sketch-unet): 62 MB at half size (the shop's Files take 20 MB), training pictures without a licence, and only the look of a simple photo filter.
+- **Tests:** `src/styles/core.test.ts` (input, lines, transparency), `src/embed/styleSources.test.ts` and `src/admin/styleFiles.test.ts` (each style on its own), `e2e/styles.spec.ts` (both real models on the CPU: only black and transparent pixels, the photo's size, the line where the photo's edge is), `e2e/embed.spec.ts` (Sketch loads only its own model; an older block).
+
 ### Decisions (approved 2026-12-17)
 
 1. **The effect:** a shopper turns a photo on the label into a painted style (Mosaic and Udnie to start), with an AI model that runs **only in the shopper's browser**. The photo never leaves the browser for this (as before, only with the order).

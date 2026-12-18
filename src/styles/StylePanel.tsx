@@ -41,8 +41,6 @@ export interface StylePanelProps {
   onPicture: (dataUrl: string) => void;
 }
 
-const CHOICES: readonly ShownStyle[] = ['original', ...STYLE_IDS];
-
 export function StylePanel({
   element,
   shown,
@@ -59,6 +57,10 @@ export function StylePanel({
   const gate = useRef(createLatestGate());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const current = memory.shownStyle(element.id, shown);
+  const choices: readonly ShownStyle[] = [
+    'original',
+    ...STYLE_IDS.filter((style) => sources.models[style]),
+  ];
 
   // Closing the block (or choosing another photo) ends the work: its result is not used.
   useEffect(() => {
@@ -137,7 +139,7 @@ export function StylePanel({
         aria-describedby={tipId}
         className="style-choices"
       >
-        {CHOICES.map((choice) => (
+        {choices.map((choice) => (
           <label key={choice} className="style-choice">
             <input
               type="radio"

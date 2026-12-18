@@ -91,6 +91,7 @@ export const STATIC_EXTENSIONS = new Set([
 
 /** The photo styles' runtime, stored gzipped: the only compressed file a build may contain. */
 const STYLE_RUNTIME = /\.wasm\.gz$/i;
+const DRAWING_MODEL = /wine-label-style-(sketch|ink)-[^/]*\.onnx$/i;
 
 /**
  * The only file types a Shopify theme app extension accepts in its assets folder (the Shopify
@@ -142,6 +143,8 @@ export const BUNDLE_BUDGETS = {
   font: 1_000_000,
   /** Each photo style model, and the styles' runtime (stored gzipped); loaded on first use. */
   styleModel: 3_500_000,
+  /** The drawing styles' models (Sketch, Ink; the project owner, 2026-12-18) are larger. */
+  drawingModel: 8_700_000,
   styleRuntime: 7_000_000,
 };
 
@@ -235,8 +238,9 @@ export function bundleProblems(files, budgets = BUNDLE_BUDGETS) {
     if (file.initial && styleFile) {
       problems.push(`${file.file} is part of the first load; style files must load on demand`);
     }
-    if (type === 'onnx' && file.bytes > budgets.styleModel) {
-      problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(budgets.styleModel)})`);
+    const modelLimit = DRAWING_MODEL.test(file.file) ? budgets.drawingModel : budgets.styleModel;
+    if (type === 'onnx' && file.bytes > modelLimit) {
+      problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(modelLimit)})`);
     }
     if (STYLE_RUNTIME.test(file.file) && file.bytes > budgets.styleRuntime) {
       problems.push(`${file.file} is ${kB(file.bytes)} (limit ${kB(budgets.styleRuntime)})`);

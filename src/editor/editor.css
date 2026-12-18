@@ -273,6 +273,22 @@
   background: linear-gradient(120deg, #1c3d6e 0 30%, #d9823b 30% 55%, #e6d3b3 55% 75%, #3a6f9a 75%);
 }
 
+.style-swatch-sketch,
+.style-swatch-ink {
+  border: 1px solid #b9b2a6;
+  background-color: #fff;
+}
+
+.style-swatch-sketch {
+  background-image: repeating-linear-gradient(115deg, #555 0 1px, transparent 1px 9px);
+}
+
+.style-swatch-ink {
+  background-image:
+    repeating-linear-gradient(115deg, #111 0 3px, transparent 3px 15px),
+    repeating-linear-gradient(65deg, #111 0 1px, transparent 1px 22px);
+}
+
 .style-tip,
 .style-status {
   margin: 8px 0 0;

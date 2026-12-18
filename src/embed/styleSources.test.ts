@@ -27,6 +27,23 @@ describe("shopStyleSources: the style files' addresses from the theme block", ()
     expect(warnings).toEqual([]);
   });
 
+  it('offers each style the block names, so an older block keeps the styles it knows', () => {
+    const warnings: string[] = [];
+    const sketch = `${FILES}/wine-label-style-sketch-1.onnx?v=20`;
+    const ink = `${FILES}/wine-label-style-ink-1.onnx?v=21`;
+    const all = shopStyleSources(blockJson({ ...ALL, sketch, ink }), PAGE, warnings);
+    expect(Object.keys(all?.models ?? {})).toEqual(['udnie', 'sketch', 'ink']);
+    expect(all?.models.sketch).toEqual({ url: `https:${sketch}`, ...STYLE_FILE_CHECKS.sketch });
+    const older = shopStyleSources(blockJson(ALL), PAGE, warnings);
+    expect(Object.keys(older?.models ?? {})).toEqual(['udnie']);
+    expect(warnings).toEqual([]);
+    // One wrong address: that style is left out with a warning, the others stay.
+    const oneWrong = { ...ALL, sketch: 'https://elsewhere.example/sketch.onnx', ink };
+    const rest = shopStyleSources(blockJson(oneWrong), PAGE, warnings);
+    expect(Object.keys(rest?.models ?? {})).toEqual(['udnie', 'ink']);
+    expect(warnings.join(' ')).toContain('sketch');
+  });
+
   it('offers no styles without the script (the setting is off)', () => {
     const warnings: string[] = [];
     expect(shopStyleSources(null, PAGE, warnings)).toBeNull();
@@ -56,7 +73,7 @@ describe("shopStyleSources: the style files' addresses from the theme block", ()
       PAGE,
       [],
     );
-    expect(sources?.models.udnie.url).toBe(
+    expect(sources?.models.udnie?.url).toBe(
       'https://shop.example/cdn/shop/files/wine-label-style-udnie-1.onnx',
     );
   });

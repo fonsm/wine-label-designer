@@ -131,6 +131,47 @@ export function fromModelOutput(
   return { width, height, data };
 }
 
+/** How dark the model's grey must be to start as a line, and to be full black (0 = paper, 1 = ink). */
+const LINE_FROM = 0.1;
+const LINE_FULL = 0.7;
+
+/** RGBA pixels as a drawing model's input: planar R, G, B, values 0..1, on white paper. */
+export function toDrawingInput(image: RgbaPixels): Float32Array {
+  const size = image.width * image.height;
+  const planar = new Float32Array(3 * size);
+  for (let i = 0; i < size; i++) {
+    const alpha = (image.data[i * 4 + 3] ?? 255) / 255;
+    for (let channel = 0; channel < 3; channel++) {
+      const value = (image.data[i * 4 + channel] ?? 0) / 255;
+      planar[channel * size + i] = value * alpha + (1 - alpha);
+    }
+  }
+  return planar;
+}
+
+/**
+ * A drawing model's output (one grey value per pixel, 1 = paper) as black lines on a transparent
+ * background, so the label shows through. The model's paper is not quite white and its lines not
+ * quite black: LINE_FROM and LINE_FULL clean the paper and strengthen the lines for print.
+ */
+export function fromDrawingOutput(
+  output: Float32Array,
+  photo: RgbaPixels,
+  returned: { width: number; height: number } = photo,
+): { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> } {
+  const { width, height } = photo;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dark = 1 - (output[y * returned.width + x] ?? 1);
+      const line = Math.min(1, Math.max(0, (dark - LINE_FROM) / (LINE_FULL - LINE_FROM)));
+      const alpha = (y * width + x) * 4 + 3;
+      data[alpha] = Math.round(line * (photo.data[alpha] ?? 255));
+    }
+  }
+  return { width, height, data };
+}
+
 /**
  * The style models halve the picture twice and double it again, so they return sides rounded up
  * to a multiple of 4. The photo is padded to such sides first, repeating its last column and row
@@ -154,7 +195,7 @@ export function padForModel(
   return { width, height, data };
 }
 
-/** What a style model returned: planar RGB values and the picture's size. */
+/** What a model returned: planar RGB values (a drawing: one grey value per pixel), and its size. */
 export interface ModelResult {
   output: Float32Array;
   width: number;
@@ -173,6 +214,7 @@ const MODEL_TRIES = 4;
 export async function styleWithModel(
   photo: RgbaPixels,
   model: (padded: RgbaPixels) => Promise<ModelResult>,
+  read: typeof fromModelOutput = fromModelOutput,
 ): Promise<{ width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> }> {
   const extra = { width: 0, height: 0 };
   for (let attempt = 0; attempt < MODEL_TRIES; attempt++) {
@@ -180,7 +222,7 @@ export async function styleWithModel(
     const result = await model(padded);
     const widthRight = result.width === padded.width;
     const heightRight = result.height === padded.height;
-    if (widthRight && heightRight) return fromModelOutput(result.output, photo, result);
+    if (widthRight && heightRight) return read(result.output, photo, result);
     if (!widthRight) extra.width += 4;
     if (!heightRight) extra.height += 4;
   }
