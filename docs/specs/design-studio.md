@@ -82,6 +82,10 @@ added to the built-in template library. The working files are in `design-studio/
     with notes): the brief asks for **one strong hero, edge to edge**, and for **series** (one
     idea in several colourways; the patterns are one colour so a template can recolour them).
 
+- **2026-12-18, up to ten ideas for each label size** (the owner; three before): a request in the
+  admin page can ask for 1 to 10 and starts at 3. Rule 2 (at most three per batch) stays as it is
+  for the studio's own batches; in shop mode the request's number counts.
+
 ## How it works
 
 1. **Batch** (`.claude/skills/label-batch/SKILL.md`): up to three candidates per run, from the

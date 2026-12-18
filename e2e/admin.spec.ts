@@ -1348,7 +1348,11 @@ test('template ideas: a bottle asks for ideas at exactly its label size', async 
     page.getByLabel(t('admin:requestBottleNoSize', { name: 'Champagne gold' })),
   ).toBeDisabled();
   await page.getByLabel('Schlegel green (90 × 120 mm)').check();
-  await page.getByLabel(t('admin:requestCount')).selectOption('2');
+  // Three ideas to start with, up to ten.
+  const count = page.getByLabel(t('admin:requestCount'));
+  await expect(count).toHaveValue('3');
+  await expect(count.getByRole('option')).toHaveCount(10);
+  await count.selectOption('2');
   await page.getByRole('button', { name: t('admin:requestSend') }).click();
   await expect(page.getByText(t('admin:requestSaved'))).toBeVisible();
 

@@ -126,6 +126,7 @@ describe('a template request (the shop owner asks for label ideas for bottles)',
     expect(broken({ idea_count: String(MAX_IDEAS_PER_REQUEST + 1) })).toMatchObject({
       reason: 'idea_count',
     });
+    expect(parseRequest(requestNode({ idea_count: '10' }))).toMatchObject({ ok: true });
     expect(broken({ idea_count: '0' })).toMatchObject({ reason: 'idea_count' });
     expect(broken({ status: 'finished' })).toMatchObject({ reason: 'status' });
     expect(broken({ requested_at: 'yesterday' })).toMatchObject({ reason: 'requested_at' });
@@ -154,7 +155,12 @@ describe('a template request (the shop owner asks for label ideas for bottles)',
     };
     expect(() => requestFields({ ...input, brief: 'x'.repeat(MAX_BRIEF_LENGTH + 1) })).toThrow();
     expect(() => requestFields({ ...input, bottleIds: [] })).toThrow();
-    expect(() => requestFields({ ...input, ideaCount: 4 })).toThrow();
+    // Up to ten ideas for each label size (the owner's decision of 2026-12-18; three before).
+    expect(requestFields({ ...input, ideaCount: 10 })).toContainEqual({
+      key: 'idea_count',
+      value: '10',
+    });
+    expect(() => requestFields({ ...input, ideaCount: 11 })).toThrow();
   });
 });
 

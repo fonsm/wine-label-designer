@@ -25,8 +25,10 @@ import {
 export const TEMPLATE_REQUEST_DEFINITION = 'Template request';
 export const TEMPLATE_IDEA_DEFINITION = 'Template idea';
 
-/** Ideas per request and label size (assumption: a short review, as the studio's batches). */
-export const MAX_IDEAS_PER_REQUEST = 3;
+/** Ideas per request and label size (the owner's decision of 2026-12-18; three before). */
+export const MAX_IDEAS_PER_REQUEST = 10;
+/** The number a new request starts with (assumption: a short review, as the studio's batches). */
+export const DEFAULT_IDEAS_PER_REQUEST = 3;
 /** The brief's length, in characters (assumption). */
 export const MAX_BRIEF_LENGTH = 1000;
 

@@ -6,7 +6,12 @@ import { useT } from '../i18n/I18nContext';
 import type { AdminBottle } from './api';
 import { errorText } from './errorText';
 import { sizeText } from './ideaReview';
-import { createTemplateRequest, MAX_BRIEF_LENGTH, MAX_IDEAS_PER_REQUEST } from './templateIdeas';
+import {
+  createTemplateRequest,
+  DEFAULT_IDEAS_PER_REQUEST,
+  MAX_BRIEF_LENGTH,
+  MAX_IDEAS_PER_REQUEST,
+} from './templateIdeas';
 
 type Status =
   | { kind: 'idle' }
@@ -32,7 +37,7 @@ export function RequestIdeas({ bottles, bottleId, onBack, onShowIdeas }: Request
   const countId = useId();
   const bottlesHintId = useId();
   const [brief, setBrief] = useState('');
-  const [count, setCount] = useState(MAX_IDEAS_PER_REQUEST);
+  const [count, setCount] = useState(DEFAULT_IDEAS_PER_REQUEST);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set([bottleId]));
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const from = bottles.find((bottle) => bottle.id === bottleId);
