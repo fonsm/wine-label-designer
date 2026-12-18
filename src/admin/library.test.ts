@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminBottle } from './api';
 import { TemplateNotLinkedError } from './api';
-import { addFromLibrary, libraryDesign, libraryTemplates, sameLabel } from './library';
+import { addFromLibrary, libraryDesign, libraryTemplates, onBottle, sameLabel } from './library';
 
 const bottle: AdminBottle = {
   id: 'gid://shopify/Metaobject/1',
@@ -90,6 +90,30 @@ describe('the template library for a bottle', () => {
     expect(sameLabel(design, { ...design, bottleId: 'bordeaux-750' })).toBe(true);
     expect(sameLabel(design, { ...design, elements: design.elements.slice(1) })).toBe(false);
     expect(sameLabel(design, item('modern').design)).toBe(false);
+  });
+});
+
+describe('onBottle (what the library no longer offers)', () => {
+  const names = ['Klassisch', 'Classic'];
+  const { design } = item('classic');
+  const changed = { ...design, elements: design.elements.slice(1) };
+  const stored = (name: string, content: unknown) => [
+    { id: '1', handle: 'h', name, design: content },
+  ];
+
+  it('is the same label, whatever its name', () => {
+    expect(onBottle(stored('Gold', design), design, names)).toBe(true);
+  });
+
+  it('is also the template edited afterwards, as long as it keeps its name in either language', () => {
+    expect(onBottle(stored('Klassisch', changed), design, names)).toBe(true);
+    expect(onBottle(stored('Classic', changed), design, names)).toBe(true);
+  });
+
+  it('is not another label made from it under its own name, nor another template', () => {
+    expect(onBottle(stored('Gold', changed), design, names)).toBe(false);
+    expect(onBottle(stored('Classic', item('modern').design), design, names)).toBe(false);
+    expect(onBottle([], design, names)).toBe(false);
   });
 });
 

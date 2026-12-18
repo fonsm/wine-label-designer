@@ -42,6 +42,23 @@ export function findLabel(
   });
 }
 
+/**
+ * Whether the bottle has this library template already: the same label, or the template edited
+ * since it was added (made from it, and still under its own name; `names`: in every language).
+ */
+export function onBottle(
+  templates: readonly AdminTemplate[],
+  design: Design,
+  names: readonly string[],
+): boolean {
+  if (findLabel(templates, design)) return true;
+  return templates.some((template) => {
+    if (!names.includes(template.name)) return false;
+    const stored = parseDesignJson(JSON.stringify(template.design));
+    return stored.ok && stored.design.templateId === design.templateId;
+  });
+}
+
 export interface LibraryItem {
   name: string;
   design: Design;

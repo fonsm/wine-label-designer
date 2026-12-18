@@ -6,17 +6,18 @@ import { saveFailureText, type AdminBottle, type AdminTemplate } from './api';
 import { sizeText } from './ideaReview';
 import {
   addFromLibrary,
-  findLabel,
   libraryDesign,
   libraryTemplates,
+  onBottle,
   type LibraryResult,
 } from './library';
 import { sameLabelSize } from './templateIdeas';
 import { DrawnPreview } from './TemplateList';
+import { templateMessages } from '../templates/messages';
 
 interface AddFromLibraryProps {
   bottle: AdminBottle;
-  /** The bottle's templates, loaded: those from the library are not offered again. */
+  /** The bottle's templates, loaded: the library shows only the others. */
   templates: readonly AdminTemplate[];
   /** Templates were added to the bottle in the shop. */
   onAdded: (result: LibraryResult) => void;
@@ -32,17 +33,23 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
 
   const choices = useMemo(
     () =>
-      libraryTemplates().map((template) => {
-        const design = libraryDesign(template, bottle);
-        return {
-          id: template.id,
-          design,
-          madeFor: sameLabelSize(template.design.labelSize, design.labelSize)
-            ? null
-            : sizeText(template.design.labelSize),
-          already: findLabel(templates, design) !== undefined,
-        };
-      }),
+      libraryTemplates()
+        .map((template) => {
+          const design = libraryDesign(template, bottle);
+          return {
+            id: template.id,
+            design,
+            madeFor: sameLabelSize(template.design.labelSize, design.labelSize)
+              ? null
+              : sizeText(template.design.labelSize),
+          };
+        })
+        .filter(({ id, design }) => {
+          const names = Object.values(templateMessages).map(
+            (texts) => texts.templateNames[id] ?? id,
+          );
+          return !onBottle(templates, design, names);
+        }),
     [bottle, templates],
   );
   const nameOf = (id: string) => t(`templates:templateNames.${id}`);
@@ -57,7 +64,7 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
   async function add() {
     if (busy) return;
     const items = choices
-      .filter((choice) => chosen.has(choice.id) && !choice.already)
+      .filter((choice) => chosen.has(choice.id))
       .map(({ id, design }) => ({ name: nameOf(id), design }));
     if (items.length === 0) {
       setError(t('admin:libraryNothing'));
@@ -84,47 +91,53 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
           {t('admin:close')}
         </button>
       </div>
-      <p className="editor-hint">{t('admin:libraryHint')}</p>
-      <ul className="admin-library" aria-labelledby={titleId}>
-        {choices.map(({ id, design, madeFor, already }) => (
-          <li key={id}>
-            <label>
-              <DrawnPreview design={design} />
-              <span className="admin-check">
-                <input
-                  type="checkbox"
-                  aria-label={nameOf(id)}
-                  checked={chosen.has(id) && !already}
-                  disabled={already}
-                  onChange={() => {
-                    toggle(id);
-                  }}
-                />
-                <strong>{nameOf(id)}</strong>
-              </span>
-            </label>
-            {already && <span className="editor-hint">{t('admin:libraryAlready')}</span>}
-            {madeFor && (
-              <span className="editor-hint">{t('admin:libraryOtherSize', { size: madeFor })}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {error && (
-        <p role="alert" className="admin-error">
-          {error}
-        </p>
+      {choices.length === 0 ? (
+        <p>{t('admin:libraryNone')}</p>
+      ) : (
+        <>
+          <p className="editor-hint">{t('admin:libraryHint')}</p>
+          <ul className="admin-library" aria-labelledby={titleId}>
+            {choices.map(({ id, design, madeFor }) => (
+              <li key={id}>
+                <label>
+                  <DrawnPreview design={design} />
+                  <span className="admin-check">
+                    <input
+                      type="checkbox"
+                      aria-label={nameOf(id)}
+                      checked={chosen.has(id)}
+                      onChange={() => {
+                        toggle(id);
+                      }}
+                    />
+                    <strong>{nameOf(id)}</strong>
+                  </span>
+                </label>
+                {madeFor && (
+                  <span className="editor-hint">
+                    {t('admin:libraryOtherSize', { size: madeFor })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {error && (
+            <p role="alert" className="admin-error">
+              {error}
+            </p>
+          )}
+          <div className="admin-actions">
+            <button
+              type="button"
+              className="export-primary"
+              aria-disabled={busy}
+              onClick={() => void add()}
+            >
+              {busy ? t('admin:libraryAdding') : t('admin:libraryAdd')}
+            </button>
+          </div>
+        </>
       )}
-      <div className="admin-actions">
-        <button
-          type="button"
-          className="export-primary"
-          aria-disabled={busy}
-          onClick={() => void add()}
-        >
-          {busy ? t('admin:libraryAdding') : t('admin:libraryAdd')}
-        </button>
-      </div>
     </section>
   );
 }

@@ -36,7 +36,8 @@ export interface AdminMessages {
   addLibrary: string;
   libraryTitle: string;
   libraryHint: string;
-  libraryAlready: string;
+  /** The bottle has every template of the library. */
+  libraryNone: string;
   /** Made for another label size than the bottle's. */
   libraryOtherSize: string;
   libraryAdd: string;
@@ -260,7 +261,7 @@ const en: AdminMessages = {
   libraryTitle: 'Template library',
   libraryHint:
     'Choose the templates this bottle should offer. Shoppers see them as soon as they are added; you can edit each one afterwards.',
-  libraryAlready: 'Already on this bottle',
+  libraryNone: 'This bottle already has every template from the library.',
   libraryOtherSize:
     "Made for {{size}} and centred on this bottle's label. Check its edges, and edit it if needed.",
   libraryAdd: 'Add chosen templates',
@@ -512,7 +513,7 @@ const de: AdminMessages = {
   libraryTitle: 'Vorlagenbibliothek',
   libraryHint:
     'Wählen Sie die Vorlagen, die diese Flasche anbieten soll. Kunden sehen sie, sobald sie hinzugefügt sind; danach können Sie jede bearbeiten.',
-  libraryAlready: 'Schon bei dieser Flasche',
+  libraryNone: 'Diese Flasche hat schon alle Vorlagen aus der Bibliothek.',
   libraryOtherSize:
     'Für {{size}} gemacht und auf dem Etikett dieser Flasche zentriert. Prüfen Sie die Ränder und bearbeiten Sie die Vorlage bei Bedarf.',
   libraryAdd: 'Gewählte Vorlagen hinzufügen',
