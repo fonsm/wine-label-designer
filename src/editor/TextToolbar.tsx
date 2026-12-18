@@ -12,14 +12,13 @@ import { formatNumber } from '../util/numbers';
 import { NumberField } from './NumberField';
 import type { ElementPatch } from './operations';
 import { ColorTool, FloatingToolbar, ToolIcon, type PositionControl } from './FloatingToolbar';
-import { TextEffectsFields } from './TextEffectsFields';
 
 const FONT_GROUPS: readonly FontInfo['fallback'][] = ['serif', 'sans-serif', 'cursive'];
 const ALIGN_ORDER: readonly TextElement['style']['align'][] = ['left', 'center', 'right'];
 
 type VerticalAlign = (typeof VERTICAL_ALIGNS)[number];
 
-type Popup = 'spacing' | 'curve' | 'effects';
+type Popup = 'spacing' | 'curve';
 
 interface TextToolbarProps {
   element: TextElement;
@@ -33,16 +32,19 @@ interface TextToolbarProps {
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
   onDelete: () => void;
-  /** The "Effects" pop-up (not for a collar template's texts, whose format has none). */
-  effects?: boolean;
+  /**
+   * The "Effects" button's state: the block below the layers (TextEffectsPanel.tsx). Null for a
+   * collar template's texts, whose format has no effects.
+   */
+  effects?: PositionControl | null;
 }
 
 /**
  * The selected text's styles, in a toolbar floating over the label (decided by the project owner,
  * 2026-12-15, after Canva's; FloatingToolbar.tsx): font, size, colour, bold, italic, alignment,
  * vertical alignment (2026-12-16; not for a curved text, which is centred on its arc), and letter
- * spacing, curve and effects (2026-12-18: an outline, a shadow and a 3D block) in small pop-ups.
- * The text itself and its place stay in the properties panel.
+ * spacing and curve in small pop-ups. The effects (2026-12-18) and the text's place open as blocks
+ * below the layers.
  */
 export function TextToolbar({
   element,
@@ -52,7 +54,7 @@ export function TextToolbar({
   totalWidthMm,
   position,
   onDelete,
-  effects = true,
+  effects = null,
 }: TextToolbarProps) {
   const t = useT();
   const curveHintId = useId();
@@ -80,12 +82,9 @@ export function TextToolbar({
       popupLabels={{
         spacing: t('editor:textToolbar.spacing'),
         curve: t('editor:textToolbar.curve'),
-        effects: t('editor:textToolbar.effects'),
       }}
       renderPopup={(popup) =>
-        popup === 'effects' ? (
-          <TextEffectsFields style={style} onChange={setStyle} />
-        ) : popup === 'spacing' ? (
+        popup === 'spacing' ? (
           <NumberField
             label={t('editor:fields.letterSpacing')}
             value={Math.round(style.letterSpacingEm * 100)}
@@ -246,7 +245,20 @@ export function TextToolbar({
             )}
             {popupButton('spacing', <SpacingIcon />)}
             {popupButton('curve', <CurveIcon />)}
-            {effects && popupButton('effects', <EffectsIcon />)}
+            {effects && (
+              <button
+                ref={effects.setButton}
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:textToolbar.effects')}
+                data-tooltip={t('editor:textToolbar.effects')}
+                aria-expanded={effects.open}
+                aria-controls={effects.open ? effects.panelId : undefined}
+                onClick={effects.onToggle}
+              >
+                <EffectsIcon />
+              </button>
+            )}
           </div>
         </>
       )}

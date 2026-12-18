@@ -245,7 +245,7 @@
   cursor: pointer;
 }
 
-.style-choice:has(input:checked) {
+.style-choice[data-chosen] {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 1px var(--color-accent);
 }
@@ -260,6 +260,7 @@
 .style-choice input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -273,6 +274,44 @@
   width: 100%;
   height: auto;
   border-radius: 4px;
+}
+
+.style-tile {
+  position: relative;
+  width: 100%;
+}
+
+/* While a filter is made: a turning ring over its picture. Turned with a transform, so that it
+   keeps moving while the page itself is busy. The status text says it to screen readers. */
+.style-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 65%);
+}
+
+.style-spinner::after {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid rgb(0 0 0 / 25%);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  content: '';
+  animation: style-spinner 0.9s linear infinite;
+}
+
+@keyframes style-spinner {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .style-spinner::after {
+    animation-duration: 4s;
+  }
 }
 
 .style-tip,
@@ -540,21 +579,60 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
-/* The text effects (TextEffectsFields.tsx): wider, one effect under the other, each with its
-   name and colour in a row and its sizes side by side below; scrolls on a low screen. */
-.floating-toolbar-popup:has(.text-effects) {
-  width: 300px;
-}
-
+/* The "Effects" block (TextEffectsPanel.tsx): one effect under the other, each with its switch and
+   colour in a row and its sliders below. */
 .text-effects {
+  accent-color: var(--color-accent);
   display: grid;
-  gap: 10px;
-  max-height: min(60vh, 440px);
-  overflow-y: auto;
+  gap: 8px;
 }
 
-.text-effect + .text-effect {
-  padding-top: 10px;
+/* The ready-made styles: small pictures with their names, three in a row. */
+.text-effect-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.side-block .text-effect-style {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 2px 4px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.side-block .text-effect-style[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.text-effect-sample {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+  background: var(--color-bg);
+}
+
+.text-effect-sample img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.text-effect {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -563,21 +641,56 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 36px;
 }
 
-.text-effect-color {
-  width: 44px;
+.text-effect-switch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-weight: 600;
+}
+
+.text-effect-switch input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.text-effect .text-effect-color {
+  flex: none;
+  width: 40px;
   height: 32px;
+  min-height: 0;
   padding: 2px;
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
 
-.text-effect-sizes {
+/* The slider's name left, its value right, the slider below them. */
+.text-effect-size {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  font-size: 0.8125rem;
+}
+
+.text-effect-size span {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.side-block .text-effect-size input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .floating-toolbar-bottom .floating-toolbar-popup {

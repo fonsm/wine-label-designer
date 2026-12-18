@@ -33,6 +33,7 @@ import { PropertiesPanel } from './PropertiesPanel';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { ObjectToolbar } from './ObjectToolbar';
 import { ShapeToolbar } from './ShapeToolbar';
+import { TextEffectsPanel } from './TextEffectsPanel';
 import { TextToolbar } from './TextToolbar';
 import { ToolbarDocked } from './FloatingToolbar';
 import { SideBlock } from './SideBlock';
@@ -136,7 +137,7 @@ interface EditorProps {
   styleSources?: StyleSources | null;
 }
 
-type SideBlockName = 'position' | 'graphics' | 'photo' | 'templates' | 'style';
+type SideBlockName = 'position' | 'effects' | 'graphics' | 'photo' | 'templates' | 'style';
 
 /** A button with a picture: its name is its accessible name and its tooltip. */
 function IconButton({
@@ -209,6 +210,8 @@ export function Editor({
   const photoButtonRef = useRef<HTMLButtonElement>(null);
   const positionButtonRef = useRef<HTMLButtonElement>(null);
   const graphicsButtonRef = useRef<HTMLButtonElement>(null);
+  const effectsId = useId();
+  const effectsButtonRef = useRef<HTMLButtonElement>(null);
   const styleId = useId();
   const styleButtonRef = useRef<HTMLButtonElement>(null);
   // The photo the "Photo" block fills ("Add photo" / "Replace photo" of a selected photo, photo
@@ -240,6 +243,9 @@ export function Editor({
     ? photoTarget
     : null;
   if (!selected && sideBlock === 'position') setSideBlock(null);
+  // "Effects" is only for a text: it closes with it, and leaves its place to "Filter" (below).
+  const effectsLeft = selected?.type !== 'text' && sideBlock === 'effects';
+  if (effectsLeft) setSideBlock(null);
   // "Filter" shows by itself for a photo that is added or selected (decided by the project owner,
   // 2026-12-18). Next to an open "Photo" block it shows above it, as that one still says how the
   // upload went (its preview, "too small for print"). Any other open block stays, without it. A
@@ -262,7 +268,7 @@ export function Editor({
     setFilterAbovePhoto(false);
     if (filterPhoto === null || filterClosedFor.has(filterPhoto)) {
       if (sideBlock === 'style') setSideBlock(null);
-    } else if (sideBlock === null || sideBlock === 'photo') {
+    } else if (sideBlock === null || sideBlock === 'photo' || effectsLeft) {
       showFilter();
     }
   }
@@ -291,6 +297,20 @@ export function Editor({
   const closeProperties = () => {
     setSideBlock(null);
     positionButtonRef.current?.focus();
+  };
+  const effects = {
+    open: sideBlock === 'effects',
+    panelId: effectsId,
+    onToggle: () => {
+      toggleBlock('effects');
+    },
+    setButton: (button: HTMLButtonElement | null) => {
+      effectsButtonRef.current = button;
+    },
+  };
+  const closeEffects = () => {
+    setSideBlock(null);
+    effectsButtonRef.current?.focus();
   };
   const closeGraphics = () => {
     setSideBlock(null);
@@ -537,6 +557,17 @@ export function Editor({
         onClose={closeGraphics}
       />
     );
+  } else if (textEffects && selected?.type === 'text' && sideBlock === 'effects') {
+    openBlock = (
+      <TextEffectsPanel
+        id={effectsId}
+        style={selected.style}
+        onChange={(style, merge) => {
+          update({ style }, merge);
+        }}
+        onClose={closeEffects}
+      />
+    );
   } else if (selected && sideBlock === 'position') {
     openBlock = (
       <PropertiesPanel
@@ -563,7 +594,7 @@ export function Editor({
         totalWidthMm={totalWidthMm}
         position={position}
         onDelete={deleteSelected}
-        effects={textEffects}
+        effects={textEffects ? effects : null}
       />
     );
   } else if (selected?.type === 'shape') {
