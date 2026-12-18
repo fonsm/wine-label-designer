@@ -1,0 +1,153 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "vierzig",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ff5fa2",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 5,
+      "y": 4,
+      "width": 82,
+      "height": 34,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "ENDLICH\nVIERZIG",
+      "style": {
+        "fontFamily": "Bebas Neue",
+        "fontSizePt": 50,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#1c1233",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.9,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 10,
+      "y": 36,
+      "width": 70,
+      "height": 70,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ffffff",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": -3,
+      "y": 36,
+      "width": 96,
+      "height": 61,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "rect"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 97,
+      "width": 96,
+      "height": 26,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1c1233",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 99,
+      "width": 78,
+      "height": 11,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Katharina",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 15,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffe14d",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 110,
+      "width": 78,
+      "height": 7,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Gefeiert am 12. Mai 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

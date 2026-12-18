@@ -38,7 +38,19 @@ describe('template files', () => {
       'blank',
       'classic',
       'elegant',
+      'gemalte-liebe',
+      'grillmeister',
+      'hallo-welt',
       'modern',
+      'neonnacht',
+      'papa-sonne',
+      'prost-block',
+      'sofortbild',
+      'sommer-am-meer',
+      'titelseite',
+      'vierzig',
+      'wellen-rose',
+      'zwei-farben',
     ]);
   });
 

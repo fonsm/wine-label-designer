@@ -1,0 +1,154 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "neonnacht",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1a0b33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 23,
+      "y": 2,
+      "width": 44,
+      "height": 44,
+      "rotation": 12,
+      "opacity": 1,
+      "graphicId": "lucide-wine",
+      "style": {
+        "color": "#5ef2ff",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 4,
+      "y": 48,
+      "width": 82,
+      "height": 40,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Ab in die Nacht",
+      "style": {
+        "fontFamily": "Pacifico",
+        "fontSizePt": 32,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ff7ad1",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.05,
+        "letterSpacingEm": 0,
+        "curveDeg": 0,
+        "shadow": {
+          "color": "#ff2fae",
+          "offsetXMm": 0,
+          "offsetYMm": 0,
+          "blurMm": 2.6
+        }
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 88,
+      "width": 78,
+      "height": 13,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Team Johanna",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 15,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#5ef2ff",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0,
+        "shadow": {
+          "color": "#18b7ff",
+          "offsetXMm": 0,
+          "offsetYMm": 0,
+          "blurMm": 1.8
+        }
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 103,
+      "width": 78,
+      "height": 6.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Samstag, 8. August",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 10,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 110,
+      "width": 78,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Perlwein",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

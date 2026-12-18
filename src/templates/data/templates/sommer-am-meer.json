@@ -1,0 +1,210 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "sommer-am-meer",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffe3b0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 64,
+      "y": 21,
+      "width": 29,
+      "height": 29,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ff5a36",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": -3,
+      "y": 25,
+      "width": 96,
+      "height": 59,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "rect"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 82,
+      "width": 96,
+      "height": 14,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#19b5b0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-4",
+      "type": "shape",
+      "x": -3,
+      "y": 96,
+      "width": 96,
+      "height": 14,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#0e7f8c",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-5",
+      "type": "shape",
+      "x": -3,
+      "y": 110,
+      "width": 96,
+      "height": 13,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#0b4f6c",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 4,
+      "width": 80,
+      "height": 20,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Sommer am Meer",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 26,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#0b4f6c",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "place",
+      "type": "text",
+      "x": 6,
+      "y": 84,
+      "width": 78,
+      "height": 10,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Familie Berger",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 14,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#06303f",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 99,
+      "width": 78,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "August 2026",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 11,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 111,
+      "width": 78,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Vermentino",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

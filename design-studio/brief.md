@@ -46,13 +46,13 @@ Rotate through them, starting with those that have the fewest templates.
 | Category             | Id                     | Approved | Open candidates |
 | -------------------- | ---------------------- | -------- | --------------- |
 | French Heritage      | `french-heritage`      | 0        | 0               |
-| Modern Luxury        | `modern-luxury`        | 0        | 3               |
+| Modern Luxury        | `modern-luxury`        | 1        | 2               |
 | Botanical & Organic  | `botanical-organic`    | 0        | 2               |
-| Contemporary Art     | `contemporary-art`     | 0        | 12              |
+| Contemporary Art     | `contemporary-art`     | 8        | 4               |
 | Vineyard & Estate    | `vineyard-estate`      | 0        | 1               |
 | Champagne & Prestige | `champagne-prestige`   | 0        | 0               |
-| Scandinavian Minimal | `scandinavian-minimal` | 0        | 1               |
-| Vintage & Artisan    | `vintage-artisan`      | 0        | 2               |
+| Scandinavian Minimal | `scandinavian-minimal` | 1        | 0               |
+| Vintage & Artisan    | `vintage-artisan`      | 2        | 0               |
 
 ## Next batch
 

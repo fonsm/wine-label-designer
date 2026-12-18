@@ -212,6 +212,12 @@ All 20 pass the hard checks; the creative review scored 9 at 85 or more and 11 b
 Those 11 are kept, not dropped, because the owner wants to decide on 20
 (`design-studio/runs/2026-12-18-manual.json`).
 
+**Reviewed** (the project owner, 2026-12-18): 12 approved and added to the built-in template library
+(Gemalte Liebe, Grillmeister, Hallo Welt, Neonnacht, Papa in der Sonne, Prost!, Sofortbild, Sommer
+am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); 8 are still waiting. In the shop a buyer
+sees only the templates linked to the product's bottle, so the shop owner starts from these in the
+admin page and saves them for a bottle.
+
 - **`photoFilter`** in candidate.json (optional: `original`, `udnie`, `sketch`, `ink`): the filter a
   template with a photo spot is made for. The hard check `photo-filter` refuses it without an empty
   photo spot. It is only for the studio: the design format has no field for it, the buyer chooses
