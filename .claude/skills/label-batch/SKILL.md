@@ -19,13 +19,16 @@ Read first: `design-studio/rules.md` (hard rules), `docs/specs/design-studio.md`
 
 `design-studio/brief.md` (follow "Next batch" first), `preferences.md`, `feedback.md`, every
 `candidates/*/v*/candidate.json` and the built-in templates in `src/templates/data/templates/`.
+Look at every picture in `design-studio/moodboard/` (and its `notes.md`), if there are any: the
+owner's taste for the look. Inspiration only: never copy from them (rules.md, rule 10).
 Look at earlier previews (`preview.png`) so the new ones look different. Open revision requests
 (feedback.md, decision "revision", not yet followed by a newer version) come before new designs:
 a revision is a new folder `v<n+1>` with `revisionNote`, on the candidate's existing branch.
 
 ## 3. Choose up to three concepts
 
-Different from each other and from everything before: composition, type pairing, palette,
+In the brief's primary style (contemporary, the look of 2026), and different from each other and
+from everything before: composition, type pairing, palette,
 ornament and category (the categories with the fewest templates first). For each, write the
 title (German and English, at most 40 characters), the category, a one-sentence description and
 the rationale: why it works for wine buyers who type their own texts.
@@ -37,7 +40,7 @@ the rationale: why it works for wine buyers who type their own texts.
   template's future id (for example `nocturne`), and is also the design's `templateId`.
 - Only bundled fonts (`src/fonts/fonts.ts`), library graphics (`src/graphics/library.ts`),
   shapes, and pictures from `design-studio/assets/` that have a LICENSES.md row ("Template
-  pictures", `<id>/<asset id>`; keep them small: templates are part of the app's bundle). A new ornament: a CC0 SVG drawn by you, added to the library exactly as
+  pictures", `<id>/<asset id>`; keep them small: templates are part of the app's bundle). A new graphic (ornament, illustration or background): a CC0 SVG drawn by you, added to the library exactly as
   docs/specs/templates-and-graphics.md, "Adding a graphic", says (tests, names, LICENSES.md).
 - Text editable and separate: one text element per piece of information; decorations separate.
 - Leave room for long buyer texts: a text box is as big as the longest likely text
@@ -58,8 +61,10 @@ write why in the run record. Look at both previews yourself every time.
 ## 6. Creative review (independent)
 
 For each passing candidate, start a fresh subagent with only the two preview images, the
-candidate.json and the rubric below; not your own opinion. Score: technical 30 (from the
-report), composition 20, typography 20, originality 15, colour and balance 10, editability 5.
+candidate.json, the brief's primary style and the rubric below; not your own opinion. Score:
+technical 25 (from the report), composition 15, typography 15, contemporary look 15 (would it
+look current next to this year's best greeting cards, or old-fashioned?), originality 15, colour
+and balance 10, editability 5.
 Under **85**: one more repair round on its findings, or drop it. Record the score and the
 reviewer's main points in the pull request.
 

@@ -7,8 +7,23 @@ than as many as possible. The buyers personalise a label for their own wine or a
 replace the texts with their own (often longer) names and words and choose a bottle. A template
 works when it still looks good after that.
 
-**Primary style:** luxury. Premium, coherent design systems over decoration: restraint, a clear
-hierarchy (estate or name, wine, region, vintage, details), generous space, one or two accents.
+**Primary style: contemporary, the look of 2026** (the owner, 2026-12-18; it replaces "luxury" of
+2026-12-16). The first ideas looked old-fashioned. Aim for the feel of current greeting cards (the
+owner named Hallmark): their qualities, never their designs (rules.md, rule 3).
+
+- **Illustration and colour carry the label:** bold, warm, confident colour, blocks of colour,
+  artwork that fills the label or runs off its edge into the bleed; not a small ornament in a frame.
+- **Expressive type:** a characterful display face for the main name, set large, with a clean sans
+  for the rest; mixed case; small spaced capitals at most once.
+- **Asymmetric, layered layouts:** off-centre, overlapping shapes and text, space used on purpose.
+  Avoid the centred frame, arch or wreath of classic wedding stationery.
+- **A warm, personal, slightly playful tone** in the sample copy ("Auf euch zwei!", "Prost auf
+  40!"), still made up and in German.
+- **Old ornaments, engraved frames and wreaths** only where a request or a category asks for a
+  classic look (French Heritage, Vintage & Artisan), and then with a current twist.
+- Still: a clear hierarchy, and it must look good with the buyers' long texts.
+- **The owner's moodboard** (`moodboard/`, when it has pictures) shows the look: study it, never
+  copy from it (rules.md, rule 10).
 
 **Use:** digital concepts first (the shop's designer and its 3D bottle preview). The label is
 printed later, so the print geometry (bleed, safe margin) is kept from the start.
