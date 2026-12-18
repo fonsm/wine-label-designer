@@ -69,6 +69,8 @@ export function StylePanel({
   const tipId = useId();
   const [status, setStatus] = useState<Status>('idle');
   const [statusShown, setStatusShown] = useState(false);
+  // The filter being made: its tile is marked at once, with a loading symbol if it takes longer.
+  const [making, setMaking] = useState<StyleId | null>(null);
   const gate = useRef(createLatestGate());
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const current = memory.shownStyle(element.id, shown);
@@ -96,11 +98,13 @@ export function StylePanel({
         }, STATUS_DELAY_MS);
     } else {
       setStatusShown(next === 'error');
+      setMaking(null);
     }
   }
 
   async function makeStyle(style: StyleId, base: string, request: number) {
     const runner = runnerFor(sources, backend);
+    setMaking(style);
     show('loading');
     await runner.prepare(style);
     if (!gate.current.isLatest(request)) return;
@@ -155,7 +159,11 @@ export function StylePanel({
         className="style-choices"
       >
         {choices.map((choice) => (
-          <label key={choice} className="style-choice">
+          <label
+            key={choice}
+            className="style-choice"
+            data-chosen={(making ?? current) === choice ? '' : undefined}
+          >
             <input
               type="radio"
               name={name}
@@ -164,8 +172,23 @@ export function StylePanel({
               onChange={() => {
                 choose(choice);
               }}
+              onClick={() => {
+                // The filter the photo still shows: no change event, but it stops the new one.
+                if (making && choice === current) choose(choice);
+              }}
             />
-            <img className="style-picture" src={PICTURES[choice]} alt="" width="320" height="213" />
+            <span className="style-tile">
+              <img
+                className="style-picture"
+                src={PICTURES[choice]}
+                alt=""
+                width="320"
+                height="213"
+              />
+              {making === choice && statusShown && (
+                <span className="style-spinner" aria-hidden="true" />
+              )}
+            </span>
             <span>{t(`editor:style.${choice}`)}</span>
           </label>
         ))}
