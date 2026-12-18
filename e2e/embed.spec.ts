@@ -1324,6 +1324,8 @@ test.describe('personalised label in a popup', () => {
 
     // Escape closes it the same way.
     await openPopup(page);
+    // First the theme's switch to this label: else the checks below see the old price and form.
+    await expect(price(page)).toHaveText('17,00 €');
     await page.keyboard.press('Escape');
     await expect(popup(page)).toBeHidden();
     await expect(radio(page, 'Original label')).toBeChecked();
