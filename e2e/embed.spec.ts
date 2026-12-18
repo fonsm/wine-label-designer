@@ -447,6 +447,11 @@ test("a shop template's empty photo spot: the shopper fills it with a photo, sav
     .getByRole('group', { name: de('templates:templates') })
     .getByRole('button', { name: 'Mit Foto' })
     .click();
+  // Still empty: the last step says so.
+  const missing = popup(page).getByText(de('export:emptyPhotoSpot'));
+  await toStep(page, 'finish');
+  await expect(missing).toBeVisible();
+  await toStep(page, 'design');
   await openLayers(page);
   const layers = popup(page).getByRole('list', { name: de('editor:layers') });
   const count = await layers.getByRole('button').count();
@@ -467,6 +472,7 @@ test("a shop template's empty photo spot: the shopper fills it with a photo, sav
   await expect(layers.getByRole('button')).toHaveCount(count);
 
   await toStep(page, 'finish');
+  await expect(missing).toHaveCount(0);
   await popup(page)
     .getByRole('button', { name: de('export:label.save') })
     .click();

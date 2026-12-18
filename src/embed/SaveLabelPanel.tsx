@@ -7,6 +7,7 @@ import { useT } from '../i18n/I18nContext';
 import { withDesignId, type DesignWithId } from '../model/designId';
 import type { Design } from '../model/schema';
 import { serializeDesign } from '../model/serialize';
+import { EmptySpotNotice } from '../export/EmptySpotNotice';
 import type { ExportOptions } from '../export/plan';
 import { DEFAULT_PAPER, type Paper } from './paper';
 
@@ -109,6 +110,7 @@ export function SaveLabelPanel({
   return (
     <section className="editor-section export-panel save-label-panel" aria-labelledby={headingId}>
       <h2 id={headingId}>{t('export:label.saveTitle')}</h2>
+      <EmptySpotNotice design={design} />
       <p id={noticeId} className="export-instructions">
         {t('export:label.saveNotice')}
       </p>

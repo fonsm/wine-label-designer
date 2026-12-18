@@ -13,10 +13,10 @@ import {
 
 const SAVE = { start: () => () => undefined };
 
-function render(language: Language = 'en') {
+function render(language: Language = 'en', design = createEmptyDesign()) {
   return renderToStaticMarkup(
     <I18nProvider language={language}>
-      <SaveLabelPanel design={createEmptyDesign()} save={SAVE} />
+      <SaveLabelPanel design={design} save={SAVE} />
     </I18nProvider>,
   );
 }
@@ -53,6 +53,33 @@ describe('SaveLabelPanel', () => {
     );
     expect(createI18n('en').t('export:label.saveNotice')).toBe(
       'Your label (print PDF and design file, including any photos) is attached to this product and sent to the shop only with your cart. The shop stores it to print your order and to open your design again.',
+    );
+  });
+
+  it('says when a photo spot is still empty, before the button (it prints nothing)', () => {
+    const spot = {
+      id: 'spot',
+      type: 'image' as const,
+      x: 10,
+      y: 10,
+      width: 40,
+      height: 50,
+      rotation: 0,
+      opacity: 1,
+      assetId: null,
+      style: { fit: 'cover' as const },
+    };
+    const withSpot = { ...createEmptyDesign(), elements: [spot] };
+    for (const language of ['de', 'en'] as const) {
+      const { t } = createI18n(language);
+      const html = render(language, withSpot);
+      const notice = html.indexOf(t('export:emptyPhotoSpot'));
+      expect(notice).toBeGreaterThan(-1);
+      expect(notice).toBeLessThan(html.lastIndexOf(t('export:label.save')));
+      expect(render(language)).not.toContain(t('export:emptyPhotoSpot'));
+    }
+    expect(createI18n('de').t('export:emptyPhotoSpot')).toBe(
+      'Ihr Foto fehlt noch. Dieser Platz bleibt im Druck leer.',
     );
   });
 
