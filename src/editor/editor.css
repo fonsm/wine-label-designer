@@ -387,9 +387,11 @@
   max-width: 100%;
 }
 
-/* Docked: one row that scrolls sideways. */
+/* Docked: one row that scrolls sideways. As wide as its tools: limited to the row's width, the last
+   ones would lie on the group after it. */
 .floating-toolbar-docked .floating-toolbar-group {
   flex-wrap: nowrap;
+  max-width: none;
 }
 
 .floating-toolbar-size {
