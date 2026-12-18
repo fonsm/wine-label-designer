@@ -1,0 +1,21 @@
+{
+  "id": "hauswein",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Unser Hauswein",
+    "en": "Our House Wine"
+  },
+  "category": "vineyard-estate",
+  "description": "One oversized paper-cut bunch of grapes in violet on a lime-green label, the house name in a fat serif.",
+  "rationale": "For people who fill their own bottles: says wine at first sight, without a château or a coat of arms.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "estate": "estate",
+    "vintage": "vintage"
+  },
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -149,6 +149,7 @@ describe('listCandidates', () => {
       score: 91,
       preview: '/design-studio/candidates/alpha/v2/preview.png',
       stressPreview: '/design-studio/candidates/alpha/v2/preview-stress.png',
+      photoPreview: null,
     });
     expect(list[1]).toMatchObject({ passed: null, score: null });
   });

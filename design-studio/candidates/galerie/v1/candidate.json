@@ -1,0 +1,23 @@
+{
+  "id": "galerie",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Galerie",
+    "en": "Gallery"
+  },
+  "category": "contemporary-art",
+  "description": "A museum poster: the photo as a painting running off the top and right edges, a vermilion dot and calm grotesque type on cream.",
+  "rationale": "The Udnie filter makes a real painting of the photo; the quiet exhibition layout lets it be the star and makes the gift feel valuable.",
+  "placeholderCopy": true,
+  "fields": {
+    "side": "estate",
+    "name": "name",
+    "occasion": "occasion",
+    "wine": "wine"
+  },
+  "photoFilter": "udnie",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

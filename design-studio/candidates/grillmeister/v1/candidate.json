@@ -1,0 +1,22 @@
+{
+  "id": "grillmeister",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Grillmeister",
+    "en": "King of the Grill"
+  },
+  "category": "vintage-artisan",
+  "description": "A retro comic cover: an orange and red sunburst, the photo as an ink drawing in the middle and the title in fat 3D letters.",
+  "rationale": "For the host of every summer party. Ink strokes on a flat sunburst read as a printed comic, a look many buyers know and love.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "photoFilter": "ink",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

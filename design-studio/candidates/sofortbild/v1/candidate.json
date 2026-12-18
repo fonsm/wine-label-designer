@@ -1,0 +1,22 @@
+{
+  "id": "sofortbild",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Sofortbild",
+    "en": "Instant Photo"
+  },
+  "category": "vintage-artisan",
+  "description": "A tilted instant photo on blue gingham, with a handwritten line on its white edge.",
+  "rationale": "Everyone knows what to do with it: put a snapshot in. Works with every photo and every filter.",
+  "placeholderCopy": true,
+  "fields": {
+    "note": "message",
+    "name": "name",
+    "wine": "wine"
+  },
+  "photoFilter": "original",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -23,3 +23,6 @@ design-studio/moodboard/*
 *.swp
 *.swo
 *~
+
+# The label studio's previews with the sample photo: it shows people, see LICENSES.md
+design-studio/candidates/*/v*/preview-photo.png

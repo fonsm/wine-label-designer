@@ -1,0 +1,22 @@
+{
+  "id": "hallo-welt",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Hallo Welt",
+    "en": "Hello World"
+  },
+  "category": "scandinavian-minimal",
+  "description": "A sky-blue label with round white clouds and a rising yellow sun. The baby's photo floats as a drawing in a large white cloud.",
+  "rationale": "For a birth or a christening: soft, cheerful and modern without pastel clichés. The fine Sketch lines keep small faces.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "photoFilter": "sketch",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

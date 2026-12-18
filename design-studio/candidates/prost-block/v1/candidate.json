@@ -1,0 +1,22 @@
+{
+  "id": "prost-block",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Prost!",
+    "en": "Cheers!"
+  },
+  "category": "contemporary-art",
+  "description": "The words as the picture: \"Prost auf uns!\" in stacked 3D letters, cream and pink, on cobalt blue with sun rays.",
+  "rationale": "The word is the artwork, as on the best party posters. Buyers change it to any short toast and keep the effect.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine",
+    "date": "date"
+  },
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

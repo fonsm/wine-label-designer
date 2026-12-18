@@ -1,0 +1,23 @@
+{
+  "id": "sommer-am-meer",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Sommer am Meer",
+    "en": "Summer by the Sea"
+  },
+  "category": "contemporary-art",
+  "description": "A travel poster: three broad sea stripes under a sand-coloured sky, a red sun and the holiday photo drawn across the whole width.",
+  "rationale": "For a holiday wine or a thank-you to travel friends: the drawing over flat colour looks screen-printed, and the poster title is easy to change.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "place": "name",
+    "date": "date",
+    "wine": "wine"
+  },
+  "photoFilter": "sketch",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

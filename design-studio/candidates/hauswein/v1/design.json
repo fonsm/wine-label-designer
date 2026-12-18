@@ -1,0 +1,138 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "hauswein",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#d7f063",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 24,
+      "y": 1.2,
+      "width": 62,
+      "height": 74,
+      "rotation": 8,
+      "opacity": 1,
+      "graphicId": "cutout-grapes",
+      "style": {
+        "color": "#5b2ad0",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": 7,
+      "y": 2,
+      "width": 38,
+      "height": 38,
+      "rotation": 342,
+      "opacity": 1,
+      "graphicId": "cutout-vine-leaf",
+      "style": {
+        "color": "#17804f",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 5,
+      "y": 66,
+      "width": 80,
+      "height": 28,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Unser Hauswein",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 32,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#2a1166",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0,
+        "outline": {
+          "color": "#d7f063",
+          "widthMm": 0.9
+        }
+      }
+    },
+    {
+      "id": "estate",
+      "type": "text",
+      "x": 6,
+      "y": 96,
+      "width": 78,
+      "height": 12,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Familie Lindgren",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 14,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#2a1166",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "vintage",
+      "type": "text",
+      "x": 6,
+      "y": 109,
+      "width": 78,
+      "height": 7,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Jahrgang 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#2a1166",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

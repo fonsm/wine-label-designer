@@ -12,6 +12,7 @@ import { templateChecksum } from '../templates/thumbnails';
 import { candidateVersions, latestVersions } from './catalog';
 import { checkCandidate, type Issue } from './check';
 import { fitIssues } from './fit';
+import { hasPhotoSpot, withSamplePhoto } from './samplePhoto';
 import { stressDesign } from './stress';
 
 /** Longer side of a candidate's preview, in pixels. */
@@ -22,6 +23,8 @@ export interface StudioResult {
   checksum: string;
   preview: string;
   stressPreview: string;
+  /** With a sample photo in its photo spot, as its filter makes it; null without a spot. */
+  photoPreview: string | null;
   issues: Issue[];
 }
 
@@ -48,11 +51,18 @@ async function renderAll(): Promise<StudioResult[]> {
       );
       const preview = renderer.draw(design, PREVIEW_PX).toDataURL('image/png');
       const stressPreview = renderer.draw(stressed, PREVIEW_PX).toDataURL('image/png');
+      let photoPreview: string | null = null;
+      if (hasPhotoSpot(design)) {
+        const filled = await withSamplePhoto(design, candidate.photoFilter ?? 'original');
+        await prepareDesign(filled);
+        photoPreview = renderer.draw(filled, PREVIEW_PX).toDataURL('image/png');
+      }
       results.push({
         dir,
         checksum: await templateChecksum(design),
         preview,
         stressPreview,
+        photoPreview,
         issues,
       });
     }

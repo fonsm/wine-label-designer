@@ -8,8 +8,37 @@ import blank from '../src/templates/data/templates/blank.json' with { type: 'jso
 import classic from '../src/templates/data/templates/classic.json' with { type: 'json' };
 import elegant from '../src/templates/data/templates/elegant.json' with { type: 'json' };
 import modern from '../src/templates/data/templates/modern.json' with { type: 'json' };
+import gemalteLiebe from '../src/templates/data/templates/gemalte-liebe.json' with { type: 'json' };
+import grillmeister from '../src/templates/data/templates/grillmeister.json' with { type: 'json' };
+import halloWelt from '../src/templates/data/templates/hallo-welt.json' with { type: 'json' };
+import neonnacht from '../src/templates/data/templates/neonnacht.json' with { type: 'json' };
+import papaSonne from '../src/templates/data/templates/papa-sonne.json' with { type: 'json' };
+import prostBlock from '../src/templates/data/templates/prost-block.json' with { type: 'json' };
+import sofortbild from '../src/templates/data/templates/sofortbild.json' with { type: 'json' };
+import sommerAmMeer from '../src/templates/data/templates/sommer-am-meer.json' with { type: 'json' };
+import titelseite from '../src/templates/data/templates/titelseite.json' with { type: 'json' };
+import vierzig from '../src/templates/data/templates/vierzig.json' with { type: 'json' };
+import wellenRose from '../src/templates/data/templates/wellen-rose.json' with { type: 'json' };
+import zweiFarben from '../src/templates/data/templates/zwei-farben.json' with { type: 'json' };
 
-export const TEMPLATES = [blank, classic, elegant, modern].map((design) => ({
+export const TEMPLATES = [
+  blank,
+  classic,
+  elegant,
+  gemalteLiebe,
+  grillmeister,
+  halloWelt,
+  modern,
+  neonnacht,
+  papaSonne,
+  prostBlock,
+  sofortbild,
+  sommerAmMeer,
+  titelseite,
+  vierzig,
+  wellenRose,
+  zweiFarben,
+].map((design) => ({
   id: design.templateId,
   elementCount: design.elements.length,
 }));

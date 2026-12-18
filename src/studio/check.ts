@@ -212,6 +212,12 @@ export function checkCandidate(
     }
   });
 
+  const hasSpot = design.elements.some(
+    (element) => element.type === 'image' && element.assetId === null,
+  );
+  if (candidate.photoFilter !== undefined && !hasSpot)
+    add('photo-filter', 'Made for a photo filter, but without an empty photo spot');
+
   const roles = candidate.fields;
   for (const id of texts)
     if (!(id in roles)) add('fields', `${id}: text without a role in candidate.json`);

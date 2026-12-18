@@ -1,0 +1,21 @@
+{
+  "id": "wellen-rose",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Wellen Rosé",
+    "en": "Waves Rosé"
+  },
+  "category": "contemporary-art",
+  "description": "Wavy checks in pink and cherry red from edge to edge, and a cream pebble with the name in a fat italic.",
+  "rationale": "The first of a series: the same waves in any two colours. Very loud on the shelf, very easy to personalise.",
+  "placeholderCopy": true,
+  "fields": {
+    "name": "name",
+    "occasion": "occasion",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

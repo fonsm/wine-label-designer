@@ -1,0 +1,22 @@
+{
+  "id": "katzenkoenigin",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Katzenkönigin",
+    "en": "Cat Queen"
+  },
+  "category": "contemporary-art",
+  "description": "Mint and hot pink: the cat's ink portrait in a pink oval under a small crown, with the name running up the whole side.",
+  "rationale": "The sideways name leaves the portrait all the room. The sister of \"Der beste Hund\" for cat people, in its own colours.",
+  "placeholderCopy": true,
+  "fields": {
+    "name": "name",
+    "line": "occasion",
+    "wine": "wine"
+  },
+  "photoFilter": "ink",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

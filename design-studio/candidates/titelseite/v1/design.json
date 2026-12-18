@@ -1,0 +1,153 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "titelseite",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#d9d2c7",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": -3,
+      "y": 31,
+      "width": 96,
+      "height": 92,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "rect"
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 37,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ff4b2b",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 5,
+      "y": 3,
+      "width": 82,
+      "height": 30,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Mensch des\nJahres",
+      "style": {
+        "fontFamily": "Bebas Neue",
+        "fontSizePt": 46,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 0.88,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 93,
+      "width": 66,
+      "height": 30,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffffff",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 95,
+      "width": 55,
+      "height": 14,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Anna Winter",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 17.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#161616",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "line",
+      "type": "text",
+      "x": 6,
+      "y": 109,
+      "width": 55,
+      "height": 7.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Exklusiv: So schmeckt ihr bestes Jahr",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 7.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#161616",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

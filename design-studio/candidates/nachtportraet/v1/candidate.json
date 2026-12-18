@@ -1,0 +1,22 @@
+{
+  "id": "nachtportraet",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Nachtporträt",
+    "en": "Night Portrait"
+  },
+  "category": "modern-luxury",
+  "description": "Midnight blue with an orange disc glowing behind a painted portrait in an arch, the name in a fat cream italic.",
+  "rationale": "Dark and premium, but young: the painting's cool greys and blues shine against one warm disc.",
+  "placeholderCopy": true,
+  "fields": {
+    "name": "name",
+    "occasion": "occasion",
+    "wine": "wine"
+  },
+  "photoFilter": "udnie",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

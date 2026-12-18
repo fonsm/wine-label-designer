@@ -135,6 +135,10 @@ export function listCandidates(root) {
           score: scored.get(`${id}@${String(version)}`) ?? null,
           preview: `${url}/preview.png`,
           stressPreview: `${url}/preview-stress.png`,
+          // Only a template with a photo spot has one.
+          photoPreview: existsSync(join(dir, 'preview-photo.png'))
+            ? `${url}/preview-photo.png`
+            : null,
         },
       ];
     });

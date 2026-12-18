@@ -1,0 +1,22 @@
+{
+  "id": "mama-blueten",
+  "version": 1,
+  "runId": "2026-12-18-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Mama in Blüten",
+    "en": "Mum in Bloom"
+  },
+  "category": "botanical-organic",
+  "description": "A lilac label with a pink arch for the photo, and large paper-cut flowers and leaves growing over its corners.",
+  "rationale": "A gift for Mother's Day: the Sketch lines sit on the pink arch like a colouring page, and the bold flowers frame it without a classic wreath.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "photoFilter": "sketch",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
