@@ -72,6 +72,7 @@ for (const language of ['en', 'de'] as const) {
 
     await choice(t('editor:style.udnie')).click();
     await expect(choice(t('editor:style.udnie'))).toBeChecked({ timeout: STYLE_TIMEOUT });
+    await expect(page.locator('.style-spinner')).toHaveCount(0);
     const udnie = await savedDesign(page, language);
     choices = await openStyles(page, language);
     // The styled picture replaces the photo: one picture, in its place, at its size.
@@ -333,6 +334,18 @@ test('says while it works, and the editor stays usable', async ({ page }) => {
   await page.getByRole('radio', { name: t('editor:style.udnie'), exact: true }).click();
   const status = page.getByRole('status').filter({ hasText: t('editor:style.loading') });
   await expect(status).toBeVisible();
+  // The loading symbol is on the chosen tile only, which is marked already.
+  const tile = (name: string) => page.locator('.style-choice').filter({ hasText: name });
+  await expect(page.locator('.style-spinner')).toHaveCount(1);
+  await expect(tile(t('editor:style.udnie')).locator('.style-spinner')).toBeVisible();
+  await expect(tile(t('editor:style.udnie'))).toHaveAttribute('data-chosen', '');
+  await expect(tile(t('editor:style.original'))).not.toHaveAttribute('data-chosen');
+  // "Original" stops it, though the photo still shows the original.
+  await page.getByRole('radio', { name: t('editor:style.original'), exact: true }).click();
+  await expect(page.locator('.style-spinner')).toHaveCount(0);
+  await expect(tile(t('editor:style.original'))).toHaveAttribute('data-chosen', '');
+  await page.getByRole('radio', { name: t('editor:style.udnie'), exact: true }).click();
+  await expect(page.locator('.style-spinner')).toHaveCount(1);
   // Usable meanwhile: another block opens.
   await page.getByRole('button', { name: t('editor:graphics.title'), exact: true }).click();
   await expect(page.getByRole('heading', { name: t('editor:graphics.title') })).toBeVisible();
@@ -355,6 +368,7 @@ test('a style file that does not match: the photo stays, with a message', async 
     timeout: STYLE_TIMEOUT,
   });
   await expect(page.getByRole('radio', { name: t('editor:style.original') })).toBeChecked();
+  await expect(page.locator('.style-spinner')).toHaveCount(0);
   expect(photoPicture(await savedDesign(page, 'en'))).toBe(photoPicture(before));
 });
 

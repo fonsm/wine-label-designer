@@ -125,6 +125,15 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 - **The tiles** show one photo with each real filter (`src/assets/filters/`, from the owner's picture, made with the app itself), instead of drawn swatches. They are part of the panel's code (about 37 kB compressed in all), so showing them loads nothing.
 - **Tests:** `e2e/styles.spec.ts` (shows by itself, stays closed, other blocks, the four pictures), `e2e/upload.spec.ts` (no request during an upload).
 
+### A loading symbol on the tile (2026-12-18)
+
+**Decided** (the project owner, 2026-12-18): while a filter is made, its tile shows a loading symbol; the photo on the label shows none.
+
+- The chosen tile is marked at once; after 300 ms (as the status text, which stays for screen readers) a turning ring shows over its picture. A filter made before shows at once, without it.
+- For keyboards and screen readers the choice moves when the picture is there, as before. Choosing the filter the photo still shows stops the new one.
+- With "reduce motion" set on the device, the ring turns slowly.
+- **Tests:** `e2e/styles.spec.ts` ("says while it works, and the editor stays usable").
+
 ### Sketch and Ink: black line drawings (2026-12-18)
 
 **Decided** (the project owner, 2026-12-18): two drawing styles next to Udnie, for a black and white sketch of a photo. Claude Code chose the names **Sketch / Skizze** and **Ink / Tusche** (the owner can change them).
