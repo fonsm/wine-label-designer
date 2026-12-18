@@ -9,6 +9,8 @@ interface SideBlockProps {
   /** The cross, or Escape: closes the block. */
   onClose: () => void;
   className: string;
+  /** Takes the focus when it opens (default); not when it opened by itself for a selection. */
+  takesFocus?: boolean;
   children: ReactNode;
 }
 
@@ -20,11 +22,20 @@ interface SideBlockProps {
  * the focus when it opens, as it is elsewhere on the page than its button. A click in it keeps
  * the selected element selected.
  */
-export function SideBlock({ id, title, closeLabel, onClose, className, children }: SideBlockProps) {
+export function SideBlock({
+  id,
+  title,
+  closeLabel,
+  onClose,
+  className,
+  takesFocus = true,
+  children,
+}: SideBlockProps) {
   const headingId = useId();
   const sectionRef = useRef<HTMLElement>(null);
+  const focusOnOpen = useRef(takesFocus);
   useEffect(() => {
-    sectionRef.current?.focus();
+    if (focusOnOpen.current) sectionRef.current?.focus();
   }, []);
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== 'Escape') return;

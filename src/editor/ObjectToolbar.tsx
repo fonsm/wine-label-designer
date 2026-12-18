@@ -27,7 +27,7 @@ interface ObjectToolbarProps {
   /** The "Position" button's state: the properties panel. */
   position: PositionControl;
   onDelete: () => void;
-  /** A photo's "Style" button (photo styles), when the editor offers styles; else none. */
+  /** A photo's "Filter" button (photo styles), when the editor offers styles; else none. */
   style?: {
     open: boolean;
     panelId: string;

@@ -116,6 +116,15 @@ Shoppers will turn a photo on the label into a black line drawing (a coloring-pa
 
 **Built** in one pull request (#114, branch `feature/photo-drawing-spike`; the owner, 2026-12-17: one pull request, the shop part added to it), first planned as two: first the app (the style code, the "Style" button and panel, tests; working in the standalone app and the admin's template editor, where the style files are the app's own static files), then the shop (the admin page's "Install", the theme block passing the files' addresses, the development store test).
 
+### Called "Filter", shown by itself, with real pictures (2026-12-18)
+
+**Decided** (the project owner, 2026-12-18, after the test in the development store and in print): make the feature more prominent.
+
+- **The name:** the button and its block are called **"Filter"** in both languages, instead of "Style" / "Stil" (older paragraphs below keep the old name). The admin page and the theme block still say "Photo styles" / "Fotostile".
+- **Shown by itself:** "Filter" opens when a photo is added or selected. Right after an upload it shows above the "Photo" block, which still says how the upload went (preview, "too small for print"); closing one leaves the other. It does not replace another open block (Graphics, Position, Templates). Closed by the user, it stays closed for that photo until its button opens it or the photo is replaced (not saved). It does not take the focus when it opens by itself. The panel's code loads right after the editor; a filter's files still load only when it is first used.
+- **The tiles** show one photo with each real filter (`src/assets/filters/`, from the owner's picture, made with the app itself), instead of drawn swatches. They are part of the panel's code (about 37 kB compressed in all), so showing them loads nothing.
+- **Tests:** `e2e/styles.spec.ts` (shows by itself, stays closed, other blocks, the four pictures), `e2e/upload.spec.ts` (no request during an upload).
+
 ### Sketch and Ink: black line drawings (2026-12-18)
 
 **Decided** (the project owner, 2026-12-18): two drawing styles next to Udnie, for a black and white sketch of a photo. Claude Code chose the names **Sketch / Skizze** and **Ink / Tusche** (the owner can change them).
