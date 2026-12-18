@@ -35,13 +35,15 @@ interface ObjectToolbarProps {
     setButton: (button: HTMLButtonElement | null) => void;
   } | null;
   /**
-   * A photo's own picture (photo spots): "Add photo" for an empty spot, "Replace photo" and
-   * "Remove photo" for a photo; `onFill` opens the block that fills it. None: no photo upload.
+   * A photo's own picture (photo spots): "Add photo" for an empty spot, "Replace photo", "Adjust
+   * photo" and "Remove photo" for a photo; `onFill` opens the block that fills it and the
+   * device's file window, `onAdjust` the cropper. None: no photo upload.
    */
   picture?: {
     open: boolean;
     panelId: string;
     onFill: () => void;
+    onAdjust: () => void;
     onRemove: () => void;
     setButton: (button: HTMLButtonElement | null) => void;
   } | null;
@@ -146,6 +148,40 @@ export function ObjectToolbar({
               {t('editor:photoSpot.add')}
             </button>
           )}
+          {element.type === 'image' && !empty && picture && (
+            <>
+              <button
+                ref={picture.setButton}
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:photoSpot.replace')}
+                data-tooltip={t('editor:photoSpot.replace')}
+                aria-expanded={picture.open}
+                aria-controls={picture.open ? picture.panelId : undefined}
+                onClick={picture.onFill}
+              >
+                <ReplaceIcon />
+              </button>
+              <button
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:photoSpot.adjust')}
+                data-tooltip={t('editor:photoSpot.adjust')}
+                onClick={picture.onAdjust}
+              >
+                <CropIcon />
+              </button>
+              <button
+                type="button"
+                className="floating-toolbar-button"
+                aria-label={t('editor:photoSpot.remove')}
+                data-tooltip={t('editor:photoSpot.remove')}
+                onClick={picture.onRemove}
+              >
+                <RemovePictureIcon />
+              </button>
+            </>
+          )}
           {element.type === 'graphic' && graphic?.colors === 'one' && (
             <ColorTool
               label={t('editor:fields.color')}
@@ -211,31 +247,6 @@ export function ObjectToolbar({
               {t('editor:style.button')}
             </button>
           )}
-          {element.type === 'image' && !empty && picture && (
-            <>
-              <button
-                ref={picture.setButton}
-                type="button"
-                className="floating-toolbar-button"
-                aria-label={t('editor:photoSpot.replace')}
-                data-tooltip={t('editor:photoSpot.replace')}
-                aria-expanded={picture.open}
-                aria-controls={picture.open ? picture.panelId : undefined}
-                onClick={picture.onFill}
-              >
-                <ReplaceIcon />
-              </button>
-              <button
-                type="button"
-                className="floating-toolbar-button"
-                aria-label={t('editor:photoSpot.remove')}
-                data-tooltip={t('editor:photoSpot.remove')}
-                onClick={picture.onRemove}
-              >
-                <RemovePictureIcon />
-              </button>
-            </>
-          )}
         </div>
       )}
     </FloatingToolbar>
@@ -279,6 +290,15 @@ function ReplaceIcon() {
       <rect x="2.5" y="5" width="10" height="8" rx="1" />
       <path d="M4 11.5l2.5-3 2 2 1.5-1.5 1.5 2.5" />
       <path d="M14.5 6.5a4 4 0 0 1 1 6.5M16.5 14.5l-1 -1.5 1.8-.6" />
+    </ToolIcon>
+  );
+}
+
+/** Two overlapping corners: the part of the photo that shows. */
+function CropIcon() {
+  return (
+    <ToolIcon>
+      <path d="M6 2.5V14h11.5M2.5 6H14v11.5" />
     </ToolIcon>
   );
 }

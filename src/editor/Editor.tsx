@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
   Suspense,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -20,6 +21,8 @@ import { SaveLabelPanel, type LabelSave } from '../embed/SaveLabelPanel';
 import { bottleShape, templateDesign } from '../templates/catalog';
 import { CollarPanel } from './CollarPanel';
 import { GalleryPanel } from '../templates/GalleryPanel';
+import type { CropView } from '../upload/crop';
+import type { CropSource } from '../upload/PhotoCrop';
 import type { CleanImage } from '../upload/types';
 import './editor.css';
 import { blobToDataUrl, newId } from './ids';
@@ -54,6 +57,11 @@ const ExportPanel = lazy(() =>
 const loadUploadField = () => import('../upload/UploadField');
 const UploadField = lazy(() =>
   loadUploadField().then((module) => ({ default: module.UploadField })),
+);
+// Choosing the part of a photo for its spot: loaded with the photo upload.
+const loadPhotoCropDialog = () => import('./PhotoCropDialog');
+const PhotoCropDialog = lazy(() =>
+  loadPhotoCropDialog().then((module) => ({ default: module.PhotoCropDialog })),
 );
 // Photo styles (docs/specs/editor.md): the "Filter" block's code, and the check for WebGPU,
 // loaded only when the editor offers styles.
@@ -135,6 +143,18 @@ interface EditorProps {
    * browser has WebGPU. None: no styles.
    */
   styleSources?: StyleSources | null;
+  /**
+   * A click on an empty photo spot opens the device's file window (decided by the project owner,
+   * 2026-12-18). Not in the admin page's template editor: there a spot is left empty on purpose.
+   */
+  openPhotoSpots?: boolean;
+}
+
+/** The photo being cut to its spot: all of it, and where the cropper starts (its last view). */
+interface Cropping {
+  id: string;
+  source: CropSource;
+  view?: CropView;
 }
 
 type SideBlockName = 'position' | 'effects' | 'graphics' | 'photo' | 'templates' | 'style';
@@ -193,6 +213,7 @@ export function Editor({
   sheetLayout = false,
   dock = null,
   styleSources = null,
+  openPhotoSpots = true,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -218,6 +239,18 @@ export function Editor({
   // spots), or null: the block adds a new photo.
   const [photoTarget, setPhotoTarget] = useState<string | null>(null);
   const pictureButtonRef = useRef<HTMLButtonElement>(null);
+  const [cropping, setCropping] = useState<Cropping | null>(null);
+  // The whole photo behind each cut picture (by its data URL), for "Adjust photo": only in memory
+  // while the editor is open, never in the design file or the order.
+  const [uncut] = useState(() => new Map<string, Omit<Cropping, 'id'>>());
+  // The photo block's field opens the file window itself, once per request (UploadField).
+  const openFileWindow = useRef(false);
+  const [, setFileRequests] = useState(0);
+  const takeOpenRequest = useCallback(() => {
+    const requested = openFileWindow.current;
+    openFileWindow.current = false;
+    return requested;
+  }, []);
   // The photo styles: where they run (undefined: not offered), and the originals in memory.
   const [styleBackendFound, setStyleBackendFound] = useState<StyleBackend | undefined>();
   const [styleMemory] = useState<StyleMemory>(createStyleMemory);
@@ -341,7 +374,10 @@ export function Editor({
   useEffect(() => {
     preloadGraphicsPanel();
     // The photo block's code too: right after the editor, not in its first load.
-    if (photos) void loadUploadField();
+    if (photos) {
+      void loadUploadField();
+      void loadPhotoCropDialog();
+    }
   }, [photos]);
   const helpId = useId();
   // The help under the label, behind "Tips" (decided by the project owner, 2026-12-16).
@@ -371,14 +407,51 @@ export function Editor({
     });
   }
 
-  /** Puts the photo into a photo element (a photo spot), keeping its place, size and outline. */
-  async function fillPhoto(id: string, image: CleanImage) {
+  /** Opens the "Photo" block for this photo (spot), and the device's file window at once. */
+  function choosePhotoFor(id: string) {
+    openFileWindow.current = true;
+    setFileRequests((count) => count + 1);
+    setPhotoTarget(id);
+    setFilterAbovePhoto(false);
+    setSideBlock('photo');
+  }
+
+  /** A photo chosen for a photo element: first the part of it to use. */
+  async function cropFor(id: string, image: CleanImage) {
     const dataUrl = await blobToDataUrl(image.blob);
+    setCropping({ id, source: { dataUrl, type: image.type } });
+  }
+
+  /** "Adjust photo": the whole photo again if it is known, else the picture on the label. */
+  function adjustPhoto(id: string, shown: string) {
+    // A filter's picture is made from the cut photo.
+    const cut =
+      styleMemory.shownStyle(id, shown) === 'original' ? shown : styleMemory.baseFor(id, shown);
+    const type = cut.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
+    setCropping({
+      id,
+      ...(uncut.get(cut) ?? { source: { dataUrl: cut, type } }),
+    });
+  }
+
+  /** Puts the cut photo into its element (a photo spot), keeping its place, size and outline. */
+  async function fillPhoto({ id, source }: Cropping, image: CleanImage, view: CropView) {
+    const dataUrl = await blobToDataUrl(image.blob);
+    uncut.set(dataUrl, { source, view });
+    setCropping(null);
+    // The "Photo" block has done its work; "Filter" may take its place (below).
+    setSideBlock((open) => (open === 'photo' ? null : open));
+    setPhotoTarget(null);
+    setFilterAbovePhoto(false);
+    canvasAreaRef.current
+      ?.querySelector<HTMLElement>('.label-canvas')
+      ?.focus({ preventScroll: true });
     dispatch({ type: 'setImageAsset', id, assetId: newId(), dataUrl });
     // Another photo in the same place: its filters, as for a new one.
     if (id === filterPhoto) {
       rememberFilter(false);
-      showFilter();
+      setFilterTakesFocus(false);
+      setSideBlock('style');
     }
   }
 
@@ -399,6 +472,15 @@ export function Editor({
     } else if (selected?.type === 'text' && event.key === 'Enter' && onCanvas(event.target)) {
       dispatch({ type: 'newUndoStep' });
       setTypingId(selected.id);
+    } else if (
+      photos &&
+      openPhotoSpots &&
+      selected?.type === 'image' &&
+      selected.assetId === null &&
+      event.key === 'Enter' &&
+      onCanvas(event.target)
+    ) {
+      choosePhotoFor(selected.id);
     } else if (selected && event.key === 'Escape' && onCanvas(event.target)) {
       // Only on the canvas, where the selection is worked with. Elsewhere Escape is left to the
       // page, for example to close the shop's popup.
@@ -542,7 +624,8 @@ export function Editor({
           <UploadField
             key={target ?? ''}
             labelSize={design.labelSize}
-            onImage={(image) => void (target ? fillPhoto(target, image) : addImage(image))}
+            takeOpenRequest={takeOpenRequest}
+            onImage={(image) => void (target ? cropFor(target, image) : addImage(image))}
           />
         </Suspense>
       </SideBlock>
@@ -633,10 +716,11 @@ export function Editor({
                 open: sideBlock === 'photo' && fillTarget === selected.id,
                 panelId: photoId,
                 onFill: () => {
-                  // Opens the "Photo" block for this photo, or closes it if it is open for it.
-                  const open = sideBlock === 'photo' && fillTarget === selected.id;
-                  setPhotoTarget(open ? null : selected.id);
-                  setSideBlock(open ? null : 'photo');
+                  choosePhotoFor(selected.id);
+                },
+                onAdjust: () => {
+                  const shown = selected.assetId && design.assets[selected.assetId]?.dataUrl;
+                  if (shown) adjustPhoto(selected.id, shown);
                 },
                 onRemove: () => {
                   dispatch({ type: 'clearImageAsset', id: selected.id });
@@ -673,6 +757,8 @@ export function Editor({
       />
     );
   }
+
+  const croppedElement = design.elements.find((element) => element.id === cropping?.id);
 
   return (
     // Keyboard shortcuts for everything inside the editor (they bubble up to here).
@@ -811,6 +897,7 @@ export function Editor({
             selectedId={state.selectedId}
             label={t('editor:canvasLabel')}
             photoSpotLabel={t('editor:photoSpot.placeholder')}
+            onOpenPhotoSpot={photos && openPhotoSpots ? choosePhotoFor : undefined}
             helpId={helpId}
             onSelect={(id) => {
               dispatch({ type: 'select', id });
@@ -905,6 +992,21 @@ export function Editor({
           <LicencesButton />
         </Suspense>
       </div>
+
+      {cropping && croppedElement?.type === 'image' && (
+        <Suspense fallback={null}>
+          <PhotoCropDialog
+            key={cropping.source.dataUrl}
+            source={cropping.source}
+            view={cropping.view}
+            element={croppedElement}
+            onApply={(image, view) => void fillPhoto(cropping, image, view)}
+            onCancel={() => {
+              setCropping(null);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* On phones in the shop's popup: the open block and the toolbar below the step, so they
           never lie over the label (the label stays in view above them). */}

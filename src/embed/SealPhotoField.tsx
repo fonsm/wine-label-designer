@@ -8,7 +8,8 @@ import { useT } from '../i18n/I18nContext';
 import { INITIAL_CROP, type CropView } from '../upload/crop';
 import { UploadField } from '../upload/UploadField';
 import type { CleanImage } from '../upload/types';
-import { SealPhotoCrop, type CropSource } from './SealPhotoCrop';
+import type { CropSource } from '../upload/PhotoCrop';
+import { SealPhotoCrop } from './SealPhotoCrop';
 
 interface SealPhotoFieldProps {
   /** The photo's circle in print, inside its frame (sealPhotoDiameterMm). */
@@ -84,7 +85,7 @@ export function SealPhotoField({ diameterMm, photoId, photoUrl, dispatch }: Seal
         />
       )}
       {photoId && !cropping && (
-        <div className="seal-crop-buttons">
+        <div className="photo-crop-buttons">
           <button type="button" onClick={adjust}>
             {t('editor:collar.adjustSealPhoto')}
           </button>

@@ -466,6 +466,17 @@ test("a shop template's empty photo spot: the shopper fills it with a photo, sav
   await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
     canvas: { type: 'image/jpeg', width: 1200, height: 900 },
   });
+  // The part of the photo to use, in a window over the popup; Escape closes only that window.
+  const crop = popup(page).getByRole('dialog', { name: de('editor:photoCrop.title') });
+  await expect(crop).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(crop).toHaveCount(0);
+  await expect(popup(page)).toBeVisible();
+  await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+    canvas: { type: 'image/jpeg', width: 1200, height: 900 },
+  });
+  await crop.getByRole('button', { name: de('editor:collar.cropApply') }).click();
+  await expect(crop).toHaveCount(0);
   // The spot shows the photo: no new element.
   await expect(
     layers.getByRole('button', { name: de('editor:imageLayer'), exact: true }),

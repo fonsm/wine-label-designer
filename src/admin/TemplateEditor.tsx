@@ -83,6 +83,7 @@ function TemplateDesigner({
         collarAllowed={false}
         printDownload={false}
         styleSources={appStyleSources}
+        openPhotoSpots={false}
         preview={<LazyBottlePreview design={design} />}
       />
     </section>
