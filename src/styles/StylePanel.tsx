@@ -9,9 +9,9 @@ import udniePicture from '../assets/filters/udnie.webp?inline';
 import { useT } from '../i18n/I18nContext';
 import type { ImageElement } from '../model/schema';
 import { STYLE_IDS, type StyleId } from './catalog';
-import { createLatestGate, workingSize } from './core';
+import { createLatestGate, STYLE_MAX_SIDE_PHONE_PX, STYLE_MAX_SIDE_PX, workingSize } from './core';
 import type { ShownStyle, StyleMemory } from './memory';
-import { pictureSize, pictureToPixels, pixelsToPicture } from './picture';
+import { pictureToPixels, pixelsToPicture } from './picture';
 import {
   createStyleRunner,
   type StyleBackend,
@@ -42,6 +42,10 @@ function runnerFor(sources: StyleSources, backend: StyleBackend): StyleRunner {
   if (!runner) byBackend.set(backend, (runner = createStyleRunner(sources, backend)));
   return runner;
 }
+
+/** Phones and tablets (a finger is the main pointer) get a smaller picture: it takes less time. */
+const maxSidePx = (): number =>
+  window.matchMedia('(pointer: coarse)').matches ? STYLE_MAX_SIDE_PHONE_PX : STYLE_MAX_SIDE_PX;
 
 type Status = 'idle' | 'loading' | 'painting' | 'error';
 
@@ -109,11 +113,10 @@ export function StylePanel({
     await runner.prepare(style);
     if (!gate.current.isLatest(request)) return;
     show('painting');
-    const size = workingSize(await pictureSize(base), {
-      widthMm: element.width,
-      heightMm: element.height,
-    });
-    const styled = await runner.run(style, await pictureToPixels(base, size));
+    const pixels = await pictureToPixels(base, (photo) =>
+      workingSize(photo, { widthMm: element.width, heightMm: element.height }, maxSidePx()),
+    );
+    const styled = await runner.run(style, pixels);
     const picture = await pixelsToPicture(styled);
     memory.rememberResult(element.id, style, picture);
     if (!gate.current.isLatest(request)) return;

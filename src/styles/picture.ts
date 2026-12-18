@@ -12,33 +12,39 @@ function pictureBlob(dataUrl: string): Blob {
   return new Blob([Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))], { type });
 }
 
-/** The picture's pixels at this size (scaled smoothly). */
-export async function pictureToPixels(
-  dataUrl: string,
-  size: { width: number; height: number },
-): Promise<RgbaPixels> {
-  const bitmap = await createImageBitmap(pictureBlob(dataUrl), {
-    resizeWidth: size.width,
-    resizeHeight: size.height,
-    resizeQuality: 'high',
-  });
-  try {
-    const canvas = new OffscreenCanvas(size.width, size.height);
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('No 2D canvas');
-    context.drawImage(bitmap, 0, 0);
-    return context.getImageData(0, 0, size.width, size.height);
-  } finally {
-    bitmap.close();
-  }
+interface Size {
+  width: number;
+  height: number;
 }
 
-/** Natural size of the picture in pixels. */
-export async function pictureSize(dataUrl: string): Promise<{ width: number; height: number }> {
-  const bitmap = await createImageBitmap(pictureBlob(dataUrl));
-  const size = { width: bitmap.width, height: bitmap.height };
-  bitmap.close();
-  return size;
+/**
+ * The picture's pixels, scaled smoothly to the size that `sizeFor` gives for its natural size.
+ * The picture is decoded only once: a phone's photo takes a while.
+ */
+export async function pictureToPixels(
+  dataUrl: string,
+  sizeFor: (natural: Size) => Size,
+): Promise<RgbaPixels> {
+  const full = await createImageBitmap(pictureBlob(dataUrl));
+  try {
+    const size = sizeFor({ width: full.width, height: full.height });
+    const scaled = await createImageBitmap(full, {
+      resizeWidth: size.width,
+      resizeHeight: size.height,
+      resizeQuality: 'high',
+    });
+    try {
+      const canvas = new OffscreenCanvas(size.width, size.height);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No 2D canvas');
+      context.drawImage(scaled, 0, 0);
+      return context.getImageData(0, 0, size.width, size.height);
+    } finally {
+      scaled.close();
+    }
+  } finally {
+    full.close();
+  }
 }
 
 const isOpaque = (image: ImageData): boolean => {
