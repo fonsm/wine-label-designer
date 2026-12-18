@@ -1,5 +1,5 @@
 // An empty photo spot on screen (docs/specs/editor.md, "Photo spots"): its outline, and in it a
-// couple holding a heart, drawn for this app (LICENSES.md). Only on screen: in the editor, the 3D
+// couple clinking wine glasses, a small heart above, drawn for this app (LICENSES.md). Only on screen: in the editor, the 3D
 // preview and the template pictures. The PDF never draws it (LabelRenderer.drawElement).
 import type { ImageElement } from '../model/schema';
 import { clipPath, tracePath, type PathCommand } from './clip';
@@ -14,11 +14,11 @@ export const FIGURE_BOX = { x: 16, y: 40, width: 168, height: 113 };
 const LINE_WIDTH = 2.6;
 const EYE_RADIUS = 2.4;
 
-/** The figure: lines (SVG path data, with an x offset), eyes, and the heart between the two. */
+/** The figure: lines (SVG path data, with an x offset), eyes, and the wine in the two glasses. */
 export const PHOTO_SPOT_FIGURE: {
   lines: { d: string; dx: number }[];
   eyes: { x: number; y: number }[];
-  heart: string;
+  wine: string[];
 } = {
   lines: [
     // The woman: face, hair over her head, long hair on both sides, fringe, smile, shoulder.
@@ -39,11 +39,17 @@ export const PHOTO_SPOT_FIGURE: {
       'M136 82C139 86 145 86 148 82',
       'M142 95V102C155 106 163 122 165 150',
     ].map((d) => ({ d, dx: 10 })),
-    // A small heart above, and their arms to the big one.
+    // A small heart above, their arms, and the two glasses (bowl, stem, foot) they clink.
     ...[
       'M100 66C97 63 94 61 94 58C94 56 96 55 97.5 55.5C99 56 100 57 100 58C100 57 101 56 102.5 55.5C104 55 106 56 106 58C106 61 103 63 100 66Z',
-      'M48 102C62 109 75 105 84 98',
-      'M152 102C138 109 125 105 116 98',
+      'M48 102C58 111 74 114 82.8 108.2',
+      'M152 102C142 111 126 114 117.2 108.2',
+      'M81.3 75.8C75.8 88.6 78.3 97.6 85 99.2C91.7 100.9 98.1 94.2 99.2 80.3Z',
+      'M85 99.2L80.8 116',
+      'M74.1 114.3L87.5 117.6',
+      'M100.8 80.3C101.9 94.2 108.3 100.9 115 99.2C121.7 97.6 124.2 88.6 118.7 75.8Z',
+      'M115 99.2L119.2 116',
+      'M112.5 117.6L125.9 114.3',
     ].map((d) => ({ d, dx: 0 })),
   ],
   eyes: [
@@ -52,8 +58,10 @@ export const PHOTO_SPOT_FIGURE: {
     { x: 146, y: 72 },
     { x: 159, y: 72 },
   ],
-  heart:
-    'M100 118C89 109 82 102 82 92C82 84 88 79 94 80C97 81 100 83 100 86C100 83 103 81 106 80C112 79 118 84 118 92C118 102 111 109 100 118Z',
+  wine: [
+    'M78.5 84.6C76.7 92.4 79.4 97.8 85 99.2C90.6 100.6 95.5 97.1 97.6 89.4Z',
+    'M102.4 89.4C104.5 97.1 109.4 100.6 115 99.2C120.6 97.8 123.3 92.4 121.5 84.6Z',
+  ],
 };
 
 interface SpotLayout {
@@ -124,12 +132,10 @@ export function drawPhotoSpot(
   context.lineWidth = Math.max(LINE_WIDTH, 0.8 / scale);
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  const heart = new Path2D(PHOTO_SPOT_FIGURE.heart);
   const alpha = context.globalAlpha;
-  context.globalAlpha = alpha * 0.22;
-  context.fill(heart);
+  context.globalAlpha = alpha * 0.35;
+  for (const wine of PHOTO_SPOT_FIGURE.wine) context.fill(new Path2D(wine));
   context.globalAlpha = alpha;
-  context.stroke(heart);
   for (const { d, dx } of PHOTO_SPOT_FIGURE.lines) {
     context.translate(dx, 0);
     context.stroke(new Path2D(d));

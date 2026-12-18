@@ -36,9 +36,9 @@ describe("photoSpotLayout: the figure's place in an empty photo spot", () => {
 });
 
 describe('PHOTO_SPOT_FIGURE', () => {
-  it('two people, a heart they hold and a small one', () => {
+  it('two people, and the wine in the two glasses they clink', () => {
     expect(PHOTO_SPOT_FIGURE.eyes).toHaveLength(4);
-    expect(PHOTO_SPOT_FIGURE.heart).toMatch(/Z$/);
+    expect(PHOTO_SPOT_FIGURE.wine).toHaveLength(2);
     expect(PHOTO_SPOT_FIGURE.lines.length).toBeGreaterThan(10);
   });
 });

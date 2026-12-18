@@ -340,7 +340,7 @@ Mosaic (ONNX model zoo `mosaic-9`) is **not shipped**: its training picture, a m
 ## Other
 
 - **PDF standard font**: the calibration page uses Helvetica, one of the 14 standard PDF fonts. It is referenced by name and **not embedded**; the PDF viewer or printer supplies it. No font file is shipped for it.
-- **Photo spot figure**: the couple holding a heart in an empty photo spot (`src/render/photoSpot.ts`, drawn in code), drawn for this app (Fonsultancy), 2026, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Photo spot figure**: the couple clinking wine glasses in an empty photo spot (`src/render/photoSpot.ts`, drawn in code), drawn for this app (Fonsultancy), 2026, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Page icon**: an empty `data:` URL (no icon file), so the browser does not request `/favicon.ico`.
 - There are **no other images, icons, sounds, 3D models, AI models or fonts** in the app (besides the texture, the photo styles and the photo spot figure above). The 3D bottles are drawn from the bottle shape data above; the bottle silhouettes in the gallery are drawn as SVG from the same data.
 
