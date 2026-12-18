@@ -338,7 +338,7 @@ const en: EditorMessages = {
   },
   photo: { title: 'Photo', close: 'Close Photo' },
   photoSpot: {
-    placeholder: 'Your photo',
+    placeholder: 'Upload your photo',
     add: 'Add photo',
     replace: 'Replace photo',
     adjust: 'Adjust photo',
@@ -538,7 +538,7 @@ const de: EditorMessages = {
   },
   photo: { title: 'Foto', close: 'Foto schließen' },
   photoSpot: {
-    placeholder: 'Ihr Foto',
+    placeholder: 'Foto hochladen',
     add: 'Foto hinzufügen',
     replace: 'Foto ersetzen',
     adjust: 'Foto anpassen',

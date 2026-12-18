@@ -216,7 +216,8 @@ Those 11 are kept, not dropped, because the owner wants to decide on 20
 (Gemalte Liebe, Grillmeister, Hallo Welt, Neonnacht, Papa in der Sonne, Prost!, Sofortbild, Sommer
 am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); 8 are still waiting. In the shop a buyer
 sees only the templates linked to the product's bottle, so the shop owner starts from these in the
-admin page and saves them for a bottle.
+admin page and saves them for a bottle. "Vierzig" lost its white disc behind the photo the same day
+(version 2, the owner's decision): the line filters let it show through, across the people in the photo.
 
 - **`photoFilter`** in candidate.json (optional: `original`, `udnie`, `sketch`, `ink`): the filter a
   template with a photo spot is made for. The hard check `photo-filter` refuses it without an empty

@@ -1,0 +1,23 @@
+{
+  "id": "vierzig",
+  "version": 2,
+  "runId": "2026-12-18-manual",
+  "status": "published",
+  "title": {
+    "de": "Vierzig",
+    "en": "Forty"
+  },
+  "category": "contemporary-art",
+  "description": "A gig poster in hot pink: the age as a word in giant letters, the birthday photo in ink lines straight on the pink below.",
+  "rationale": "Round birthdays sell. The loose ink lines on the plain pink make every label look hand-made for that person, for one person or a group; the word changes to any age.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "photoFilter": "ink",
+  "createdAt": "2026-12-18T15:30:00Z",
+  "createdBy": "label-studio/claude-opus-5-5",
+  "revisionNote": "The white disc behind the photo is gone: with a line filter it showed through and cut across photos of more than one person."
+}

@@ -36,7 +36,6 @@ import { PropertiesPanel } from './PropertiesPanel';
 import { LABEL_SURFACE, type EditSurface } from './surface';
 import { ObjectToolbar } from './ObjectToolbar';
 import { ShapeToolbar } from './ShapeToolbar';
-import { TextEffectsPanel } from './TextEffectsPanel';
 import { TextToolbar } from './TextToolbar';
 import { ToolbarDocked } from './FloatingToolbar';
 import { SideBlock } from './SideBlock';
@@ -57,6 +56,10 @@ const ExportPanel = lazy(() =>
 const loadUploadField = () => import('../upload/UploadField');
 const UploadField = lazy(() =>
   loadUploadField().then((module) => ({ default: module.UploadField })),
+);
+const loadTextEffectsPanel = () => import('./TextEffectsPanel');
+const TextEffectsPanel = lazy(() =>
+  loadTextEffectsPanel().then((module) => ({ default: module.TextEffectsPanel })),
 );
 // Choosing the part of a photo for its spot: loaded with the photo upload.
 const loadPhotoCropDialog = () => import('./PhotoCropDialog');
@@ -378,7 +381,8 @@ export function Editor({
       void loadUploadField();
       void loadPhotoCropDialog();
     }
-  }, [photos]);
+    if (textEffects) void loadTextEffectsPanel();
+  }, [photos, textEffects]);
   const helpId = useId();
   // The help under the label, behind "Tips" (decided by the project owner, 2026-12-16).
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -642,14 +646,16 @@ export function Editor({
     );
   } else if (textEffects && selected?.type === 'text' && sideBlock === 'effects') {
     openBlock = (
-      <TextEffectsPanel
-        id={effectsId}
-        style={selected.style}
-        onChange={(style, merge) => {
-          update({ style }, merge);
-        }}
-        onClose={closeEffects}
-      />
+      <Suspense fallback={null}>
+        <TextEffectsPanel
+          id={effectsId}
+          style={selected.style}
+          onChange={(style, merge) => {
+            update({ style }, merge);
+          }}
+          onClose={closeEffects}
+        />
+      </Suspense>
     );
   } else if (selected && sideBlock === 'position') {
     openBlock = (
