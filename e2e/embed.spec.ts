@@ -1106,6 +1106,43 @@ test('a shop whose block names only some styles offers only those', async ({ pag
   ).toHaveCount(0);
 });
 
+for (const width of [320, 412]) {
+  test(`on a phone (${String(width)} px), no tool of a photo's row lies on another`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 780 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await runStylesOnCpu(page);
+    await openShop(page, { styleFiles: STYLE_FILES });
+    await openPopup(page);
+    await toStep(page, 'design');
+    await chooseFile(page, IMAGE_INPUT, PHOTO_NAME, 'image/jpeg', {
+      canvas: { type: 'image/jpeg', width: 160, height: 120 },
+    });
+    const row = popup(page).locator('.floating-toolbar-docked');
+    await expect(
+      row.getByRole('button', { name: de('editor:style.button'), exact: true }),
+    ).toBeVisible();
+    const boxes = await row.getByRole('button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { left, right } = button.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThanOrEqual(9);
+    const overlaps = boxes.flatMap((box, index) => {
+      const before = boxes[index - 1];
+      return before && box.left < before.right - 0.5 ? [index] : [];
+    });
+    expect(overlaps).toEqual([]);
+    await context.close();
+  });
+}
+
 test('no photo styles unless the shop offers them', async ({ page }) => {
   await runStylesOnCpu(page);
   await openShop(page);
