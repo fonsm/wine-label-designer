@@ -17,11 +17,17 @@ export const FONTS: readonly FontInfo[] = [
   { family: 'Marcellus', fallback: 'serif' },
   { family: 'Instrument Serif', fallback: 'serif' },
   { family: 'Grenze Gotisch', fallback: 'serif' },
+  { family: 'Young Serif', fallback: 'serif' },
+  { family: 'Gloock', fallback: 'serif' },
+  { family: 'Caprasimo', fallback: 'serif' },
+  { family: 'Shrikhand', fallback: 'serif' },
   { family: 'Inter', fallback: 'sans-serif' },
   { family: 'Montserrat', fallback: 'sans-serif' },
   { family: 'Jost', fallback: 'sans-serif' },
   { family: 'Bebas Neue', fallback: 'sans-serif' },
   { family: 'Tenor Sans', fallback: 'sans-serif' },
+  { family: 'Bricolage Grotesque', fallback: 'sans-serif' },
+  { family: 'Outfit', fallback: 'sans-serif' },
   { family: 'Great Vibes', fallback: 'cursive' },
   { family: 'Pinyon Script', fallback: 'cursive' },
   { family: 'Pacifico', fallback: 'cursive' },
@@ -29,6 +35,9 @@ export const FONTS: readonly FontInfo[] = [
   { family: 'Parisienne', fallback: 'cursive' },
   { family: 'Alex Brush', fallback: 'cursive' },
   { family: 'Sacramento', fallback: 'cursive' },
+  { family: 'Square Peg', fallback: 'cursive' },
+  { family: 'Delicious Handrawn', fallback: 'cursive' },
+  { family: 'Beth Ellen', fallback: 'cursive' },
 ];
 
 export const DEFAULT_FONT_FAMILY = 'Playfair Display';
