@@ -158,6 +158,35 @@ describe('graphics library', () => {
     }
   });
 
+  it('has the festive drawings (2026-12-19): big pictures in their own colours', () => {
+    const festiveSet: Record<string, [category: string, placement: string]> = {
+      // (festive)
+      'easter-bunny': ['occasions', 'object'],
+      'easter-lamb': ['occasions', 'object'],
+      'easter-chick': ['occasions', 'object'],
+      'easter-hen': ['occasions', 'object'],
+      'easter-carrots': ['occasions', 'object'],
+      'easter-bouquet': ['occasions', 'object'],
+      'easter-eggs': ['occasions', 'background'],
+      'easter-hideout': ['occasions', 'background'],
+      'wedding-cake': ['occasions', 'object'],
+      'wedding-folk-birds': ['occasions', 'object'],
+      'wedding-mirrorball': ['occasions', 'object'],
+      'wedding-sampler': ['occasions', 'object'],
+      'wedding-ja': ['occasions', 'object'],
+      'wedding-table': ['occasions', 'background'],
+      'wedding-lemons': ['occasions', 'background'],
+      'wedding-vineyard': ['occasions', 'background'],
+    };
+    for (const [id, [category, placement]] of Object.entries(festiveSet)) {
+      const graphic = GRAPHICS.find((entry) => entry.id === id);
+      expect(graphic, id).toMatchObject({ category, colors: 'multi', placement });
+      const row = licenses.split('\n').find((line) => line.includes(`\`${id}.svg\``));
+      expect(row, id).toContain('Drawn for this app');
+      expect(row, id).toContain('CC0 1.0');
+    }
+  });
+
   it('has the wedding set drawn for the app (2026-12-17), in one colour that can be chosen', () => {
     const weddingSet = [
       'olive-branch',

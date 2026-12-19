@@ -1,0 +1,21 @@
+{
+  "id": "riesenkueken",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Riesenküken",
+    "en": "Giant Chick"
+  },
+  "category": "contemporary-art",
+  "description": "A giant yellow chick, freshly hatched, with the eggshell still on its head and the words on its belly.",
+  "rationale": "Two colours and one shape: the simplest label of the set and the one seen from furthest away. Children can read it as well.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T13:39:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
