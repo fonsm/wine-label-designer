@@ -221,6 +221,15 @@ export interface AdminMessages {
   ideaRejected: string;
   ideaNotLinked: string;
   ideaDecisionFailed: string;
+  recreate: string;
+  recreateHint: string;
+  recreateNone: string;
+  recreateAsked: string;
+  recreateSend: string;
+  recreateCancel: string;
+  recreateSent: string;
+  recreateBrief: string;
+  recreateSetup: string;
 }
 
 const en: AdminMessages = {
@@ -471,6 +480,19 @@ const en: AdminMessages = {
   ideaNotLinked:
     'The template "{{name}}" was created, but {{bottles}} did not take it. Add it there with "Add existing template".',
   ideaDecisionFailed: 'The template was added, but the decision could not be saved: {{details}}',
+  recreate: 'Recreate for other bottles',
+  recreateHint:
+    'Claude lays this design out again for each label size you choose. Bottles with the same label size share one label.',
+  recreateNone:
+    'No other bottle has another label size. Bottles with this label size can use the template as it is ("Add existing template" on the bottle\'s page).',
+  recreateAsked: '{{bottle}}, requested before',
+  recreateSend: 'Send request',
+  recreateCancel: 'Cancel',
+  recreateSent:
+    'Request sent. Claude Code starts within a few minutes if your computer is on; the new labels then appear here for your review.',
+  recreateBrief: 'Recreate "{{title}}" for other bottles.',
+  recreateSetup:
+    'Your shop is not ready for this yet: add the field "source_idea" (Metaobject, Template idea) to the metaobject definition "Template request", as the app\'s setup guide describes.',
 };
 
 const de: AdminMessages = {
@@ -724,6 +746,19 @@ const de: AdminMessages = {
     'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Fügen Sie sie dort mit „Vorhandene Vorlage hinzufügen“ hinzu.',
   ideaDecisionFailed:
     'Die Vorlage wurde hinzugefügt, aber die Entscheidung konnte nicht gespeichert werden: {{details}}',
+  recreate: 'Für andere Flaschen übernehmen',
+  recreateHint:
+    'Claude ordnet diesen Entwurf für jede gewählte Etikettengröße neu an. Flaschen mit derselben Etikettengröße teilen sich ein Etikett.',
+  recreateNone:
+    'Keine andere Flasche hat eine andere Etikettengröße. Flaschen mit dieser Etikettengröße können die Vorlage unverändert nutzen („Vorhandene Vorlage hinzufügen“ auf der Seite der Flasche).',
+  recreateAsked: '{{bottle}}, bereits angefragt',
+  recreateSend: 'Anfrage senden',
+  recreateCancel: 'Abbrechen',
+  recreateSent:
+    'Anfrage gesendet. Claude Code beginnt innerhalb weniger Minuten, wenn Ihr Computer eingeschaltet ist; die neuen Etiketten erscheinen dann hier zur Prüfung.',
+  recreateBrief: '„{{title}}“ für andere Flaschen übernehmen.',
+  recreateSetup:
+    'Ihr Shop ist dafür noch nicht bereit: Ergänzen Sie in der Metaobjekt-Definition „Template request“ das Feld „source_idea“ (Metaobjekt, Template idea), wie in der Einrichtungsanleitung der App beschrieben.',
 };
 
 export const adminMessages = { en, de } as const;

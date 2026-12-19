@@ -23,9 +23,11 @@ import {
   localDate,
   requestIdeas,
   requestsForBottle,
+  similarityOthers,
   sizeText,
 } from './ideaReview';
 import { printBottle } from './print';
+import { RecreateIdea } from './RecreateIdea';
 import {
   decideIdea,
   listTemplateIdeas,
@@ -47,7 +49,7 @@ type Loaded =
       ideas: TemplateIdea[];
       broken: Refused[];
       /** The shop's label templates: an idea must not copy them. */
-      shopTemplates: { id: string; design: Design }[];
+      shopTemplates: { id: string; handle: string; design: Design }[];
     };
 
 type Check = { kind: 'done'; result: IdeaCheckResult } | { kind: 'failed'; details: string };
@@ -92,7 +94,7 @@ export default function TemplateIdeasPage({
         ]);
         const shopTemplates = templates.flatMap((template) => {
           const design = storedDesign(template);
-          return design ? [{ id: template.handle, design }] : [];
+          return design ? [{ id: template.id, handle: template.handle, design }] : [];
         });
         if (run.active) {
           setLoaded({
@@ -116,16 +118,11 @@ export default function TemplateIdeasPage({
   useEffect(() => {
     if (loaded.kind !== 'ready') return;
     const run = { active: true };
-    const { ideas, shopTemplates } = loaded;
+    const { requests, ideas, shopTemplates } = loaded;
     void (async () => {
       for (const idea of ideas) {
         if (checked.current.has(idea.id)) continue;
-        const others = [
-          ...shopTemplates,
-          ...ideas
-            .filter((other) => other.details.id !== idea.details.id)
-            .map((other) => ({ id: other.details.id, design: other.design })),
-        ];
+        const others = similarityOthers(idea, requests, ideas, shopTemplates);
         const check: Check = await checkIdea(idea, others).then(
           (result) => ({ kind: 'done', result }),
           (error: unknown) => ({ kind: 'failed', details: errorText(error) }),
@@ -145,6 +142,13 @@ export default function TemplateIdeasPage({
       current.kind === 'ready'
         ? { ...current, ideas: current.ideas.map((each) => (each.id === idea.id ? idea : each)) }
         : current,
+    );
+  }
+
+  /** A request to recreate an idea, shown at once. */
+  function requested(request: TemplateRequest) {
+    setLoaded((current) =>
+      current.kind === 'ready' ? { ...current, requests: [request, ...current.requests] } : current,
     );
   }
 
@@ -191,10 +195,12 @@ export default function TemplateIdeasPage({
             <RequestSection
               key={request.id}
               request={request}
+              requests={loaded.requests}
               ideas={requestIdeas(request, loaded.ideas)}
               bottles={bottles}
               checks={checks}
               onDecided={decided}
+              onRequested={requested}
               onTemplateIds={onTemplateIds}
             />
           ))}
@@ -212,17 +218,21 @@ const REQUEST_STATUS_KEYS = {
 
 function RequestSection({
   request,
+  requests,
   ideas,
   bottles,
   checks,
   onDecided,
+  onRequested,
   onTemplateIds,
 }: {
   request: TemplateRequest;
+  requests: readonly TemplateRequest[];
   ideas: TemplateIdea[];
   bottles: AdminBottle[];
   checks: Record<string, Check>;
   onDecided: (idea: TemplateIdea) => void;
+  onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
   const t = useT();
@@ -247,9 +257,11 @@ function RequestSection({
           key={idea.id}
           idea={idea}
           request={request}
+          requests={requests}
           bottles={bottles}
           check={checks[idea.id]}
           onDecided={onDecided}
+          onRequested={onRequested}
           onTemplateIds={onTemplateIds}
         />
       ))}
@@ -267,16 +279,20 @@ type Status =
 function IdeaCard({
   idea,
   request,
+  requests,
   bottles,
   check,
   onDecided,
+  onRequested,
   onTemplateIds,
 }: {
   idea: TemplateIdea;
   request: TemplateRequest;
+  requests: readonly TemplateRequest[];
   bottles: AdminBottle[];
   check: Check | undefined;
   onDecided: (idea: TemplateIdea) => void;
+  onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
   const t = useT();
@@ -451,9 +467,18 @@ function IdeaCard({
             </div>
           )}
           {idea.status === 'approved' && (
-            <p className="admin-idea-decision">
-              {t('admin:ideaApproved', { date: idea.decidedAt ?? '' })}
-            </p>
+            <>
+              <p className="admin-idea-decision">
+                {t('admin:ideaApproved', { date: idea.decidedAt ?? '' })}
+              </p>
+              <RecreateIdea
+                idea={idea}
+                title={title}
+                requests={requests}
+                bottles={bottles}
+                onRequested={onRequested}
+              />
+            </>
           )}
           {idea.status === 'revision_requested' && (
             <p className="admin-idea-decision">

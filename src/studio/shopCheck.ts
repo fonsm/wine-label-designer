@@ -18,6 +18,8 @@ export interface ShopCheckItem {
   labelSize: LabelSize;
   /** The filter its photo spot is made for (candidate.json), if any. */
   photoFilter?: PhotoFilter;
+  /** The ids among the others it may look like: the same design at other label sizes. */
+  related: readonly string[];
 }
 
 export type ShopCheckResult = IdeaCheckResult & { dir: string; photoPreview: string | null };
@@ -42,7 +44,8 @@ async function checkShopIdeas(
 ): Promise<ShopCheckResult[]> {
   const results: ShopCheckResult[] = [];
   for (const item of items) {
-    const checked = await checkIdea(item, others, item.labelSize);
+    const compared = others.filter((other) => !item.related.includes(other.id));
+    const checked = await checkIdea(item, compared, item.labelSize);
     results.push({ dir: item.dir, ...checked, photoPreview: await photoPreviewOf(item) });
   }
   return results;

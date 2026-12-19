@@ -8,8 +8,10 @@ import {
   finishedRequests,
   ideaOthers,
   inboxSummary,
+  newWork,
   pushPlan,
   readLocalIdea,
+  relatedIds,
   requestNote,
   type LocalIdea,
 } from './shopInbox';
@@ -475,5 +477,92 @@ describe('inboxSummary (what "npm run studio:shop pull" tells Claude Code)', () 
         "The shop: 0 label templates, 0 earlier ideas with the shop owner's decisions, 0 broken entries.",
       ].join('\n'),
     );
+  });
+});
+
+describe('recreating an approved idea for other bottles', () => {
+  const build = (requests: TemplateRequest[]) =>
+    buildInbox({
+      pulledAt: '2026-12-19T10:00:00Z',
+      requests,
+      ideas: [
+        idea('i1', 'frog', 1, { status: 'approved', templateId: 't1' }),
+        idea('i2', 'tiles', 1),
+        idea('i3', 'frog-champagne', 1, { requestId: 'r0' }),
+      ],
+      broken: [],
+      bottles,
+      templates: [template],
+      sales,
+    });
+  const asked = request('r2', { bottleIds: ['b2'], ideaCount: 1, sourceIdeaId: 'i1' });
+  const inbox = build([
+    request('r1', { status: 'done' }),
+    request('r0', { status: 'done', sourceIdeaId: 'i1' }),
+    asked,
+  ]);
+
+  it('gives Claude Code the design to recreate, and says so in the summary', () => {
+    expect(inbox.requests[0]?.recreates).toMatchObject({
+      entryId: 'i1',
+      id: 'frog',
+      labelSize: { widthMm: 90, heightMm: 120 },
+      design: { templateId: 'frog' },
+    });
+    expect(inboxSummary(inbox)).toContain(
+      '  Recreate the approved idea "Quiet Gold" (frog v1, 90 × 120 mm): the same design, laid out again for each label size below (its design: "recreates" in the inbox)',
+    );
+  });
+
+  it('leaves out a request whose idea is gone, as broken', () => {
+    const gone = build([{ ...asked, sourceIdeaId: 'deleted' }]);
+    expect(gone.requests).toEqual([]);
+    expect(gone.broken).toEqual([{ id: 'r2', reason: 'source_idea' }]);
+  });
+
+  it('may look like its own family and their templates, and the other sizes made with it', () => {
+    const local = (handle: string, id: string): LocalIdea => ({
+      dir: `ideas/${handle}/${id}/v1`,
+      requestHandle: handle,
+      candidate: sampleCandidate({ id }),
+      design: { ...sampleDesign(), templateId: id },
+      passed: true,
+      pushed: false,
+    });
+    const mine = local('request-r2', 'frog-bordeaux');
+    const all = [mine, local('request-r2', 'frog-magnum'), local('request-r9', 'penguin')];
+    expect(relatedIds(inbox, all, mine)).toEqual([
+      'frog',
+      'shop-template:gold-classic',
+      'frog-champagne',
+      'frog-bordeaux',
+      'frog-magnum',
+    ]);
+    const fresh = local('request-r9', 'penguin');
+    expect(relatedIds(inbox, all, fresh)).toEqual([]);
+  });
+});
+
+describe('newWork (what the Mac starts right away, without waiting for the morning)', () => {
+  const inbox = buildInbox({
+    pulledAt: '2026-12-19T10:00:00Z',
+    requests: [
+      request('r1'),
+      request('r2', { status: 'working' }),
+      request('r3', { status: 'done' }),
+    ],
+    ideas: [
+      idea('i1', 'quiet-gold', 1, { requestId: 'r3', status: 'revision_requested' }),
+      idea('i2', 'botanical', 1, { requestId: 'r3', status: 'revision_requested' }),
+    ],
+    broken: [],
+    bottles,
+    templates: [],
+    sales: [],
+  });
+
+  it('is the open requests and the revisions not taken before; a started request is not new', () => {
+    expect(newWork(inbox, [])).toEqual({ requests: ['r1'], revisions: ['i1', 'i2'] });
+    expect(newWork(inbox, ['i1'])).toEqual({ requests: ['r1'], revisions: ['i2'] });
   });
 });

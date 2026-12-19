@@ -55,11 +55,15 @@ keeps it only in memory. Neither is ever printed. (Another file: `STUDIO_SHOP_EN
    bottles.
 2. In Claude Code, in this repository: "Make the shop's label ideas". Claude follows the
    `label-batch` skill, "Shop mode":
+   - `npm run studio:shop new`: only says whether there is new work (changes nothing);
    - `npm run studio:shop pull`: takes your open requests and shows what to make;
    - `npm run studio:shop check`: checks and draws each idea at its bottles' label size;
    - `npm run studio:shop push`: sends the ideas that passed, for your review.
 3. In the admin page, **Template ideas**: approve (onto the bottles you tick), ask for a revision
    or reject, with a comment. The next run reads your decisions and comments.
+4. On an approved idea, **Recreate for other bottles**: tick the bottles; Claude lays the same
+   design out again for each label size. Needs the optional field `source_idea` (Metaobject
+   reference, Template idea) in the definition "Template request": in the shop's admin, Settings > Metafields and metaobjects (older: Custom data) > Template request > Add field.
 
 ## What Claude Code reads and writes
 

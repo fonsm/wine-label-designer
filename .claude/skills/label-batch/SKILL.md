@@ -130,6 +130,14 @@ the shop, and the work folder `design-studio/shop/` stays on this computer (it i
      the inbox.
    - **No pictures** (an idea has no licence record for them): shapes, bundled fonts and library
      graphics only.
+   - **Recreate an approved idea** (a request with `recreates` in the inbox): the shop owner likes
+     this design and wants it on bottles with another label size. Make **one idea for each label
+     size**: the same motif, colours, fonts and greeting, recognisably the same label, but laid
+     out again for that height and width (move and size the elements; never just crop, stretch or
+     recentre it). Only a line that names the wine may change to suit the bottle. A new id for
+     each, `<recreated id>-<bottle>` (for example `partyfrosch-champagne`), with the bottle in the
+     title. Compare each preview with the original side by side. Step 4's hard checks apply; the
+     creative review does not, because the shop owner has already chosen the design.
    - A revision: `.../<request handle>/<id>/v<n+1>/` with `revisionNote`, following the comment.
 4. **Check and repair:** `npm run studio:shop check` (`PW_CHANNEL=chrome` on macOS 13). It writes
    `preview.png`, `preview-stress.png` and `report.json` next to each idea and fails on any hard

@@ -1488,6 +1488,57 @@ test('template ideas: a revision or a rejection needs a comment, saved for Claud
   expect(fieldOf(revision, 'comment')).toBe('A bigger estate name, please.');
 });
 
+test('template ideas: an approved idea is recreated for the bottles ticked', async ({ page }) => {
+  const [gold, ...rest] = ideasShop.ideas as ReturnType<typeof ideaEntry>[];
+  if (!gold) throw new Error('no idea');
+  const approved = {
+    ...gold,
+    fields: [
+      ...gold.fields.filter((field) => field.key !== 'status'),
+      { key: 'status', value: 'approved' },
+      { key: 'decided_at', value: '2026-12-18' },
+    ],
+  };
+  await openAdmin(page, { ...ideasShop, ideas: [approved, ...rest] });
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  // Only an idea that made it into the shop.
+  const tiny = page.getByRole('article', { name: 'Tiny Type' });
+  await expect(tiny.getByRole('button', { name: t('admin:recreate') })).toHaveCount(0);
+  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  await good.getByRole('button', { name: t('admin:recreate') }).click();
+
+  // Bottles with another label size; one without a size cannot be ticked.
+  await expect(good.getByLabel(/Schlegel/)).toHaveCount(0);
+  await expect(
+    good.getByLabel(t('admin:requestBottleNoSize', { name: 'Champagne gold' })),
+  ).toBeDisabled();
+  await good.getByRole('button', { name: t('admin:recreateSend') }).click();
+  await expect(good.getByRole('alert')).toHaveText(t('admin:requestNeedsBottle'));
+  expect(await shopCalls(page)).toEqual([]);
+
+  await good.getByLabel('Bordeaux (80 × 110 mm)').check();
+  await expect(good.getByRole('alert')).toHaveCount(0);
+  await good.getByRole('button', { name: t('admin:recreateSend') }).click();
+  await expect(good.getByRole('status')).toHaveText(t('admin:recreateSent'));
+
+  const [call] = await shopCalls(page);
+  expect((call?.create?.metaobject as { type: string }).type).toBe('template_request');
+  expect(fieldOf(call, 'source_idea')).toBe('gid://shopify/Metaobject/60');
+  expect(fieldOf(call, 'bottles')).toBe(JSON.stringify(['gid://shopify/Metaobject/4']));
+  expect(fieldOf(call, 'idea_count')).toBe('1');
+  expect(fieldOf(call, 'status')).toBe('open');
+  const brief = t('admin:recreateBrief', { title: 'Quiet Gold' });
+  expect(fieldOf(call, 'brief')).toBe(brief);
+
+  // The new request is in the list at once, waiting for Claude Code; the bottle says so too.
+  await expect(page.getByText(brief)).toBeVisible();
+  await expect(page.getByText(t('admin:requestOpen'))).toBeVisible();
+  await good.getByRole('button', { name: t('admin:recreate') }).click();
+  await expect(
+    good.getByLabel(t('admin:recreateAsked', { bottle: 'Bordeaux (80 × 110 mm)' })),
+  ).not.toBeChecked();
+});
+
 test('template ideas: without the two definitions, the page says how to set them up', async ({
   page,
 }) => {
