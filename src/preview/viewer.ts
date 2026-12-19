@@ -9,9 +9,9 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { LabelSize } from '../print/geometry';
 import type { BottleShape } from '../templates/bottles';
 import { createBottleScene, type LabelImage, type PaperFinish } from './scene';
+import type { WrappedSize } from './wrap';
 import { createStudio } from './studio';
 
 const FIELD_OF_VIEW_DEG = 30;
@@ -28,7 +28,7 @@ const MAX_PIXEL_RATIO = 2;
 const MAX_ANISOTROPY = 8;
 
 export interface Viewer {
-  setLabel(image: LabelImage, size: LabelSize): void;
+  setLabel(image: LabelImage, size: WrappedSize): void;
   /** The collar label's picture, or null to hide it. */
   setCollar(image: LabelImage | null): void;
   /** The collar template's seal picture, or null to hide it. */

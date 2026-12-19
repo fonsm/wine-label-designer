@@ -19,13 +19,12 @@ import {
   Scene,
   Vector2,
 } from 'three';
-import type { LabelSize } from '../print/geometry';
 import { radiusAt, type BottleShape } from '../templates/bottles';
 import foilNormalUrl from '../assets/textures/foil-normal.jpg?url';
 import { COLLAR_GAP_MM, collarBand } from '../collar/geometry';
 import { sealDiameterMm } from '../collar/seal';
 import { sealGeometry } from './seal';
-import { labelWrap } from './wrap';
+import { labelWrap, type WrappedSize } from './wrap';
 
 /** The rendered label: a canvas the label renderer draws into. */
 export type LabelImage = HTMLCanvasElement;
@@ -126,7 +125,7 @@ export interface BottleScene {
   /** All meshes (glass, capsule, label). Each owns its geometry and material. */
   meshes: readonly BottleMesh[];
   /** Shows a newly drawn label. Cheap when only the content changed. */
-  setLabel(image: LabelImage, size: LabelSize): void;
+  setLabel(image: LabelImage, size: WrappedSize): void;
   /** Shows the collar label's picture on its band (src/collar/render.ts), or hides it (null). */
   setCollar(image: LabelImage | null): void;
   /** Shows the seal's picture (its circle, transparent outside it), or hides it (null). */
@@ -268,7 +267,7 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
   if (seal) scene.add(seal);
 
   let texture: CanvasTexture | null = null;
-  let shownSize: LabelSize | null = null;
+  let shownSize: WrappedSize | null = null;
 
   function setTexture(image: LabelImage) {
     // A texture keeps its pixel size once uploaded: a resized canvas needs a new texture.
@@ -366,7 +365,11 @@ export function createBottleScene(bottle: BottleShape, options: SceneOptions = {
         texture.repeat.set(wrap.uv.repeatX, wrap.uv.repeatY);
         texture.offset.set(wrap.uv.offsetX, wrap.uv.offsetY);
       }
-      if (shownSize?.widthMm !== size.widthMm || shownSize.heightMm !== size.heightMm) {
+      if (
+        shownSize?.widthMm !== size.widthMm ||
+        shownSize.heightMm !== size.heightMm ||
+        shownSize.panelWidthMm !== size.panelWidthMm
+      ) {
         label.geometry.dispose();
         label.geometry = new CylinderGeometry(
           wrap.radiusMm,
