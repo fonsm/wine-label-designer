@@ -64,7 +64,7 @@
 <path d="M838 524v66" fill="none" stroke="#fffaf0" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M892 573v52" fill="none" stroke="#fffaf0" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M480 40L1000 516M480 40L-40 516" fill="none" stroke="#fffaf0" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M96 566V1270" fill="none" stroke="#fffaf0" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 600V1270" fill="none" stroke="#fffaf0" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M72 636l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M72 708l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M72 780l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
@@ -74,7 +74,7 @@
 <path d="M72 1068l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M72 1140l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M72 1212l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M864 566V1270" fill="none" stroke="#fffaf0" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M864 600V1270" fill="none" stroke="#fffaf0" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M840 636l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M840 708l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M840 780l48 -34" fill="none" stroke="#e8402c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
@@ -102,5 +102,5 @@
 <path d="M694 1142c-1 3-3 13-4 16" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M750 1176c-4-9 2-36 8-46 6-10 17-16 26-16 9 0 20 6 26 16 6 10 12 37 8 46-4 9-23 10-34 10-11 0-30-1-34-10z" fill="#ff9cc0"/>
 <path d="M770 1142c-1 3-3 13-4 16" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M120 1194H840" fill="none" stroke="#fffaf0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-20 1176H980V1280H-20z" fill="#fffaf0"/>
 </svg>

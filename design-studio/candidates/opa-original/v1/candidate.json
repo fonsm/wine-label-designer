@@ -1,0 +1,21 @@
+{
+  "id": "opa-original",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Opa-Original",
+    "en": "Grandpa Original"
+  },
+  "category": "contemporary-art",
+  "description": "Nothing but big letters: the message fills the yellow label from edge to edge, with one red dot as the full stop.",
+  "rationale": "Purely typographic, so it works with every text: for grandpa, for a colleague, for a birthday. The simplest one to change.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

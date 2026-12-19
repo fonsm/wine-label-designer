@@ -282,6 +282,23 @@ wants a large choice; most were repaired once more afterwards and not scored aga
 
 **Reviewed:** not yet. Nothing is in the template library before the owner approves it.
 
+## New Year, Christmas, Mother's Day and Father's Day (2026-12-19)
+
+**Asked for** (the project owner, 2026-12-19): the same as for weddings and Easter for four more
+occasions, with the same two exceptions (more than three labels; a web search for trends, looking
+only).
+
+**Made:** 52 candidates, 13 for New Year's Eve, 14 for Christmas, 11 for Mother's Day (one for grandmothers)
+and 14 for Father's Day (one for grandfathers), with 49 new drawings of the app's own
+([templates and graphics](templates-and-graphics.md), "Festive drawings"). Four have a spot for the
+buyer's photo (Foto-Kugel, Foto-Blüte, Foto-Orden, Ganz Foto). "Zwanzig siebenundzwanzig" shows the
+year 2027 in its drawing, so it is only right for that year. All pass the hard checks. An independent
+reviewer scored them twice: in the first round 2 of 36 reached 85, in the second 12 of 50; the other
+38 scored 65 to 84. Almost all were repaired once more after that and not scored again, and two were
+made after the last review (`design-studio/runs/2026-12-19-manual-2.json`).
+
+**Reviewed:** not yet. Nothing is in the template library before the owner approves it.
+
 ## Open questions
 
 - **Shop mode with a live shop:** whether a live shop (not a development store) can be in the

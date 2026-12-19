@@ -44,15 +44,202 @@
     {
       "id": "shape-2",
       "type": "shape",
-      "x": 6,
-      "y": 93.5,
-      "width": 12,
-      "height": 1.4,
+      "x": -3,
+      "y": 84,
+      "width": 8,
+      "height": 8,
       "rotation": 0,
       "opacity": 1,
-      "shape": "rect",
+      "shape": "ellipse",
       "style": {
-        "fill": "#d93a26",
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 5,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-4",
+      "type": "shape",
+      "x": 13,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-5",
+      "type": "shape",
+      "x": 21,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-6",
+      "type": "shape",
+      "x": 29,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-7",
+      "type": "shape",
+      "x": 37,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-8",
+      "type": "shape",
+      "x": 45,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-9",
+      "type": "shape",
+      "x": 53,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-10",
+      "type": "shape",
+      "x": 61,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-11",
+      "type": "shape",
+      "x": 69,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-12",
+      "type": "shape",
+      "x": 77,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-13",
+      "type": "shape",
+      "x": 85,
+      "y": 84,
+      "width": 8,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#fffdf8",
         "stroke": null,
         "strokeWidthMm": 0,
         "cornerRadiusMm": 0

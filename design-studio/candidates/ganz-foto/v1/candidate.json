@@ -8,7 +8,7 @@
     "en": "All Photo"
   },
   "category": "scandinavian-minimal",
-  "description": "The buyer’s own photo fills the upper three quarters edge to edge; the text stands on a clean white strip with a red line.",
+  "description": "The buyer’s own photo fills the upper three quarters edge to edge and ends in a scalloped white border; the text stands on clean white.",
   "rationale": "The simplest photo label, for all four occasions and every other one. The picture does the work.",
   "placeholderCopy": true,
   "fields": {
@@ -16,6 +16,6 @@
     "name": "name",
     "date": "date"
   },
-  "createdAt": "2026-12-19T15:39:00Z",
+  "createdAt": "2026-12-19T15:46:00Z",
   "createdBy": "label-studio/claude-opus-5-5"
 }
