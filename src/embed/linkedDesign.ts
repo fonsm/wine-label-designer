@@ -4,7 +4,7 @@
 // the shop's Files). The designer loads a design only if its ID is in that list: a GET request
 // to Shopify's CDN or the shop's domain, without credentials, checked like "Open design", and
 // the file must be that design. Signed out, or for an ID not in the list, nothing is loaded.
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { MAX_DESIGN_FILE_BYTES, parseDesignJson } from '../model/serialize';
 import type { Design } from '../model/schema';
 import { shopFileUrl } from '../util/shopFile';
@@ -21,9 +21,9 @@ export interface LinkedDesign {
 }
 
 const entrySchema = z.object({
-  designId: z.string().regex(DESIGN_ID),
-  order: z.string().max(40),
-  url: z.string().max(2000),
+  designId: z.string().check(z.regex(DESIGN_ID)),
+  order: z.string().check(z.maxLength(40)),
+  url: z.string().check(z.maxLength(2000)),
 });
 
 /** The design ID in the page's address (location.search), or null. */

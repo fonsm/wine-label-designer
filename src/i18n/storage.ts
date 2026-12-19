@@ -1,6 +1,6 @@
 // Remembers the UI language chosen with the DE | EN switch (decided by the project owner).
 // Only the language code is stored, in this browser's localStorage. No cookie, nothing is sent.
-import { LANGUAGES, detectLanguage, type Language } from './index';
+import { LANGUAGES, detectLanguage, type Language } from './core';
 
 export const LANGUAGE_STORAGE_KEY = 'wine-label.language';
 

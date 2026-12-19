@@ -246,6 +246,8 @@ describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)
     expect(config.templates.map((template) => template.id)).toEqual(['good']);
     const warning = config.warnings.join('\n');
     expect(warning).toContain('broken');
+    // What is wrong with each field, for whoever looks into the shop's data.
+    expect(warning).toContain('id: invalid_format; name: expected string');
     expect(config.warnings).toHaveLength(2);
   });
 

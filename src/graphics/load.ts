@@ -3,14 +3,8 @@
 // image (data: URL): browsers show SVG images without running scripts or loading anything.
 import { graphicInfo, type GraphicInfo, type ShopGraphic } from './library';
 
-const FILES = import.meta.glob<string>('./svg/*.svg', { query: '?raw', import: 'default' });
-
 const loaded = new Map<string, string>();
 const pending = new Map<string, Promise<string | null>>();
-
-function fileFor(id: string) {
-  return Object.entries(FILES).find(([path]) => path === `./svg/${id}.svg`)?.[1];
-}
 
 /** The graphic's SVG text, once loaded; null before, and for unknown ids. */
 export function cachedGraphicSvg(id: string): string | null {
@@ -40,12 +34,12 @@ export function loadGraphicSvg(id: string): Promise<string | null> {
   let loading = pending.get(id);
   if (!loading) {
     const info = graphicInfo(id);
-    const file = fileFor(id);
-    let source: (() => Promise<string | null>) | null = null;
-    if (info && file) source = file;
-    else if (info && 'url' in info) source = () => fetchShopGraphic(info);
-    if (!source) return Promise.resolve(null);
-    loading = source().then(
+    if (!info) return Promise.resolve(null);
+    const source =
+      'url' in info
+        ? fetchShopGraphic(info)
+        : import('./files').then((files) => files.loadGraphicFile(id));
+    loading = source.then(
       (svg) => {
         pending.delete(id);
         if (svg) loaded.set(id, svg);
@@ -54,7 +48,7 @@ export function loadGraphicSvg(id: string): Promise<string | null> {
       (error: unknown) => {
         // Offline, for example: may be tried again later.
         pending.delete(id);
-        if (info && 'url' in info) {
+        if ('url' in info) {
           console.warn(
             `Wine Label Designer: the shop graphic "${info.name}" could not be loaded.`,
             error,

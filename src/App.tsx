@@ -4,7 +4,7 @@ import { LanguageSwitch } from './app/LanguageSwitch';
 import { Editor } from './editor/Editor';
 import type { LabelSave } from './embed/SaveLabelPanel';
 import { useEditorState } from './editor/useEditorState';
-import { DEFAULT_LANGUAGE, type Language } from './i18n';
+import { DEFAULT_LANGUAGE, type Language } from './i18n/core';
 import { applyDocumentLanguage } from './i18n/document';
 import { I18nProvider, useT } from './i18n/I18nContext';
 import { browserStorage, storeLanguage } from './i18n/storage';

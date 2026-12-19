@@ -93,6 +93,27 @@ describe("what a page's entry loads first", () => {
     expect(importersOf(modules, isZod)).toEqual(['model/schema.ts', 'templates/bottles.ts']);
   });
 
+  it("the graphics' names and the list of their files load after the editor, also in the shop", () => {
+    // (2026-12-18, at 249.9 of its 250 kB: about 200 graphics, named in two languages.)
+    for (const entry of ['main.tsx', 'embed/Designer.tsx']) {
+      const files = [...firstLoad(entry).keys()].map((file) => relative(SRC, file));
+      expect(files, entry).toContain('editor/LabelCanvas.tsx');
+      expect(
+        files.filter((file) => /^graphics\/(messages|files|GraphicsPanel)\./.test(file)),
+        entry,
+      ).toEqual([]);
+    }
+  });
+
+  it("the shop's designer and its design links: Zod only as zod/mini too", () => {
+    // (2026-12-18: the shop's settings were the only part that still brought all of Zod, 24 kB.)
+    for (const entry of ['embed/Designer.tsx', 'embed/linkedDesign.ts']) {
+      const modules = firstLoad(entry);
+      expect(importersOf(modules, isZod), entry).toContain('model/schema.ts');
+      expect(importersOf(modules, isFullZod), entry).toEqual([]);
+    }
+  });
+
   it("the shop's product page: without Zod too", () => {
     expect(importersOf(firstLoad('embed/main.tsx'), isZod)).toEqual([]);
   });

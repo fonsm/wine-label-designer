@@ -2,7 +2,7 @@
 // (the owner's plan, 2026-12-05). Its own format name, so a label template can never be taken
 // for a collar template or the other way round. The background colour is the template's
 // default; the shopper may change it.
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { collarTemplateSchema, type CollarTemplate } from '../model/schema';
 import type { BottleShape } from '../templates/bottles';
 import { sheetTemplateFromV7 } from './convert';
@@ -32,7 +32,7 @@ const headerSchema = z.object({
     z.literal(8),
     z.literal(COLLAR_TEMPLATE_VERSION),
   ]),
-  background: z.string().regex(/^#[0-9a-f]{6}$/i),
+  background: z.string().check(z.regex(/^#[0-9a-f]{6}$/i)),
 });
 
 /** The JSON the shop stores. */
