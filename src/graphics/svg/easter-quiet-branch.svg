@@ -42,51 +42,29 @@
 <g clip-path="url(#c2)">
 <path d="M0 0m727 283h1m53 9h1m43 -6h1m57 -5h1m-134 58h1m36 -6h1m51 -5h1m44 14h1m-168 25h1m46 5h1m42 7h1m49 -15h1m-143 40h1m71 10h1m21 -18h1m54 -1h1m-142 40h1m59 -5h1m56 -4h1m19 18h1m-139 33h1m52 -7h1m43 -2h1m51 3h1" fill="none" stroke="#8a6a50" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<path d="M560 262V498" fill="none" stroke="#5b4a3f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 286V498" fill="none" stroke="#5b4a3f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M646 592c1 14 1 29-2 41-3 13-8 26-16 35-8 10-19 19-30 24-11 5-25 8-38 8-13 0-27-3-38-8-11-5-22-14-30-23-8-10-14-23-17-36-3-12-3-27-1-41 2-14 6-29 12-41 5-13 13-25 21-35 7-10 16-18 25-24 9-5 19-8 28-8 9 0 19 3 28 8 9 5 18 14 25 23 8 10 16 23 21 36 6 12 10 27 12 41z" fill="#7d93ad"/>
 <g clip-path="url(#c3)">
-<circle cx="465" cy="496" r="6" fill="#f4f1ea"/>
-<circle cx="446" cy="528" r="6" fill="#f4f1ea"/>
-<circle cx="465" cy="560" r="6" fill="#f4f1ea"/>
-<circle cx="446" cy="592" r="6" fill="#f4f1ea"/>
-<circle cx="465" cy="624" r="6" fill="#f4f1ea"/>
-<circle cx="446" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="465" cy="688" r="6" fill="#f4f1ea"/>
-<circle cx="503" cy="496" r="6" fill="#f4f1ea"/>
 <circle cx="484" cy="528" r="6" fill="#f4f1ea"/>
 <circle cx="503" cy="560" r="6" fill="#f4f1ea"/>
 <circle cx="484" cy="592" r="6" fill="#f4f1ea"/>
 <circle cx="503" cy="624" r="6" fill="#f4f1ea"/>
 <circle cx="484" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="503" cy="688" r="6" fill="#f4f1ea"/>
-<circle cx="541" cy="496" r="6" fill="#f4f1ea"/>
 <circle cx="522" cy="528" r="6" fill="#f4f1ea"/>
 <circle cx="541" cy="560" r="6" fill="#f4f1ea"/>
 <circle cx="522" cy="592" r="6" fill="#f4f1ea"/>
 <circle cx="541" cy="624" r="6" fill="#f4f1ea"/>
 <circle cx="522" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="541" cy="688" r="6" fill="#f4f1ea"/>
-<circle cx="579" cy="496" r="6" fill="#f4f1ea"/>
 <circle cx="560" cy="528" r="6" fill="#f4f1ea"/>
 <circle cx="579" cy="560" r="6" fill="#f4f1ea"/>
 <circle cx="560" cy="592" r="6" fill="#f4f1ea"/>
 <circle cx="579" cy="624" r="6" fill="#f4f1ea"/>
 <circle cx="560" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="579" cy="688" r="6" fill="#f4f1ea"/>
-<circle cx="617" cy="496" r="6" fill="#f4f1ea"/>
 <circle cx="598" cy="528" r="6" fill="#f4f1ea"/>
 <circle cx="617" cy="560" r="6" fill="#f4f1ea"/>
 <circle cx="598" cy="592" r="6" fill="#f4f1ea"/>
 <circle cx="617" cy="624" r="6" fill="#f4f1ea"/>
 <circle cx="598" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="617" cy="688" r="6" fill="#f4f1ea"/>
-<circle cx="655" cy="496" r="6" fill="#f4f1ea"/>
-<circle cx="636" cy="528" r="6" fill="#f4f1ea"/>
-<circle cx="655" cy="560" r="6" fill="#f4f1ea"/>
-<circle cx="636" cy="592" r="6" fill="#f4f1ea"/>
-<circle cx="655" cy="624" r="6" fill="#f4f1ea"/>
-<circle cx="636" cy="656" r="6" fill="#f4f1ea"/>
-<circle cx="655" cy="688" r="6" fill="#f4f1ea"/>
 </g>
 <g clip-path="url(#c4)">
 <path d="M0 0m492 508h1m33 -14h1m58 -6h1m44 10h1m-153 32h1m43 -5h1m68 6h1m18 -5h1m-128 60h1m70 -24h1m34 24h1m20 -18h1m-130 46h1m61 -6h1m41 -2h1m54 10h1m-142 29h1m48 10h1m35 6h1m25 -21h1m-130 30h1m61 6h1m25 -2h1m54 14h1" fill="none" stroke="#8a6a50" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>

@@ -67,9 +67,9 @@
     {
       "id": "names",
       "type": "text",
-      "x": 7,
+      "x": 13,
       "y": 93,
-      "width": 76,
+      "width": 64,
       "height": 16.5,
       "rotation": 0,
       "opacity": 1,

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="955" viewBox="0 20 960 955">
 <defs><clipPath id="c1"><path d="M250 170A430 430 0 1 0 846 300A350 350 0 1 1 250 170Z"/></clipPath><clipPath id="c2"><path d="M749 398c0 39-14 83-34 117-20 34-52 67-86 87-34 20-79 35-118 35-39 0-84-16-118-36-35-20-68-51-87-85-20-34-30-79-30-118 0-39 10-85 29-119 20-33 54-64 88-84 34-20 79-34 118-34 39 0 82 14 117 34 34 19 70 51 90 84 20 34 32 80 31 119z"/></clipPath></defs>
 <circle cx="114" cy="250" r="7.1" fill="#ffe9b0"/>
 <circle cx="34" cy="341" r="5.7" fill="#ffe9b0"/>

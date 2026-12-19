@@ -264,6 +264,24 @@ admin page and saves them for a bottle. "Vierzig" lost its white disc behind the
   `scripts/studio-review.test.mjs`.
 - Not checked: a photo spot that covers a text (the creative review looks for it).
 
+## Weddings and Easter (2026-12-19)
+
+**Asked for** (the project owner, 2026-12-19): as many templates for weddings and Easter as the
+weekly Claude credit allows, in line with the trends of 2026 (an exception to rules.md, rule 2; the
+rule stays). For this batch the owner allowed a web search for trends (an exception to rule 9:
+looking only, nothing downloaded or copied; the two Pinterest pages opened empty without a sign-in).
+
+**Made:** 41 candidates, 21 for weddings and 20 for Easter, with 42 new drawings of the app's own
+([templates and graphics](templates-and-graphics.md), "Festive drawings"). Three of them have a
+spot for the buyer's photo (Blumenbogen, Foto-Ei, Hasenohren). All pass the hard checks. Independent
+creative reviews after each round found drawing errors the checks cannot see (a picture cut off by
+its own frame, shapes of one colour cancelling each other out); these were repaired. The last review
+scored 23 at 85 or more and 18 below (72 to 84). Those below are kept, not dropped, because the owner
+wants a large choice; most were repaired once more afterwards and not scored again
+(`design-studio/runs/2026-12-19-manual.json`).
+
+**Reviewed:** not yet. Nothing is in the template library before the owner approves it.
+
 ## Open questions
 
 - **Shop mode with a live shop:** whether a live shop (not a development store) can be in the

@@ -67,9 +67,9 @@
     {
       "id": "name",
       "type": "text",
-      "x": 15,
+      "x": 20,
       "y": 88,
-      "width": 60,
+      "width": 50,
       "height": 12,
       "rotation": 0,
       "opacity": 1,

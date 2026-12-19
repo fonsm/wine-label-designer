@@ -97,9 +97,9 @@
     {
       "id": "names",
       "type": "text",
-      "x": 13,
+      "x": 16,
       "y": 97,
-      "width": 64,
+      "width": 58,
       "height": 13.5,
       "rotation": 0,
       "opacity": 1,
