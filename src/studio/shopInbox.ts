@@ -8,6 +8,7 @@ import { sizeText } from '../admin/ideaReview';
 import type { TemplateSales } from '../admin/ranking';
 import {
   ideaDetailsOf,
+  ideaFamilies,
   sameLabelSize,
   sizeGroups,
   type IdeaDetails,
@@ -52,6 +53,10 @@ export interface InboxRequest {
   sizes: { labelSize: LabelSize; bottles: InboxBottle[] }[];
   /** Requested bottles without a label size: they get no ideas. */
   withoutSize: string[];
+  /** The approved idea to recreate at these sizes: the same design, laid out again. */
+  recreates?: Pick<InboxIdea, 'entryId' | 'id' | 'version' | 'title' | 'labelSize' | 'design'> & {
+    family: string;
+  };
 }
 
 export interface InboxIdea {
@@ -68,6 +73,10 @@ export interface InboxIdea {
   decidedAt: string | null;
   labelSize: LabelSize;
   design: Design;
+  /** The same design at other label sizes shares a family (`ideaFamilies`). */
+  family?: string;
+  /** The handle of the Label template made from it, once approved. */
+  templateHandle?: string;
 }
 
 export interface InboxTemplate {
@@ -88,6 +97,8 @@ export interface Inbox {
   requests: InboxRequest[];
   /** Entry ids of the ideas whose revision is still to make (the newest version of each). */
   revisions: string[];
+  /** The revisions already there at the last `pull`: not new any more (`newWork`). */
+  takenRevisions?: string[];
   ideas: InboxIdea[];
   templates: InboxTemplate[];
   broken: { id: string; reason: string }[];
@@ -126,12 +137,18 @@ export function buildInbox({
 }): Inbox {
   const revisions = revisionsToMake(ideas);
   const handles = new Map(requests.map((request) => [request.id, request.handle]));
+  const families = ideaFamilies(requests, ideas);
+  const source = (request: TemplateRequest) =>
+    ideas.find((idea) => idea.id === request.sourceIdeaId);
   const unsafe = requests.filter((request) => !SAFE_HANDLE.test(request.handle));
-  const wanted = requests.filter(
+  const toDo = requests.filter(
     (request) =>
       SAFE_HANDLE.test(request.handle) &&
       (request.status !== 'done' || revisions.some((idea) => idea.requestId === request.id)),
   );
+  // The idea to recreate was deleted: nothing to work from.
+  const noSource = toDo.filter((request) => request.sourceIdeaId && !source(request));
+  const wanted = toDo.filter((request) => !noSource.includes(request));
   return {
     pulledAt,
     requests: wanted.map((request) => {
@@ -140,6 +157,7 @@ export function buildInbox({
         return bottle ? [bottle] : [];
       });
       const { groups, withoutSize } = sizeGroups(requested);
+      const recreated = source(request);
       return {
         id: request.id,
         handle: request.handle,
@@ -158,6 +176,19 @@ export function buildInbox({
           })),
         })),
         withoutSize: withoutSize.map((bottle) => bottle.name),
+        ...(recreated
+          ? {
+              recreates: {
+                entryId: recreated.id,
+                id: recreated.details.id,
+                version: recreated.details.version,
+                title: recreated.details.title,
+                labelSize: recreated.design.labelSize,
+                design: recreated.design,
+                family: families.get(recreated.id) ?? recreated.details.id,
+              },
+            }
+          : {}),
       };
     }),
     revisions: revisions.map((idea) => idea.id),
@@ -175,6 +206,8 @@ export function buildInbox({
       decidedAt: idea.decidedAt,
       labelSize: idea.design.labelSize,
       design: idea.design,
+      family: families.get(idea.id),
+      templateHandle: templates.find((template) => template.id === idea.templateId)?.handle,
     })),
     templates: templates.map((template) => {
       const loaded = parseDesignJson(JSON.stringify(template.design));
@@ -195,6 +228,7 @@ export function buildInbox({
     broken: [
       ...broken.map(({ id, reason }) => ({ id, reason })),
       ...unsafe.map((request) => ({ id: request.id, reason: 'handle' })),
+      ...noSource.map((request) => ({ id: request.id, reason: 'source_idea' })),
     ],
   };
 }
@@ -295,6 +329,46 @@ export function ideaOthers(
     ...inbox.ideas.map((idea) => ({ id: idea.id, design: idea.design })),
     ...local.map((idea) => ({ id: idea.candidate.id, design: idea.design })),
   ];
+}
+
+/**
+ * For an idea that recreates an approved one: the ids in `ideaOthers` it may look like, because
+ * they are the same design at other label sizes (its family, their templates, and the other local
+ * ideas of its request). Empty for any other idea.
+ */
+export function relatedIds(inbox: Inbox, local: readonly LocalIdea[], idea: LocalIdea): string[] {
+  const request = inbox.requests.find((each) => each.handle === idea.requestHandle);
+  const family = request?.recreates?.family;
+  if (family === undefined) return [];
+  return [
+    ...inbox.ideas
+      .filter((each) => each.family === family)
+      .flatMap((each) => [
+        each.id,
+        ...(each.templateHandle ? [`shop-template:${each.templateHandle}`] : []),
+      ]),
+    ...local
+      .filter((each) => each.requestHandle === idea.requestHandle)
+      .map((each) => each.candidate.id),
+  ];
+}
+
+/**
+ * What is new in the shop since the last `pull`, for the Mac's check every few minutes: open
+ * requests, and revisions asked for since (`taken`: the ones already there at the last pull). A
+ * request taken before is `working`, so a run that failed is not started again every few minutes:
+ * the morning run tries it again.
+ */
+export function newWork(
+  inbox: Inbox,
+  taken: readonly string[],
+): { requests: string[]; revisions: string[] } {
+  return {
+    requests: inbox.requests
+      .filter((request) => request.status === 'open')
+      .map((request) => request.id),
+    revisions: inbox.revisions.filter((id) => !taken.includes(id)),
+  };
 }
 
 export interface PushPlan {
@@ -429,6 +503,13 @@ export function inboxSummary(inbox: Inbox): string {
     lines.push(
       `${request.handle} (${request.status}, requested ${request.requestedAt.slice(0, 10)})`,
       `  Brief: ${request.brief}`,
+      ...(request.recreates
+        ? [
+            `  Recreate the approved idea "${request.recreates.title.en}" (${request.recreates.id} v${String(
+              request.recreates.version,
+            )}, ${sizeText(request.recreates.labelSize)}): the same design, laid out again for each label size below (its design: "recreates" in the inbox)`,
+          ]
+        : []),
       `  ${plural(request.ideaCount, 'idea', 'ideas')} for each label size:`,
       ...request.sizes.map(
         ({ labelSize, bottles }) =>

@@ -69,6 +69,8 @@ export interface TemplateRequest {
   requestedAt: string;
   /** Claude Code's note when it is done, for example why it made fewer ideas. */
   note: string | null;
+  /** The approved idea to recreate for these bottles (`source_idea`), if it asks for that. */
+  sourceIdeaId?: string;
 }
 
 export interface TemplateIdea {
@@ -124,6 +126,8 @@ export function parseRequest(node: MetaobjectNode): Parsed<TemplateRequest> {
   if (!status.success) return refuse('status');
   const requestedAt = dateTime.safeParse(field('requested_at'));
   if (!requestedAt.success) return refuse('requested_at');
+  const sourceIdeaId = field('source_idea');
+  if (sourceIdeaId && !gid.safeParse(sourceIdeaId).success) return refuse('source_idea');
   return {
     ok: true,
     value: {
@@ -135,6 +139,7 @@ export function parseRequest(node: MetaobjectNode): Parsed<TemplateRequest> {
       status: status.data,
       requestedAt: requestedAt.data,
       note: field('note')?.trim() || null,
+      ...(sourceIdeaId ? { sourceIdeaId } : {}),
     },
   };
 }
@@ -175,6 +180,8 @@ export interface RequestInput {
   bottleIds: readonly string[];
   ideaCount: number;
   requestedAt: string;
+  /** Recreate this approved idea, instead of making new ones. */
+  sourceIdeaId?: string;
 }
 
 /** A new request's fields; throws for a broken one (the page checks before it sends). */
@@ -186,6 +193,7 @@ export function requestFields(input: RequestInput) {
     { key: 'idea_count', value: String(ideaCount.parse(input.ideaCount)) },
     { key: 'status', value: 'open' satisfies RequestStatus },
     { key: 'requested_at', value: dateTime.parse(input.requestedAt) },
+    ...(input.sourceIdeaId ? [{ key: 'source_idea', value: gid.parse(input.sourceIdeaId) }] : []),
   ];
 }
 
@@ -230,6 +238,33 @@ export function decisionFields({ status, comment, decidedAt, templateId }: Decis
     { key: 'decided_at', value: date.parse(decidedAt) },
     ...(templateId ? [{ key: 'template', value: templateId }] : []),
   ];
+}
+
+/**
+ * Each idea's family, by entry id: an idea, its versions and everything recreated from it for
+ * other bottles share one (the first idea's id). A family is one design at several label sizes,
+ * so its members are no near copies of each other.
+ */
+export function ideaFamilies(
+  requests: readonly Pick<TemplateRequest, 'id' | 'sourceIdeaId'>[],
+  ideas: readonly Pick<TemplateIdea, 'id' | 'requestId' | 'details'>[],
+): Map<string, string> {
+  const sources = new Map(requests.map((request) => [request.id, request.sourceIdeaId]));
+  const byId = new Map(ideas.map((idea) => [idea.id, idea]));
+  return new Map(
+    ideas.map((idea) => {
+      let first = idea;
+      // The shop's entries can be edited: never go round in a circle.
+      const seen = new Set([idea.id]);
+      for (;;) {
+        const source = byId.get(sources.get(first.requestId) ?? '');
+        if (!source || seen.has(source.id)) break;
+        seen.add(source.id);
+        first = source;
+      }
+      return [idea.id, first.details.id];
+    }),
+  );
 }
 
 export function sameLabelSize(a: LabelSize, b: LabelSize | null): boolean {

@@ -6,6 +6,8 @@ import {
   ideaTitle,
   issueLabelKey,
   localDate,
+  recreateBottles,
+  similarityOthers,
   requestIdeas,
   requestsForBottle,
   sizeText,
@@ -145,5 +147,47 @@ describe('what the page writes', () => {
 
   it("writes today's date as the shop stores dates, in local time", () => {
     expect(localDate(new Date(2026, 11, 7, 23, 30))).toBe('2026-12-07');
+  });
+});
+
+describe('recreating an approved idea for other bottles', () => {
+  const frog = idea('i1', 'frog', 1, {
+    status: 'approved',
+    templateId: 't1',
+  });
+
+  it('offers the bottles with another label size, and says which were asked for before', () => {
+    const size = frog.design.labelSize;
+    const choices = recreateBottles(
+      frog,
+      [request('r1', ['b1']), { ...request('r2', ['b3']), sourceIdeaId: 'i1' }],
+      [
+        bottle('b1', 'Same size', [size.widthMm, size.heightMm]),
+        bottle('b2', 'Taller', [size.widthMm, size.heightMm + 10]),
+        bottle('b3', 'Shorter', [size.widthMm, size.heightMm - 10]),
+        bottle('b4', 'No size', null),
+      ],
+    );
+    expect(choices.map((each) => [each.bottle.name, each.asked])).toEqual([
+      ['Taller', false],
+      ['Shorter', true],
+      ['No size', false],
+    ]);
+  });
+
+  it('never calls it a near copy of its own family or of their templates', () => {
+    const champagne = idea('i2', 'frog-champagne', 1, { requestId: 'r2' });
+    const bordeaux = idea('i3', 'frog-bordeaux', 1, { requestId: 'r2' });
+    const tiles = idea('i4', 'tiles', 1);
+    const others = similarityOthers(
+      champagne,
+      [request('r1', ['b1']), { ...request('r2', ['b3']), sourceIdeaId: 'i1' }],
+      [frog, champagne, bordeaux, tiles],
+      [
+        { id: 't1', handle: 'party-frog', design: frog.design },
+        { id: 't2', handle: 'gold-classic', design: frog.design },
+      ],
+    );
+    expect(others.map((each) => each.id)).toEqual(['gold-classic', 'tiles']);
   });
 });

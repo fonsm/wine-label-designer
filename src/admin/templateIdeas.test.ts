@@ -7,6 +7,7 @@ import {
   decideIdea,
   decisionFields,
   ideaDetailsOf,
+  ideaFamilies,
   ideaFields,
   listTemplateIdeas,
   listTemplateRequests,
@@ -339,5 +340,68 @@ describe("the shop's template requests and ideas (Admin API)", () => {
       id: 'idea',
       metaobject: { fields: decisionFields(decision) },
     });
+  });
+});
+
+describe('a request to recreate an approved idea for other bottles', () => {
+  const SOURCE = 'gid://shopify/Metaobject/60';
+
+  it('names the idea it recreates, written and read back', () => {
+    const fields = requestFields({
+      brief: 'Recreate "Quiet Gold"',
+      bottleIds: [BOTTLE],
+      ideaCount: 1,
+      requestedAt: '2026-12-19T09:00:00Z',
+      sourceIdeaId: SOURCE,
+    });
+    expect(fields).toContainEqual({ key: 'source_idea', value: SOURCE });
+    expect(parseRequest({ id: REQUEST, handle: 'request-1', fields })).toMatchObject({
+      ok: true,
+      value: { sourceIdeaId: SOURCE, ideaCount: 1, status: 'open' },
+    });
+  });
+
+  it('is refused when the idea it names is no entry', () => {
+    expect(parseRequest(requestNode({ source_idea: 'the frog' }))).toEqual({
+      ok: false,
+      id: REQUEST,
+      reason: 'source_idea',
+    });
+  });
+
+  it('puts an idea, its versions and everything recreated from it in one family', () => {
+    const read = (id: string, name: string, requestId: string) => {
+      const parsed = parseIdea({
+        ...ideaNode({
+          request: requestId,
+          details: JSON.stringify(ideaDetailsOf(sampleCandidate({ id: name }))),
+        }),
+        id,
+      });
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return parsed.value;
+    };
+    const asked = (id: string, source: string | null) => {
+      const parsed = parseRequest({ ...requestNode({ source_idea: source }), id });
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return parsed.value;
+    };
+    const gid = (n: number) => `gid://shopify/Metaobject/${String(n)}`;
+    const families = ideaFamilies(
+      [asked(gid(1), null), asked(gid(2), gid(10)), asked(gid(3), gid(12))],
+      [
+        read(gid(10), 'frog', gid(1)),
+        read(gid(11), 'tiles', gid(1)),
+        read(gid(12), 'frog-champagne', gid(2)),
+        // Recreated from a recreated idea: still the frog.
+        read(gid(13), 'frog-magnum', gid(3)),
+      ],
+    );
+    expect([10, 11, 12, 13].map((n) => families.get(gid(n)))).toEqual([
+      'frog',
+      'tiles',
+      'frog',
+      'frog',
+    ]);
   });
 });

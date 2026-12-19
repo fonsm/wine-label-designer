@@ -1,9 +1,11 @@
 // What the "Template ideas" page shows and offers (docs/specs/admin.md, "Template ideas"): which
 // bottles an idea can be added to (only those of exactly its label size), a request's ideas, and
 // the idea's title in the page's language. Pure functions.
+import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import type { AdminBottle } from './api';
 import {
+  ideaFamilies,
   sameLabelSize,
   type IdeaDetails,
   type TemplateIdea,
@@ -40,6 +42,50 @@ export function ideaBottles(
     ],
     resized: bottles.filter((bottle) => requested.has(bottle.id) && !fits(bottle)),
   };
+}
+
+/**
+ * The bottles an approved idea can be recreated for: those with another label size (a bottle of
+ * its own size can use its template as it is), and those without one, which must get a size
+ * first. `asked`: this idea was asked for on that bottle before.
+ */
+export function recreateBottles(
+  idea: TemplateIdea,
+  requests: readonly TemplateRequest[],
+  bottles: readonly AdminBottle[],
+): { bottle: AdminBottle; asked: boolean }[] {
+  const asked = new Set(
+    requests
+      .filter((request) => request.sourceIdeaId === idea.id)
+      .flatMap((request) => request.bottleIds),
+  );
+  return bottles
+    .filter((bottle) => !sameLabelSize(idea.design.labelSize, bottle.labelSize))
+    .map((bottle) => ({ bottle, asked: asked.has(bottle.id) }));
+}
+
+/**
+ * The designs an idea must not copy, besides the built-in templates: the shop's templates and the
+ * other ideas, but not its own family (the same design at other label sizes) or their templates.
+ */
+export function similarityOthers(
+  idea: TemplateIdea,
+  requests: readonly TemplateRequest[],
+  ideas: readonly TemplateIdea[],
+  templates: readonly { id: string; handle: string; design: Design }[],
+): { id: string; design: Design }[] {
+  const families = ideaFamilies(requests, ideas);
+  const family = families.get(idea.id);
+  const related = ideas.filter((other) => families.get(other.id) === family);
+  const own = new Set(related.map((other) => other.templateId));
+  return [
+    ...templates
+      .filter((template) => !own.has(template.id))
+      .map(({ handle, design }) => ({ id: handle, design })),
+    ...ideas
+      .filter((other) => !related.includes(other))
+      .map((other) => ({ id: other.details.id, design: other.design })),
+  ];
 }
 
 /** The idea's title in the page's language: German for German, English otherwise. */

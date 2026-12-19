@@ -1,6 +1,7 @@
 // The label studio's shop mode (docs/specs/design-studio.md, "Shop mode"; AGENTS.md, "Template
 // ideas"): Claude Code takes the shop's template requests, checks its ideas and sends them back
 // for the shop owner's review in the admin page. Only the shop owner approves.
+//   npm run studio:shop new     say whether there is new work since the last pull (changes nothing)
 //   npm run studio:shop pull    take the open requests ("working"), write design-studio/shop/inbox.json
 //   npm run studio:shop check   check and draw each local idea not yet sent, at its request's label size
 //   npm run studio:shop push    send the ideas that passed; finish their requests ("done", with a note)
@@ -24,8 +25,8 @@ import {
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const command = process.argv[2];
-if (!['pull', 'check', 'push'].includes(command ?? '')) {
-  console.error('Usage: npm run studio:shop pull | check | push');
+if (!['new', 'pull', 'check', 'push'].includes(command ?? '')) {
+  console.error('Usage: npm run studio:shop new | pull | check | push');
   process.exit(2);
 }
 
@@ -102,9 +103,24 @@ try {
     return { read, refused };
   }
 
+  /** The revisions already there at the last pull (none without an inbox). */
+  const takenRevisions = () => (existsSync(inboxPath) ? (readInbox().takenRevisions ?? []) : []);
+
+  // For the Mac's check every few minutes: the last line starts with "New work" or "No new work".
+  if (command === 'new') {
+    const data = await readShop(await connect());
+    const { requests, revisions } = inbox.newWork(data, takenRevisions());
+    console.log(
+      requests.length + revisions.length > 0
+        ? `New work: ${String(requests.length)} request(s), ${String(revisions.length)} revision(s).`
+        : 'No new work.',
+    );
+  }
+
   if (command === 'pull') {
     const fetchFn = await connect();
     const data = await readShop(fetchFn);
+    data.takenRevisions = data.revisions;
     let taken = 0;
     for (const request of data.requests.filter((each) => each.status === 'open')) {
       await ideas.setRequestStatus(
@@ -147,6 +163,11 @@ try {
           design: idea.design,
           labelSize,
           photoFilter: idea.candidate.photoFilter,
+          related: inbox.relatedIds(
+            data,
+            read.map((each) => each.idea),
+            idea,
+          ),
           checksum,
         });
       }
@@ -185,12 +206,13 @@ try {
         const results = await page.evaluate(
           ([list, designs]) => globalThis.checkShopIdeas(list, designs),
           [
-            items.map(({ dir, details, design, labelSize, photoFilter }) => ({
+            items.map(({ dir, details, design, labelSize, photoFilter, related }) => ({
               dir,
               details,
               design,
               labelSize,
               photoFilter,
+              related,
             })),
             others,
           ],
@@ -220,6 +242,8 @@ try {
     const fetchFn = await connect();
     // The shop as it is now: the shop owner may have decided or changed something meanwhile.
     const data = await readShop(fetchFn);
+    // A revision asked for during this run is still new.
+    data.takenRevisions = takenRevisions();
     writeInbox(data);
     const { read, refused } = await localIdeas();
     const plan = inbox.pushPlan(

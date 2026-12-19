@@ -31,7 +31,8 @@ Claude Code's side.
   - **Template request**: `brief` (Multi-line text), `bottles` (List of metaobjects, Bottle),
     `idea_count` (Integer, 1 to 3: ideas for each label size among the bottles), `status` (Single
     line text: `open`, `working`, `done`), `requested_at` (Date and time), `note` (Single line
-    text: Claude Code's note when it is done).
+    text: Claude Code's note when it is done), `source_idea` (Metaobject, Template idea; optional,
+    since 2026-12-19: the approved idea to recreate for the request's bottles).
   - **Template idea**: `request` (Metaobject, Template request), `details` (JSON: the studio
     candidate's metadata without its status, `src/studio/candidate.ts`: id, version, titles in
     German and English, category, description, rationale, a role for each text), `design` (JSON:
@@ -74,6 +75,20 @@ Claude Code's side.
   template). A bottle that refuses the link is named (add it there with "Add existing template");
   if only recording the decision fails, approving again records it without a second template.
   **Ask for a revision** and **Reject** need a comment, which is saved with the date for Claude.
+- **Recreate for other bottles** (the owner, 2026-12-19; `src/admin/RecreateIdea.tsx`): on an
+  approved idea, the shop owner ticks the bottles that should get the same design. Offered are the
+  bottles with another label size (one of the same size can use the template as it is, with "Add
+  existing template"); a bottle without a label size cannot be ticked, and one this idea was asked
+  for before says so. It saves a Template request with `source_idea`, one idea for each label size
+  and a ready-made brief, shown in the list at once. A shop whose definition lacks the field is
+  told how to add it. The new labels are reviewed like any idea. An idea, its versions and
+  everything recreated from it are one **family** (`ideaFamilies`): the near-copy check never
+  compares an idea with its own family or with the templates made from it (`similarityOthers`), so
+  an approved idea no longer counts as a copy of its own template either.
+- **Tests for recreating:** `src/admin/templateIdeas.test.ts` (the request's idea, families),
+  `src/admin/ideaReview.test.ts` (the bottles offered, what an idea is compared with),
+  `src/studio/shopInbox.test.ts` (Claude Code's side, new work), `e2e/admin.spec.ts` ("an approved
+  idea is recreated for the bottles ticked").
 - **Tests:** `src/admin/templateIdeas.test.ts` (reading, refusing broken fields, writing,
   decisions, size groups, the Admin API calls); `src/admin/ideaReview.test.ts` (the offered
   bottles, resized bottles, titles, a request's ideas, the texts); `e2e/admin.spec.ts`, "template
