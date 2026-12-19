@@ -38,6 +38,8 @@ Fixed decisions and working rules for this repository. Every contributor, human 
 
   The styled picture is a normal image asset of the design, and the order upload above applies to it unchanged. Every model needs a `LICENSES.md` entry, and the picture each style was trained on must be cleared, before that style is offered.
 
+- **Full-cover label** (decided by the project owner, 2026-12-19; planned, see `docs/specs/full-cover-label.md`): a second kind of personalised label that wraps all around the bottle, offered as a third value of the product's label option with its own price. Its left part, a **fixed panel** with the wine's mandatory details, is drawn by the app from the product's metafields (`wine_info.*`), which the storefront block reads through Liquid like the bottle: no new access scope, no new network request. The shopper designs only the right part and may change only the panel's colour. A design file records `labelKind` and the panel colour, never the panel's content, so a reorder always prints the product's current details. If a product's mandatory details are missing, the full cover is not offered. The order upload above applies unchanged, with one more line item property, `_Label kind`.
+
 ## Tech stack
 
 | Purpose            | Tool                  |
