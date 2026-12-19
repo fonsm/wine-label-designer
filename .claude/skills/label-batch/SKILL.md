@@ -124,7 +124,9 @@ the shop, and the work folder `design-studio/shop/` stays on this computer (it i
    feedback.md), and the shop's templates with their sales (what sells).
 3. **Make the ideas:** for each request and each of its label sizes, as many ideas as it asks for
    (`ideaCount`), each at **exactly that label size** (`labelSize` in design.json), designed for
-   those bottles' colours.
+   those bottles' colours. The number is the shop owner's own, up to 10: the batch limit of three
+   (rules.md, rule 2) does not cut it. Each idea is a different concept, not a variation of
+   another one, and quality still comes first: send fewer rather than weak ones.
    - Folder: `design-studio/shop/ideas/<request handle>/<id>/v1/`, with design.json and
      candidate.json as in section 4. The id is new: not a built-in template and not an idea in
      the inbox.

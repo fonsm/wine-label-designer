@@ -29,7 +29,7 @@ Claude Code's side.
 
 - **Definitions, once per shop** (Storefronts access off; to add to the Shopify app's SETUP.md):
   - **Template request**: `brief` (Multi-line text), `bottles` (List of metaobjects, Bottle),
-    `idea_count` (Integer, 1 to 3: ideas for each label size among the bottles), `status` (Single
+    `idea_count` (Integer, 1 to 10, until 2026-12-18 1 to 3: ideas for each label size among the bottles), `status` (Single
     line text: `open`, `working`, `done`), `requested_at` (Date and time), `note` (Single line
     text: Claude Code's note when it is done), `source_idea` (Metaobject, Template idea; optional,
     since 2026-12-19: the approved idea to recreate for the request's bottles).
@@ -50,7 +50,8 @@ Claude Code's side.
 - **On a bottle's page, "Label ideas"** (`src/admin/BottleIdeas.tsx`): **Request label ideas**
   and **Show the ideas for this bottle**, only for a bottle with a label size (otherwise: set its
   width and height first). **Request label ideas** (`src/admin/RequestIdeas.tsx`): the brief
-  (required), ideas per label size (1 to 3) and the bottles, this one chosen; bottles without a
+  (required), ideas per label size (1 to 10, starting at 3; the
+  owner's decision of 2026-12-18) and the bottles, this one chosen; bottles without a
   label size cannot be chosen. It creates an `open` request and says that Claude Code makes the
   ideas the next time it runs.
 - **On the start page, "Template ideas":** what it is, how many ideas wait for review, and the way
