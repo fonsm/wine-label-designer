@@ -1,0 +1,21 @@
+{
+  "id": "lebkuchenhaus",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Lebkuchenhaus",
+    "en": "Gingerbread House"
+  },
+  "category": "vintage-artisan",
+  "description": "A gingerbread house with sweets on the roof, icing that drips and candy-cane corners; the wish is written on its front.",
+  "rationale": "Warm, sweet and handmade. The house is the label: no frame, no background to explain.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

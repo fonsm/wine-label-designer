@@ -1,0 +1,21 @@
+{
+  "id": "weckt-mich",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Weckt mich zur Bescherung",
+    "en": "Wake Me for Presents"
+  },
+  "category": "contemporary-art",
+  "description": "A polar bear sleeps in the snow under a red blanket with stars, in a quiet dark blue night.",
+  "rationale": "Soft, friendly and a little lazy. It tells what the days after a long year are for.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

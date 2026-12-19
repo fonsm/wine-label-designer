@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+<path d="M-60 620c32-100 137-183 190-200 53-17 80 128 130 100 50-28 113-262 170-270 57-8 122 202 170 220 48 18 73-125 120-110 47 15 110 182 160 200 50 18 117-167 140-90 23 77 180 458 0 550-180 92-900 67-1080 0-180-67-32-300 0-400z" fill="#7fa8b8"/>
+<path d="M430 262L500 350L462 372L430 346L398 384L352 366ZM722 366L772 426L738 440L712 424L676 430Z" fill="#fffaf0"/>
+<path d="M-60 740c43-70 180-133 260-140 80-7 137 103 220 100 83-3 180-123 280-120 100 3 267 67 320 140 53 73 180 250 0 300-180 50-900 47-1080 0-180-47-43-210 0-280z" fill="#4d8a63"/>
+<path d="M-60 840c53-43 217-77 320-80 103-3 210 60 300 60 90 0 163-62 240-60 77 2 183 27 220 70 37 43 180 158 0 190-180 32-900 30-1080 0-180-30-53-137 0-180z" fill="#2f6b4a"/>
+<path d="M420 980c17-13 97-55 100-80 3-25-80-48-80-70 0-22 73-40 80-60 7-20-33-50-40-60" fill="none" stroke="#f2dcae" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M690 250V900" fill="none" stroke="#7a4a24" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 262L820 262L870 300L820 338L540 338Z" fill="#ffcf33"/>
+<circle cx="690" cy="282" r="6" fill="#26193b"/>
+<circle cx="690" cy="318" r="6" fill="#26193b"/>
+<path d="M570 300h70M730 300h70" fill="none" stroke="#26193b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M840 362L840 438L560 438L510 400L560 362Z" fill="#fffaf0"/>
+<circle cx="690" cy="382" r="6" fill="#26193b"/>
+<circle cx="690" cy="418" r="6" fill="#26193b"/>
+<path d="M810 400h-70M650 400h-70" fill="none" stroke="#26193b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 462L820 462L870 500L820 538L540 538Z" fill="#e8402c"/>
+<circle cx="690" cy="482" r="6" fill="#26193b"/>
+<circle cx="690" cy="518" r="6" fill="#26193b"/>
+<path d="M570 500h70M730 500h70" fill="none" stroke="#26193b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 850L130 760L190 850ZM83 798L130 708L177 798ZM96 746L130 656L164 746ZM160 850L220 760L280 850ZM173 798L220 708L267 798ZM186 746L220 656L254 746Z" fill="#1d4a34"/>
+<path d="M244 262c0 8-2 17-4 25-3 8-8 16-13 23-6 6-13 12-20 16-7 4-16 7-24 9-8 1-18 1-26 0-8-2-17-5-24-9-7-4-14-10-20-16-5-7-10-15-13-23-2-8-4-17-4-25 0-8 2-17 4-25 3-8 8-16 13-23 6-6 13-12 20-16 7-4 16-7 24-9 8-1 18-1 26 0 8 2 17 5 24 9 7 4 14 10 20 16 5 7 10 15 13 23 2 8 4 17 4 25z" fill="#ffb52e"/>
+</svg>

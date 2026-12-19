@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "werkzeugwand",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-tool-wall",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 25,
+      "y": 23.5,
+      "width": 42,
+      "height": 71,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fff3df",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 1
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 38,
+      "y": 19.5,
+      "width": 16,
+      "height": 6.5,
+      "rotation": 355,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 27.5,
+      "y": 31,
+      "width": 37,
+      "height": 34,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Papa macht das schon",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 19,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#a3261a",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 27.5,
+      "y": 66,
+      "width": 37,
+      "height": 16,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Jürgen, den Retter der Waschmaschine",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.08,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 27.5,
+      "y": 83,
+      "width": 37,
+      "height": 8.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Zweigelt 2024",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1b5b57",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

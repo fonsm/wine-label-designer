@@ -1,0 +1,21 @@
+{
+  "id": "hallo-ich-bin",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Hallo, ich bin Papa",
+    "en": "Hello, I Am Dad"
+  },
+  "category": "contemporary-art",
+  "description": "A striped shirt with a red tie full of hearts, a daisy in the pocket and a large name badge.",
+  "rationale": "The classic Father’s Day present, as wine. The badge takes any name: Papa, Opa or the new boss.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

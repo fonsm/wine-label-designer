@@ -1,0 +1,21 @@
+{
+  "id": "wunderkerze",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Wunderkerze",
+    "en": "Sparkler"
+  },
+  "category": "champagne-prestige",
+  "description": "A single sparkler burns in fine golden rays on deep night blue, with slender lettering below.",
+  "rationale": "The elegant one: for the good bottle opened at midnight and for New Year gifts to clients.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

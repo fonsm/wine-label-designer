@@ -1,0 +1,21 @@
+{
+  "id": "selbst-gepflueckt",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Selbst gepflückt",
+    "en": "Hand-Picked"
+  },
+  "category": "botanical-organic",
+  "description": "A child’s fist with a plaster holds a wild bunch of poppies, daisies and dandelions, one of them with its root.",
+  "rationale": "The best bunch of flowers there is, with all its details. It moves mothers and makes them laugh.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

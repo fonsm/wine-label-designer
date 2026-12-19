@@ -1,0 +1,21 @@
+{
+  "id": "plopp",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Plopp",
+    "en": "Pop"
+  },
+  "category": "contemporary-art",
+  "description": "A green bottle shoots its cork across the label in a fan of cream and gold foam, on bright pink.",
+  "rationale": "You can hear it. The shortest party label there is, for New Year and every other reason to open a bottle.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "huckepack",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Huckepack",
+    "en": "Piggyback"
+  },
+  "category": "contemporary-art",
+  "description": "A big brown bear carries its cub on its shoulders; both smile, on light blue.",
+  "rationale": "The first thing children remember about their fathers. Large, simple and warm, without a tie or a moustache.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

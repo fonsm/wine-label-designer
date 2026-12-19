@@ -1,0 +1,151 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "foto-orden",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffb7a1",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 17.5,
+      "y": 11.5,
+      "width": 55,
+      "height": 55,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "ellipse"
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 1,
+      "y": -1,
+      "width": 88,
+      "height": 100.8,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-photo-medal",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 86,
+      "width": 96,
+      "height": 37,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1d2a6b",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 88,
+      "width": 78,
+      "height": 16,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Goldmedaille für Papa",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 18.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffcf33",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 104,
+      "width": 78,
+      "height": 6.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "verliehen von Ben und Leni",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 110.8,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Vatertag 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

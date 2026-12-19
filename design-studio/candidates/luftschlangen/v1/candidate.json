@@ -1,0 +1,21 @@
+{
+  "id": "luftschlangen",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Luftschlangen",
+    "en": "Streamers"
+  },
+  "category": "contemporary-art",
+  "description": "Thick paper streamers loop in from the edges around a big handwritten wish, with confetti on pink.",
+  "rationale": "Looks like the party is already running. The free middle takes a long wish as well as a short one.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

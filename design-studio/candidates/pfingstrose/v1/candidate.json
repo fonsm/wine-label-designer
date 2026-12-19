@@ -1,0 +1,21 @@
+{
+  "id": "pfingstrose",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Pfingstrose",
+    "en": "Peony"
+  },
+  "category": "modern-luxury",
+  "description": "One large peony opens in six tones of pink between dark leaves, above slender lettering.",
+  "rationale": "A single perfect flower instead of a bunch. It is grown-up, generous and right for mothers of every age.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:32:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

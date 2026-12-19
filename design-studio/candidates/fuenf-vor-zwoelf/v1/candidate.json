@@ -1,0 +1,21 @@
+{
+  "id": "fuenf-vor-zwoelf",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Fünf vor zwölf",
+    "en": "Five to Twelve"
+  },
+  "category": "vintage-artisan",
+  "description": "A smiling clock with stars, hearts and clovers instead of numbers stands at five to twelve, on tomato red.",
+  "rationale": "Everyone knows this moment: glasses full, nobody sits. The clock works on the shelf in December and on the table at midnight.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

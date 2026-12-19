@@ -1,0 +1,21 @@
+{
+  "id": "foto-orden",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Foto-Orden",
+    "en": "Photo Rosette"
+  },
+  "category": "contemporary-art",
+  "description": "The buyer’s own photo sits inside a golden rosette with stars, hearts and red ribbons.",
+  "rationale": "An award with a face. It works for fathers, coaches, teachers and birthday children.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

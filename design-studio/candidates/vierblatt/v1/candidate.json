@@ -1,0 +1,21 @@
+{
+  "id": "vierblatt",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Vierblatt",
+    "en": "Four Leaves"
+  },
+  "category": "botanical-organic",
+  "description": "One giant four-leaf clover with a small red ladybird fills the label, on natural cream.",
+  "rationale": "Luck as a plain present: it suits New Year, and also exams, a new job or a new home.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

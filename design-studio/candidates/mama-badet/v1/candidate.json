@@ -1,0 +1,21 @@
+{
+  "id": "mama-badet",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Mama badet",
+    "en": "Mum Is in the Bath"
+  },
+  "category": "contemporary-art",
+  "description": "A mother in a foam bath with a towel on her head, a glass of red wine and a rubber duck.",
+  "rationale": "It gives what mothers really wish for: an hour in peace. The joke makes it a present on its own.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:29:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

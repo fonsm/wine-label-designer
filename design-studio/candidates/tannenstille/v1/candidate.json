@@ -1,0 +1,21 @@
+{
+  "id": "tannenstille",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Tannenstille",
+    "en": "Quiet Firs"
+  },
+  "category": "scandinavian-minimal",
+  "description": "Paper firs in five greens and one in gold stand in fresh snow under a pale winter sun.",
+  "rationale": "A calm winter picture that stays right until the end of January. Good for business gifts.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:32:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
