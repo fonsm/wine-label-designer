@@ -2,6 +2,8 @@
 // ideas"): Claude Code takes the shop's template requests, checks its ideas and sends them back
 // for the shop owner's review in the admin page. Only the shop owner approves.
 //   npm run studio:shop new     say whether there is new work since the last pull (changes nothing)
+//   npm run studio:shop chat    write the shop owner's unanswered messages to design-studio/shop/chat.json
+//   npm run studio:shop reply   send the answers in design-studio/shop/replies.json
 //   npm run studio:shop pull    take the open requests ("working"), write design-studio/shop/inbox.json
 //   npm run studio:shop check   check and draw each local idea not yet sent, at its request's label size
 //   npm run studio:shop push    send the ideas that passed; finish their requests ("done", with a note)
@@ -9,7 +11,7 @@
 // STUDIO_SHOP_ENV names), outside the repository; the access token lives only in memory. Neither
 // is ever printed. Setup: design-studio/SHOP-SETUP.md. "check" uses Playwright's Chromium
 // (PW_CHANNEL=chrome: Google Chrome, as for npm run studio:render).
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,8 +27,8 @@ import {
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const command = process.argv[2];
-if (!['new', 'pull', 'check', 'push'].includes(command ?? '')) {
-  console.error('Usage: npm run studio:shop new | pull | check | push');
+if (!['new', 'chat', 'reply', 'pull', 'check', 'push'].includes(command ?? '')) {
+  console.error('Usage: npm run studio:shop new | chat | reply | pull | check | push');
   process.exit(2);
 }
 
@@ -40,8 +42,11 @@ try {
   const inbox = await load('/src/studio/shopInbox.ts');
   const ideas = await load('/src/admin/templateIdeas.ts');
   const api = await load('/src/admin/api.ts');
+  const chat = await load('/src/admin/ideaChat.ts');
   const { templateChecksum } = await load('/src/templates/thumbnails.ts');
   const inboxPath = join(root, inbox.INBOX_FILE);
+  const chatPath = join(root, inbox.SHOP_DIR, 'chat.json');
+  const repliesPath = join(root, inbox.SHOP_DIR, 'replies.json');
 
   /** A fetch for the admin page's calls, sent to the shop with a fresh 24-hour token. */
   async function connect() {
@@ -106,15 +111,83 @@ try {
   /** The revisions already there at the last pull (none without an inbox). */
   const takenRevisions = () => (existsSync(inboxPath) ? (readInbox().takenRevisions ?? []) : []);
 
-  // For the Mac's check every few minutes: the last line starts with "New work" or "No new work".
+  /** The conversations waiting for an answer, read from the shop. */
+  async function readThreads(fetchFn) {
+    const requests = await ideas.listTemplateRequests(fetchFn);
+    const found = await ideas.listTemplateIdeas(fetchFn);
+    return inbox.chatThreads(requests.requests, found.ideas);
+  }
+
+  /** The tries to answer each message so far (chat.json). */
+  const chatTries = () =>
+    existsSync(chatPath) ? (JSON.parse(readFileSync(chatPath, 'utf8')).tries ?? {}) : {};
+
+  // For the Mac's check every minute: "New messages: <n>" when Claude should answer, then "New
+  // work: ..." or "No new work."
   if (command === 'new') {
-    const data = await readShop(await connect());
+    const fetchFn = await connect();
+    const data = await readShop(fetchFn);
+    const tries = chatTries();
+    const due = (await readThreads(fetchFn)).filter((thread) =>
+      chat.answerDue(tries[inbox.messageKey(thread)], Date.now()),
+    );
+    if (due.length > 0) console.log(`New messages: ${String(due.length)}`);
     const { requests, revisions } = inbox.newWork(data, takenRevisions());
     console.log(
       requests.length + revisions.length > 0
         ? `New work: ${String(requests.length)} request(s), ${String(revisions.length)} revision(s).`
         : 'No new work.',
     );
+  }
+
+  if (command === 'chat') {
+    const threads = await readThreads(await connect());
+    const before = chatTries();
+    const tries = {};
+    for (const thread of threads) {
+      const key = inbox.messageKey(thread);
+      tries[key] = { count: (before[key]?.count ?? 0) + 1, last: new Date().toISOString() };
+      // The pictures of this version, if they were drawn on this computer.
+      const dir = `${inbox.SHOP_IDEAS_DIR}/${thread.requestHandle}/${thread.id}/v${thread.version}`;
+      thread.previews = ['preview.png', 'preview-stress.png']
+        .map((name) => `${dir}/${name}`)
+        .filter((path) => existsSync(join(root, path)));
+    }
+    mkdirSync(join(root, inbox.SHOP_DIR), { recursive: true });
+    rmSync(repliesPath, { force: true });
+    writeFileSync(chatPath, `${JSON.stringify({ threads, tries }, null, 2)}\n`);
+    console.log(
+      threads.length > 0
+        ? `${String(threads.length)} conversation(s) to answer: ${inbox.SHOP_DIR}/chat.json`
+        : 'No messages to answer.',
+    );
+  }
+
+  if (command === 'reply') {
+    if (!existsSync(chatPath) || !existsSync(repliesPath)) {
+      throw new Error('Run "npm run studio:shop chat" and write design-studio/shop/replies.json.');
+    }
+    const { threads } = JSON.parse(readFileSync(chatPath, 'utf8'));
+    const replies = JSON.parse(readFileSync(repliesPath, 'utf8'));
+    const fetchFn = await connect();
+    const { ideas: now } = await ideas.listTemplateIdeas(fetchFn);
+    let failed = 0;
+    for (const { entryId, id, version, answerTo } of threads) {
+      const name = `${id} v${String(version)}`;
+      const text = replies[entryId];
+      const idea = now.find((each) => each.id === entryId);
+      if (idea?.chatClaude?.some((answer) => answer.to === answerTo)) {
+        console.log(`ALREADY ANSWERED ${name}`);
+      } else if (typeof text !== 'string' || !idea) {
+        console.log(`NOT ANSWERED ${name}: ${idea ? 'no text in replies.json' : 'deleted'}`);
+        failed += 1;
+      } else {
+        const at = new Date().toISOString();
+        await chat.appendMessage(entryId, 'claude', { at, text, to: answerTo }, fetchFn);
+        console.log(`ANSWERED ${name}`);
+      }
+    }
+    process.exitCode = failed > 0 ? 1 : 0;
   }
 
   if (command === 'pull') {

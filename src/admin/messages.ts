@@ -230,6 +230,15 @@ export interface AdminMessages {
   recreateSent: string;
   recreateBrief: string;
   recreateSetup: string;
+  chatTitle: string;
+  chatYou: string;
+  chatClaude: string;
+  chatVersion: string;
+  chatWaiting: string;
+  chatSend: string;
+  chatEmpty: string;
+  chatFull: string;
+  chatSetup: string;
 }
 
 const en: AdminMessages = {
@@ -469,7 +478,7 @@ const en: AdminMessages = {
   ideaNeedsBottle: 'Choose at least one bottle.',
   ideaFeedback: 'Feedback',
   ideaFeedbackHint:
-    'What you like, what to change, or why you reject it. Needed for a revision or a rejection; Claude reads it for the next ideas.',
+    'Send a message to discuss the idea with Claude; nothing is decided yet. For a new version, choose "Ask for a revision": Claude follows the whole conversation. Claude also reads it for the next ideas.',
   ideaRevise: 'Ask for a revision',
   ideaReject: 'Reject',
   ideaNeedsComment: 'Please write why, so the next ideas get better.',
@@ -493,6 +502,16 @@ const en: AdminMessages = {
   recreateBrief: 'Recreate "{{title}}" for other bottles.',
   recreateSetup:
     'Your shop is not ready for this yet: add the field "source_idea" (Metaobject, Template idea) to the metaobject definition "Template request", as the app\'s setup guide describes.',
+  chatTitle: 'Conversation',
+  chatYou: 'You',
+  chatClaude: 'Claude wrote',
+  chatVersion: 'for version {{version}}',
+  chatWaiting: 'Claude answers within a few minutes if your computer is on.',
+  chatSend: 'Send message',
+  chatEmpty: 'Please write a message first.',
+  chatFull: 'This conversation is full. Ask for a revision to go on with a new version.',
+  chatSetup:
+    'Your shop is not ready for messages yet: add the fields "chat_shop" and "chat_claude" (JSON) to the metaobject definition "Template idea", as the app\'s setup guide describes.',
 };
 
 const de: AdminMessages = {
@@ -734,7 +753,7 @@ const de: AdminMessages = {
   ideaNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
   ideaFeedback: 'Rückmeldung',
   ideaFeedbackHint:
-    'Was Ihnen gefällt, was sich ändern soll oder warum Sie ablehnen. Nötig für eine Überarbeitung oder Ablehnung; Claude liest es für die nächsten Ideen.',
+    'Senden Sie eine Nachricht, um die Idee mit Claude zu besprechen; damit ist noch nichts entschieden. Für eine neue Version wählen Sie „Überarbeiten lassen“: Claude folgt der ganzen Unterhaltung. Claude liest sie auch für die nächsten Ideen.',
   ideaRevise: 'Überarbeiten lassen',
   ideaReject: 'Ablehnen',
   ideaNeedsComment: 'Bitte schreiben Sie, warum, damit die nächsten Ideen besser werden.',
@@ -759,6 +778,17 @@ const de: AdminMessages = {
   recreateBrief: '„{{title}}“ für andere Flaschen übernehmen.',
   recreateSetup:
     'Ihr Shop ist dafür noch nicht bereit: Ergänzen Sie in der Metaobjekt-Definition „Template request“ das Feld „source_idea“ (Metaobjekt, Template idea), wie in der Einrichtungsanleitung der App beschrieben.',
+  chatTitle: 'Unterhaltung',
+  chatYou: 'Sie',
+  chatClaude: 'Claude schrieb',
+  chatVersion: 'zu Version {{version}}',
+  chatWaiting: 'Claude antwortet innerhalb weniger Minuten, wenn Ihr Computer eingeschaltet ist.',
+  chatSend: 'Nachricht senden',
+  chatEmpty: 'Bitte schreiben Sie zuerst eine Nachricht.',
+  chatFull:
+    'Diese Unterhaltung ist voll. Lassen Sie die Idee überarbeiten, um mit einer neuen Version weiterzumachen.',
+  chatSetup:
+    'Ihr Shop ist für Nachrichten noch nicht bereit: Ergänzen Sie in der Metaobjekt-Definition „Template idea“ die Felder „chat_shop“ und „chat_claude“ (JSON), wie in der Einrichtungsanleitung der App beschrieben.',
 };
 
 export const adminMessages = { en, de } as const;

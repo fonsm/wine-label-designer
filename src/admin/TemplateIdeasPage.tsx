@@ -15,6 +15,16 @@ import {
   type AdminBottle,
 } from './api';
 import { errorText } from './errorText';
+import { ChatThread } from './ChatThread';
+import {
+  appendMessage,
+  awaitsAnswer,
+  ChatFullError,
+  conversation,
+  isNewestVersion,
+  MAX_MESSAGE_LENGTH,
+  waitsForClaude,
+} from './ideaChat';
 import { checkIdea, type IdeaCheckResult } from './ideaCheck';
 import {
   ideaBottles,
@@ -63,6 +73,9 @@ interface TemplateIdeasProps {
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }
 
+/** While something is on its way from Claude, the page looks for it this often (assumption). */
+const REFRESH_MS = 15_000;
+
 /** The page's language (src/admin/main.tsx sets it). */
 const pageLanguage = () => document.documentElement.lang || 'en';
 
@@ -78,6 +91,8 @@ export default function TemplateIdeasPage({
   const [filter, setFilter] = useState<string | null>(bottleId);
   const [checks, setChecks] = useState<Record<string, Check>>({});
   const checked = useRef(new Set<string>());
+  // Counts what the shop owner changed here, so an older answer of the shop never undoes it.
+  const changes = useRef(0);
 
   useEffect(() => {
     const run = { active: true };
@@ -137,7 +152,41 @@ export default function TemplateIdeasPage({
     };
   }, [loaded]);
 
-  function decided(idea: TemplateIdea) {
+  // Claude's answers and new versions appear by themselves, without opening the page again.
+  const waiting = loaded.kind === 'ready' && waitsForClaude(loaded.requests, loaded.ideas);
+  useEffect(() => {
+    if (!waiting) return;
+    const run = { active: true };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const before = changes.current;
+      void Promise.all([listTemplateRequests(), listTemplateIdeas()]).then(
+        ([requests, ideas]) => {
+          if (!run.active || changes.current !== before) return;
+          setLoaded((current) =>
+            current.kind === 'ready'
+              ? {
+                  ...current,
+                  requests: requests.requests,
+                  ideas: ideas.ideas,
+                  broken: [...requests.broken, ...ideas.broken],
+                }
+              : current,
+          );
+        },
+        () => {
+          // Not now: the next look may work, and what is shown stays.
+        },
+      );
+    }, REFRESH_MS);
+    return () => {
+      run.active = false;
+      window.clearInterval(timer);
+    };
+  }, [waiting]);
+
+  function changed(idea: TemplateIdea) {
+    changes.current += 1;
     setLoaded((current) =>
       current.kind === 'ready'
         ? { ...current, ideas: current.ideas.map((each) => (each.id === idea.id ? idea : each)) }
@@ -147,6 +196,7 @@ export default function TemplateIdeasPage({
 
   /** A request to recreate an idea, shown at once. */
   function requested(request: TemplateRequest) {
+    changes.current += 1;
     setLoaded((current) =>
       current.kind === 'ready' ? { ...current, requests: [request, ...current.requests] } : current,
     );
@@ -197,9 +247,12 @@ export default function TemplateIdeasPage({
               request={request}
               requests={loaded.requests}
               ideas={requestIdeas(request, loaded.ideas)}
+              onSending={() => {
+                changes.current += 1;
+              }}
               bottles={bottles}
               checks={checks}
-              onDecided={decided}
+              onChanged={changed}
               onRequested={requested}
               onTemplateIds={onTemplateIds}
             />
@@ -220,18 +273,21 @@ function RequestSection({
   request,
   requests,
   ideas,
+  onSending,
   bottles,
   checks,
-  onDecided,
+  onChanged,
   onRequested,
   onTemplateIds,
 }: {
   request: TemplateRequest;
   requests: readonly TemplateRequest[];
   ideas: TemplateIdea[];
+  /** Something is being saved: an answer of the shop from before is out of date. */
+  onSending: () => void;
   bottles: AdminBottle[];
   checks: Record<string, Check>;
-  onDecided: (idea: TemplateIdea) => void;
+  onChanged: (idea: TemplateIdea) => void;
   onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
@@ -257,10 +313,12 @@ function RequestSection({
           key={idea.id}
           idea={idea}
           request={request}
+          ideas={ideas}
+          onSending={onSending}
           requests={requests}
           bottles={bottles}
           check={checks[idea.id]}
-          onDecided={onDecided}
+          onChanged={onChanged}
           onRequested={onRequested}
           onTemplateIds={onTemplateIds}
         />
@@ -279,19 +337,24 @@ type Status =
 function IdeaCard({
   idea,
   request,
+  ideas,
+  onSending,
   requests,
   bottles,
   check,
-  onDecided,
+  onChanged,
   onRequested,
   onTemplateIds,
 }: {
   idea: TemplateIdea;
   request: TemplateRequest;
+  /** The request's ideas, with the other versions of this one. */
+  ideas: readonly TemplateIdea[];
+  onSending: () => void;
   requests: readonly TemplateRequest[];
   bottles: AdminBottle[];
   check: Check | undefined;
-  onDecided: (idea: TemplateIdea) => void;
+  onChanged: (idea: TemplateIdea) => void;
   onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
@@ -315,6 +378,8 @@ function IdeaCard({
   const passed = check?.kind === 'done' && check.result.issues.length === 0;
   const pending = idea.status === 'pending_review';
   const saving = status.kind === 'saving';
+  const newest = isNewestVersion(idea, ideas);
+  const talk = conversation(idea, ideas);
   const previewBottle =
     fitting.find((choice) => ticked.has(choice.bottle.id))?.bottle ?? fitting[0]?.bottle;
 
@@ -339,6 +404,7 @@ function IdeaCard({
       return;
     }
     setStatus({ kind: 'saving' });
+    onSending();
     const templateName = name.trim() || title;
     const notLinked: string[] = [];
     let templateId = createdId;
@@ -389,7 +455,7 @@ function IdeaCard({
           }
         : { kind: 'idle' },
     );
-    onDecided({
+    onChanged({
       ...idea,
       status: 'approved',
       comment: comment.trim() || null,
@@ -401,20 +467,49 @@ function IdeaCard({
   /** A revision or a rejection: both need a comment, which the next ideas learn from. */
   async function decide(decision: 'revision_requested' | 'rejected') {
     if (saving) return;
-    if (comment.trim() === '') {
+    // Nothing new to add: the shop owner's last message says why.
+    const text = comment.trim() || (idea.chatShop?.at(-1)?.text ?? '');
+    if (text === '') {
       setStatus({ kind: 'error', message: t('admin:ideaNeedsComment') });
       return;
     }
     setStatus({ kind: 'saving' });
+    onSending();
     const decidedAt = localDate();
     try {
-      await decideIdea(idea.id, { status: decision, comment, decidedAt });
+      await decideIdea(idea.id, { status: decision, comment: text, decidedAt });
     } catch (error) {
       setStatus({ kind: 'error', message: t('admin:saveFailed', { details: errorText(error) }) });
       return;
     }
     setStatus({ kind: 'idle' });
-    onDecided({ ...idea, status: decision, comment: comment.trim(), decidedAt });
+    setComment('');
+    onChanged({ ...idea, status: decision, comment: text, decidedAt });
+  }
+
+  /** A message to Claude: discusses the idea, decides nothing. */
+  async function sendMessage() {
+    if (saving) return;
+    if (comment.trim() === '') {
+      setStatus({ kind: 'error', message: t('admin:chatEmpty') });
+      return;
+    }
+    setStatus({ kind: 'saving' });
+    onSending();
+    try {
+      const message = { at: new Date().toISOString(), text: comment };
+      const chatShop = await appendMessage(idea.id, 'shop', message);
+      setComment('');
+      setStatus({ kind: 'idle' });
+      onChanged({ ...idea, chatShop });
+    } catch (error) {
+      const details = errorText(error);
+      let text = t('admin:saveFailed', { details });
+      if (error instanceof ChatFullError) text = t('admin:chatFull');
+      // Shopify names the field when the shop's definition does not have it yet.
+      else if (details.includes('chat_shop')) text = t('admin:chatSetup');
+      setStatus({ kind: 'error', message: text });
+    }
   }
 
   return (
@@ -493,7 +588,7 @@ function IdeaCard({
               {t('admin:ideaRejected', { date: idea.decidedAt ?? '', comment: idea.comment ?? '' })}
             </p>
           )}
-          {pending && (
+          {pending && (passed || check?.kind === 'done' || resized.length > 0) && (
             <div className="admin-idea-decide">
               {check?.kind === 'done' && !passed && (
                 <p className="editor-hint">{t('admin:ideaCannotApprove')}</p>
@@ -551,12 +646,17 @@ function IdeaCard({
                   })}
                 </p>
               ))}
+            </div>
+          )}
+          <ChatThread entries={talk} waiting={awaitsAnswer(idea)} language={pageLanguage()} />
+          {newest && (
+            <div className="admin-idea-decide">
               <label htmlFor={feedbackId}>{t('admin:ideaFeedback')}</label>
               <textarea
                 id={feedbackId}
                 aria-describedby={feedbackHintId}
                 rows={3}
-                maxLength={2000}
+                maxLength={MAX_MESSAGE_LENGTH}
                 value={comment}
                 onChange={(event) => {
                   setComment(event.target.value);
@@ -566,20 +666,27 @@ function IdeaCard({
                 {t('admin:ideaFeedbackHint')}
               </p>
               <div className="admin-actions">
-                <button
-                  type="button"
-                  aria-disabled={saving}
-                  onClick={() => void decide('revision_requested')}
-                >
-                  {t('admin:ideaRevise')}
+                <button type="button" aria-disabled={saving} onClick={() => void sendMessage()}>
+                  {t('admin:chatSend')}
                 </button>
-                <button
-                  type="button"
-                  aria-disabled={saving}
-                  onClick={() => void decide('rejected')}
-                >
-                  {t('admin:ideaReject')}
-                </button>
+                {pending && (
+                  <>
+                    <button
+                      type="button"
+                      aria-disabled={saving}
+                      onClick={() => void decide('revision_requested')}
+                    >
+                      {t('admin:ideaRevise')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-disabled={saving}
+                      onClick={() => void decide('rejected')}
+                    >
+                      {t('admin:ideaReject')}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}
