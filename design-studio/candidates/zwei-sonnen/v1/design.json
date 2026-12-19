@@ -1,0 +1,102 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "zwei-sonnen",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-two-suns",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 6,
+      "y": 76,
+      "width": 78,
+      "height": 27,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Mira & Jonas",
+      "style": {
+        "fontFamily": "Instrument Serif",
+        "fontSizePt": 35,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#4a0f45",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 0.88,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 6,
+      "y": 104.5,
+      "width": 78,
+      "height": 6.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Aus zwei wird eins",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 11.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#4a0f45",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 111.5,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "20. Juni 2026",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#4a0f45",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
