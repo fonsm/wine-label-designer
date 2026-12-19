@@ -27,27 +27,12 @@
       }
     },
     {
-      "id": "graphic-2",
-      "type": "graphic",
-      "x": 0,
-      "y": 8,
-      "width": 90,
-      "height": 64,
-      "rotation": 0,
-      "opacity": 1,
-      "graphicId": "wedding-ja",
-      "style": {
-        "color": null,
-        "fit": "contain"
-      }
-    },
-    {
-      "id": "shape-3",
+      "id": "shape-2",
       "type": "shape",
       "x": -3,
-      "y": 80,
+      "y": 78,
       "width": 96,
-      "height": 43,
+      "height": 45,
       "rotation": 0,
       "opacity": 1,
       "shape": "rect",
@@ -59,10 +44,25 @@
       }
     },
     {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": -3,
+      "y": 7,
+      "width": 96,
+      "height": 75,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-ja",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
       "id": "names",
       "type": "text",
       "x": 6,
-      "y": 82.5,
+      "y": 84,
       "width": 78,
       "height": 18,
       "rotation": 0,
@@ -85,7 +85,7 @@
       "id": "occasion",
       "type": "text",
       "x": 6,
-      "y": 101,
+      "y": 102,
       "width": 78,
       "height": 7,
       "rotation": 0,
@@ -108,7 +108,7 @@
       "id": "date",
       "type": "text",
       "x": 6,
-      "y": 108.5,
+      "y": 109.5,
       "width": 78,
       "height": 6.5,
       "rotation": 0,

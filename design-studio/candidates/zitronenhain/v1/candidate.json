@@ -8,14 +8,14 @@
     "en": "Lemon Grove"
   },
   "category": "botanical-organic",
-  "description": "Heavy lemons and white blossom on bright blue, hanging in from the top and growing up from below.",
-  "rationale": "The south in two colours. Lemons are a favourite of summer weddings, and the label also suits a holiday or a garden party.",
+  "description": "One giant lemon on bright blue, with blossom and smaller lemons around it; the names are written on the fruit.",
+  "rationale": "The south in two colours, and one shape you see across the room. Lemons are a favourite of summer weddings, and the label also suits a holiday or a garden party.",
   "placeholderCopy": true,
   "fields": {
     "names": "name",
     "occasion": "occasion",
     "date": "date"
   },
-  "createdAt": "2026-12-19T13:39:00Z",
+  "createdAt": "2026-12-19T13:45:00Z",
   "createdBy": "label-studio/claude-opus-5-5"
 }

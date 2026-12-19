@@ -61,16 +61,16 @@
     {
       "id": "title",
       "type": "text",
-      "x": 38,
-      "y": 34,
+      "x": 37.5,
+      "y": 32,
       "width": 48.5,
-      "height": 23,
+      "height": 25,
       "rotation": 0,
       "opacity": 1,
       "text": "Ein wolliges Osterfest",
       "style": {
         "fontFamily": "Gloock",
-        "fontSizePt": 20,
+        "fontSizePt": 21,
         "fontWeight": "normal",
         "fontStyle": "normal",
         "color": "#26193b",
@@ -84,7 +84,7 @@
     {
       "id": "name",
       "type": "text",
-      "x": 36.5,
+      "x": 37.25,
       "y": 58,
       "width": 49,
       "height": 14,
@@ -107,7 +107,7 @@
     {
       "id": "wine",
       "type": "text",
-      "x": 36.5,
+      "x": 37.25,
       "y": 73,
       "width": 49,
       "height": 9,

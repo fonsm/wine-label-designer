@@ -8,7 +8,7 @@
     "en": "Flowered Hen"
   },
   "category": "contemporary-art",
-  "description": "A proud hen in a coat of folk flowers strides off the edge of a tomato-red label, below a big hand-set greeting.",
+  "description": "A proud hen in a coat of folk flowers fills the label from edge to edge, the greeting beside her head.",
   "rationale": "Folk art in new colours: warm and traditional at heart, modern in the cut. Good for buyers who find bunnies too sweet.",
   "placeholderCopy": true,
   "fields": {
@@ -16,6 +16,6 @@
     "name": "name",
     "wine": "wine"
   },
-  "createdAt": "2026-12-19T13:39:00Z",
+  "createdAt": "2026-12-19T13:45:00Z",
   "createdBy": "label-studio/claude-opus-5-5"
 }
