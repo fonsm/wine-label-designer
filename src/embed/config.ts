@@ -29,7 +29,9 @@ import {
   LABEL_WIDTH_MM,
   MAX_LABEL_SIZE_MM,
   MIN_LABEL_SIZE_MM,
+  fullCoverGeometry,
   isValidLabelSize,
+  type FullCover,
   type LabelSize,
 } from '../print/geometry';
 import { MIN_COLLAR_HEIGHT_MM, maxCollarHeightMm } from '../collar/geometry';
@@ -43,6 +45,8 @@ export interface EmbedConfig {
   collarAllowed: boolean;
   /** The label's size, set by the bottle in the shop: the shopper does not change it. */
   labelSize: LabelSize;
+  /** The full cover's parts on this bottle, or null: then it is not offered. */
+  fullCover: FullCover | null;
   /** The bottle's own label templates, checked and fitted to its label size. */
   templates: Template[];
   /** The label variant, or null: then the app offers no personalised label. */
@@ -141,6 +145,35 @@ function shopLabelSize(input: EmbedInput, warnings: string[]): LabelSize {
     );
   }
   return size;
+}
+
+/** The full cover from the shop's Bottle entry, or null: not set, or (with a warning) not possible. */
+function shopFullCover(
+  input: EmbedInput,
+  bottle: BottleShape,
+  warnings: string[],
+): FullCover | null {
+  const fields = {
+    full_cover_width_mm: input.fullCoverWidth?.trim() ?? '',
+    full_cover_height_mm: input.fullCoverHeight?.trim() ?? '',
+    full_cover_panel_width_mm: input.fullCoverPanelWidth?.trim() ?? '',
+  };
+  const missing = Object.entries(fields).flatMap(([key, value]) => (value === '' ? [key] : []));
+  if (missing.length === Object.keys(fields).length) return null;
+  const refuse = (problem: string) => {
+    warnings.push(`No full cover for this bottle: ${problem}.`);
+    return null;
+  };
+  if (missing.length > 0) return refuse(`not set: ${missing.join(', ')}`);
+  const cover = fullCoverGeometry(
+    {
+      widthMm: Number(fields.full_cover_width_mm),
+      heightMm: Number(fields.full_cover_height_mm),
+      panelWidthMm: Number(fields.full_cover_panel_width_mm),
+    },
+    bottle,
+  );
+  return 'problem' in cover ? refuse(cover.problem) : cover;
 }
 
 const shopTemplateSchema = z.object({
@@ -283,12 +316,23 @@ export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
   // Only for the product's own bottle: the standard bottle is a fallback, not a choice.
   const collarAllowed = bottle !== null && input.collar?.trim() === 'true';
   const labelSize = shopLabelSize(input, warnings);
+  // Only for the product's own bottle, like the collar: it must fit around exactly that one.
+  const fullCover = bottle && shopFullCover(input, bottle, warnings);
   const templates = shopTemplates(input.templatesJson, labelSize, warnings);
   const graphics = shopGraphicList(input.graphicsJson, warnings);
   const collarTemplates = collarAllowed
     ? shopCollarTemplates(input.collarTemplatesJson, warnings, bottle)
     : [];
-  return { bottle, collarAllowed, labelSize, templates, graphics, collarTemplates, warnings };
+  return {
+    bottle,
+    collarAllowed,
+    labelSize,
+    fullCover,
+    templates,
+    graphics,
+    collarTemplates,
+    warnings,
+  };
 }
 
 /** Reads all the shop's settings: the block's and the designer's. Never throws. */
