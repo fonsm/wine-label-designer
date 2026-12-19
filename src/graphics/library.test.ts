@@ -161,7 +161,22 @@ describe('graphics library', () => {
   it('has the festive drawings (2026-12-19): big pictures in their own colours', () => {
     const festiveSet: Record<string, [category: string, placement: string]> = {
       // (festive)
-      'easter-glowing-egg': ['occasions', 'background'],
+      'easter-photo-egg': ['occasions', 'object'],
+      'easter-one-line': ['occasions', 'object'],
+      'easter-quiet-branch': ['occasions', 'object'],
+      'wedding-flower-arch': ['occasions', 'object'],
+      'wedding-one-line': ['occasions', 'object'],
+      'wedding-night-meadow': ['occasions', 'object'],
+      'wedding-clink': ['occasions', 'object'],
+      'easter-landscape-egg': ['occasions', 'object'],
+      'easter-dachshund': ['occasions', 'object'],
+      'easter-fried-egg': ['occasions', 'background'],
+      'easter-chocolate-rabbit': ['occasions', 'object'],
+      'easter-carton': ['occasions', 'object'],
+      'wedding-cherries': ['occasions', 'object'],
+      'wedding-pretzel': ['occasions', 'object'],
+      'wedding-sun-moon': ['occasions', 'object'],
+      'wedding-tiles': ['occasions', 'object'],
       'easter-ears': ['occasions', 'object'],
       'easter-paws': ['occasions', 'object'],
       'easter-tulips': ['occasions', 'object'],

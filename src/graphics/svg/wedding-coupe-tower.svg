@@ -89,16 +89,15 @@
 <circle cx="416" cy="172" r="6.2" fill="#fff6e6"/>
 <circle cx="508" cy="166" r="3.5" fill="#fff6e6"/>
 <circle cx="489" cy="179" r="4" fill="#fff6e6"/>
-<circle cx="480" cy="36" r="16" fill="#ffcf33"/>
-<circle cx="430" cy="66" r="9" fill="#ffcf33"/>
-<circle cx="540" cy="70" r="11" fill="#ffcf33"/>
-<circle cx="505" cy="11" r="8" fill="#ffcf33"/>
-<circle cx="380" cy="166" r="9" fill="#ffcf33"/>
-<circle cx="600" cy="186" r="8" fill="#ffcf33"/>
-<circle cx="300" cy="336" r="9" fill="#ffcf33"/>
-<circle cx="690" cy="356" r="10" fill="#ffcf33"/>
-<circle cx="190" cy="566" r="8" fill="#ffcf33"/>
-<circle cx="800" cy="586" r="9" fill="#ffcf33"/>
-<circle cx="350" cy="126" r="6" fill="#ffcf33"/>
-<circle cx="640" cy="116" r="7" fill="#ffcf33"/>
+<circle cx="330" cy="46" r="9" fill="#ffcf33"/>
+<circle cx="620" cy="64" r="11" fill="#ffcf33"/>
+<circle cx="512" cy="14" r="8" fill="#ffcf33"/>
+<circle cx="300" cy="136" r="9" fill="#ffcf33"/>
+<circle cx="660" cy="166" r="8" fill="#ffcf33"/>
+<circle cx="215" cy="306" r="9" fill="#ffcf33"/>
+<circle cx="745" cy="336" r="10" fill="#ffcf33"/>
+<circle cx="120" cy="506" r="8" fill="#ffcf33"/>
+<circle cx="860" cy="526" r="9" fill="#ffcf33"/>
+<circle cx="360" cy="102" r="6" fill="#ffcf33"/>
+<circle cx="690" cy="102" r="7" fill="#ffcf33"/>
 </svg>

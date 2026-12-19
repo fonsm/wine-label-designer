@@ -1,0 +1,21 @@
+{
+  "id": "anstossen",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Anstoßen",
+    "en": "Clink"
+  },
+  "category": "contemporary-art",
+  "description": "Two big glasses cut from simple shapes, one red wine and one white, meet under a burst of yellow rays on cobalt blue.",
+  "rationale": "The sound of every wedding as a poster. Plain shapes and five colours, readable from the other end of the table.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:00:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

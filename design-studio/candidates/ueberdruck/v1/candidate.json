@@ -7,7 +7,7 @@
     "de": "Zwei Kreise",
     "en": "Two Circles"
   },
-  "category": "modern-bold",
+  "category": "contemporary-art",
   "description": "Two discs in pink and blue printed over each other with coarse dots; where they meet, a third colour appears.",
   "rationale": "The look of hand-pulled art prints, and the simplest picture of a marriage: something new where two meet.",
   "placeholderCopy": true,
@@ -16,6 +16,6 @@
     "occasion": "occasion",
     "date": "date"
   },
-  "createdAt": "2026-12-19T13:47:00Z",
+  "createdAt": "2026-12-19T14:00:00Z",
   "createdBy": "label-studio/claude-opus-5-5"
 }

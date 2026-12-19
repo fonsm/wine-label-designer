@@ -90,23 +90,23 @@
         "align": "center",
         "verticalAlign": "middle",
         "lineHeight": 0.95,
-        "letterSpacingEm": 0,
+        "letterSpacingEm": 0.02,
         "curveDeg": 0
       }
     },
     {
       "id": "names",
       "type": "text",
-      "x": 6,
+      "x": 13,
       "y": 97,
-      "width": 78,
-      "height": 13,
+      "width": 64,
+      "height": 13.5,
       "rotation": 0,
       "opacity": 1,
       "text": "Nele & Tom",
       "style": {
         "fontFamily": "Outfit",
-        "fontSizePt": 17,
+        "fontSizePt": 18,
         "fontWeight": "bold",
         "fontStyle": "normal",
         "color": "#ffcf33",

@@ -29,10 +29,10 @@
     {
       "id": "graphic-2",
       "type": "graphic",
-      "x": 4,
+      "x": 3,
       "y": -3,
-      "width": 82,
-      "height": 85.4,
+      "width": 84,
+      "height": 82.1,
       "rotation": 0,
       "opacity": 1,
       "graphicId": "wedding-sardines",

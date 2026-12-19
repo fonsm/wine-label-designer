@@ -1,0 +1,21 @@
+{
+  "id": "eierkarton",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Starke Truppe",
+    "en": "Nine Good Eggs"
+  },
+  "category": "contemporary-art",
+  "description": "Nine eggs in a lilac carton, each with its own face: one sleeps, one winks, one hatches and one is dressed as a rabbit.",
+  "rationale": "Made for teams, classes and big families: everyone picks the egg that is most like them.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T13:59:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

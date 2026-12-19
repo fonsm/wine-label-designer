@@ -1,0 +1,21 @@
+{
+  "id": "spiegelei",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Sonnige Ostern",
+    "en": "Sunny Side Up"
+  },
+  "category": "contemporary-art",
+  "description": "An enormous fried egg with sunglasses lies on a blue checked tablecloth; the words stand on the white.",
+  "rationale": "The sun and the egg in one picture. Funny for a brunch, and the egg white is the biggest, calmest text field of the set.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T13:59:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

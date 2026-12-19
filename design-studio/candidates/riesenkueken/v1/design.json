@@ -44,8 +44,8 @@
     {
       "id": "title",
       "type": "text",
-      "x": 10,
-      "y": 65,
+      "x": 11,
+      "y": 67,
       "width": 68,
       "height": 20,
       "rotation": 0,
@@ -67,8 +67,8 @@
     {
       "id": "name",
       "type": "text",
-      "x": 14,
-      "y": 86,
+      "x": 15,
+      "y": 88,
       "width": 60,
       "height": 12,
       "rotation": 0,
@@ -90,8 +90,8 @@
     {
       "id": "wine",
       "type": "text",
-      "x": 14,
-      "y": 99,
+      "x": 15,
+      "y": 101,
       "width": 60,
       "height": 7,
       "rotation": 0,
