@@ -161,6 +161,11 @@ describe('graphics library', () => {
   it('has the festive drawings (2026-12-19): big pictures in their own colours', () => {
     const festiveSet: Record<string, [category: string, placement: string]> = {
       // (festive)
+      'newyear-2027': ['occasions', 'object'],
+      'christmas-candle': ['occasions', 'object'],
+      'festive-vineyard-star': ['occasions', 'object'],
+      'mother-lace': ['occasions', 'object'],
+      'father-bicycle': ['occasions', 'object'],
       'christmas-folk-horse': ['occasions', 'object'],
       'christmas-paper-firs': ['occasions', 'object'],
       'newyear-midnight-moon': ['occasions', 'object'],

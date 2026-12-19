@@ -20,7 +20,7 @@
       "opacity": 1,
       "shape": "rect",
       "style": {
-        "fill": "#fbeedb",
+        "fill": "#ffd9c9",
         "stroke": null,
         "strokeWidthMm": 0,
         "cornerRadiusMm": 0
@@ -30,14 +30,14 @@
       "id": "shape-2",
       "type": "shape",
       "x": -3,
-      "y": 92,
+      "y": 104,
       "width": 96,
-      "height": 31,
+      "height": 19,
       "rotation": 0,
       "opacity": 1,
       "shape": "rect",
       "style": {
-        "fill": "#2c8fd0",
+        "fill": "#2383c4",
         "stroke": null,
         "strokeWidthMm": 0,
         "cornerRadiusMm": 0
@@ -47,7 +47,7 @@
       "id": "graphic-3",
       "type": "graphic",
       "x": -3,
-      "y": 48,
+      "y": 56,
       "width": 96,
       "height": 56,
       "rotation": 0,

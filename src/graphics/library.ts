@@ -722,6 +722,11 @@ export const GRAPHICS: readonly GraphicInfo[] = [
   { id: 'mother-breakfast', category: 'occasions', colors: 'multi', placement: 'object' },
   { id: 'father-armchair', category: 'occasions', colors: 'multi', placement: 'object' },
   { id: 'father-signpost', category: 'occasions', colors: 'multi', placement: 'object' },
+  { id: 'newyear-2027', category: 'occasions', colors: 'multi', placement: 'object' },
+  { id: 'christmas-candle', category: 'occasions', colors: 'multi', placement: 'object' },
+  { id: 'festive-vineyard-star', category: 'occasions', colors: 'multi', placement: 'object' },
+  { id: 'mother-lace', category: 'occasions', colors: 'multi', placement: 'object' },
+  { id: 'father-bicycle', category: 'occasions', colors: 'multi', placement: 'object' },
   { id: 'bouquet-bright', category: 'nature', colors: 'multi', placement: 'object' },
   {
     id: 'cutout-grapes',

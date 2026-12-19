@@ -1,0 +1,21 @@
+{
+  "id": "stern-im-weinberg",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Stern im Weinberg",
+    "en": "Star over the Vineyard"
+  },
+  "category": "vineyard-estate",
+  "description": "A single star stands above three hills whose rows of vines are drawn in fine golden lines on dark green.",
+  "rationale": "The Christmas star where wine people would see it. Quiet enough for clients, staff and suppliers.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:39:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

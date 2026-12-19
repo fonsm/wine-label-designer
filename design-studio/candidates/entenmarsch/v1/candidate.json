@@ -4,7 +4,7 @@
   "runId": "2026-12-19-manual-2",
   "status": "pending_review",
   "title": {
-    "de": "Immer Mama nach",
+    "de": "Immer Mama hinterher",
     "en": "Follow Mum"
   },
   "category": "scandinavian-minimal",
@@ -16,6 +16,6 @@
     "name": "name",
     "wine": "wine"
   },
-  "createdAt": "2026-12-19T15:29:00Z",
+  "createdAt": "2026-12-19T15:38:00Z",
   "createdBy": "label-studio/claude-opus-5-5"
 }
