@@ -4,6 +4,7 @@ import { ideaDetailsOf, type TemplateIdea, type TemplateRequest } from '../admin
 import type { TemplateSales } from '../admin/ranking';
 import {
   buildInbox,
+  chatThreads,
   expectedSize,
   finishedRequests,
   ideaOthers,
@@ -564,5 +565,52 @@ describe('newWork (what the Mac starts right away, without waiting for the morni
   it('is the open requests and the revisions not taken before; a started request is not new', () => {
     expect(newWork(inbox, [])).toEqual({ requests: ['r1'], revisions: ['i1', 'i2'] });
     expect(newWork(inbox, ['i1'])).toEqual({ requests: ['r1'], revisions: ['i2'] });
+  });
+});
+
+describe('the conversation about an idea, for Claude Code', () => {
+  const asked = { at: '2026-12-19T10:00:00.000Z', text: 'Could the candle be bigger?' };
+  const inbox = buildInbox({
+    pulledAt: '2026-12-19T11:00:00Z',
+    requests: [request('r1')],
+    ideas: [
+      idea('i1', 'frog', 1, {
+        status: 'revision_requested',
+        comment: 'Yes, do that.',
+        chatShop: [asked],
+        chatClaude: [{ at: '2026-12-19T10:01:00.000Z', text: 'By a third?', to: asked.at }],
+      }),
+    ],
+    broken: [],
+    bottles,
+    templates: [],
+    sales: [],
+  });
+
+  it('comes with the idea, and the summary says to read it before a revision', () => {
+    expect(inbox.ideas[0]?.conversation?.map((each) => [each.from, each.text])).toEqual([
+      ['shop', 'Could the candle be bigger?'],
+      ['claude', 'By a third?'],
+    ]);
+    expect(inboxSummary(inbox)).toContain(
+      '    Follow its whole conversation, not only this comment: "conversation" of the idea in the inbox (2 messages)',
+    );
+  });
+
+  it('gives the threads that wait for an answer, with what is needed to answer', () => {
+    const waiting = idea('i2', 'tiles', 1, { chatShop: [asked] });
+    const threads = chatThreads([request('r1')], [waiting, idea('i3', 'frog', 1)]);
+    expect(threads).toHaveLength(1);
+    expect(threads[0]).toMatchObject({
+      entryId: 'i2',
+      id: 'tiles',
+      version: 1,
+      answerTo: asked.at,
+      status: 'pending_review',
+      requestHandle: 'request-r1',
+      brief: 'Weddings, playful',
+      conversation: [{ from: 'shop', text: 'Could the candle be bigger?' }],
+      design: { templateId: 'tiles' },
+    });
   });
 });

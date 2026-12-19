@@ -38,7 +38,8 @@ Claude Code's side.
     German and English, category, description, rationale, a role for each text), `design` (JSON:
     a design file, made at its bottles' label size), `status` (Single line text:
     `pending_review`, `revision_requested`, `rejected`, `approved`), `comment` (Multi-line text),
-    `decided_at` (Date), `template` (Metaobject, Label template: the template made from it).
+    `decided_at` (Date), `template` (Metaobject, Label template: the template made from it),
+    `chat_shop` and `chat_claude` (JSON; optional, since 2026-12-19: the conversation, below).
 - **Reading and writing** (`src/admin/templateIdeas.ts`, for this page and Claude Code's script
   alike): each entry is checked field by field; a broken one is set apart with the name of the
   broken field, and an idea's design is checked and upgraded like a design file. A new request
@@ -75,6 +76,25 @@ Claude Code's side.
   template). A bottle that refuses the link is named (add it there with "Add existing template");
   if only recording the decision fails, approving again records it without a second template.
   **Ask for a revision** and **Reject** need a comment, which is saved with the date for Claude.
+- **Conversation** (the owner, 2026-12-19: the feedback should look like a chat and stay;
+  `src/admin/ideaChat.ts`, `src/admin/ChatThread.tsx`): above the **Feedback** field each idea
+  shows its conversation with Claude, the shop owner's messages on the right, Claude's on the left.
+  - **Send message** discusses the idea and decides nothing: it can still be approved. It works for
+    ideas of every status, on the newest version. **Ask for a revision** makes a new version and
+    follows the whole conversation; with an empty field it takes the last message as the comment.
+  - **Stored in the shop**, on the Template idea entry: `chat_shop` (written only by this page) and
+    `chat_claude` (written only by the owner's Claude Code), each a JSON list of `at`, `text` (at
+    most 2,000 characters) and, for an answer, `to` (the time of the newest message it had read).
+    Two fields, so neither side overwrites the other. A field that cannot be read is never
+    overwritten; a full one (Shopify's 128 KB) says so. Without the fields the page says how to
+    add them.
+  - **The whole conversation** stays with the idea: a new version shows the earlier versions'
+    messages, the comments of their decisions and what Claude changed (`revisionNote`).
+  - While an answer, a request's ideas or a new version is on its way, the open page looks for it
+    every 15 seconds (assumption), through the same Admin API calls; what the shop owner changes
+    meanwhile is never undone by it.
+  - Tests: `src/admin/ideaChat.test.ts`, `src/studio/shopInbox.test.ts` ("the conversation"),
+    `e2e/admin.spec.ts` ("the feedback is a conversation with Claude that stays").
 - **Recreate for other bottles** (the owner, 2026-12-19; `src/admin/RecreateIdea.tsx`): on an
   approved idea, the shop owner ticks the bottles that should get the same design. Offered are the
   bottles with another label size (one of the same size can use the template as it is, with "Add

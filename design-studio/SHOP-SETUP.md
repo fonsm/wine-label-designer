@@ -65,11 +65,17 @@ keeps it only in memory. Neither is ever printed. (Another file: `STUDIO_SHOP_EN
    design out again for each label size. Needs the optional field `source_idea` (Metaobject
    reference, Template idea) in the definition "Template request": in the shop's admin, Settings > Metafields and metaobjects (older: Custom data) > Template request > Add field.
 
+5. **Write to Claude about an idea** in its Feedback field ("Send message"); the answer appears
+   there. Needs the optional fields `chat_shop` and `chat_claude` (both JSON) in the definition
+   "Template idea". In Claude Code by hand: "Answer the messages about the shop's ideas" (the
+   `label-chat` skill).
+
 ## What Claude Code reads and writes
 
 - **Reads:** the bottles (name, shape, label size, glass and capsule colour, their templates), the
   label templates (design, sales count), the template requests and ideas with your decisions.
-- **Writes:** new "Template idea" entries, and a request's status and note.
+- **Writes:** new "Template idea" entries, its answers in an idea's conversation, and a
+  request's status and note.
 - Its work folder, `design-studio/shop/`, stays on your computer (not in git).
 - What it reads goes to Anthropic as part of your own use of Claude Code.
 - **To end its access:** uninstall the app in your shop's admin (Apps), or create a new client

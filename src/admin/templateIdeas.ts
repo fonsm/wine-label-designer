@@ -21,6 +21,7 @@ import {
   type AdminBottle,
   type Fetch,
 } from './api';
+import { parseChat, type ChatMessage } from './ideaChat';
 
 export const TEMPLATE_REQUEST_DEFINITION = 'Template request';
 export const TEMPLATE_IDEA_DEFINITION = 'Template idea';
@@ -85,6 +86,9 @@ export interface TemplateIdea {
   decidedAt: string | null;
   /** The Label template made from it, once approved. */
   templateId: string | null;
+  /** The conversation (ideaChat.ts): the shop owner's and Claude's messages, if any. */
+  chatShop?: ChatMessage[];
+  chatClaude?: ChatMessage[];
 }
 
 /** A parsed entry, or the field that is broken. */
@@ -159,6 +163,10 @@ export function parseIdea(node: MetaobjectNode): Parsed<TemplateIdea> {
   if (decidedAt && !date.safeParse(decidedAt).success) return refuse('decided_at');
   const templateId = field('template');
   if (templateId && !gid.safeParse(templateId).success) return refuse('template');
+  const chatShop = parseChat(field('chat_shop'));
+  if (!chatShop) return refuse('chat_shop');
+  const chatClaude = parseChat(field('chat_claude'));
+  if (!chatClaude) return refuse('chat_claude');
   return {
     ok: true,
     value: {
@@ -171,6 +179,8 @@ export function parseIdea(node: MetaobjectNode): Parsed<TemplateIdea> {
       comment: field('comment')?.trim() || null,
       decidedAt: decidedAt || null,
       templateId: templateId || null,
+      ...(chatShop.length > 0 ? { chatShop } : {}),
+      ...(chatClaude.length > 0 ? { chatClaude } : {}),
     },
   };
 }

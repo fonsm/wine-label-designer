@@ -4,6 +4,7 @@
 // the shop owner's decision, the shop's templates with their sales), and which checked ideas it
 // may send back. Pure functions; scripts/studio-shop.mjs reads and writes the shop and the files.
 import type { AdminBottle, AdminTemplate } from '../admin/api';
+import { conversation, unanswered, type ChatEntry } from '../admin/ideaChat';
 import { sizeText } from '../admin/ideaReview';
 import type { TemplateSales } from '../admin/ranking';
 import {
@@ -77,6 +78,8 @@ export interface InboxIdea {
   family?: string;
   /** The handle of the Label template made from it, once approved. */
   templateHandle?: string;
+  /** What the shop owner and Claude said about it, also about earlier versions. */
+  conversation?: ChatEntry[];
 }
 
 export interface InboxTemplate {
@@ -208,6 +211,7 @@ export function buildInbox({
       design: idea.design,
       family: families.get(idea.id),
       templateHandle: templates.find((template) => template.id === idea.templateId)?.handle,
+      conversation: conversation(idea, ideas),
     })),
     templates: templates.map((template) => {
       const loaded = parseDesignJson(JSON.stringify(template.design));
@@ -542,6 +546,15 @@ export function inboxSummary(inbox: Inbox): string {
         `  ${idea.id} v${String(idea.version)} ("${idea.title.en}", ${sizeText(idea.labelSize)}): ${
           idea.comment ? `"${idea.comment}"` : 'no comment'
         }`,
+        ...(idea.conversation && idea.conversation.length > 0
+          ? [
+              `    Follow its whole conversation, not only this comment: "conversation" of the idea in the inbox (${plural(
+                idea.conversation.length,
+                'message',
+                'messages',
+              )})`,
+            ]
+          : []),
         idea.requestHandle
           ? `    -> ${SHOP_IDEAS_DIR}/${idea.requestHandle}/${idea.id}/v${String(idea.version + 1)}/`
           : '    (its request was deleted: no revision)',
@@ -557,4 +570,56 @@ export function inboxSummary(inbox: Inbox): string {
     )} with the shop owner's decisions, ${plural(inbox.broken.length, 'broken entry', 'broken entries')}.`,
   );
   return lines.join('\n');
+}
+
+/** A message of the shop owner that waits for Claude's answer, with what is needed for it. */
+export interface ChatThread {
+  entryId: string;
+  id: string;
+  version: number;
+  title: IdeaDetails['title'];
+  description: string;
+  rationale: string;
+  status: IdeaStatus;
+  requestHandle: string | null;
+  brief: string | null;
+  labelSize: LabelSize;
+  /** The newest message's time: the answer names it (`to`). */
+  answerTo: string;
+  conversation: ChatEntry[];
+  design: Design;
+}
+
+export function chatThreads(
+  requests: readonly TemplateRequest[],
+  ideas: readonly TemplateIdea[],
+): ChatThread[] {
+  return ideas.flatMap((idea) => {
+    const message = unanswered(idea);
+    if (!message) return [];
+    const request = requests.find((each) => each.id === idea.requestId);
+    const { id, version, title, description, rationale } = idea.details;
+    return [
+      {
+        entryId: idea.id,
+        id,
+        version,
+        title,
+        description,
+        rationale,
+        status: idea.status,
+        requestHandle: request?.handle ?? null,
+        brief: request?.brief ?? null,
+        labelSize: idea.design.labelSize,
+        answerTo: message.at,
+        conversation: conversation(idea, ideas),
+        design: idea.design,
+      },
+    ];
+  });
+}
+
+/** The key of a message's tries, in the chat file. */
+export function messageKey(thread: Pick<ChatThread, 'entryId' | 'answerTo'>): string {
+  return `${thread.entryId}@${thread.answerTo}`;
 }

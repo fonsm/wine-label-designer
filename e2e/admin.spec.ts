@@ -49,6 +49,12 @@ type Answers = {
   ideas?: unknown[];
 };
 
+/** An idea's entry, which the stand-in shop changes like a real one. */
+interface IdeaNode {
+  id: string;
+  fields: { key: string; value: string }[];
+}
+
 /** Shopify's upload target for staged uploads (a stand-in records what is sent). */
 const UPLOAD_TARGET = 'https://shopify-staged-uploads.storage.googleapis.com/tmp/1';
 /** The shop's files on Shopify's CDN. */
@@ -185,6 +191,13 @@ async function openAdmin(page: Page, answers: Answers | null) {
           };
         } else if (query.includes('metaobjects(type') && variables.type === 'template_request') {
           data = { metaobjects: { nodes: shop.requests ?? [] } };
+        } else if (query.includes('metaobject(id')) {
+          // One field of an idea, as it is now (the conversation).
+          const idea = (shop.ideas as IdeaNode[] | undefined)?.find(
+            (each) => each.id === variables.id,
+          );
+          const field = idea?.fields.find((each) => each.key === variables.key);
+          data = { metaobject: { field: field ? { value: field.value } : null } };
         } else if (query.includes('metaobjects(type') && variables.type === 'template_idea') {
           data = { metaobjects: { nodes: shop.ideas ?? [] } };
         } else if (query.includes('metaobjects(type') && variables.type === 'label_template') {
@@ -224,6 +237,15 @@ async function openAdmin(page: Page, answers: Answers | null) {
             return new Response(JSON.stringify({ data }), { status: 200 });
           }
           calls.push({ update: variables });
+          // Like a real shop, an idea has its new values from now on.
+          const idea = (shop.ideas as IdeaNode[] | undefined)?.find(
+            (each) => each.id === variables.id,
+          );
+          if (idea) {
+            const { fields } = variables.metaobject as { fields: IdeaNode['fields'] };
+            const changed = new Set(fields.map((each) => each.key));
+            idea.fields = [...idea.fields.filter((each) => !changed.has(each.key)), ...fields];
+          }
           data = {
             metaobjectUpdate: { metaobject: { id: variables.id as string }, userErrors: [] },
           };
@@ -1537,6 +1559,80 @@ test('template ideas: an approved idea is recreated for the bottles ticked', asy
   await expect(
     good.getByLabel(t('admin:recreateAsked', { bottle: 'Bordeaux (80 × 110 mm)' })),
   ).not.toBeChecked();
+});
+
+test('template ideas: the feedback is a conversation with Claude that stays', async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    // Claude's answer, as the owner's Mac writes it into the shop.
+    (window as unknown as { answer: (id: string, text: string) => Promise<void> }).answer = async (
+      id,
+      text,
+    ) => {
+      const call = async (query: string, variables: unknown) =>
+        (await (
+          await fetch('shopify:admin/api/graphql.json', {
+            method: 'POST',
+            body: JSON.stringify({ query, variables }),
+          })
+        ).json()) as { data: { metaobject: { field: { value: string } } } };
+      const asked = await call('metaobject(id', { id, key: 'chat_shop' });
+      const messages = JSON.parse(asked.data.metaobject.field.value) as { at: string }[];
+      const value = JSON.stringify([
+        { at: new Date().toISOString(), text, to: messages.at(-1)?.at },
+      ]);
+      await call('metaobjectUpdate', {
+        id,
+        metaobject: { fields: [{ key: 'chat_claude', value }] },
+      });
+    };
+  });
+  await openIdeas(page);
+  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  const chat = good.getByRole('log', { name: t('admin:chatTitle') });
+  await expect(chat).toHaveCount(0);
+  await good.getByRole('button', { name: t('admin:chatSend') }).click();
+  await expect(good.getByRole('alert')).toHaveText(t('admin:chatEmpty'));
+
+  await good.getByLabel(t('admin:ideaFeedback')).fill('Could the name be bigger?');
+  await good.getByRole('button', { name: t('admin:chatSend') }).click();
+  await expect(chat).toContainText('Could the name be bigger?');
+  await expect(chat).toContainText(t('admin:chatWaiting'));
+  await expect(good.getByLabel(t('admin:ideaFeedback'))).toHaveValue('');
+  const [sent] = await shopCalls(page);
+  expect(sent?.update?.id).toBe('gid://shopify/Metaobject/60');
+  expect(JSON.parse(fieldOf(sent, 'chat_shop') ?? '[]')).toMatchObject([
+    { text: 'Could the name be bigger?' },
+  ]);
+  // Talking decides nothing: it can still be approved.
+  await expect(good.getByRole('button', { name: t('admin:ideaApprove') })).toBeVisible({
+    timeout: 20_000,
+  });
+
+  // The answer appears by itself, next to what was asked.
+  await page.evaluate(() =>
+    (window as unknown as { answer: (id: string, text: string) => Promise<void> }).answer(
+      'gid://shopify/Metaobject/60',
+      'Yes, by a third. Shall I make a new version?',
+    ),
+  );
+  await expect(chat).toContainText('Yes, by a third.', { timeout: 30_000 });
+  await expect(chat).not.toContainText(t('admin:chatWaiting'));
+
+  // A new version follows the conversation: no need to write it all again.
+  await good.getByRole('button', { name: t('admin:ideaRevise') }).click();
+  await expect(
+    good.getByText(
+      t('admin:ideaRevisionRequested', { date: today(), comment: 'Could the name be bigger?' }),
+    ),
+  ).toBeVisible();
+
+  // It stays in the shop: there again after leaving the page.
+  await page.getByRole('button', { name: /Back to the bottles/ }).click();
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await expect(chat.locator('.admin-chat-message')).toHaveCount(2);
+  await expect(chat).toContainText('Could the name be bigger?');
+  await expect(chat).toContainText('Yes, by a third.');
 });
 
 test('template ideas: without the two definitions, the page says how to set them up', async ({

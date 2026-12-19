@@ -50,13 +50,22 @@ added to the built-in template library. The working files are in `design-studio/
   sent, one dropped).
 - **2026-12-19, requests start within minutes** (the owner: the shop owner should not wait for the
   next 06:00 run): a second launchd job on the owner's Mac (`com.fonsultancy.label-studio.check`,
-  `~/.config/wine-label-studio/check.sh`) runs `npm run studio:shop new` every 5 minutes while the
-  Mac is awake. It only reads the shop and does not use Claude; only when there is an open request
+  `~/.config/wine-label-studio/check.sh`) runs `npm run studio:shop new` every minute (every 5
+  minutes before the conversation below) while the Mac is awake. It only reads the shop and does not use Claude; only when there is an open request
   or a newly asked revision does it start the same run as at 06:00 (one run at a time). A request
   is tried **once** this way: a run that fails leaves it `working`, and the 06:00 run tries it
   again, so a failure never repeats every few minutes. The admin page does not call Claude itself:
   that would need a secret in the page and a request to another origin (AGENTS.md). The Mac is not
   woken for it: the owner sends requests from that Mac.
+- **2026-12-19, a conversation about an idea** (the owner chose messages through the shop over a
+  live chat, which would need a server and an API key; [admin spec](admin.md), "Conversation"): the
+  same check finds messages without an answer, writes them to `design-studio/shop/chat.json`
+  (`npm run studio:shop chat`), starts Claude Code with the `label-chat` skill, which may only read
+  the repository and write `design-studio/shop/replies.json`, and sends the answers
+  (`npm run studio:shop reply`). It also answers while a label run is going. A message without an
+  answer is tried again after 30 minutes, at most 6 times (assumptions, `answerDue`). Talking never
+  makes or changes an idea: only "Ask for a revision" does, and that follows the whole
+  conversation (`conversation` in the inbox).
 - **2026-12-19, recreate an approved idea for other bottles** (the owner; [admin spec](admin.md),
   "Recreate for other bottles"): a request can name an approved idea; Claude Code lays the same
   design out again, once for each label size. It skips the creative review (assumption: the shop
