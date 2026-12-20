@@ -4,7 +4,7 @@ A second kind of personalised label that wraps all the way around the bottle's b
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
 and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
 written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
-it; steps 1 and 2 are built.
+it; steps 1 to 3 are built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -173,6 +173,14 @@ Flow workflows stay as they are.
 
 ## The panel's layout
 
+Built in step 3: `src/fullCover/panelLayout.ts` works out every position in mm
+(`panelLayout.test.ts`), `drawPanel.ts` draws it on a canvas (`drawPanel.test.ts`), and
+`labelWords.ts` holds the fixed words per label language. Drawn by the app with dummy data:
+[Schlegel](full-cover-label/panel-schlegel.png), [Bordeaux](full-cover-label/panel-bordeaux.png),
+[Champagne](full-cover-label/panel-champagne.png).
+
+![The fixed panel of a Schlegel full cover, drawn by the app](full-cover-label/panel-schlegel.png)
+
 Measured from the mock-ups, in mm from the panel's top left corner; `P` is the panel width, `H`
 the label height.
 
@@ -201,7 +209,16 @@ the label height.
 - **Legibility:** nothing smaller than 6.75 pt (x-height about 1.3 mm in Inter; the legal minimum
   for food is 1.2 mm). If the content does not fit the box, the app does not shrink the type: the
   full cover is not offered and the console says so (the shop owner shortens the text).
-- **Fonts:** Inter and Outfit, both already bundled.
+- **Long text** wraps; allergens that do not fit next to the volume go on their own line below it. A
+  single word too wide for its place is a problem too. With the dummy data, "Konservierungsstoff:"
+  needs a panel of at least 109 mm, so a panel near the minimum of 100 mm only fits shorter words.
+- **Allergens in the ingredients** (assumption, 2026-12-20; part of the legal review): the app makes
+  them bold by a list of words for sulphites, egg and milk (`labelWords.ts`), not by marks in the
+  text. "Milchsäure" is not one; an E number alone ("E 220") is not recognised.
+- **The spine's tint** (assumption): light on a dark panel, dark on a light one, in the panel's hue.
+- **Fonts:** Inter and Outfit, both already bundled. Inter's letters get up to 8 % narrower at larger
+  pixel sizes (its optical size), so all type is set and measured at 14 px and scaled: the panel is
+  the same on screen and in print.
 - **Print:** the panel is drawn like the rest of the label: its text as a 600 dpi picture, as the
   project owner decided for all PDF text (docs/open-issues.md, item 5). That is sharp enough for
   6.75 pt. Vector text would need `@pdf-lib/fontkit`, a new dependency: only if a print shop asks
@@ -243,14 +260,16 @@ Each step one pull request, tests first (AGENTS.md).
 2. **Product data:** read and check the `wine_info` metafields, including the `nutrition` rows;
    the "not offered" rule with its console messages. **Built**; the shop's block sends the data from
    step 8.
-3. **Drawing the panel** (`src/render/`): the layout above, shared by the editor, the preview and
-   the PDF; the spine's automatic colour.
+3. **Drawing the panel** (`src/fullCover/`): the layout above, shared by the editor, the preview and
+   the PDF; the spine's automatic colour. **Built.**
 4. **PDF:** the full cover as one page with bleed, the panel at 600 dpi like all PDF text.
 5. **Design file:** schema version 12 with `labelKind` and `fullCover.panelColor`, the migration
    (older files are `"label"`), "opens only as its kind".
 6. **Popup:** the third variant value, step 1's full-cover templates, the locked panel next to the
    canvas, "Back of the bottle", `_Label kind`. The flat fallback (`src/preview/flat.ts`) still
-   expects the label's middle at the front, so it needs its full-cover version here.
+   expects the label's middle at the front, so it needs its full-cover version here. The popup loads the panel's
+   fonts (`panelFontSpecs`), then offers the full cover only if `layoutPanel` has no problem, and
+   otherwise logs it. The editor adds the dashed guide of the overlap.
 7. **Admin page:** "Full-cover templates".
 8. **Shopify app** (`fonsm/wine-label-wizard-shopify`): the block's new settings and data, the
    locale texts (German and English), SETUP.md (definitions, dummy product data).
@@ -270,4 +289,6 @@ Each step one pull request, tests first (AGENTS.md).
   sparkling and de-alcoholised wines are recognised (see "Product metafields").
 - **Where the seam is:** at the bottle's right side (see "3D preview"). In the middle of the back it
   would need part of the panel on each side of the design area. To confirm on the print tests.
+- **Sparkling wine's producer:** the panel always says "Abgefüllt von:"; for sparkling wine the law
+  asks for the producer ("Hersteller" or "Hergestellt von"). To settle in the legal review.
 - **Panel minimum width** of 100 mm and the content fitting the box with real ingredient lists.
