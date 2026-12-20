@@ -2004,6 +2004,128 @@ test('template ideas: a revision or a rejection needs a comment, saved for Claud
   expect(fieldOf(revision, 'comment')).toBe('A bigger estate name, please.');
 });
 
+/** The shop with an approved "Quiet Gold", whose label (70) is on the first bottle. */
+function approvedShop(more: { status?: string; second?: boolean } = {}): Answers {
+  const [gold] = ideasShop.ideas as ReturnType<typeof ideaEntry>[];
+  const design = gold?.fields.find((field) => field.key === 'design')?.value;
+  if (!gold || !design) throw new Error('no idea');
+  const label = 'gid://shopify/Metaobject/70';
+  const first = {
+    ...gold,
+    fields: [
+      ...gold.fields.filter((field) => field.key !== 'status'),
+      { key: 'status', value: more.status ?? 'approved' },
+      { key: 'comment', value: more.status ? 'Pink cheeks, please.' : '' },
+      { key: 'decided_at', value: '2026-12-18' },
+      { key: 'template', value: label },
+    ],
+  };
+  const second = ideaEntry(
+    'gid://shopify/Metaobject/62',
+    sampleCandidate({ id: 'quiet-gold', version: 2, revisionNote: 'Pink cheeks.' }),
+    JSON.parse(design),
+  );
+  return {
+    ...ideasShop,
+    templates: {
+      [label]: {
+        id: label,
+        handle: 'quiet-gold',
+        fields: [
+          { key: 'name', value: 'Our quiet gold' },
+          { key: 'design', value: design },
+        ],
+      },
+    },
+    bottles: {
+      metaobjects: {
+        nodes: [
+          {
+            ...bottleEntry(1, 'Schlegel olive', 'schlegel-750', [90, 120]),
+            fields: [
+              ...bottleEntry(1, 'Schlegel olive', 'schlegel-750', [90, 120]).fields.filter(
+                (field) => field.key !== 'templates',
+              ),
+              { key: 'templates', value: JSON.stringify([label]) },
+            ],
+          },
+          bottleEntry(3, 'Schlegel green', 'schlegel-750', [90, 120]),
+        ],
+      },
+    },
+    ideas: more.second ? [first, second] : [first],
+  };
+}
+const decidedIdeas = (page: Page) => page.getByText(t('admin:groupDecided'));
+
+test('template ideas: an approved idea can be improved, and its label stays until then', async ({
+  page,
+}) => {
+  await openAdmin(page, approvedShop());
+  await openTab(page, 'ideas');
+  await decidedIdeas(page).click();
+  const card = page.getByRole('article', { name: 'Quiet Gold' });
+  await expect(card.getByText(t('admin:ideaImproveHint'))).toBeVisible();
+  // Rejecting would not take the label out of the shop: not offered.
+  await expect(card.getByRole('button', { name: t('admin:ideaReject') })).toHaveCount(0);
+  await card.getByLabel(t('admin:ideaFeedback')).fill('Pink cheeks, please.');
+  await card.getByRole('button', { name: t('admin:ideaRevise') }).click();
+  await expect(card.getByText(t('admin:ideaStillOffered'))).toBeVisible();
+  const calls = await shopCalls(page);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.update?.id).toBe('gid://shopify/Metaobject/60');
+  expect(fieldOf(calls[0], 'status')).toBe('revision_requested');
+  expect(fieldOf(calls[0], 'comment')).toBe('Pink cheeks, please.');
+});
+
+test('template ideas: the new version of an approved idea replaces its label', async ({ page }) => {
+  await openAdmin(page, approvedShop({ status: 'revision_requested', second: true }));
+  await openTab(page, 'ideas');
+  const card = page.getByRole('article', { name: 'Quiet Gold' }).first();
+  await expect(card.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
+  await expect(
+    card.getByRole('radio', { name: t('admin:ideaReplace', { name: 'Our quiet gold' }) }),
+  ).toBeChecked();
+  await expect(
+    card.getByText(t('admin:ideaReplaceHint', { bottles: 'Schlegel olive' })),
+  ).toBeVisible();
+  await expect(card.getByLabel(t('admin:ideaName'))).toHaveValue('Our quiet gold');
+  const radio = await card.getByRole('radio').first().boundingBox();
+  expect(radio?.width).toBe(20);
+  await expect(card.getByRole('checkbox')).toHaveCount(0);
+  await card.getByRole('button', { name: t('admin:ideaReplaceConfirm') }).click();
+  await expect(card.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+
+  // The same label, so its bottles, its place and its sales stay: no new one, no list changed.
+  const calls = await shopCalls(page);
+  expect(calls).toHaveLength(2);
+  expect(calls[0]?.update?.id).toBe('gid://shopify/Metaobject/70');
+  expect(fieldOf(calls[0], 'name')).toBe('Our quiet gold');
+  expect(JSON.parse(fieldOf(calls[0], 'design') ?? '{}')).toMatchObject({
+    templateId: 'quiet-gold',
+  });
+  expect(calls[1]?.update?.id).toBe('gid://shopify/Metaobject/62');
+  expect(fieldOf(calls[1], 'status')).toBe('approved');
+  expect(fieldOf(calls[1], 'template')).toBe('gid://shopify/Metaobject/70');
+});
+
+test('template ideas: the new version can also be a second label', async ({ page }) => {
+  await openAdmin(page, approvedShop({ status: 'revision_requested', second: true }));
+  await openTab(page, 'ideas');
+  const card = page.getByRole('article', { name: 'Quiet Gold' }).first();
+  await card.getByRole('radio', { name: t('admin:ideaKeepBoth') }).check({ timeout: 20_000 });
+  await expect(card.getByLabel('Schlegel olive')).toBeChecked();
+  await expect(card.getByLabel(t('admin:ideaName'))).toHaveValue('Quiet Gold');
+  await card.getByRole('button', { name: t('admin:ideaApprove') }).click();
+  await expect(card.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+  const [create, link, decision] = await shopCalls(page);
+  expect(fieldOf(create, 'name')).toBe('Quiet Gold');
+  expect(fieldOf(link, 'templates')).toBe(
+    JSON.stringify(['gid://shopify/Metaobject/70', 'gid://shopify/Metaobject/new']),
+  );
+  expect(fieldOf(decision, 'template')).toBe('gid://shopify/Metaobject/new');
+});
+
 test('template ideas: a rejected idea can be deleted for good, with its earlier versions', async ({
   page,
 }) => {

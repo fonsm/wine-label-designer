@@ -190,6 +190,15 @@ export interface AdminMessages {
   ideaApprove: string;
   ideaApproveHint: string;
   ideaCannotApprove: string;
+  ideaReplaceAsk: string;
+  ideaReplace: string;
+  ideaKeepBoth: string;
+  ideaReplaceHint: string;
+  ideaReplaceNowhere: string;
+  ideaReplaceChanged: string;
+  ideaReplaceConfirm: string;
+  ideaImproveHint: string;
+  ideaStillOffered: string;
   ideaNeedsBottle: string;
   ideaFeedback: string;
   ideaFeedbackHint: string;
@@ -518,6 +527,18 @@ const en: AdminMessages = {
   ideaNoFittingBottle: 'No bottle has this label size any more.',
   ideaApprove: 'Approve and add',
   ideaApproveHint: 'Shoppers see the new template on these bottles at once.',
+  ideaReplaceAsk: 'The new version and the label in your shop',
+  ideaReplace: 'Replace "{{name}}"',
+  ideaKeepBoth: 'Keep both: add it as a second template',
+  ideaReplaceHint:
+    'Shoppers see the new version at once on: {{bottles}}. Its place in the order and its sales count stay.',
+  ideaReplaceNowhere: 'No bottle offers this template at the moment.',
+  ideaReplaceChanged:
+    'You changed this template in the designer since. Please check that the new version has your changes.',
+  ideaReplaceConfirm: 'Approve and replace',
+  ideaImproveHint:
+    'You can still improve this label: describe your wish and choose "Ask for a revision". It stays in the shop as it is until you approve the new version. "Send message" only discusses it.',
+  ideaStillOffered: 'The current label stays in the shop until you approve the new version.',
   ideaCannotApprove:
     'Only an idea that passes every check can be approved. Ask for a revision instead.',
   ideaNeedsBottle: 'Choose at least one bottle.',
@@ -865,6 +886,18 @@ const de: AdminMessages = {
   ideaNoFittingBottle: 'Keine Flasche hat mehr diese Etikettengröße.',
   ideaApprove: 'Annehmen und hinzufügen',
   ideaApproveHint: 'Käufer sehen die neue Vorlage sofort auf diesen Flaschen.',
+  ideaReplaceAsk: 'Die neue Version und das Etikett in Ihrem Shop',
+  ideaReplace: '„{{name}}“ ersetzen',
+  ideaKeepBoth: 'Beide behalten: als zweite Vorlage hinzufügen',
+  ideaReplaceHint:
+    'Käufer sehen die neue Version sofort bei: {{bottles}}. Der Platz in der Reihenfolge und die Verkaufszahlen bleiben.',
+  ideaReplaceNowhere: 'Zurzeit bietet keine Flasche diese Vorlage an.',
+  ideaReplaceChanged:
+    'Sie haben diese Vorlage seitdem im Designer geändert. Bitte prüfen Sie, ob die neue Version Ihre Änderungen enthält.',
+  ideaReplaceConfirm: 'Annehmen und ersetzen',
+  ideaImproveHint:
+    'Sie können dieses Etikett weiter verbessern: Beschreiben Sie Ihren Wunsch und wählen Sie „Überarbeiten lassen“. Es bleibt unverändert im Shop, bis Sie die neue Version annehmen. „Nachricht senden“ bespricht es nur.',
+  ideaStillOffered: 'Das jetzige Etikett bleibt im Shop, bis Sie die neue Version annehmen.',
   ideaCannotApprove:
     'Nur eine Idee, die alle Prüfungen besteht, kann angenommen werden. Lassen Sie sie stattdessen überarbeiten.',
   ideaNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
