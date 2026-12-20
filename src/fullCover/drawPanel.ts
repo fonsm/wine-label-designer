@@ -21,9 +21,9 @@ const LIGHT_TINT_SATURATION = 0.85;
 const GREY_SATURATION = 0.15;
 
 /**
- * All type is set and measured at this size and scaled to its own: Inter's letters change with the
- * pixel size (its optical size, up to 8 % narrower), so at the final size the lines would break and
- * end differently on screen and in print. 14 px and below is Inter's design for small type.
+ * All type is set and measured at this size and scaled to its own, so the lines break and end alike
+ * on screen and in print, also with a font whose letters change with the pixel size (an optical size,
+ * as Inter had until 2026-12-20).
  */
 const FONT_PX = 14;
 

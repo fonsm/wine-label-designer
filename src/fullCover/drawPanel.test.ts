@@ -104,9 +104,8 @@ describe('drawing the fixed panel', () => {
   });
 
   it('sets and measures the type at the same pixel size at every resolution', () => {
-    // Inter has an optical size: its letters are up to 8 % narrower at 32 px than at 14 px. Set at
-    // the final size, the lines would be wider or narrower than measured, differently on screen
-    // and in print.
+    // With an optical size (as Inter had until 2026-12-20), letters are narrower at larger pixel
+    // sizes: set at the final size, the lines would not be as wide as measured.
     const layout = exampleLayout();
     const measuring = { font: '', measureText: () => ({ width: 1 }) };
     canvasMeasurePanel(measuring as unknown as CanvasRenderingContext2D)('750 ml', {
