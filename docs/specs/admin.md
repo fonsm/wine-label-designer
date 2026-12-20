@@ -96,6 +96,18 @@ Claude Code's side.
     meanwhile is never undone by it.
   - Tests: `src/admin/ideaChat.test.ts`, `src/studio/shopInbox.test.ts` ("the conversation"),
     `e2e/admin.spec.ts` ("the feedback is a conversation with Claude that stays").
+- **Deleting a rejected idea** (the owner, 2026-12-20: "Rejected labels can be deleted
+  completely"; `src/admin/DeleteIdea.tsx`, `deleteIdea` in `src/admin/templateIdeas.ts`): a
+  rejected idea has **Delete** on its newest version. The page asks first and says what is lost:
+  the idea's entry is deleted from the shop for good, with its earlier versions (otherwise the one
+  before would count as a revision still to make), the conversation and the reason for the
+  rejection, which Claude then no longer learns from (assumption: an idea worth learning from
+  stays, so nothing is deleted by itself). An approved version is never deleted. Each entry is
+  deleted with `metaobjectDelete`, the rejected version last, so a try that fails half-way can be
+  repeated. No new access scope (`write_metaobjects`). The request stays. The copy in Claude
+  Code's work folder on the shop owner's computer stays too, marked as sent, so it is not sent
+  again. Tests: `src/admin/templateIdeas.test.ts` ("deleting a rejected idea for good"),
+  `e2e/admin.spec.ts` ("a rejected idea can be deleted for good").
 - **Recreate for other bottles** (the owner, 2026-12-19; `src/admin/RecreateIdea.tsx`): on an
   approved idea, the shop owner ticks the bottles that should get the same design. Offered are the
   bottles with another label size (one of the same size can use the template as it is, with "Add

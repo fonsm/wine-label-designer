@@ -227,6 +227,13 @@ async function openAdmin(page: Page, answers: Answers | null) {
               userErrors: [],
             },
           };
+        } else if (query.includes('metaobjectDelete')) {
+          calls.push({ delete: variables.id });
+          // Like a real shop, it no longer has the entry from now on.
+          shop.ideas = (shop.ideas as IdeaNode[] | undefined)?.filter(
+            (each) => each.id !== variables.id,
+          );
+          data = { metaobjectDelete: { deletedId: variables.id as string, userErrors: [] } };
         } else if (query.includes('metaobjectUpdate')) {
           const linking = /"key":"(collar_)?templates"/.test(JSON.stringify(variables));
           const state = window as unknown as { refused?: number };
@@ -1512,6 +1519,68 @@ test('template ideas: a revision or a rejection needs a comment, saved for Claud
   expect(revision?.update?.id).toBe('gid://shopify/Metaobject/60');
   expect(fieldOf(revision, 'status')).toBe('revision_requested');
   expect(fieldOf(revision, 'comment')).toBe('A bigger estate name, please.');
+});
+
+test('template ideas: a rejected idea can be deleted for good, with its earlier versions', async ({
+  page,
+}) => {
+  const [gold, tiny] = ideasShop.ideas as ReturnType<typeof ideaEntry>[];
+  if (!gold || !tiny) throw new Error('no ideas');
+  const decided = (entry: typeof gold, status: string, comment: string) => ({
+    ...entry,
+    fields: [
+      ...entry.fields.filter((field) => field.key !== 'status'),
+      { key: 'status', value: status },
+      { key: 'comment', value: comment },
+      { key: 'decided_at', value: '2026-12-18' },
+    ],
+  });
+  const second = ideaEntry(
+    'gid://shopify/Metaobject/62',
+    sampleCandidate({
+      id: 'tiny-type',
+      title: { de: 'Winzige Schrift', en: 'Tiny Type' },
+      version: 2,
+    }),
+    JSON.parse(tiny.fields.find((field) => field.key === 'design')?.value ?? 'null'),
+  );
+  await openAdmin(page, {
+    ...ideasShop,
+    ideas: [
+      gold,
+      decided(tiny, 'revision_requested', 'Bigger, please.'),
+      decided(second, 'rejected', 'Still too small.'),
+    ],
+  });
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  const cards = page.getByRole('article', { name: 'Tiny Type' });
+  await expect(cards).toHaveCount(2);
+  // Only the rejected idea, on its newest version: not one that waits for the review.
+  const remove = page.getByRole('button', { name: t('admin:ideaDelete') });
+  await expect(remove).toHaveCount(1);
+
+  // It asks first, and says what is lost.
+  await remove.click();
+  await expect(page.getByText(t('admin:ideaDeleteHint'))).toBeVisible();
+  await page.getByRole('button', { name: t('admin:cancel') }).click();
+  await expect(remove).toBeFocused();
+  expect(await shopCalls(page)).toEqual([]);
+
+  await remove.click();
+  await page.getByRole('button', { name: t('admin:ideaDeleteConfirm') }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText(t('admin:ideaDeleted', { name: 'Tiny Type' }))).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Quiet Gold' })).toBeVisible();
+  expect(await shopCalls(page)).toEqual([
+    { delete: 'gid://shopify/Metaobject/61' },
+    { delete: 'gid://shopify/Metaobject/62' },
+  ]);
+
+  // Gone in the shop too, not only on this page.
+  await page.getByRole('button', { name: `← ${t('admin:back')}` }).click();
+  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await expect(page.getByRole('article', { name: 'Quiet Gold' })).toBeVisible();
+  await expect(cards).toHaveCount(0);
 });
 
 test('template ideas: an approved idea is recreated for the bottles ticked', async ({ page }) => {

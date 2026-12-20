@@ -219,6 +219,12 @@ export interface AdminMessages {
   ideaApproved: string;
   ideaRevisionRequested: string;
   ideaRejected: string;
+  ideaDelete: string;
+  ideaDeleteHint: string;
+  ideaDeleteConfirm: string;
+  ideaDeleting: string;
+  ideaDeleted: string;
+  ideaDeleteFailed: string;
   ideaNotLinked: string;
   ideaDecisionFailed: string;
   recreate: string;
@@ -438,7 +444,7 @@ const en: AdminMessages = {
   requestWorking: 'Claude Code is working on it.',
   requestDone: 'Done.',
   requestNote: 'Note from Claude Code: {{note}}',
-  requestNoIdeas: 'No ideas yet.',
+  requestNoIdeas: 'No ideas.',
   ideaMeta: 'Version {{version}} · made for {{size}}',
   ideaPreview: 'As designed',
   ideaStressPreview: 'With long buyer texts',
@@ -486,6 +492,13 @@ const en: AdminMessages = {
   ideaApproved: 'Approved on {{date}}.',
   ideaRevisionRequested: 'Revision asked for on {{date}}: {{comment}}',
   ideaRejected: 'Rejected on {{date}}: {{comment}}',
+  ideaDelete: 'Delete',
+  ideaDeleteHint:
+    'The idea is deleted from the shop for good, with its earlier versions and the conversation. Claude then no longer knows why you rejected it and may suggest something similar again.',
+  ideaDeleteConfirm: 'Yes, delete it for good',
+  ideaDeleting: 'Deleting…',
+  ideaDeleted: '"{{name}}" was deleted.',
+  ideaDeleteFailed: 'The idea could not be deleted: {{details}}',
   ideaNotLinked:
     'The template "{{name}}" was created, but {{bottles}} did not take it. Add it there with "Add existing template".',
   ideaDecisionFailed: 'The template was added, but the decision could not be saved: {{details}}',
@@ -713,7 +726,7 @@ const de: AdminMessages = {
   requestWorking: 'Claude Code arbeitet daran.',
   requestDone: 'Fertig.',
   requestNote: 'Hinweis von Claude Code: {{note}}',
-  requestNoIdeas: 'Noch keine Ideen.',
+  requestNoIdeas: 'Keine Ideen.',
   ideaMeta: 'Version {{version}} · entworfen für {{size}}',
   ideaPreview: 'Wie entworfen',
   ideaStressPreview: 'Mit langen Käufertexten',
@@ -761,6 +774,13 @@ const de: AdminMessages = {
   ideaApproved: 'Angenommen am {{date}}.',
   ideaRevisionRequested: 'Überarbeitung angefragt am {{date}}: {{comment}}',
   ideaRejected: 'Abgelehnt am {{date}}: {{comment}}',
+  ideaDelete: 'Löschen',
+  ideaDeleteHint:
+    'Die Idee wird endgültig aus dem Shop gelöscht, mit ihren früheren Versionen und der Unterhaltung. Claude weiß dann nicht mehr, warum Sie sie abgelehnt haben, und schlägt vielleicht wieder etwas Ähnliches vor.',
+  ideaDeleteConfirm: 'Ja, endgültig löschen',
+  ideaDeleting: 'Wird gelöscht …',
+  ideaDeleted: '„{{name}}“ wurde gelöscht.',
+  ideaDeleteFailed: 'Die Idee konnte nicht gelöscht werden: {{details}}',
   ideaNotLinked:
     'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Fügen Sie sie dort mit „Vorhandene Vorlage hinzufügen“ hinzu.',
   ideaDecisionFailed:
