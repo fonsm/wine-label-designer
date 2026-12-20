@@ -9,6 +9,7 @@ import { parseDesignJson } from '../model/serialize';
 import type { LabelSize } from '../print/geometry';
 import { candidateSchema, type Candidate } from '../studio/candidate';
 import {
+  AdminApiError,
   CREATE,
   UPDATE,
   adminQuery,
@@ -432,4 +433,58 @@ export async function createTemplateIdea(input: IdeaInput, fetchFn?: Fetch): Pro
 /** The shop owner's decision on an idea (the admin page). */
 export async function decideIdea(id: string, decision: Decision, fetchFn?: Fetch): Promise<void> {
   await update(id, decisionFields(decision), fetchFn);
+}
+
+/**
+ * The entries to delete for a rejected idea, itself last: its earlier versions go with it, or the
+ * one before would count as a revision still to make. Empty for an idea that is not rejected or
+ * has a newer version; an approved version always stays.
+ */
+export function ideaVersionsToDelete(idea: TemplateIdea, ideas: readonly TemplateIdea[]): string[] {
+  if (idea.status !== 'rejected') return [];
+  const versions = ideas.filter(
+    (each) => each.requestId === idea.requestId && each.details.id === idea.details.id,
+  );
+  if (versions.some((each) => each.details.version > idea.details.version)) return [];
+  return [
+    ...versions
+      .filter((each) => each.id !== idea.id && each.status !== 'approved')
+      .sort((a, b) => a.details.version - b.details.version)
+      .map((each) => each.id),
+    idea.id,
+  ];
+}
+
+const DELETE = `mutation Delete($id: ID!) {
+  metaobjectDelete(id: $id) { deletedId userErrors { message code } }
+}`;
+
+const deletedSchema = z.object({
+  metaobjectDelete: z.object({
+    deletedId: z.string().nullable(),
+    userErrors: z.array(z.object({ message: z.string(), code: z.string().nullable() })),
+  }),
+});
+
+/**
+ * Deletes a rejected idea and its earlier versions from the shop for good (the admin page, after
+ * the shop owner confirmed). Returns the deleted entries' ids. If one fails, the rejected version
+ * is still there, so it can be tried again.
+ */
+export async function deleteIdea(
+  idea: TemplateIdea,
+  ideas: readonly TemplateIdea[],
+  fetchFn?: Fetch,
+): Promise<string[]> {
+  const ids = ideaVersionsToDelete(idea, ideas);
+  for (const id of ids) {
+    const { deletedId, userErrors } = deletedSchema.parse(
+      await adminQuery(DELETE, { id }, fetchFn),
+    ).metaobjectDelete;
+    // Gone already, for example after a try that stopped half-way: that is what we want.
+    const errors = userErrors.filter((error) => error.code !== 'RECORD_NOT_FOUND');
+    if (errors.length > 0) throw new AdminApiError(errors.map((error) => error.message).join(' '));
+    if (!deletedId && userErrors.length === 0) throw new AdminApiError('Shopify sent no result.');
+  }
+  return ids;
 }

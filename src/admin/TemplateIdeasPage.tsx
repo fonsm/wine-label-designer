@@ -16,6 +16,7 @@ import {
 } from './api';
 import { errorText } from './errorText';
 import { ChatThread } from './ChatThread';
+import { DeleteIdea } from './DeleteIdea';
 import {
   appendMessage,
   awaitsAnswer,
@@ -194,6 +195,16 @@ export default function TemplateIdeasPage({
     );
   }
 
+  /** Ideas deleted from the shop for good. */
+  function deleted(ids: string[]) {
+    changes.current += 1;
+    setLoaded((current) =>
+      current.kind === 'ready'
+        ? { ...current, ideas: current.ideas.filter((each) => !ids.includes(each.id)) }
+        : current,
+    );
+  }
+
   /** A request to recreate an idea, shown at once. */
   function requested(request: TemplateRequest) {
     changes.current += 1;
@@ -253,6 +264,7 @@ export default function TemplateIdeasPage({
               bottles={bottles}
               checks={checks}
               onChanged={changed}
+              onDeleted={deleted}
               onRequested={requested}
               onTemplateIds={onTemplateIds}
             />
@@ -277,6 +289,7 @@ function RequestSection({
   bottles,
   checks,
   onChanged,
+  onDeleted,
   onRequested,
   onTemplateIds,
 }: {
@@ -288,11 +301,18 @@ function RequestSection({
   bottles: AdminBottle[];
   checks: Record<string, Check>;
   onChanged: (idea: TemplateIdea) => void;
+  onDeleted: (ids: string[]) => void;
   onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
   const t = useT();
   const headingId = useId();
+  // The idea deleted last: its card is gone, so this line says so and takes the keyboard.
+  const [deletedTitle, setDeletedTitle] = useState<string | null>(null);
+  const deletedLine = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (deletedTitle !== null) deletedLine.current?.focus();
+  }, [deletedTitle]);
   const names = request.bottleIds.flatMap((id) => {
     const bottle = bottles.find((each) => each.id === id);
     return bottle ? [bottle.name] : [];
@@ -307,6 +327,11 @@ function RequestSection({
       <p>{t('admin:requestFor', { bottles: names.join(', ') })}</p>
       <p>{t(REQUEST_STATUS_KEYS[request.status])}</p>
       {request.note && <p>{t('admin:requestNote', { note: request.note })}</p>}
+      {deletedTitle !== null && (
+        <p ref={deletedLine} role="status" tabIndex={-1}>
+          {t('admin:ideaDeleted', { name: deletedTitle })}
+        </p>
+      )}
       {ideas.length === 0 && request.status === 'done' && <p>{t('admin:requestNoIdeas')}</p>}
       {ideas.map((idea) => (
         <IdeaCard
@@ -319,6 +344,10 @@ function RequestSection({
           bottles={bottles}
           check={checks[idea.id]}
           onChanged={onChanged}
+          onDeleted={(ids, title) => {
+            onDeleted(ids);
+            setDeletedTitle(title);
+          }}
           onRequested={onRequested}
           onTemplateIds={onTemplateIds}
         />
@@ -343,6 +372,7 @@ function IdeaCard({
   bottles,
   check,
   onChanged,
+  onDeleted,
   onRequested,
   onTemplateIds,
 }: {
@@ -355,6 +385,7 @@ function IdeaCard({
   bottles: AdminBottle[];
   check: Check | undefined;
   onChanged: (idea: TemplateIdea) => void;
+  onDeleted: (ids: string[], title: string) => void;
   onRequested: (request: TemplateRequest) => void;
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }) {
@@ -587,6 +618,15 @@ function IdeaCard({
             <p className="admin-idea-decision">
               {t('admin:ideaRejected', { date: idea.decidedAt ?? '', comment: idea.comment ?? '' })}
             </p>
+          )}
+          {idea.status === 'rejected' && newest && (
+            <DeleteIdea
+              idea={idea}
+              ideas={ideas}
+              title={title}
+              onSending={onSending}
+              onDeleted={onDeleted}
+            />
           )}
           {pending && (passed || check?.kind === 'done' || resized.length > 0) && (
             <div className="admin-idea-decide">
