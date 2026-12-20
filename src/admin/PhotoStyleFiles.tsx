@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { appStyleSources } from '../styles/appSources';
+import { UploadIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 import {
   installStyleFiles,
@@ -97,7 +98,7 @@ export function PhotoStyleFiles() {
       )}
       {missing && (
         <button type="button" disabled={step.kind === 'working'} onClick={() => void install()}>
-          {t('admin:stylesInstall')}
+          <WithIcon icon={<UploadIcon />}>{t('admin:stylesInstall')}</WithIcon>
         </button>
       )}
     </section>

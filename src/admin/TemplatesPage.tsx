@@ -14,6 +14,7 @@ import {
   templateFamilies,
   type TemplateFamily,
 } from './families';
+import { CopyIcon, CrossIcon, EditIcon, IdeaIcon, PlusIcon, SearchIcon, WithIcon } from './icons';
 import { sizeText } from './ideaReview';
 import { labelSizeOf, libraryNameKey } from './library';
 import { DrawnPreview, PreviewInView } from './previews';
@@ -125,7 +126,7 @@ export default function TemplatesPage(props: TemplatesPageProps) {
         <h2 id={titleId}>{t('admin:tabTemplates')}</h2>
         <div className="admin-actions">
           <button type="button" onClick={props.onAskIdeas}>
-            {t('admin:askIdeas')}
+            <WithIcon icon={<IdeaIcon />}>{t('admin:requestIdeas')}</WithIcon>
           </button>
           <button
             type="button"
@@ -135,7 +136,7 @@ export default function TemplatesPage(props: TemplatesPageProps) {
               setChoosing(!choosing);
             }}
           >
-            {t('admin:newTemplate')}
+            <WithIcon icon={<PlusIcon />}>{t('admin:newTemplate')}</WithIcon>
           </button>
         </div>
       </div>
@@ -161,6 +162,12 @@ export default function TemplatesPage(props: TemplatesPageProps) {
             onGallery({ place });
           }}
         />
+        <SearchField
+          value={gallery.search}
+          onChange={(search) => {
+            onGallery({ search });
+          }}
+        />
         <Chips
           label={t('admin:occasion')}
           value={gallery.occasion}
@@ -173,12 +180,6 @@ export default function TemplatesPage(props: TemplatesPageProps) {
           ]}
           onChoose={(occasion) => {
             onGallery({ occasion });
-          }}
-        />
-        <SearchField
-          value={gallery.search}
-          onChange={(search) => {
-            onGallery({ search });
           }}
         />
       </div>
@@ -333,7 +334,7 @@ function TemplatePanel({
             document.getElementById(`card-${family.key}`)?.focus();
           }}
         >
-          {t('admin:close')}
+          <WithIcon icon={<CrossIcon />}>{t('admin:close')}</WithIcon>
         </button>
       </div>
       {design ? (
@@ -422,9 +423,11 @@ function TemplatePanel({
               edit(template, size);
             }}
           >
-            {inShop.length === 1
-              ? t('admin:editDesign')
-              : t('admin:editDesignSize', { size: sizeText(size) })}
+            <WithIcon icon={<EditIcon />}>
+              {inShop.length === 1
+                ? t('admin:editDesign')
+                : t('admin:editDesignSize', { size: sizeText(size) })}
+            </WithIcon>
           </button>
         ))}
         {design && (
@@ -435,7 +438,7 @@ function TemplatePanel({
               setCopying(!copying);
             }}
           >
-            {t('admin:copyTemplate')}
+            <WithIcon icon={<CopyIcon />}>{t('admin:copyTemplate')}</WithIcon>
           </button>
         )}
       </div>
@@ -546,13 +549,13 @@ function Chips<T extends string>({
 
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const t = useT();
-  const id = useId();
   return (
     <div className="admin-search">
-      <label htmlFor={id}>{t('admin:search')}</label>
+      <SearchIcon />
       <input
-        id={id}
         type="search"
+        aria-label={t('admin:search')}
+        placeholder={t('admin:search')}
         value={value}
         onChange={(event) => {
           onChange(event.target.value);

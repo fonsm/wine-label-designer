@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { deleteListedDesigns, dropFromDeletionList, readDeletionList } from './api';
 import type { DeletionEntry } from './deletion';
+import { DeleteIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 
 type State =
@@ -143,7 +144,7 @@ export function DesignsToDelete() {
             setStep({ kind: 'asking' });
           }}
         >
-          {t('admin:deletionDelete', { count })}
+          <WithIcon icon={<DeleteIcon />}>{t('admin:deletionDelete', { count })}</WithIcon>
         </button>
       )}
       {step.kind === 'asking' && (

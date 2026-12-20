@@ -923,6 +923,143 @@ test('a bottle offers its templates in the order the shop owner sets', async ({ 
   );
 });
 
+/** A shop whose first bottle has these library templates, by id, under these names. */
+function shelfShop(names: readonly [id: string, name: string][]): Answers {
+  const templates = Object.fromEntries(
+    names.map(([templateId, name], index) => {
+      const id = `gid://shopify/Metaobject/${String(300 + index)}`;
+      const fields = [
+        { key: 'name', value: name },
+        { key: 'design', value: JSON.stringify({ ...classicTemplate, templateId }) },
+      ];
+      return [id, { id, handle: `shelf-${String(index)}`, fields }];
+    }),
+  );
+  const bottles = JSON.parse(
+    JSON.stringify(shop.bottles).replace(
+      JSON.stringify('["gid://shopify/Metaobject/10"]'),
+      JSON.stringify(JSON.stringify(Object.keys(templates))),
+    ),
+  ) as unknown;
+  return { ...shop, templates, bottles };
+}
+const FOUR: [string, string][] = [
+  ['our-wine', 'Wine'],
+  ['nussknacker', 'Guard'],
+  ['our-other', 'Other'],
+  ['foto-kugel', 'Bauble'],
+];
+const shelfItems = (bottle: Locator) =>
+  bottle.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
+
+test('drags a template to another place in the order', async ({ page }) => {
+  const bottle = await openBottle(page, 'Schlegel olive', shelfShop(FOUR));
+  const items = shelfItems(bottle);
+  // Each says its place in the buyers' order.
+  await expect(items).toHaveText([/1.*Wine/, /2.*Guard/, /3.*Other/, /4.*Bauble/]);
+  // Onto the left half of "Guard": before it.
+  await items.nth(3).dragTo(items.nth(1), { targetPosition: { x: 20, y: 60 } });
+  await expect(items).toHaveText([/1.*Wine/, /2.*Bauble/, /3.*Guard/, /4.*Other/]);
+  const calls = await shopCalls(page);
+  expect(calls).toHaveLength(1);
+  expect(fieldOf(calls[0], 'templates')).toBe(
+    JSON.stringify([300, 303, 301, 302].map((id) => `gid://shopify/Metaobject/${String(id)}`)),
+  );
+  // In the gap, where the line is: it counts too.
+  const from = await items.nth(3).boundingBox();
+  const to = await items.nth(1).boundingBox();
+  if (!from || !to) throw new Error('no cards');
+  await page.mouse.move(from.x + 20, from.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 20, to.y + 60, { steps: 4 });
+  await page.mouse.move(to.x - 6, to.y + 60, { steps: 2 });
+  await page.mouse.up();
+  await expect(items).toHaveText([/Wine/, /Other/, /Bauble/, /Guard/]);
+  // Dropped where it is: nothing to save.
+  await items.nth(1).dragTo(items.nth(1), { targetPosition: { x: 20, y: 60 } });
+  expect(await shopCalls(page)).toHaveLength(2);
+});
+
+test('puts the templates of an occasion first with one click', async ({ page }) => {
+  const bottle = await openBottle(page, 'Schlegel olive', shelfShop(FOUR));
+  const first = bottle
+    .getByRole('group', { name: t('admin:showFirst') })
+    .getByRole('button', { name: t('library:occasions.christmas') });
+  await first.click();
+  await expect(shelfItems(bottle)).toHaveText([/Guard/, /Bauble/, /Wine/, /Other/]);
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:shownFirst', {
+      occasion: t('library:occasions.christmas'),
+      bottle: 'Schlegel olive',
+    }),
+  );
+  await expect(first).toBeDisabled();
+  expect(await shopCalls(page)).toHaveLength(1);
+});
+
+test('a moved template keeps the focus on its button, for the next step', async ({ page }) => {
+  const bottle = await openBottle(page, 'Schlegel olive', shelfShop(FOUR));
+  const right = bottle.getByRole('button', { name: `${t('admin:moveRight')}: Wine` });
+  await right.click();
+  await expect(shelfItems(bottle)).toHaveText([/Guard/, /Wine/, /Other/, /Bauble/]);
+  await expect(right).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(shelfItems(bottle)).toHaveText([/Guard/, /Other/, /Wine/, /Bauble/]);
+});
+
+test('a bottle with many templates shows the first ones, and all on request', async ({ page }) => {
+  const many = Array.from({ length: 30 }, (_, index): [string, string] => [
+    'own',
+    `No ${String(index)}`,
+  ]);
+  const bottle = await openBottle(page, 'Schlegel olive', shelfShop(many));
+  await expect(shelfItems(bottle)).toHaveCount(14);
+  await bottle.getByRole('button', { name: t('admin:showAll', { count: 30 }) }).click();
+  await expect(shelfItems(bottle)).toHaveCount(30);
+  await bottle.getByRole('button', { name: t('admin:showFewer') }).click();
+  await expect(shelfItems(bottle)).toHaveCount(14);
+});
+
+test.describe('in German, with its longer words', () => {
+  test.use({ locale: 'de-DE' });
+  test('no button on a template breaks a word or is cut off', async ({ page }) => {
+    const de = createI18n('de').t;
+    await openAdmin(page, shelfShop(FOUR));
+    await page.getByRole('button', { name: de('admin:bottles'), exact: true }).click();
+    const items = page.locator('.admin-shelf-list > li');
+    await expect(items).toHaveCount(4);
+    await items
+      .nth(1)
+      .getByRole('button', { name: `${de('admin:unlink')}: Guard` })
+      .click();
+    await expect(items.nth(1).getByText(de('admin:unlinkAsk'))).toBeVisible();
+    await expect(
+      items.nth(1).getByRole('button', { name: de('admin:confirmUnlink') }),
+    ).toBeFocused();
+    const broken = await items.locator('button').evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          // One line of text, inside the button.
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+          const oneLine = button.querySelector('svg') !== null || lines.size === 1;
+          return !oneLine || button.scrollWidth > button.clientWidth;
+        })
+        .map((button) => button.textContent),
+    );
+    expect(broken).toEqual([]);
+    // "Cancel" leads back to where it was asked.
+    await items
+      .nth(1)
+      .getByRole('button', { name: de('admin:cancel') })
+      .click();
+    await expect(
+      items.nth(1).getByRole('button', { name: `${de('admin:unlink')}: Guard` }),
+    ).toBeFocused();
+  });
+});
+
 test('says when a bottle has more templates than buyers can see', async ({ page }) => {
   const ids = Array.from(
     { length: 251 },

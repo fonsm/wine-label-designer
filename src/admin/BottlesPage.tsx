@@ -1,14 +1,25 @@
 // "Bottles" (docs/specs/admin.md): for every bottle, what buyers see and in which order; taking a
 // template off, a new one, ideas from Claude; and the collar templates of bottles that offer the
 // collar label.
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { occasionsIn, templateOccasion } from '../templates/occasions';
 import type { AdminBottle, AdminTemplate, TemplateKind } from './api';
 import { collarBottle } from './collar';
 import { CollarTemplates } from './CollarTemplates';
+import {
+  CrossIcon,
+  EditIcon,
+  FrontIcon,
+  IdeaIcon,
+  LeftIcon,
+  PlusIcon,
+  RightIcon,
+  WithIcon,
+} from './icons';
 import { useIdeasReady } from './ideasStatus';
 import { sizeText } from './ideaReview';
-import { moveTemplate, type Move } from './order';
+import { groupToFront, moveTemplate, placeTemplate, type Move } from './order';
 import { PreviewInView, storedDesign } from './previews';
 import { SHOP_LIST_LIMIT, type Shop } from './useShop';
 
@@ -30,6 +41,9 @@ export function BottlesPage(props: BottlesPageProps) {
       <h2 id={titleId}>{t('admin:bottles')}</h2>
       <p className="admin-intro">{t('admin:bottlesIntro')}</p>
       {bottles.length === 0 && <p>{t('admin:noBottles')}</p>}
+      {bottles.some((bottle) => !collarBottle(bottle)) && (
+        <p className="editor-hint">{t('admin:collarHow')}</p>
+      )}
       {templatesError !== null && (
         <p role="alert" className="admin-error">
           {t('admin:templatesFailed', { details: templatesError })}
@@ -60,6 +74,31 @@ function Shelf({
     return templateIds.flatMap((id) => byId.get(id) ?? []);
   }, [templates, templateIds]);
   const shownIds = shown.map((template) => template.id);
+  // As buyers find them in step 1.
+  const occasions = useMemo(
+    () =>
+      shown.map((template) => ({
+        id: template.id,
+        occasion: templateOccasion(template.occasion, storedDesign(template)?.templateId ?? ''),
+      })),
+    [shown],
+  );
+  const [all, setAll] = useState(false);
+  const visible = all ? shown : shown.slice(0, FIRST_SHOWN);
+  /** The template being dragged, and the one it would be put next to. */
+  const [dragged, setDragged] = useState<string | null>(null);
+  const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
+
+  function drop() {
+    if (dragged !== null && target !== null) {
+      const next = shownIds[shownIds.indexOf(target.id) + 1] ?? null;
+      const before = target.after ? next : target.id;
+      if (before !== dragged)
+        void shop.reorder(bottle, placeTemplate(templateIds, shownIds, dragged, before));
+    }
+    setDragged(null);
+    setTarget(null);
+  }
 
   return (
     <section className="admin-shelf" aria-labelledby={titleId}>
@@ -71,6 +110,12 @@ function Shelf({
             {t('admin:labelSize')}:{' '}
             {bottle.labelSize ? sizeText(bottle.labelSize) : t('admin:sizeMissing')} ·{' '}
             {t('admin:shape')}: {bottle.shape}
+            {!collarBottle(bottle) && (
+              <>
+                {' · '}
+                <span>{t('admin:collarNotOffered')}</span>
+              </>
+            )}
           </p>
         </div>
         <div className="admin-actions">
@@ -81,7 +126,7 @@ function Shelf({
               onAdd(bottle);
             }}
           >
-            {t('admin:addTemplates')}
+            <WithIcon icon={<PlusIcon />}>{t('admin:addTemplates')}</WithIcon>
           </button>
           <button
             type="button"
@@ -89,7 +134,7 @@ function Shelf({
               onEdit(bottle, 'label', null);
             }}
           >
-            {t('admin:newTemplate')}
+            <WithIcon icon={<PlusIcon />}>{t('admin:newTemplate')}</WithIcon>
           </button>
           {ideasReady && bottle.labelSize && (
             <button
@@ -98,7 +143,7 @@ function Shelf({
                 onRequestIdeas(bottle);
               }}
             >
-              {t('admin:requestIdeas')}
+              <WithIcon icon={<IdeaIcon />}>{t('admin:requestIdeas')}</WithIcon>
             </button>
           )}
         </div>
@@ -117,15 +162,70 @@ function Shelf({
       )}
       {templates === null && <p role="status">{t('admin:loadingTemplates')}</p>}
       {templates !== null && shown.length === 0 && <p>{t('admin:noTemplates')}</p>}
+      {occasionsIn(occasions).length > 0 && (
+        <div role="group" aria-label={t('admin:showFirst')} className="admin-chips">
+          <span>{t('admin:showFirst')}</span>
+          {occasionsIn(occasions).map((occasion) => {
+            const group = occasions.filter((each) => each.occasion === occasion);
+            const next = groupToFront(
+              templateIds,
+              shownIds,
+              group.map(({ id }) => id),
+            );
+            const name = t(`templates:occasions.${occasion}`);
+            return (
+              <button
+                key={occasion}
+                type="button"
+                aria-disabled={shop.busy || next === templateIds}
+                onClick={() => {
+                  if (next === templateIds) return;
+                  const text = t('admin:shownFirst', { occasion: name, bottle: bottle.name });
+                  void shop.reorder(bottle, next, text);
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {shown.length > 1 && <p className="editor-hint">{t('admin:orderHint')}</p>}
       {shown.length > 0 && (
-        <ul className="admin-shelf-list" aria-labelledby={listId}>
-          {shown.map((template, index) => (
+        <ul
+          className="admin-shelf-list"
+          aria-labelledby={listId}
+          // Here, not at each card: a drop in the gap where the line is counts too.
+          onDragOver={(event) => {
+            if (dragged !== null && target !== null) event.preventDefault();
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            drop();
+          }}
+        >
+          {visible.map((template, index) => (
             <ShelfItem
               key={template.id}
               template={template}
               place={index}
               last={index === shown.length - 1}
               busy={shop.busy}
+              dragged={template.id === dragged}
+              mark={target?.id === template.id ? (target.after ? 'after' : 'before') : null}
+              onDrag={() => {
+                setDragged(template.id);
+              }}
+              onDragOver={(after) => {
+                if (dragged === null) return false;
+                if (target?.id !== template.id || target.after !== after)
+                  setTarget({ id: template.id, after });
+                return true;
+              }}
+              onDragEnd={() => {
+                setDragged(null);
+                setTarget(null);
+              }}
               onEdit={() => {
                 onEdit(bottle, 'label', template);
               }}
@@ -137,7 +237,19 @@ function Shelf({
           ))}
         </ul>
       )}
-      {collarBottle(bottle) ? (
+      {shown.length > FIRST_SHOWN && (
+        <button
+          type="button"
+          className="admin-show-all"
+          aria-expanded={all}
+          onClick={() => {
+            setAll(!all);
+          }}
+        >
+          {all ? t('admin:showFewer') : t('admin:showAll', { count: shown.length })}
+        </button>
+      )}
+      {collarBottle(bottle) && (
         <CollarTemplates
           bottle={bottle}
           onEdit={(template) => {
@@ -147,20 +259,25 @@ function Shelf({
             shop.setTemplateIds(bottle.id, 'collar', ids);
           }}
         />
-      ) : (
-        <p className="editor-hint">{t('admin:collarNotOffered')}</p>
       )}
     </section>
   );
 }
 
 const PREVIEW_PX = 320;
+/** Two rows on a wide screen; the others on request. */
+const FIRST_SHOWN = 14;
 
 function ShelfItem({
   template,
   place,
   last,
   busy,
+  dragged,
+  mark,
+  onDrag,
+  onDragOver,
+  onDragEnd,
   onEdit,
   onMove,
   onTakeOff,
@@ -169,15 +286,25 @@ function ShelfItem({
   place: number;
   last: boolean;
   busy: boolean;
+  /** It is being dragged. */
+  dragged: boolean;
+  /** The dragged template would be put before or after this one. */
+  mark: 'before' | 'after' | null;
+  onDrag: () => void;
+  /** Something is dragged over its left or right (`after`) half; false if it is no template. */
+  onDragOver: (after: boolean) => boolean;
+  onDragEnd: () => void;
   onEdit: () => void;
   onMove: (move: Move) => void;
   onTakeOff: () => void;
 }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
+  /** "Cancel" was chosen: the focus goes back to the button that asked. */
+  const [cancelled, setCancelled] = useState(false);
   const design = useMemo(() => storedDesign(template), [template]);
   const { name } = template;
-  const move = (to: Move, key: string, sign: string, off: boolean) => (
+  const move = (to: Move, key: string, sign: ReactNode, off: boolean) => (
     <button
       type="button"
       aria-label={`${t(key)}: ${name}`}
@@ -190,50 +317,79 @@ function ShelfItem({
       {sign}
     </button>
   );
+  const classes = [dragged && 'admin-dragged', mark && `admin-drop-${mark}`];
   return (
-    <li>
+    <li
+      // With the mouse; the arrows do the same for keyboard and touch (WCAG 2.5.7).
+      draggable={!busy && !confirming}
+      className={classes.filter(Boolean).join(' ') || undefined}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        // Firefox drags only with data.
+        event.dataTransfer.setData('text/plain', name);
+        onDrag();
+      }}
+      onDragOver={(event: DragEvent<HTMLLIElement>) => {
+        const { left, width } = event.currentTarget.getBoundingClientRect();
+        if (onDragOver(event.clientX > left + width / 2)) event.preventDefault();
+      }}
+      onDragEnd={onDragEnd}
+    >
       {design ? (
         <PreviewInView design={design} px={PREVIEW_PX} />
       ) : (
         <p className="admin-error">{t('admin:brokenTemplate')}</p>
       )}
       {/* The name is the shop's own text. */}
-      <strong>{name}</strong>
-      <span className="admin-shelf-buttons">
-        {move('front', 'admin:moveFront', '⇤', place === 0)}
-        {move('left', 'admin:moveLeft', '←', place === 0)}
-        {move('right', 'admin:moveRight', '→', last)}
-      </span>
+      <p className="admin-shelf-name">
+        <span className="admin-shelf-place">{place + 1}</span>
+        <strong>{name}</strong>
+      </p>
       {confirming ? (
-        <span className="admin-shelf-buttons">
-          <button type="button" aria-disabled={busy} onClick={onTakeOff}>
+        <div className="admin-shelf-ask">
+          <p>{t('admin:unlinkAsk')}</p>
+          <button type="button" autoFocus aria-disabled={busy} onClick={onTakeOff}>
             {t('admin:confirmUnlink')}
           </button>
           <button
             type="button"
             onClick={() => {
+              setCancelled(true);
               setConfirming(false);
             }}
           >
             {t('admin:cancel')}
           </button>
-        </span>
+        </div>
       ) : (
-        <span className="admin-shelf-buttons">
-          <button type="button" aria-label={`${t('admin:edit')}: ${name}`} onClick={onEdit}>
-            {t('admin:edit')}
-          </button>
-          <button
-            type="button"
-            aria-label={`${t('admin:unlink')}: ${name}`}
-            title={t('admin:unlink')}
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            ×
-          </button>
-        </span>
+        <div className="admin-shelf-actions">
+          <span className="admin-shelf-buttons">
+            {move('front', 'admin:moveFront', <FrontIcon />, place === 0)}
+            {move('left', 'admin:moveLeft', <LeftIcon />, place === 0)}
+            {move('right', 'admin:moveRight', <RightIcon />, last)}
+          </span>
+          <span className="admin-shelf-buttons">
+            <button
+              type="button"
+              aria-label={`${t('admin:edit')}: ${name}`}
+              title={t('admin:edit')}
+              onClick={onEdit}
+            >
+              <EditIcon />
+            </button>
+            <button
+              type="button"
+              autoFocus={cancelled}
+              aria-label={`${t('admin:unlink')}: ${name}`}
+              title={t('admin:unlink')}
+              onClick={() => {
+                setConfirming(true);
+              }}
+            >
+              <CrossIcon />
+            </button>
+          </span>
+        </div>
       )}
     </li>
   );

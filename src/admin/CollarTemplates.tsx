@@ -6,6 +6,7 @@ import { useT } from '../i18n/I18nContext';
 import { AddCollarTemplate } from './AddCollarTemplate';
 import { loadTemplates, setBottleTemplates, type AdminBottle, type AdminTemplate } from './api';
 import { errorText } from './errorText';
+import { CrossIcon, EditIcon, PlusIcon, WithIcon } from './icons';
 import { CollarPreview } from './previews';
 
 interface CollarTemplatesProps {
@@ -85,7 +86,7 @@ export function CollarTemplates({ bottle, onEdit, onTemplateIds }: CollarTemplat
                     onEdit(template);
                   }}
                 >
-                  {t('admin:edit')}
+                  <WithIcon icon={<EditIcon />}>{t('admin:edit')}</WithIcon>
                 </button>
                 {confirming === template.id ? (
                   <>
@@ -110,7 +111,7 @@ export function CollarTemplates({ bottle, onEdit, onTemplateIds }: CollarTemplat
                       setConfirming(template.id);
                     }}
                   >
-                    {t('admin:unlink')}
+                    <WithIcon icon={<CrossIcon />}>{t('admin:unlink')}</WithIcon>
                   </button>
                 )}
               </span>
@@ -125,7 +126,7 @@ export function CollarTemplates({ bottle, onEdit, onTemplateIds }: CollarTemplat
             onEdit(null);
           }}
         >
-          {t('admin:newCollarTemplate')}
+          <WithIcon icon={<PlusIcon />}>{t('admin:newCollarTemplate')}</WithIcon>
         </button>
         <button
           type="button"
@@ -134,7 +135,7 @@ export function CollarTemplates({ bottle, onEdit, onTemplateIds }: CollarTemplat
             setAdding(!adding);
           }}
         >
-          {t('admin:addExistingCollar')}
+          <WithIcon icon={<PlusIcon />}>{t('admin:addExistingCollar')}</WithIcon>
         </button>
       </div>
       {adding && (

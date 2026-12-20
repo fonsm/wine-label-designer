@@ -2,6 +2,7 @@
 // deletes the idea and its earlier versions from the shop for good.
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { DeleteIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 import { deleteIdea, type TemplateIdea } from './templateIdeas';
 
@@ -56,7 +57,7 @@ export function DeleteIdea({
             setStatus({ kind: 'asking' });
           }}
         >
-          {t('admin:ideaDelete')}
+          <WithIcon icon={<DeleteIcon />}>{t('admin:ideaDelete')}</WithIcon>
         </button>
       </div>
     );

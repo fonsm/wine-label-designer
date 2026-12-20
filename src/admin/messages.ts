@@ -22,6 +22,7 @@ export interface AdminMessages {
   unlink: string;
   confirmUnlink: string;
   unlinkHint: string;
+  unlinkAsk: string;
   cancel: string;
   templateName: string;
   save: string;
@@ -101,6 +102,7 @@ export interface AdminMessages {
   storefrontOff: string;
   collarTemplates: string;
   collarNotOffered: string;
+  collarHow: string;
   noCollarTemplates: string;
   newCollarTemplate: string;
   addExistingCollar: string;
@@ -232,7 +234,6 @@ export interface AdminMessages {
   backToTemplates: string;
   backToIdeas: string;
   backToReview: string;
-  askIdeas: string;
   newFor: string;
   offeredOn: string;
   occasion: string;
@@ -273,6 +274,11 @@ export interface AdminMessages {
   moveFront: string;
   moveLeft: string;
   moveRight: string;
+  orderHint: string;
+  showFirst: string;
+  shownFirst: string;
+  showAll: string;
+  showFewer: string;
   reviewTitle: string;
   reviewIntro: string;
   reviewNone: string;
@@ -320,6 +326,7 @@ const en: AdminMessages = {
   unlink: 'Remove from this bottle',
   confirmUnlink: 'Yes, remove it',
   unlinkHint: 'The template stays in your shop and on other bottles.',
+  unlinkAsk: 'Remove from this bottle?',
   cancel: 'Cancel',
   templateName: 'Template name',
   save: 'Save in the shop',
@@ -410,8 +417,9 @@ const en: AdminMessages = {
   storefrontOff:
     'The shop page cannot read these graphics yet: in Settings → Custom data → Metaobjects → Graphic, turn on storefront access.',
   collarTemplates: 'Collar templates',
-  collarNotOffered:
-    'This bottle offers no collar label. For collar templates, set its field "Collar label" (collar) to true.',
+  collarNotOffered: 'no collar label',
+  collarHow:
+    'To offer a collar label on a bottle, set its field "Collar label" (collar) to true in Shopify.',
   noCollarTemplates:
     'This bottle has no collar templates yet. Shoppers get the automatic collar label.',
   newCollarTemplate: 'New collar template',
@@ -452,11 +460,11 @@ const en: AdminMessages = {
     'Each idea is checked and drawn here, in your browser, as designed and with long buyer texts. An idea becomes a template only when you approve it.',
   ideasFilter: 'Bottle',
   ideasAllBottles: 'All bottles',
-  ideasNone: 'No requests yet. Choose "Request label ideas" to ask Claude for new templates.',
+  ideasNone: 'No requests yet. Choose "Ask Claude for ideas" to get new templates.',
   ideasBroken: 'An entry could not be read (field "{{field}}"): {{id}}',
   bottleIdeasNoSize:
     "Set this bottle's label width and height first: ideas are made at exactly that size.",
-  requestIdeas: 'Request label ideas',
+  requestIdeas: 'Ask Claude for ideas',
   requestBrief: 'What should the labels be like?',
   requestBriefHint: 'For example: weddings, playful, with a little gold.',
   requestCount: 'Ideas per label size',
@@ -468,7 +476,7 @@ const en: AdminMessages = {
   requestNeedsBrief: 'Please describe the labels you want.',
   requestNeedsBottle: 'Choose at least one bottle.',
   requestSaved:
-    'Request saved. Claude Code makes the ideas the next time it runs; they then appear under "Template ideas".',
+    'Request saved. Claude Code makes the ideas the next time it runs; they then appear under "Ideas".',
   requestHeading: 'Request of {{date}}',
   requestFor: 'For: {{bottles}}',
   requestOpen: 'Waiting for Claude Code.',
@@ -564,7 +572,6 @@ const en: AdminMessages = {
   backToTemplates: 'Back to the templates',
   backToIdeas: 'Back to the ideas',
   backToReview: 'Back to the check',
-  askIdeas: 'Ask Claude for ideas',
   newFor: 'New template for:',
   offeredOn: 'Offered on',
   occasion: 'Occasion',
@@ -607,6 +614,11 @@ const en: AdminMessages = {
   moveFront: 'Move to the front',
   moveLeft: 'Move left',
   moveRight: 'Move right',
+  orderHint: 'Drag a template to another place, or use its arrows.',
+  showFirst: 'Show first:',
+  shownFirst: 'Buyers now see these first on {{bottle}}: {{occasion}}',
+  showAll: 'Show all {{count}} templates',
+  showFewer: 'Show fewer',
   reviewTitle: 'Recreate for {{bottle}}',
   reviewIntro:
     "This bottle's label is {{size}}. The app has laid each template out again. Look at them, then save. The originals stay as they are.",
@@ -659,6 +671,7 @@ const de: AdminMessages = {
   unlink: 'Von dieser Flasche entfernen',
   confirmUnlink: 'Ja, entfernen',
   unlinkHint: 'Die Vorlage bleibt in Ihrem Shop und an anderen Flaschen.',
+  unlinkAsk: 'Von dieser Flasche entfernen?',
   cancel: 'Abbrechen',
   templateName: 'Name der Vorlage',
   save: 'Im Shop speichern',
@@ -749,8 +762,9 @@ const de: AdminMessages = {
   storefrontOff:
     'Die Shop-Seite kann diese Grafiken noch nicht lesen: Schalten Sie unter Einstellungen → Benutzerdefinierte Daten → Metaobjekte → Graphic den Storefront-Zugriff ein.',
   collarTemplates: 'Halsetikett-Vorlagen',
-  collarNotOffered:
-    'Diese Flasche bietet kein Halsetikett an. Für Halsetikett-Vorlagen setzen Sie ihr Feld „Collar label“ (collar) auf „true“.',
+  collarNotOffered: 'kein Halsetikett',
+  collarHow:
+    'Um bei einer Flasche ein Halsetikett anzubieten, setzen Sie in Shopify ihr Feld „Collar label“ (collar) auf „true“.',
   noCollarTemplates:
     'Diese Flasche hat noch keine Halsetikett-Vorlagen. Kunden erhalten das automatische Halsetikett.',
   newCollarTemplate: 'Neue Halsetikett-Vorlage',
@@ -793,11 +807,11 @@ const de: AdminMessages = {
   ideasFilter: 'Flasche',
   ideasAllBottles: 'Alle Flaschen',
   ideasNone:
-    'Noch keine Anfragen. Wählen Sie „Etikettenideen anfordern“, um Claude um neue Vorlagen zu bitten.',
+    'Noch keine Anfragen. Wählen Sie „Claude um Ideen bitten“, um neue Vorlagen zu bekommen.',
   ideasBroken: 'Ein Eintrag konnte nicht gelesen werden (Feld „{{field}}“): {{id}}',
   bottleIdeasNoSize:
     'Legen Sie zuerst Breite und Höhe des Etiketts dieser Flasche fest: Ideen werden genau in dieser Größe entworfen.',
-  requestIdeas: 'Etikett-Ideen anfragen',
+  requestIdeas: 'Claude um Ideen bitten',
   requestBrief: 'Wie sollen die Etiketten sein?',
   requestBriefHint: 'Zum Beispiel: Hochzeiten, verspielt, mit etwas Gold.',
   requestCount: 'Ideen je Etikettengröße',
@@ -809,7 +823,7 @@ const de: AdminMessages = {
   requestNeedsBrief: 'Bitte beschreiben Sie die gewünschten Etiketten.',
   requestNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
   requestSaved:
-    'Anfrage gespeichert. Claude Code entwirft die Ideen, wenn es das nächste Mal läuft; sie erscheinen dann unter „Vorlagen-Ideen“.',
+    'Anfrage gespeichert. Claude Code entwirft die Ideen, wenn es das nächste Mal läuft; sie erscheinen dann unter „Ideen“.',
   requestHeading: 'Anfrage vom {{date}}',
   requestFor: 'Für: {{bottles}}',
   requestOpen: 'Wartet auf Claude Code.',
@@ -907,7 +921,6 @@ const de: AdminMessages = {
   backToTemplates: 'Zurück zu den Vorlagen',
   backToIdeas: 'Zurück zu den Ideen',
   backToReview: 'Zurück zur Prüfung',
-  askIdeas: 'Claude um Ideen bitten',
   newFor: 'Neue Vorlage für:',
   offeredOn: 'Angeboten bei',
   occasion: 'Anlass',
@@ -950,6 +963,11 @@ const de: AdminMessages = {
   moveFront: 'Ganz nach vorn',
   moveLeft: 'Nach links',
   moveRight: 'Nach rechts',
+  orderHint: 'Ziehen Sie eine Vorlage an einen anderen Platz oder nutzen Sie ihre Pfeile.',
+  showFirst: 'Zuerst zeigen:',
+  shownFirst: 'Kunden sehen bei {{bottle}} jetzt zuerst: {{occasion}}',
+  showAll: 'Alle {{count}} Vorlagen zeigen',
+  showFewer: 'Weniger zeigen',
   reviewTitle: 'Neu anlegen für {{bottle}}',
   reviewIntro:
     'Das Etikett dieser Flasche ist {{size}} groß. Die App hat jede Vorlage neu angeordnet. Sehen Sie sie an und speichern Sie dann. Die Originale bleiben, wie sie sind.',

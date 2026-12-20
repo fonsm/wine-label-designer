@@ -8,6 +8,7 @@ import { listAllTemplates, type AdminBottle, type AdminTemplate } from './api';
 import { collarBottle } from './collar';
 import { collarSheet } from '../collar/sheet';
 import { CollarPreview } from './previews';
+import { CrossIcon, PlusIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 
 interface AddCollarTemplateProps {
@@ -94,7 +95,7 @@ export function AddCollarTemplate({ bottle, ids, onAdd, onClose }: AddCollarTemp
       <div className="admin-add-head">
         <h5 id={listId}>{t('admin:otherCollarTemplates')}</h5>
         <button type="button" onClick={onClose}>
-          {t('admin:close')}
+          <WithIcon icon={<CrossIcon />}>{t('admin:close')}</WithIcon>
         </button>
       </div>
       {error && (
@@ -133,7 +134,7 @@ export function AddCollarTemplate({ bottle, ids, onAdd, onClose }: AddCollarTemp
                     aria-disabled={adding !== null}
                     onClick={() => void add(template)}
                   >
-                    {t('admin:add')}
+                    <WithIcon icon={<PlusIcon />}>{t('admin:add')}</WithIcon>
                   </button>
                   {size && <span className="editor-hint">{t('admin:otherSize', { size })}</span>}
                 </span>
