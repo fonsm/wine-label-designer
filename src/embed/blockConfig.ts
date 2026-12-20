@@ -26,6 +26,10 @@ export interface EmbedInput {
   fullCoverWidth?: string | undefined;
   fullCoverHeight?: string | undefined;
   fullCoverPanelWidth?: string | undefined;
+  /** The JSON script with the product's wine_info metafields (an object by key), or none. */
+  wineInfoJson?: string | null | undefined;
+  /** data-label-language: the language of the full cover's fixed words, or none (German). */
+  labelLanguage?: string | undefined;
   /** The text of the JSON script with the bottle's label templates (a list), or null. */
   templatesJson: string | null;
   /** The text of the JSON script with the product's options and variants, or null. */

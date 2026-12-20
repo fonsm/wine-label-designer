@@ -3,6 +3,7 @@ import { maxCollarHeightMm } from '../collar/geometry';
 import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import { BOTTLES, bottleShape, templateDesign } from '../templates/catalog';
 import { COLLAR_TEMPLATE_VERSION } from '../collar/templateFile';
+import { exampleWineInfo } from '../fullCover/testing/exampleWine';
 import { parseEmbedConfig } from './config';
 
 const parse = (input: Partial<Parameters<typeof parseEmbedConfig>[0]>, preferred = ['en-US']) =>
@@ -202,7 +203,13 @@ describe("parseEmbedConfig: the label size (the shop's Bottle entry)", () => {
 });
 
 describe("parseEmbedConfig: the full cover's size (the shop's Bottle entry)", () => {
-  const sizes = { fullCoverWidth: '247', fullCoverHeight: '110.0', fullCoverPanelWidth: ' 127 ' };
+  const sizes = {
+    fullCoverWidth: '247',
+    fullCoverHeight: '110.0',
+    fullCoverPanelWidth: ' 127 ',
+    // A product with all its mandatory details (its own tests below).
+    wineInfoJson: JSON.stringify(exampleWineInfo),
+  };
   const parseCover = (change: Partial<Parameters<typeof parse>[0]> = {}) =>
     parse({ bottleId: 'schlegel-750', ...sizes, ...change });
 
@@ -261,6 +268,64 @@ describe("parseEmbedConfig: the full cover's size (the shop's Bottle entry)", ()
     const config = parseCover({ bottleId: 'unknown' });
     expect(config.fullCover).toBeNull();
     expect(config.warnings).toHaveLength(1);
+  });
+});
+
+describe("parseEmbedConfig: the full cover's wine details (product metafields wine_info.*)", () => {
+  const parseWine = (
+    wineInfoJson: string | null | undefined,
+    change: Partial<Parameters<typeof parse>[0]> = {},
+  ) =>
+    parse({
+      bottleId: 'schlegel-750',
+      fullCoverWidth: '247',
+      fullCoverHeight: '110',
+      fullCoverPanelWidth: '127',
+      wineInfoJson,
+      ...change,
+    });
+  const example = JSON.stringify(exampleWineInfo);
+
+  it("offers the full cover with the product's details, in German by default", () => {
+    for (const labelLanguage of [undefined, '', 'de', ' DE ']) {
+      const config = parseWine(example, { labelLanguage });
+      expect(config.fullCover?.wine.wineName).toBe('Riesling Kabinett 2025');
+      expect(config.fullCover?.labelLanguage).toBe('de');
+      expect(config.warnings).toEqual([]);
+    }
+  });
+
+  it('does not offer it when details are missing, and names each field', () => {
+    const config = parseWine(
+      JSON.stringify({ ...exampleWineInfo, allergens: null, bottler: '', nutrition: 'Salz: 0 g' }),
+    );
+    expect(config.fullCover).toBeNull();
+    expect(config.warnings).toHaveLength(1);
+    expect(config.warnings[0]).toContain('No full cover for this product');
+    for (const field of ['allergens', 'nutrition has no row "Fett"', 'bottler'])
+      expect(config.warnings[0]).toContain(`wine_info.${field}`);
+  });
+
+  it('does not offer it without the details, or with broken data', () => {
+    for (const json of [undefined, null, '', 'null', '{', '[]']) {
+      const config = parseWine(json);
+      expect(config.fullCover, String(json)).toBeNull();
+      expect(config.warnings, String(json)).toHaveLength(1);
+      expect(config.warnings[0]).toContain('No full cover for this product');
+    }
+  });
+
+  it('does not offer it in a label language the app does not have, and lists those it has', () => {
+    const config = parseWine(example, { labelLanguage: 'fr' });
+    expect(config.fullCover).toBeNull();
+    expect(config.warnings).toEqual([
+      'No full cover for this product: the label language "fr" is not one of: de.',
+    ]);
+  });
+
+  it('says nothing about the details when the bottle has no full cover', () => {
+    const none = { fullCoverWidth: '', fullCoverHeight: '', fullCoverPanelWidth: '' };
+    expect(parseWine(null, none).warnings).toEqual([]);
   });
 });
 

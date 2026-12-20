@@ -4,7 +4,7 @@ A second kind of personalised label that wraps all the way around the bottle's b
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
 and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
 written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
-it; step 1 is built.
+it; steps 1 and 2 are built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -139,6 +139,22 @@ All seven rows are required (energy, fat, saturated fat, carbohydrates, sugars, 
 a row starting with "davon" is printed indented. The app checks the rows by their names in the
 label language and prints the values as written.
 
+Built in step 2: `src/fullCover/wineInfo.ts` (`src/fullCover/wineInfo.test.ts`), read from the
+block's `data-wine-info` script by `src/embed/config.ts` (`src/embed/config.test.ts`,
+`e2e/embed.spec.ts`). The console names every missing or wrong field at once. The details are only
+checked when the bottle has a valid full cover. What counts as wrong (assumptions, 2026-12-20):
+
+- `alcohol`: not a number from 0 to 25, or with more than one decimal (the app never rounds it);
+  `volume_ml`: not a whole number above 0.
+- `nutrition`: a row that is not `Name: value`, a row twice, or a row the app does not know (for
+  example "Ballaststoffe"): nothing is left out silently. The order of the rows, capitals and spare
+  spaces do not matter. The values themselves are not checked.
+- **Sparkling wine** (needs `sugar_content`): `category` or `pdo_pgi` contains "Schaumwein", "Sekt",
+  "Champagne", "Crémant" or "Cava". **De-alcoholised** (needs `minimum_durability`): `category`
+  contains "entalkoholisiert", also partly. A wine described in other words is not recognised, for
+  example a sparkling Prosecco: the shop owner must fill in the field themselves.
+- A label language other than `de`: the full cover is not offered.
+
 ### Block settings (theme app extension)
 
 - **Its value for a full-cover label** (default `Full cover label`): the third value of the
@@ -225,7 +241,8 @@ Each step one pull request, tests first (AGENTS.md).
    margins); the 3D wrap all around with the seam out of sight from the front. **Built**; nothing
    uses it in the popup before step 6.
 2. **Product data:** read and check the `wine_info` metafields, including the `nutrition` rows;
-   the "not offered" rule with its console messages.
+   the "not offered" rule with its console messages. **Built**; the shop's block sends the data from
+   step 8.
 3. **Drawing the panel** (`src/render/`): the layout above, shared by the editor, the preview and
    the PDF; the spine's automatic colour.
 4. **PDF:** the full cover as one page with bleed, the panel at 600 dpi like all PDF text.
@@ -249,7 +266,8 @@ Each step one pull request, tests first (AGENTS.md).
   on the panel would allow every answer later without changing the layout.
 - **Print tests:** confirm the three sizes and the 10 mm overlap on real bottles, and whether the
   printer takes the Champagne's 294 mm.
-- **Real product data and legal review** of the panel's content (dummy data for now).
+- **Real product data and legal review** of the panel's content (dummy data for now), including how
+  sparkling and de-alcoholised wines are recognised (see "Product metafields").
 - **Where the seam is:** at the bottle's right side (see "3D preview"). In the middle of the back it
   would need part of the panel on each side of the design area. To confirm on the print tests.
 - **Panel minimum width** of 100 mm and the content fitting the box with real ingredient lists.
