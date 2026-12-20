@@ -63,6 +63,90 @@ export function isValidLabelSize({ widthMm, heightMm }: LabelSize): boolean {
   );
 }
 
+/**
+ * The full-cover label (docs/specs/full-cover-label.md): flat, it is [fixed panel | design area].
+ * On the bottle, the label's right end lies over the panel's left edge (the overlap).
+ * The limits are assumptions until the test prints on real bottles.
+ */
+export const FULL_COVER_MIN_OVERLAP_MM = 3;
+export const FULL_COVER_MAX_OVERLAP_MM = 20;
+/** The panel's smallest width: the legal box and the spine need it. */
+export const FULL_COVER_MIN_PANEL_MM = 100;
+/** The white legal box on the panel: its distance from the panel's edges (the spine is right of it). */
+export const FULL_COVER_BOX_MARGINS_MM = { left: 14, right: 22, top: 5, bottom: 5 } as const;
+/** A slightly thinner bottle makes the overlap this much larger: the legal box stays clear of it. */
+export const FULL_COVER_OVERLAP_TOLERANCE_MM = 3;
+
+/** The whole flat label and its panel, which includes the overlap. */
+export interface FullCoverSize extends LabelSize {
+  panelWidthMm: number;
+}
+
+export interface FullCover extends FullCoverSize {
+  /** The shopper's part, right of the panel. */
+  designArea: LabelSize;
+  /** The panel's left strip that the label's right end covers on the bottle. */
+  overlapMm: number;
+  /** The white box with the mandatory details, from the panel's top left corner. */
+  legalBox: LabelSize & { x: number; y: number };
+}
+
+/** The straight body a full cover wraps around (a BottleShape). */
+interface StraightBody {
+  bodyRadiusMm: number;
+  labelZone: { bottomMm: number; topMm: number };
+}
+
+/** Rounds away floating-point noise, so limits hold exactly (129.2 - 14.5 is 114.7). */
+const exactMm = (mm: number) => Number(mm.toFixed(6));
+
+/** A full cover's parts on this bottle, or why it cannot be offered (for the console). */
+export function fullCoverGeometry(
+  { widthMm, heightMm, panelWidthMm }: FullCoverSize,
+  body: StraightBody,
+): FullCover | { problem: string } {
+  const sides = [widthMm, heightMm, panelWidthMm];
+  if (!sides.every((side) => side >= MIN_LABEL_SIZE_MM && side <= MAX_LABEL_SIZE_MM)) {
+    return {
+      problem: `width, height and panel width must be ${String(MIN_LABEL_SIZE_MM)} to ${String(MAX_LABEL_SIZE_MM)} mm`,
+    };
+  }
+  const overlapMm = exactMm(widthMm - 2 * Math.PI * body.bodyRadiusMm);
+  if (overlapMm < FULL_COVER_MIN_OVERLAP_MM || overlapMm > FULL_COVER_MAX_OVERLAP_MM) {
+    return {
+      problem: `the overlap is ${overlapMm.toFixed(1)} mm, not ${String(FULL_COVER_MIN_OVERLAP_MM)} to ${String(FULL_COVER_MAX_OVERLAP_MM)} mm (the width minus the bottle's circumference)`,
+    };
+  }
+  const straightMm = exactMm(body.labelZone.topMm - body.labelZone.bottomMm);
+  if (heightMm > straightMm) {
+    return { problem: `the height must be at most the straight body, ${String(straightMm)} mm` };
+  }
+  if (panelWidthMm < FULL_COVER_MIN_PANEL_MM) {
+    return { problem: `the panel must be at least ${String(FULL_COVER_MIN_PANEL_MM)} mm wide` };
+  }
+  const designWidthMm = exactMm(widthMm - panelWidthMm);
+  if (designWidthMm < MIN_LABEL_SIZE_MM) {
+    return {
+      problem: `the design area must be at least ${String(MIN_LABEL_SIZE_MM)} mm wide (the width minus the panel)`,
+    };
+  }
+  const box = FULL_COVER_BOX_MARGINS_MM;
+  const boxX = Math.max(box.left, overlapMm + FULL_COVER_OVERLAP_TOLERANCE_MM);
+  return {
+    widthMm,
+    heightMm,
+    panelWidthMm,
+    designArea: { widthMm: designWidthMm, heightMm },
+    overlapMm,
+    legalBox: {
+      x: boxX,
+      y: box.top,
+      widthMm: panelWidthMm - boxX - box.right,
+      heightMm: heightMm - box.top - box.bottom,
+    },
+  };
+}
+
 export interface PixelSize {
   width: number;
   height: number;

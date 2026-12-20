@@ -84,6 +84,27 @@ describe('createBottleScene', () => {
     expect(texture?.offset.x).toBeCloseTo(uv.offsetX, 12);
   });
 
+  it('wraps a full cover all around, also when only its panel changes', () => {
+    const schlegel = bottleShape('schlegel-750');
+    const view = createBottleScene(schlegel);
+    const canvas = fakeCanvas(1024, 456);
+    const start = () => {
+      const geometry = view.label.geometry;
+      if (!(geometry instanceof CylinderGeometry)) throw new Error('expected a cylinder segment');
+      return geometry.parameters.thetaStart;
+    };
+    for (const panelWidthMm of [127, 117]) {
+      const size = { widthMm: 247, heightMm: 110, panelWidthMm };
+      view.setLabel(canvas, size);
+      const wrap = labelWrap(size, schlegel);
+      expect(start()).toBe(wrap.thetaStart);
+      expect(view.labelTexture()?.offset.x).toBeCloseTo(wrap.uv.offsetX, 12);
+    }
+    // Back to a normal label of the same size.
+    view.setLabel(canvas, { widthMm: 247, heightMm: 110 });
+    expect(start()).toBeCloseTo(-Math.PI, 12);
+  });
+
   it('glass glows from the light shining through it, most in the middle', () => {
     const glass = createBottleScene(bottle).glass.material;
     expect(glass.emissive.getHex()).not.toBe(0);

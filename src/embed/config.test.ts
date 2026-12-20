@@ -201,6 +201,69 @@ describe("parseEmbedConfig: the label size (the shop's Bottle entry)", () => {
   });
 });
 
+describe("parseEmbedConfig: the full cover's size (the shop's Bottle entry)", () => {
+  const sizes = { fullCoverWidth: '247', fullCoverHeight: '110.0', fullCoverPanelWidth: ' 127 ' };
+  const parseCover = (change: Partial<Parameters<typeof parse>[0]> = {}) =>
+    parse({ bottleId: 'schlegel-750', ...sizes, ...change });
+
+  it("reads the whole label's size and works out the design area from the bottle", () => {
+    const config = parseCover();
+    expect(config.fullCover).toMatchObject({
+      widthMm: 247,
+      heightMm: 110,
+      panelWidthMm: 127,
+      designArea: { widthMm: 120, heightMm: 110 },
+    });
+    expect(config.warnings).toEqual([]);
+    // The normal label keeps its own size.
+    expect(config.labelSize).toEqual({ widthMm: 90, heightMm: 120 });
+  });
+
+  it('offers none, without a warning, when the shop has not set it', () => {
+    expect(parse({ bottleId: 'schlegel-750' }).fullCover).toBeNull();
+    const config = parseCover({
+      fullCoverWidth: '',
+      fullCoverHeight: ' ',
+      fullCoverPanelWidth: undefined,
+    });
+    expect(config.fullCover).toBeNull();
+    expect(config.warnings).toEqual([]);
+  });
+
+  it('offers none when a field is missing, and names it', () => {
+    for (const [field, key] of [
+      ['fullCoverWidth', 'full_cover_width_mm'],
+      ['fullCoverHeight', 'full_cover_height_mm'],
+      ['fullCoverPanelWidth', 'full_cover_panel_width_mm'],
+    ] as const) {
+      const config = parseCover({ [field]: '' });
+      expect(config.fullCover, field).toBeNull();
+      expect(config.warnings, field).toHaveLength(1);
+      expect(config.warnings[0], field).toContain('No full cover');
+      expect(config.warnings[0], field).toContain(key);
+    }
+  });
+
+  it('offers none when a size does not fit the bottle, and says why', () => {
+    for (const [change, reason] of [
+      [{ fullCoverWidth: 'abc' }, '30 to 300 mm'],
+      [{ fullCoverHeight: '130' }, 'straight body'],
+      // A Schlegel's label around the wider Champagne bottle.
+      [{ bottleId: 'champagne-750', fullCoverHeight: '100' }, 'overlap'],
+    ] as const) {
+      const config = parseCover(change);
+      expect(config.fullCover, reason).toBeNull();
+      expect(config.warnings.join('\n'), reason).toContain(reason);
+    }
+  });
+
+  it('is not offered without a valid bottle (the standard bottle is a fallback)', () => {
+    const config = parseCover({ bottleId: 'unknown' });
+    expect(config.fullCover).toBeNull();
+    expect(config.warnings).toHaveLength(1);
+  });
+});
+
 describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)", () => {
   const classic = templateDesign('classic');
   const shopTemplate = (id: string, name: string, design: unknown = classic) => ({

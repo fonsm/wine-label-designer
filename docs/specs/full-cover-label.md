@@ -2,8 +2,9 @@
 
 A second kind of personalised label that wraps all the way around the bottle's body: a **fixed
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
-and the shopper's **design area** at the front. Not built yet: this file is the plan, written from
-the project owner's decisions in the chat of 2026-12-19. Each build step below updates it.
+and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
+written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
+it; step 1 is built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -93,7 +94,11 @@ The app works out the rest from the bottle's shape: the design area (width − p
 (width − circumference). **Checks** (the full cover is not offered if one fails, with a console
 warning): all three sizes set and within 30 to 300 mm; overlap between 3 and 20 mm; height at most
 the straight body; panel at least wide enough for the legal box (assumption: 100 mm); design area
-at least 30 mm.
+at least 30 mm. With all three fields empty there is no warning: the bottle simply has no full cover.
+
+Built in step 1: `fullCoverGeometry` in `src/print/geometry.ts` (`src/print/fullCover.test.ts`), read
+from the block's `data-full-cover-width`, `data-full-cover-height` and `data-full-cover-panel-width`
+by `src/embed/config.ts` (`src/embed/config.test.ts`).
 
 ### Product metafields `wine_info.*`
 
@@ -157,6 +162,10 @@ the label height.
 
 - **Background:** the panel colour over the whole panel (bleed included).
 - **Overlap strip:** 0 to 10 mm, empty. In the editor a dashed guide marks it; it is not printed.
+- **Larger overlaps** (assumption, 2026-12-19): the limits allow an overlap up to 20 mm, but the legal
+  box starts at 14 mm, so the label's right end could cover mandatory details. The box therefore
+  starts at 14 mm or 3 mm right of the overlap, whichever is more (3 mm: the glass tolerance). At the
+  three sizes above it stays at 14 mm.
 - **Legal box:** white, corners rounded 2.6 mm, from x = 14 to `P` − 22, y = 5 to `H` − 5;
   padding 3.2 mm top and bottom, 3.7 mm left and right. Content, top to bottom:
   1. `producer` (6.75 pt, semibold, letter spacing 0.14 em, capitals) and `wine_name` (12 pt,
@@ -192,8 +201,11 @@ the label height.
   section **"Back of the bottle" / „Rückseite"** in the side panel: the panel colour (swatches taken
   from the design's colours, plus any colour). Default: the template's colour, else the design's
   background colour.
-- **3D preview:** the label wraps all 360° (`src/preview/wrap.ts` today cuts a label wider than the
-  circumference), with the seam and overlap at the back; the bottle can be turned to see the panel.
+- **3D preview:** the label wraps all 360° (`src/preview/wrap.ts`, built in step 1), with the middle
+  of the design area at the front; the bottle can be turned to see the panel. The seam is the design
+  area's right edge, over the panel's empty left strip. As the design area is about half the
+  circumference, the seam is just past the bottle's right side (about 90° from the front), not in the
+  middle of the back: out of sight from the front, seen when the bottle is turned.
   The flat preview shows the whole flat label.
 - **Save label:** the PDF is the whole full cover; `_Label kind` is added.
 
@@ -210,7 +222,8 @@ Each step one pull request, tests first (AGENTS.md).
 
 1. **Bottle fields and geometry:** read and check the three Bottle fields (`src/embed/config.ts`);
    the full cover's geometry in `src/print/geometry.ts` (named constants: overlap limits, box
-   margins); the 3D wrap all around with the seam at the back.
+   margins); the 3D wrap all around with the seam out of sight from the front. **Built**; nothing
+   uses it in the popup before step 6.
 2. **Product data:** read and check the `wine_info` metafields, including the `nutrition` rows;
    the "not offered" rule with its console messages.
 3. **Drawing the panel** (`src/render/`): the layout above, shared by the editor, the preview and
@@ -219,7 +232,8 @@ Each step one pull request, tests first (AGENTS.md).
 5. **Design file:** schema version 12 with `labelKind` and `fullCover.panelColor`, the migration
    (older files are `"label"`), "opens only as its kind".
 6. **Popup:** the third variant value, step 1's full-cover templates, the locked panel next to the
-   canvas, "Back of the bottle", `_Label kind`.
+   canvas, "Back of the bottle", `_Label kind`. The flat fallback (`src/preview/flat.ts`) still
+   expects the label's middle at the front, so it needs its full-cover version here.
 7. **Admin page:** "Full-cover templates".
 8. **Shopify app** (`fonsm/wine-label-wizard-shopify`): the block's new settings and data, the
    locale texts (German and English), SETUP.md (definitions, dummy product data).
@@ -236,4 +250,6 @@ Each step one pull request, tests first (AGENTS.md).
 - **Print tests:** confirm the three sizes and the 10 mm overlap on real bottles, and whether the
   printer takes the Champagne's 294 mm.
 - **Real product data and legal review** of the panel's content (dummy data for now).
+- **Where the seam is:** at the bottle's right side (see "3D preview"). In the middle of the back it
+  would need part of the panel on each side of the design area. To confirm on the print tests.
 - **Panel minimum width** of 100 mm and the content fitting the box with real ingredient lists.

@@ -8,6 +8,7 @@ These were decided without confirmed requirements and can be changed:
 
 - **Label geometry:** 90 × 120 mm (default size), 300 DPI, 3 mm bleed, 3 mm safe margin.
   The values live in one module, `src/print/geometry.ts`.
+- **Full-cover label** (planned, [full-cover-label.md](full-cover-label.md); the same module): overlap 3 to 20 mm, panel at least 100 mm wide, legal box 14 mm from the panel's left edge, 22 mm from its right edge and 5 mm from its top and bottom, and always at least 3 mm clear of the overlap.
 - **Label size setting** (decided by the project owner): the editor offers the presets from `LABEL_SIZE_PRESETS` (for now only 90 × 120 mm) and a custom size. Custom sizes are limited to **30–300 mm** per side; design files with a size outside this range are refused. When the size changes, elements keep their size and their position relative to the label centre, and may stick out of a smaller label. Typing a size is one undo step. The low-resolution warning for uploads uses the current label size.
 - **PDF export** (`src/export`, all lengths in `src/print/geometry.ts`):
   - **True size**: everything is placed in millimetres converted to PDF points (1 pt = 1/72 inch); unit tests check page and element sizes within 0.01 mm.

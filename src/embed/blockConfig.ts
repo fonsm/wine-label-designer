@@ -19,6 +19,13 @@ export interface EmbedInput {
   /** data-label-width, data-label-height: the bottle's label size in mm (the Bottle entry). */
   labelWidth: string | undefined;
   labelHeight: string | undefined;
+  /**
+   * data-full-cover-width, data-full-cover-height, data-full-cover-panel-width: the whole
+   * full-cover label and its fixed panel in mm (the Bottle entry), or none (no full cover).
+   */
+  fullCoverWidth?: string | undefined;
+  fullCoverHeight?: string | undefined;
+  fullCoverPanelWidth?: string | undefined;
   /** The text of the JSON script with the bottle's label templates (a list), or null. */
   templatesJson: string | null;
   /** The text of the JSON script with the product's options and variants, or null. */
