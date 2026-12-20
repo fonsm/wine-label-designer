@@ -11,6 +11,7 @@ import { LABEL_HEIGHT_MM, LABEL_WIDTH_MM } from '../print/geometry';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import type { AdminBottle, AdminTemplate } from './api';
 import { storedDesign } from './previews';
+import type { TemplateStart } from './TemplatesPage';
 import { TemplateSaveBar, useTemplateSaving } from './TemplateSaveBar';
 
 interface TemplateEditorProps {
@@ -18,7 +19,7 @@ interface TemplateEditorProps {
   /** The template to edit, or null for a new one. */
   template: AdminTemplate | null;
   /** What a new template starts with (a copy, or one laid out again), instead of an empty label. */
-  start: { name: string; design: Design } | null;
+  start: TemplateStart | null;
   /** The page "Back" goes to. */
   backLabel: string;
   onBack: () => void;
@@ -73,6 +74,7 @@ function TemplateDesigner({
     kind: 'label',
     template,
     defaultName: start?.name ?? t('admin:defaultName'),
+    occasion: start?.occasion ?? null,
     watched: [design],
     onTemplateIds,
   });

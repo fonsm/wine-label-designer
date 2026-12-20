@@ -1,7 +1,8 @@
 // Names of the occasion library's templates (library.ts), German and English: the "library"
 // namespace, added by the admin page only (src/admin/main.tsx). Every template needs a name here
 // (checked by a test).
-import type { Occasion } from './library';
+import { templateMessages } from './messages';
+import type { Occasion } from './occasions';
 
 export interface LibraryMessages {
   occasions: Record<Occasion, string>;
@@ -9,15 +10,7 @@ export interface LibraryMessages {
 }
 
 const en: LibraryMessages = {
-  occasions: {
-    newYear: "New Year's Eve",
-    christmas: 'Christmas',
-    easter: 'Easter',
-    mothersDay: "Mother's Day",
-    fathersDay: "Father's Day",
-    wedding: 'Weddings',
-    more: 'More templates',
-  },
+  occasions: templateMessages.en.occasions,
   names: {
     'bin-um-zwoelf-wach': 'Awake at Midnight',
     'drei-zwei-eins': 'Three, Two, One',
@@ -105,15 +98,7 @@ const en: LibraryMessages = {
 };
 
 const de: LibraryMessages = {
-  occasions: {
-    newYear: 'Silvester und Neujahr',
-    christmas: 'Weihnachten',
-    easter: 'Ostern',
-    mothersDay: 'Muttertag',
-    fathersDay: 'Vatertag',
-    wedding: 'Hochzeit',
-    more: 'Weitere Vorlagen',
-  },
+  occasions: templateMessages.de.occasions,
   names: {
     'bin-um-zwoelf-wach': 'Bin um zwölf wieder wach',
     'drei-zwei-eins': 'Drei, zwei, eins',

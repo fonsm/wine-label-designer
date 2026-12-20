@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { SideBlock } from '../editor/SideBlock';
 import { useLiveThumbnail } from './liveThumbnail';
 import { useT } from '../i18n/I18nContext';
@@ -8,6 +8,7 @@ import { activeBottles, activeTemplates, type Template } from './catalog';
 import './gallery.css';
 import { silhouette } from './silhouette';
 import { thumbnailUrl } from './thumbnails';
+import { useSeen } from './useSeen';
 
 interface GalleryPanelProps {
   /** For the editor's "Templates" button's `aria-controls`. */
@@ -87,16 +88,19 @@ export function GalleryPanel({
 /**
  * The template's picture: pre-rendered for the built-in ones, drawn live for a shop's (they carry
  * their own name; their id may be a built-in one's, the design is the shop's own). Decorative:
- * the button has the name.
+ * the button has the name. Drawn only once it comes into view: a bottle may have 250 templates.
  */
 export function TemplateThumbnail({ template }: { template: Template }) {
   const { design } = template;
   const prerendered = template.name === undefined ? thumbnailUrl(template.id) : null;
-  const live = useLiveThumbnail(design, prerendered === null);
+  const place = useRef<HTMLSpanElement>(null);
+  const seen = useSeen(place);
+  const live = useLiveThumbnail(design, prerendered === null && seen);
   const src = prerendered ?? live;
   const { widthMm, heightMm } = design.labelSize;
   return (
     <span
+      ref={place}
       className="gallery-picture gallery-label"
       style={{ aspectRatio: `${String(widthMm)} / ${String(heightMm)}` }}
     >

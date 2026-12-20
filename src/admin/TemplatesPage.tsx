@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
-import { OCCASIONS, type Occasion } from '../templates/library';
+import { OCCASIONS, type Occasion } from '../templates/occasions';
 import type { AdminBottle, AdminTemplate } from './api';
 import {
   bottleState,
@@ -33,6 +33,8 @@ export interface GalleryState {
 export interface TemplateStart {
   name: string;
   design: Design;
+  /** The occasion the shop owner chose for the template it starts from. */
+  occasion: Occasion | null;
 }
 
 interface TemplatesPageProps {
@@ -92,6 +94,7 @@ export default function TemplatesPage(props: TemplatesPageProps) {
               name: family.name,
               design: { ...state.version.design, bottleId: bottle.shape },
               template: state.version.shop,
+              occasion: family.chosenOccasion,
             },
           ]
         : [],
@@ -319,7 +322,9 @@ function TemplatePanel({
           <h3 id={titleId} ref={heading} tabIndex={-1}>
             {family.name}
           </h3>
-          <p className="editor-hint">{t(`library:occasions.${family.occasion}`)}</p>
+          {inShop.length === 0 && (
+            <p className="editor-hint">{t(`library:occasions.${family.occasion}`)}</p>
+          )}
         </div>
         <button
           type="button"
@@ -335,6 +340,18 @@ function TemplatePanel({
         <DrawnPreview key={JSON.stringify(design.labelSize)} design={design} px={PANEL_PX} />
       ) : (
         <p className="admin-error">{t('admin:brokenTemplate')}</p>
+      )}
+      {inShop.length > 0 && (
+        <OccasionField
+          value={family.occasion}
+          onChoose={(occasion) =>
+            void shop.setOccasion(
+              inShop.map(({ template }) => template.id),
+              occasion,
+              family.name,
+            )
+          }
+        />
       )}
       <h4>{t('admin:bottles')}</h4>
       <ul className="admin-family-bottles">
@@ -382,7 +399,11 @@ function TemplatePanel({
                   type="button"
                   aria-label={label(t('admin:adjust'))}
                   onClick={() => {
-                    onNew(bottle, { name: family.name, design: state.from.design });
+                    onNew(bottle, {
+                      name: family.name,
+                      design: state.from.design,
+                      occasion: family.chosenOccasion,
+                    });
                   }}
                 >
                   {t('admin:adjust')}
@@ -426,11 +447,42 @@ function TemplatePanel({
             onNew(bottle, {
               name: t('admin:copyName', { name: family.name }),
               design: startFor(design, bottle),
+              occasion: family.chosenOccasion,
             });
           }}
         />
       )}
     </aside>
+  );
+}
+
+/** Under which occasion buyers find the template in step 1. Saved at once. */
+function OccasionField({
+  value,
+  onChoose,
+}: {
+  value: Occasion;
+  onChoose: (occasion: Occasion) => void;
+}) {
+  const t = useT();
+  const id = useId();
+  return (
+    <div className="admin-occasion">
+      <label htmlFor={id}>{t('admin:occasion')}</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => {
+          onChoose(event.target.value as Occasion);
+        }}
+      >
+        {(Object.keys(OCCASIONS) as Occasion[]).map((occasion) => (
+          <option key={occasion} value={occasion}>
+            {t(`library:occasions.${occasion}`)}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 

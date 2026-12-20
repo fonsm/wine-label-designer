@@ -41,6 +41,26 @@ the shop's bottles.
   from the approved candidate, occasions, names, licence), `src/admin/library.test.ts`,
   `e2e/admin.spec.ts` ("the library groups the templates by occasion").
 
+### Occasions
+
+Decided by the project owner on 2026-12-20: buyers choose an occasion in the popup's step 1
+(docs/specs/shop.md), and the admin's gallery has the same ones as a filter. Both use
+`templateOccasion` (`src/templates/occasions.ts`), so they never disagree:
+
+1. the shop owner's choice, the Label template's field **`occasion`** (Single line text, optional):
+   `newYear`, `christmas`, `easter`, `mothersDay`, `fathersDay`, `wedding` or `more`. It is set in
+   the admin page, at the opened template; nobody types these words. Anything else counts as not set.
+2. Otherwise the library's, by the `templateId` in the stored design: a library template, also an
+   edited one, has its occasion without the field.
+3. Otherwise "More templates".
+
+- A choice is saved for all label sizes of a template, and a copy, a recreated or an adjusted
+  version keeps it. Without the field in the shop, the page says how to add it; everything else works.
+- Assumption: one occasion for each template; approved ideas start under "More templates" until the
+  shop owner chooses.
+- Tests: `src/templates/occasions.test.ts`, `src/admin/api.test.ts`, `src/admin/families.test.ts`,
+  `src/admin/library.test.ts`, `e2e/admin.spec.ts`.
+
 ## Shop graphics
 
 Each shop can add its own label graphics (decided by the project owner on 2026-12-04, AGENTS.md "Shop graphics"): SVG drawings stored as "Graphic" metaobject entries with the file in the shop's Files. The designer offers them first in the "Graphics" panel, under **From the shop**, in the shop popup and in the template editor.

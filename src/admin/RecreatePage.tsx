@@ -76,14 +76,17 @@ export default function RecreatePage({
         items.push({ family, from, next });
       } else if (state.kind === 'ready' && state.version.design) {
         const design = { ...state.version.design, bottleId: shape };
-        ready.push({ name: family.name, design, template: state.version.shop });
+        const { chosenOccasion: occasion } = family;
+        ready.push({ name: family.name, design, template: state.version.shop, occasion });
       }
     }
     return { items, ready };
   }, [templates, keys, bottle, shape, t]);
   const checks = useChecks(items);
   const toSave: LibraryItem[] = [
-    ...items.flatMap(({ family, next }) => (next ? [{ name: family.name, design: next }] : [])),
+    ...items.flatMap(({ family, next }) =>
+      next ? [{ name: family.name, design: next, occasion: family.chosenOccasion }] : [],
+    ),
     ...ready,
   ];
 
@@ -125,7 +128,11 @@ export default function RecreatePage({
                 type="button"
                 aria-label={`${t('admin:adjust')}: ${family.name}`}
                 onClick={() => {
-                  onAdjust({ name: family.name, design: next ?? from });
+                  onAdjust({
+                    name: family.name,
+                    design: next ?? from,
+                    occasion: family.chosenOccasion,
+                  });
                 }}
               >
                 {t('admin:adjust')}

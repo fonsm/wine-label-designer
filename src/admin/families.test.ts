@@ -132,6 +132,20 @@ describe('templateFamilies', () => {
     expect(ids.slice(0, order.length)).toEqual(order);
   });
 
+  it("has the occasion buyers see: the shop's choice, else the library's for its design", () => {
+    const families = familiesOf([
+      { ...shopTemplate('1', 'Mine', own(120)), occasion: 'wedding' },
+      shopTemplate('2', 'Guard', own(120, 'Frohes Fest', 'nussknacker')),
+      shopTemplate('3', 'Plain', own(120, 'Plain')),
+    ]);
+    const occasion = (name: string) => byName(families, name)[0]?.occasion;
+    expect(occasion('Mine')).toBe('wedding');
+    expect(occasion('Guard')).toBe('christmas');
+    expect(occasion('Plain')).toBe('more');
+    expect(byName(families, 'Mine')[0]?.chosenOccasion).toBe('wedding');
+    expect(byName(families, 'Guard')[0]?.chosenOccasion).toBeNull();
+  });
+
   it('shows a broken template too, so it can be taken off its bottles', () => {
     const [family] = byName(familiesOf([shopTemplate('1', 'Broken', { no: 'design' })]), 'Broken');
     expect(family?.versions).toEqual([

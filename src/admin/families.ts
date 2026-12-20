@@ -7,7 +7,7 @@
 import { parseDesignJson } from '../model/serialize';
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
-import { OCCASIONS, occasionOf, type Occasion } from '../templates/library';
+import { OCCASIONS, occasionOf, templateOccasion, type Occasion } from '../templates/occasions';
 import type { AdminBottle, AdminTemplate } from './api';
 import { labelSizeOf, libraryNames, libraryTemplates } from './library';
 import { adminMessages } from './messages';
@@ -24,7 +24,10 @@ export interface TemplateVersion {
 export interface TemplateFamily {
   key: string;
   name: string;
+  /** As buyers find it in step 1 (templateOccasion). */
   occasion: Occasion;
+  /** The shop owner's own choice (the field `occasion`), or null: then it is the library's. */
+  chosenOccasion: Occasion | null;
   /** The highest label first. */
   versions: TemplateVersion[];
 }
@@ -82,10 +85,15 @@ export function templateFamilies(
     const family = families.get(key) ?? {
       key,
       name: shop.name,
-      occasion: libraryId === undefined ? 'more' : occasionOf(libraryId),
+      occasion: templateOccasion(shop.occasion, design?.templateId ?? ''),
+      chosenOccasion: null,
       versions: [],
     };
     family.versions.push({ size, design, shop });
+    if (family.chosenOccasion === null && shop.occasion) {
+      family.chosenOccasion = shop.occasion;
+      family.occasion = shop.occasion;
+    }
     families.set(key, family);
   }
 
@@ -95,6 +103,7 @@ export function templateFamilies(
       key,
       name: nameOf(id),
       occasion: occasionOf(id),
+      chosenOccasion: null,
       versions: [],
     };
     if (!family.versions.some((version) => sameLabelSize(design.labelSize, version.size)))

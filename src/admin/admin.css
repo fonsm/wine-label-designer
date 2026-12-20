@@ -662,6 +662,17 @@
   max-height: calc(100vh - 84px);
 }
 
+.admin-occasion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-occasion select {
+  flex: 1;
+  min-height: 40px;
+}
+
 .admin-family-bottles {
   margin: 0;
   padding: 0;

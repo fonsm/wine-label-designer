@@ -1,12 +1,13 @@
 // Drawn previews in the admin page: a label template, and a collar template as printed on the
 // bottle's collar sheet.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { collarSheet } from '../collar/sheet';
 import { parseCollarTemplateFile } from '../collar/templateFile';
 import { useCollarThumbnail } from '../collar/thumbnail';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
+import { useSeen } from '../templates/useSeen';
 import type { AdminBottle, AdminTemplate } from './api';
 import { collarBottle } from './collar';
 
@@ -61,20 +62,7 @@ export function DrawnPreview({ design, px }: { design: Design; px?: number }) {
 /** A preview drawn only once it is (nearly) in view: the gallery has about a hundred. */
 export function PreviewInView({ design, px }: { design: Design; px?: number }) {
   const place = useRef<HTMLSpanElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (seen || !place.current) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
-      },
-      { rootMargin: '300px' },
-    );
-    observer.observe(place.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, [seen]);
+  const seen = useSeen(place);
   if (seen) return <DrawnPreview design={design} px={px} />;
   const { widthMm, heightMm } = design.labelSize;
   return (

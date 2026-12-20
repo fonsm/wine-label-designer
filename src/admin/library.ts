@@ -105,6 +105,8 @@ export interface LibraryItem {
   design: Design;
   /** The shop's entry to link, if it is known; otherwise one with the same label is looked for. */
   template?: AdminTemplate | null;
+  /** The shop owner's choice for the template's other sizes: a new entry gets it too. */
+  occasion?: Occasion | null;
 }
 
 export interface LibraryResult {
@@ -131,12 +133,12 @@ export async function addFromLibrary(
   const ids = [...bottle.templateIds];
   const added: AdminTemplate[] = [];
   let failed: unknown = null;
-  for (const { name, design, template: known } of items) {
+  for (const { name, design, template: known, occasion } of items) {
     let template = known ?? findLabel(existing, design);
     if (!template) {
       try {
-        const id = await createEntry(name, design, fetchFn);
-        template = { id, handle: '', name, design };
+        const id = await createEntry(name, design, fetchFn, 'label', occasion);
+        template = { id, handle: '', name, design, ...(occasion && { occasion }) };
       } catch (error) {
         failed = error;
         break;
