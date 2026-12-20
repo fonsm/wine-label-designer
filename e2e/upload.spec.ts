@@ -62,6 +62,10 @@ function upload(page: Page, name: string, mimeType: string, source: Source): Pro
   return chooseFile(page, IMAGE_INPUT, name, mimeType, source);
 }
 
+/** The upload's own message: with a photo on the label, the photo styles have a status line too. */
+const uploadStatus = (page: Page, text: string) =>
+  page.getByRole('status').filter({ hasText: text });
+
 const preview = (page: Page) => page.locator('img[data-testid="upload-preview"]');
 
 async function previewBytes(page: Page): Promise<number[]> {
@@ -84,7 +88,7 @@ test.beforeEach(async ({ page }) => {
 
 test('accepts a JPEG, shows a preview and confirms it', async ({ page }) => {
   await upload(page, 'wine.jpg', 'image/jpeg', jpeg());
-  await expect(page.getByRole('status')).toContainText('wine.jpg');
+  await expect(uploadStatus(page, 'wine.jpg')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   const naturalWidth = await preview(page).evaluate((img: HTMLImageElement) =>
     img.decode().then(() => img.naturalWidth),
@@ -225,7 +229,7 @@ for (const language of ['en', 'de'] as const satisfies Language[]) {
           dpi: EXPORT_DPI,
         },
       };
-      await expect(page.getByRole('status')).toContainText(formatIssue(t, warning, 'tiny.png'));
+      await expect(uploadStatus(page, formatIssue(t, warning, 'tiny.png'))).toBeVisible();
       await expect(page.getByRole('alert')).toHaveCount(0);
       await expect(preview(page)).toBeVisible();
     });

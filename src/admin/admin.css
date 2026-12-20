@@ -828,6 +828,29 @@
 }
 
 /* "Bottles": a bottle's templates in the order buyers see them. */
+.admin-shelf-title {
+  display: flex;
+  flex: 1 1 20rem;
+  gap: 16px;
+  align-items: center;
+}
+
+/* As wide as the widest bottle, so the names line up. */
+.admin-shelf-bottle {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  min-width: 34px;
+}
+
+.admin-shelf-bottle svg {
+  display: block;
+  width: auto;
+  height: 112px;
+  /* A thin edge, also for clear glass on the white card. */
+  filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 70%));
+}
+
 .admin-shelf-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

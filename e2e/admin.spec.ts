@@ -356,6 +356,11 @@ test("lists the shop's bottles with their shape and label size", async ({ page }
   await expect(bottles.nth(0)).toContainText('schlegel-750');
   await expect(bottles.nth(0)).toContainText('90 × 120 mm');
   await expect(bottles.nth(1)).toContainText(t('admin:sizeMissing'));
+  // A small picture of each; the label on it only where its size is known.
+  const pictures = page.locator('.admin-shelf-bottle svg');
+  await expect(pictures).toHaveCount(2);
+  await expect(pictures.nth(0).locator('rect')).toHaveCount(2);
+  await expect(pictures.nth(1).locator('rect')).toHaveCount(1);
 });
 
 /** The shop above, with the counters the order workflow keeps on each Label template. */
