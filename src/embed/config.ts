@@ -36,7 +36,23 @@ import {
   type LabelSize,
 } from '../print/geometry';
 import { MIN_COLLAR_HEIGHT_MM, maxCollarHeightMm } from '../collar/geometry';
+import {
+  DEFAULT_LABEL_LANGUAGE,
+  NUTRIENT_NAMES,
+  isLabelLanguage,
+  parseWineInfo,
+  type LabelLanguage,
+  type WineInfo,
+} from '../fullCover/wineInfo';
 import { parseCollarTemplateFile } from '../collar/templateFile';
+
+/** A full cover the shop can offer: its size fits the bottle and the wine's details are complete. */
+export interface FullCoverOffer extends FullCover {
+  /** The product's mandatory details, for the fixed panel. */
+  wine: WineInfo;
+  /** The language of the words the app adds to the panel. */
+  labelLanguage: LabelLanguage;
+}
 
 export interface EmbedConfig {
   language: Language;
@@ -46,8 +62,8 @@ export interface EmbedConfig {
   collarAllowed: boolean;
   /** The label's size, set by the bottle in the shop: the shopper does not change it. */
   labelSize: LabelSize;
-  /** The full cover's parts on this bottle, or null: then it is not offered. */
-  fullCover: FullCover | null;
+  /** The full cover for this bottle and product, or null: then it is not offered. */
+  fullCover: FullCoverOffer | null;
   /** The bottle's own label templates, checked and fitted to its label size. */
   templates: Template[];
   /** The label variant, or null: then the app offers no personalised label. */
@@ -148,12 +164,15 @@ function shopLabelSize(input: EmbedInput, warnings: string[]): LabelSize {
   return size;
 }
 
-/** The full cover from the shop's Bottle entry, or null: not set, or (with a warning) not possible. */
+/**
+ * The full cover from the shop's Bottle entry and the product's wine details, or null: the bottle
+ * has none, or (with a warning) the size does not fit or a mandatory detail is missing.
+ */
 function shopFullCover(
   input: EmbedInput,
   bottle: BottleShape,
   warnings: string[],
-): FullCover | null {
+): FullCoverOffer | null {
   const fields = {
     full_cover_width_mm: input.fullCoverWidth?.trim() ?? '',
     full_cover_height_mm: input.fullCoverHeight?.trim() ?? '',
@@ -161,8 +180,8 @@ function shopFullCover(
   };
   const missing = Object.entries(fields).flatMap(([key, value]) => (value === '' ? [key] : []));
   if (missing.length === Object.keys(fields).length) return null;
-  const refuse = (problem: string) => {
-    warnings.push(`No full cover for this bottle: ${problem}.`);
+  const refuse = (problem: string, what = 'bottle') => {
+    warnings.push(`No full cover for this ${what}: ${problem}.`);
     return null;
   };
   if (missing.length > 0) return refuse(`not set: ${missing.join(', ')}`);
@@ -174,7 +193,22 @@ function shopFullCover(
     },
     bottle,
   );
-  return 'problem' in cover ? refuse(cover.problem) : cover;
+  if ('problem' in cover) return refuse(cover.problem);
+
+  const labelLanguage = input.labelLanguage?.trim().toLowerCase() || DEFAULT_LABEL_LANGUAGE;
+  if (!isLabelLanguage(labelLanguage)) {
+    const known = Object.keys(NUTRIENT_NAMES).join(', ');
+    return refuse(`the label language "${labelLanguage}" is not one of: ${known}`, 'product');
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(input.wineInfoJson?.trim() || 'null');
+  } catch {
+    return refuse("the product's wine_info metafields are not valid JSON", 'product');
+  }
+  const info = parseWineInfo(data, labelLanguage);
+  if ('problems' in info) return refuse(info.problems.join('; '), 'product');
+  return { ...cover, wine: info.wine, labelLanguage };
 }
 
 const shopTemplateSchema = z.object({

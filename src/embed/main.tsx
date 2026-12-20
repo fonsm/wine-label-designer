@@ -36,6 +36,8 @@ function mount(host: HTMLElement): void {
     fullCoverWidth: host.dataset.fullCoverWidth,
     fullCoverHeight: host.dataset.fullCoverHeight,
     fullCoverPanelWidth: host.dataset.fullCoverPanelWidth,
+    wineInfoJson: host.querySelector('script[data-wine-info]')?.textContent ?? null,
+    labelLanguage: host.dataset.labelLanguage,
     templatesJson: host.querySelector('script[data-templates]')?.textContent ?? null,
     graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
     styleFilesJson: host.querySelector('script[data-style-files]')?.textContent ?? null,

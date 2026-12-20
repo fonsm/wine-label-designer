@@ -2,6 +2,7 @@
 // the shop's domain, the app's files from a CDN. Both are simulated here; Playwright answers
 // every request itself, so nothing reaches the internet.
 import AxeBuilder from '@axe-core/playwright';
+import { exampleWineInfo } from '../src/fullCover/testing/exampleWine';
 import { expect, test, type Locator, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
 import classicTemplate from '../src/templates/data/templates/classic.json' with { type: 'json' };
@@ -53,6 +54,7 @@ async function openShop(
     search = '',
     beforeOpening,
     labelSize = null,
+    fullCover = null,
     // Like a real shop, the bottle has a template: the Classic one, by its German name.
     templates = [
       { id: 'classic', name: de('templates:templateNames.classic'), design: classicTemplate },
@@ -61,6 +63,8 @@ async function openShop(
     withoutBottle?: boolean;
     collar?: boolean;
     labelSize?: [number, number] | null;
+    /** The bottle's full-cover sizes (attributes) and the product's wine_info (a JSON script). */
+    fullCover?: { attributes: Record<string, string>; wineInfo: unknown } | null;
     /** The bottle's label templates, as the block writes them (a JSON list); null for none. */
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
@@ -152,6 +156,23 @@ async function openShop(
         host.setAttribute('data-label-height', String(size[1]));
       });
     }, labelSize);
+  }
+  if (fullCover) {
+    await page.addInitScript(
+      ({ attributes, json }) => {
+        document.addEventListener('readystatechange', () => {
+          const host = document.querySelector('[data-wine-label-designer]');
+          if (document.readyState !== 'interactive' || !host) return;
+          for (const [name, value] of Object.entries(attributes)) host.setAttribute(name, value);
+          const script = document.createElement('script');
+          script.type = 'application/json';
+          script.dataset.wineInfo = '';
+          script.textContent = json;
+          host.append(script);
+        });
+      },
+      { attributes: fullCover.attributes, json: JSON.stringify(fullCover.wineInfo) },
+    );
   }
   if (templates) {
     await page.addInitScript((json) => {
@@ -1142,6 +1163,30 @@ test("the shop's own graphics: offered first, drawn, recoloured; a broken file i
   expect(privacyProblems(await recorder.requests(), { sources: SOURCES, userData: [] })).toEqual(
     [],
   );
+});
+
+test("the full cover: the console names the product's missing wine details", async ({ page }) => {
+  const attributes = {
+    'data-bottle': 'schlegel-750',
+    'data-full-cover-width': '247',
+    'data-full-cover-height': '110',
+    'data-full-cover-panel-width': '127',
+    'data-label-language': 'de',
+  };
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning' && message.text().includes('full cover'))
+      warnings.push(message.text());
+  });
+  await openShop(page, {
+    fullCover: { attributes, wineInfo: { ...exampleWineInfo, allergens: null } },
+  });
+  await openPopup(page);
+  await expect
+    .poll(() => warnings)
+    .toEqual([
+      'Wine Label Designer: No full cover for this product: wine_info.allergens is not set.',
+    ]);
 });
 
 // Photo styles in the shop (AGENTS.md, "Photo styles", point 2): the block names the files in the
