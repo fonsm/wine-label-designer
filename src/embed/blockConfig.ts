@@ -54,6 +54,13 @@ export interface EmbedInput {
   labelValue: string | undefined;
   /** data-original-value: its value without one, for example "Original label". */
   originalValue: string | undefined;
+  /**
+   * data-full-cover-value: its value for a full-cover label, for example "Full cover label", or
+   * none: the product has no full cover (docs/specs/full-cover-label.md).
+   */
+  fullCoverValue?: string | undefined;
+  /** The bottle's full-cover templates (the Bottle entry's full_cover_templates), a JSON list. */
+  fullCoverTemplatesJson?: string | null | undefined;
 }
 
 /** A variant of the product, with its option values in the order of the product's options. */
@@ -71,6 +78,8 @@ export interface LabelOrderConfig {
   optionIndex: number;
   personalisedValue: string;
   originalValue: string;
+  /** The value for a full-cover label, if the product has one (a third value of the option). */
+  fullCoverValue?: string;
   variants: ProductVariant[];
 }
 
@@ -142,12 +151,25 @@ function parseLabelOrder(input: EmbedInput, warnings: string[]): LabelOrderConfi
       return fail(`no variant has the option value "${value}"`);
     }
   }
-  return {
+  const order: LabelOrderConfig = {
     optionIndex,
     personalisedValue: labelValue,
     originalValue,
     variants: product.variants,
   };
+  const fullCoverValue = input.fullCoverValue?.trim() ?? '';
+  if (fullCoverValue === '') return order;
+  const ownValue =
+    fullCoverValue !== labelValue &&
+    fullCoverValue !== originalValue &&
+    product.variants.some((variant) => variant.options[optionIndex] === fullCoverValue);
+  if (!ownValue) {
+    warnings.push(
+      `No full-cover label: the value "${fullCoverValue}" is not a value of its own of the option "${labelOption}".`,
+    );
+    return order;
+  }
+  return { ...order, fullCoverValue };
 }
 
 /** Reads what the block needs. Never throws. */

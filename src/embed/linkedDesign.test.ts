@@ -93,10 +93,14 @@ describe('fetchLinkedDesign (loads the file and checks it like "Open design")', 
     expect(fetchFn).toHaveBeenCalledWith(CDN_FILE, { credentials: 'omit', mode: 'cors' });
   });
 
-  it('refuses a full cover: the popup does not offer one yet, and never a label without its panel', async () => {
+  it('loads a full cover only for a product that has one: never a label without its panel', async () => {
     const design = { ...fullCoverDesign(), designId: ID };
-    const result = await fetchLinkedDesign(link, answer(serializeDesign(design)));
-    expect(result).toEqual({ ok: false });
+    const file = serializeDesign(design);
+    expect(await fetchLinkedDesign(link, answer(file))).toEqual({ ok: false });
+    const both = await fetchLinkedDesign(link, answer(file), ['label', 'fullCover']);
+    expect(both.ok && both.design.labelKind).toBe('fullCover');
+    const label = serializeDesign({ ...sampleDesign(), designId: ID });
+    expect((await fetchLinkedDesign(link, answer(label), ['fullCover'])).ok).toBe(false);
   });
 
   it('refuses a file of another design', async () => {

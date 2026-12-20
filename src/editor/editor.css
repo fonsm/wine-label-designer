@@ -121,6 +121,18 @@
   .editor:not(.editor-sheet-layout) .editor-below-label {
     max-width: min(560px, max(320px, calc((100dvh - var(--label-top)) * var(--label-aspect, 1))));
   }
+
+  /* A full cover: the panel and the canvas together, as large as the label alone would be. */
+  .editor:not(.editor-sheet-layout) .editor-label-row {
+    max-width: min(
+      calc(560px * var(--row-scale, 1)),
+      max(320px, calc((100dvh - var(--label-top)) * var(--label-aspect, 1)))
+    );
+  }
+
+  .editor:not(.editor-sheet-layout) .editor-label-row > .editor-canvas-area {
+    max-width: none;
+  }
 }
 
 /* A long, low design (a collar template's sheet): from 900px the layers and the properties left
@@ -333,6 +345,61 @@
   position: relative;
   max-width: 560px;
   margin: 0 auto;
+}
+
+/* A full cover: its fixed panel left of the canvas, at the same scale (Editor.tsx, `beside`). */
+.editor-label-row {
+  display: grid;
+  align-items: start;
+  max-width: calc(560px * var(--row-scale, 1));
+  margin: 0 auto;
+}
+
+.editor-label-row > .editor-canvas-area {
+  max-width: none;
+  margin: 0;
+  min-width: 0;
+}
+
+.full-cover-panel {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.full-cover-panel canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.full-cover-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.full-cover-swatch {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.full-cover-swatch[aria-pressed='true'] {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.full-cover-any {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 /* "Tips" and the help: as wide as the label, below it. */

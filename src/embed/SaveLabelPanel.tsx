@@ -9,6 +9,8 @@ import type { Design } from '../model/schema';
 import { serializeDesign } from '../model/serialize';
 import { EmptySpotNotice } from '../export/EmptySpotNotice';
 import type { ExportOptions } from '../export/plan';
+import type { FullCoverOffer } from '../fullCover/offer';
+import type { PanelLayout } from '../fullCover/panelLayout';
 import { DEFAULT_PAPER, type Paper } from './paper';
 
 /**
@@ -37,6 +39,14 @@ export interface SavedLabel {
   /** The design file ("_Label design"), as "Save design file" writes it. */
   designFile: Uint8Array;
   paper: Paper;
+  /** A full cover's panel, for the small preview next to "Edit label"; none for a label. */
+  fullCover?: SavedFullCover | null;
+}
+
+/** The full cover being saved: its offer (sizes and details) and its panel's layout. */
+export interface SavedFullCover {
+  offer: FullCoverOffer;
+  layout: PanelLayout;
 }
 
 /**
@@ -71,11 +81,14 @@ export function SaveLabelPanel({
   design,
   save,
   paper = DEFAULT_PAPER,
+  fullCover = null,
 }: {
   design: Design;
   save: LabelSave;
   /** The paper chosen (the popup's last step), sent with the label. */
   paper?: Paper;
+  /** A full cover: the PDF is the whole label, its panel and the design. */
+  fullCover?: SavedFullCover | null;
 }) {
   const t = useT();
   const headingId = useId();
@@ -91,7 +104,17 @@ export function SaveLabelPanel({
       const { createLabelPdf } = await loadExport();
       // The design keeps its ID (one ID per design); a design without one gets it now.
       const saved = withDesignId(design);
-      const pdf = await createLabelPdf(saved, ORDER_PDF_OPTIONS, t('export:labelTitle'));
+      // A full cover's PDF has its panel, never the design alone (src/export/exportPdf.ts).
+      const panelColor = saved.fullCover?.panelColor;
+      if ((fullCover !== null) !== (panelColor !== undefined)) throw new Error('kind mismatch');
+      const print = fullCover && panelColor ? { offer: fullCover.offer, panelColor } : null;
+      const pdf = await createLabelPdf(
+        saved,
+        ORDER_PDF_OPTIONS,
+        t('export:labelTitle'),
+        undefined,
+        print,
+      );
       const designFile = new TextEncoder().encode(serializeDesign(saved));
       // Too large for the cart: not attached, and the shopper is told what helps.
       const problem = orderTooLarge(pdf.bytes.length, designFile.length);
@@ -101,7 +124,7 @@ export function SaveLabelPanel({
         return;
       }
       setStatus('idle');
-      done({ pdf: pdf.bytes, design: saved, designFile, paper });
+      done({ pdf: pdf.bytes, design: saved, designFile, paper, fullCover });
     } catch {
       setStatus('error');
     }

@@ -7,14 +7,15 @@
 import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import type { Language } from '../i18n/core';
 import type { Design } from '../model/schema';
+import { labelKindOf, type LabelKind } from '../model/labelKind';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import { useT } from '../i18n/context';
 import './label.css';
 import { ROOT_CLASS } from './shadowCss';
 import type { EmbedInput } from './blockConfig';
 import type { Paper } from './paper';
-import type { SavedLabel } from './SaveLabelPanel';
-import type { ThemeForm, ThemeFormState } from './themeForm';
+import type { SavedFullCover, SavedLabel } from './SaveLabelPanel';
+import { choiceOfKind, type ThemeForm, type ThemeFormState } from './themeForm';
 
 /** The designer, as its own file: the product page loads only this block (main.tsx). */
 const loadDesigner = () => import('./Designer');
@@ -43,8 +44,14 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   const [refused, setRefused] = useState(false);
   // The designer is created on the first opening, then kept (with the design) while closed.
   const [opened, setOpened] = useState(false);
+  // What the popup designs: the personalised label or the full cover (its variant's kind).
+  const [kind, setKind] = useState<LabelKind>('label');
   // The saved label, for the small preview next to "Edit label".
-  const [saved, setSaved] = useState<{ design: Design; paper: Paper } | null>(null);
+  const [saved, setSaved] = useState<{
+    design: Design;
+    paper: Paper;
+    fullCover: SavedFullCover | null;
+  } | null>(null);
   // Counts the popup's openings and closings. A save that finishes after the popup was closed
   // (the PDF takes a moment) belongs to an earlier opening and is dropped: closing cancels it.
   const currentOpening = useRef(0);
@@ -80,7 +87,9 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
         window.location.href,
       );
       if (!link || ended()) return;
-      const result = await fetchLinkedDesign(link);
+      // A full cover only for a product that has one (the popup checks its details too).
+      const kinds: LabelKind[] = input.fullCoverValue?.trim() ? ['label', 'fullCover'] : ['label'];
+      const result = await fetchLinkedDesign(link, fetch, kinds);
       if (ended()) return;
       if (result.ok) setLinked({ kind: 'ready', design: result.design, order: link.order });
       else {
@@ -93,8 +102,9 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     };
   }, [input]);
 
-  function open() {
+  function open(wanted: LabelKind) {
     void loadDesigner();
+    setKind(wanted);
     setOpened(true);
     if (dialog.current && !dialog.current.open) {
       currentOpening.current += 1;
@@ -112,7 +122,10 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
         setRefused(true);
       }),
       themeForm.onPicked((choice) => {
-        if (choice === 'personalised' && !themeForm.state().saved) open();
+        if (choice === 'original') return;
+        const picked: LabelKind = choice === 'fullCover' ? 'fullCover' : 'label';
+        // Opens unless a label of this kind is saved (the theme changes the variant later).
+        if (themeForm.savedKind() !== picked) open(picked);
       }),
       themeForm.start(),
     ];
@@ -128,14 +141,15 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     focusEdit.current = false;
   }, [labelReady]);
 
-  function design() {
-    open();
-    themeForm.choose('personalised');
+  /** "Design label": the label of the variant chosen, the personalised label by default. */
+  function design(wanted: LabelKind = themeForm.state().kind ?? 'label') {
+    open(wanted);
+    themeForm.choose(choiceOfKind(wanted));
   }
 
   function continueLinkedDesign(loaded: Design) {
     setLinkedDesign({ ...loaded });
-    design();
+    design(labelKindOf(loaded));
   }
 
   /** Called when "Save label" is clicked: the save counts only for this opening of the popup. */
@@ -147,19 +161,21 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
     };
   }
 
-  function save({ pdf, design, designFile, paper }: SavedLabel) {
+  function save({ pdf, design, designFile, paper, fullCover = null }: SavedLabel) {
     // Only the first save: later, "Edit label" opened the popup and gets the focus back.
     focusEdit.current = !themeForm.state().saved;
-    setSaved({ design, paper });
+    setSaved({ design, paper, fullCover });
     setSaves((count) => count + 1);
     themeForm.setPaper(paper);
+    const savedKind = labelKindOf(design);
     themeForm.setDesign({
       file: designFile,
       designId: design.designId,
       templateId: design.templateId,
+      labelKind: savedKind,
     });
     themeForm.setPdf(pdf);
-    themeForm.choose('personalised');
+    themeForm.choose(choiceOfKind(savedKind));
     dialog.current?.close();
   }
 
@@ -167,19 +183,37 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
   function closed() {
     // Any save still running belongs to this opening, which has now ended.
     currentOpening.current += 1;
-    if (!themeForm.state().saved) themeForm.choose('original');
+    // The kind the popup was open for, not the form's variant: the theme may not have changed it
+    // yet when the popup is closed right after a pick.
+    if (themeForm.savedKind() !== kind) themeForm.choose('original');
   }
 
   return (
     <div className="label-option">
       {labelReady ? (
         <div className="label-option-ready">
-          {saved && <LazyBottlePreview design={saved.design} paper={saved.paper} small />}
+          {saved && (
+            <LazyBottlePreview
+              design={saved.design}
+              paper={saved.paper}
+              small
+              fullCover={
+                saved.fullCover && { layout: saved.fullCover.layout, cover: saved.fullCover.offer }
+              }
+            />
+          )}
           <div className="label-option-actions">
             <p className="label-option-saved" role="status">
               {t('export:label.saved')}
             </p>
-            <button ref={editButton} type="button" className="label-option-button" onClick={open}>
+            <button
+              ref={editButton}
+              type="button"
+              className="label-option-button"
+              onClick={() => {
+                open(state.kind ?? kind);
+              }}
+            >
               {t('export:label.edit')}
             </button>
           </div>
@@ -205,7 +239,9 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
               type="button"
               className="label-option-button"
               aria-describedby={noticeId}
-              onClick={design}
+              onClick={() => {
+                design();
+              }}
             >
               {t('export:label.design')}
             </button>
@@ -250,6 +286,7 @@ export function LabelOption({ themeForm, language, input }: LabelOptionProps) {
                   labelSave={{ start: startSave }}
                   saves={saves}
                   linkedDesign={linkedDesign}
+                  labelKind={kind}
                 />
               </Suspense>
             </div>

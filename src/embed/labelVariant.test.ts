@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LabelOrderConfig } from './config';
-import { isPersonalised, variantWithLabel } from './labelVariant';
+import { choiceOf, isPersonalised, variantWithLabel } from './labelVariant';
 
 const config: LabelOrderConfig = {
   optionIndex: 1,
@@ -34,5 +34,34 @@ describe('variantWithLabel', () => {
   it('is null when no such variant exists, or the variant is not this product’s', () => {
     expect(variantWithLabel(config, '301', 'personalised')).toBeNull();
     expect(variantWithLabel(config, '999', 'original')).toBeNull();
+  });
+});
+
+describe('the full cover, a third value of the label option', () => {
+  const withFullCover: LabelOrderConfig = {
+    ...config,
+    fullCoverValue: 'Full cover label',
+    variants: [...config.variants, { id: '103', options: ['0.75 l', 'Full cover label'] }],
+  };
+
+  it('is a personalised variant too: it needs a saved label', () => {
+    expect(isPersonalised(withFullCover, '103')).toBe(true);
+    expect(isPersonalised(withFullCover, '101')).toBe(false);
+  });
+
+  it('tells which label a variant has', () => {
+    expect(choiceOf(withFullCover, '101')).toBe('original');
+    expect(choiceOf(withFullCover, '102')).toBe('personalised');
+    expect(choiceOf(withFullCover, '103')).toBe('fullCover');
+    expect(choiceOf(withFullCover, '999')).toBeNull();
+    // Without the setting, the value is no choice of the app's.
+    expect(choiceOf(config, '102')).toBe('personalised');
+  });
+
+  it('finds the variant with the full cover, and back', () => {
+    expect(variantWithLabel(withFullCover, '101', 'fullCover')).toBe('103');
+    expect(variantWithLabel(withFullCover, '103', 'original')).toBe('101');
+    expect(variantWithLabel(withFullCover, '201', 'fullCover')).toBeNull();
+    expect(variantWithLabel(config, '101', 'fullCover')).toBeNull();
   });
 });

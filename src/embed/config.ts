@@ -20,7 +20,7 @@ import type { BottleShape } from '../templates/bottles';
 import { BOTTLES, type Template } from '../templates/catalog';
 import { templateOccasion } from '../templates/occasions';
 import { resizeLabel } from '../editor/operations';
-import type { CollarTemplate } from '../model/schema';
+import type { CollarTemplate, LabelKind } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 
 /** A template's name as the shop typed it, shortened for the gallery. */
@@ -56,6 +56,8 @@ export interface EmbedConfig {
   fullCover: FullCoverOffer | null;
   /** The bottle's own label templates, checked and fitted to its label size. */
   templates: Template[];
+  /** The bottle's full-cover templates, fitted to the design area; none without a full cover. */
+  fullCoverTemplates: Template[];
   /** The label variant, or null: then the app offers no personalised label. */
   labelOrder: LabelOrderConfig | null;
   /** The shop's own graphics ("Graphic" entries), registered with setShopGraphics. */
@@ -246,26 +248,30 @@ function shopTemplateEntries(
   });
 }
 
-function shopTemplates(json: string | null, labelSize: LabelSize, warnings: string[]): Template[] {
-  return shopTemplateEntries(json, 'template', warnings).flatMap(
-    ({ id, name, design, occasion }) => {
-      const loaded = parseDesignJson(JSON.stringify(design ?? null), 'label');
-      if (!loaded.ok) {
-        warnings.push(
-          `The bottle's template "${id}" is not a valid design (${loaded.error.code}); left out.`,
-        );
-        return [];
-      }
-      return [
-        {
-          id,
-          name,
-          occasion: templateOccasion(occasion, loaded.design.templateId),
-          design: { ...resizeLabel(loaded.design, labelSize), templateId: id },
-        },
-      ];
-    },
-  );
+function shopTemplates(
+  json: string | null | undefined,
+  labelSize: LabelSize,
+  warnings: string[],
+  kind: LabelKind = 'label',
+): Template[] {
+  const what = kind === 'fullCover' ? 'full-cover template' : 'template';
+  return shopTemplateEntries(json, what, warnings).flatMap(({ id, name, design, occasion }) => {
+    const loaded = parseDesignJson(JSON.stringify(design ?? null), kind);
+    if (!loaded.ok) {
+      warnings.push(
+        `The bottle's ${what} "${id}" is not a valid design (${loaded.error.code}); left out.`,
+      );
+      return [];
+    }
+    return [
+      {
+        id,
+        name,
+        occasion: templateOccasion(occasion, loaded.design.templateId),
+        design: { ...resizeLabel(loaded.design, labelSize), templateId: id },
+      },
+    ];
+  });
 }
 
 /** A collar template the shopper can choose (the owner's plan, 2026-12-05). */
@@ -355,6 +361,9 @@ export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
   // Only for the product's own bottle, like the collar: it must fit around exactly that one.
   const fullCover = bottle && shopFullCover(input, bottle, warnings);
   const templates = shopTemplates(input.templatesJson, labelSize, warnings);
+  const fullCoverTemplates = fullCover
+    ? shopTemplates(input.fullCoverTemplatesJson, fullCover.designArea, warnings, 'fullCover')
+    : [];
   const graphics = shopGraphicList(input.graphicsJson, warnings);
   const collarTemplates = collarAllowed
     ? shopCollarTemplates(input.collarTemplatesJson, warnings, bottle)
@@ -365,6 +374,7 @@ export function parseDesignerConfig(input: EmbedInput): DesignerConfig {
     labelSize,
     fullCover,
     templates,
+    fullCoverTemplates,
     graphics,
     collarTemplates,
     warnings,

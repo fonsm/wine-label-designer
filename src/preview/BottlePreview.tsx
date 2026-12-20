@@ -16,7 +16,10 @@ import { PreviewSection, type PreviewMode } from './PreviewSection';
 import { createLatestRunner } from './schedule';
 import { keeps3dForTests } from './testSwitch';
 import { createViewer, supportsWebGL2, type Viewer } from './viewer';
-import { labelWrap } from './wrap';
+import { labelWrap, type WrappedSize } from './wrap';
+import { drawWholeLabel } from '../fullCover/wholeLabel';
+import type { PanelLayout } from '../fullCover/panelLayout';
+import type { FullCoverSize } from '../print/geometry';
 
 /** Edits are collected for this long, then drawn at once (well within the 300 ms target). */
 const UPDATE_DELAY_MS = 30;
@@ -47,13 +50,22 @@ const nextFrame = () =>
     });
   });
 
+/** A full cover's fixed panel and size, for the picture of the whole label. */
+export interface PreviewFullCover {
+  layout: PanelLayout;
+  cover: FullCoverSize;
+}
+
 export default function BottlePreview({
   design,
   small = false,
   paper = 'matt',
   bottle: shape,
+  fullCover = null,
 }: {
   design: Design;
+  /** A full cover: its panel is drawn left of the design, and the whole label goes around. */
+  fullCover?: PreviewFullCover | null;
   small?: boolean;
   /** The label's paper (the shop popup's last step): matt or glossy. */
   paper?: PaperFinish;
@@ -82,6 +94,7 @@ export default function BottlePreview({
   const viewerRef = useRef<Viewer | null>(null);
   const pushRef = useRef<((design: Design) => void) | null>(null);
   const paperRef = useRef(paper);
+  const fullCoverRef = useRef(fullCover);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -94,6 +107,8 @@ export default function BottlePreview({
     const collarCanvas = document.createElement('canvas');
     // A collar template's seal: one canvas too.
     const sealCanvas = document.createElement('canvas');
+    // A full cover's whole label: its panel and the design's picture.
+    const wholeCanvas = document.createElement('canvas');
     let latest: Design | null = null;
     let measured = false;
     let active = true;
@@ -128,11 +143,18 @@ export default function BottlePreview({
     const runner = createLatestRunner<Design>(UPDATE_DELAY_MS, async (next) => {
       await prepareDesign(next);
       if (!active) return;
-      const image = renderer.draw(next, LABEL_TEXTURE_MAX_PX);
+      const drawn = renderer.draw(next, LABEL_TEXTURE_MAX_PX);
+      const cover = fullCoverRef.current;
+      const panelColor = next.fullCover?.panelColor;
+      const image =
+        cover && panelColor
+          ? drawWholeLabel(wholeCanvas, drawn, cover.layout, panelColor, cover.cover)
+          : drawn;
+      const size: WrappedSize = cover && panelColor ? cover.cover : next.labelSize;
       const viewer = viewerRef.current;
       if (viewer) {
         viewer.setFinish(paperRef.current);
-        viewer.setLabel(image, next.labelSize);
+        viewer.setLabel(image, size);
         const band = next.collar.enabled ? collarBand(bottle) : null;
         // A collar template: its whole sheet once, wrapped around the neck for the band and cut
         // out for the seal (one picture, so band and seal match).
@@ -191,7 +213,7 @@ export default function BottlePreview({
         }
       }
       if (!viewerRef.current) {
-        drawFlatPreview(flat, image, bottle, labelWrap(next.labelSize, bottle), FLAT_PX_PER_MM);
+        drawFlatPreview(flat, image, bottle, labelWrap(size, bottle), FLAT_PX_PER_MM);
       }
       // Marks the update as visible once the frame with it is drawn (used by the browser tests).
       await nextFrame();
@@ -216,8 +238,10 @@ export default function BottlePreview({
   }, [bottle]);
 
   useEffect(() => {
+    // Before the push: the update draws with the full cover it is given now.
+    fullCoverRef.current = fullCover;
     pushRef.current?.(design);
-  }, [design, bottle]);
+  }, [design, bottle, fullCover]);
 
   useEffect(() => {
     paperRef.current = paper;

@@ -329,6 +329,53 @@ describe("parseEmbedConfig: the full cover's wine details (product metafields wi
   });
 });
 
+describe("parseEmbedConfig: the bottle's full-cover templates (full_cover_templates)", () => {
+  const classic = templateDesign('classic');
+  const asCover = { ...classic, labelKind: 'fullCover', fullCover: { panelColor: '#1e3a2b' } };
+  const parseCovers = (templates: unknown, change: Partial<Parameters<typeof parse>[0]> = {}) =>
+    parse({
+      bottleId: 'schlegel-750',
+      fullCoverWidth: '247',
+      fullCoverHeight: '110',
+      fullCoverPanelWidth: '127',
+      wineInfoJson: JSON.stringify(exampleWineInfo),
+      fullCoverTemplatesJson: JSON.stringify(templates),
+      ...change,
+    });
+
+  it("reads each, fitted to the design area, with its panel colour and the shop's name", () => {
+    const config = parseCovers([{ id: 'green-cover', name: 'Green', design: asCover }]);
+    expect(config.fullCoverTemplates).toHaveLength(1);
+    const [template] = config.fullCoverTemplates;
+    expect(template?.id).toBe('green-cover');
+    expect(template?.name).toBe('Green');
+    expect(template?.design.labelSize).toEqual({ widthMm: 120, heightMm: 110 });
+    expect(template?.design.fullCover).toEqual({ panelColor: '#1e3a2b' });
+    expect(config.warnings).toEqual([]);
+  });
+
+  it('leaves out a label (not a full cover), and says so', () => {
+    const config = parseCovers([
+      { id: 'green-cover', name: 'Green', design: asCover },
+      { id: 'front', name: 'Front', design: classic },
+    ]);
+    expect(config.fullCoverTemplates.map((template) => template.id)).toEqual(['green-cover']);
+    expect(config.warnings).toEqual([
+      'The bottle\'s full-cover template "front" is not a valid design (NOT_A_FULL_COVER); left out.',
+    ]);
+  });
+
+  it('has none when the product has no full cover', () => {
+    const config = parseCovers([{ id: 'green-cover', name: 'Green', design: asCover }], {
+      fullCoverWidth: '',
+      fullCoverHeight: '',
+      fullCoverPanelWidth: '',
+    });
+    expect(config.fullCover).toBeNull();
+    expect(config.fullCoverTemplates).toEqual([]);
+  });
+});
+
 describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)", () => {
   const classic = templateDesign('classic');
   const shopTemplate = (id: string, name: string, design: unknown = classic) => ({
@@ -550,6 +597,49 @@ describe('parseEmbedConfig: the label variant (personalised label in the popup)'
       const config = parse({ ...shop, ...change });
       expect(config.labelOrder, JSON.stringify(change)).toBeNull();
       expect(config.warnings.join('\n'), JSON.stringify(change)).toContain('label');
+    }
+  });
+});
+
+describe("parseEmbedConfig: the full cover as the label option's third value", () => {
+  const product = {
+    options: ['Label'],
+    variants: [
+      { id: 101, options: ['Original label'] },
+      { id: 102, options: ['Personalised label'] },
+      { id: 103, options: ['Full cover label'] },
+    ],
+  };
+  const labelWarnings = (config: ReturnType<typeof parse>) =>
+    config.warnings.filter((warning) => warning.includes('label'));
+  const shop = {
+    productJson: JSON.stringify(product),
+    labelOption: 'Label',
+    labelValue: 'Personalised label',
+    originalValue: 'Original label',
+  };
+
+  it('reads its value when a variant has it', () => {
+    const config = parse({ ...shop, fullCoverValue: 'Full cover label' });
+    expect(config.labelOrder?.fullCoverValue).toBe('Full cover label');
+    expect(config.labelOrder?.personalisedValue).toBe('Personalised label');
+    expect(labelWarnings(config)).toEqual([]);
+  });
+
+  it('has none without the setting, and nothing to warn about', () => {
+    const config = parse(shop);
+    expect(config.labelOrder?.fullCoverValue).toBeUndefined();
+    expect(labelWarnings(config)).toEqual([]);
+  });
+
+  it('has none, with a warning, when no variant has it or it is one of the other two', () => {
+    for (const fullCoverValue of ['Rundum', 'Original label', 'Personalised label']) {
+      const config = parse({ ...shop, fullCoverValue });
+      expect(config.labelOrder?.personalisedValue, fullCoverValue).toBe('Personalised label');
+      expect(config.labelOrder?.fullCoverValue, fullCoverValue).toBeUndefined();
+      expect(labelWarnings(config), fullCoverValue).toEqual([
+        `No full-cover label: the value "${fullCoverValue}" is not a value of its own of the option "Label".`,
+      ]);
     }
   });
 });

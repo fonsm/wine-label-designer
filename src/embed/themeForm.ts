@@ -9,8 +9,9 @@
 // While the personalised variant is selected without a saved label, the field is required and
 // empty, so the browser refuses to send the form (the guard). With any other variant, the
 // field is disabled, so the PDF is never sent with it.
+import type { LabelKind } from '../model/schema';
 import type { LabelOrderConfig } from './blockConfig';
-import { isPersonalised, variantWithLabel, type LabelChoice } from './labelVariant';
+import { choiceOf, choiceOfValue, variantWithLabel, type LabelChoice } from './labelVariant';
 import { PAPER_PROPERTY, PAPER_VALUES, type Paper } from './paper';
 
 /**
@@ -32,16 +33,31 @@ const PAPER_ATTRIBUTE = 'data-wld-paper';
 export const DESIGN_PROPERTY = '_Label design';
 export const DESIGN_ID_PROPERTY = '_Design ID';
 export const TEMPLATE_PROPERTY = '_Label template';
+/** "label" or "fullCover" (docs/specs/full-cover-label.md, "Order"). */
+export const KIND_PROPERTY = '_Label kind';
 /** A fixed name, as for the PDF. */
 export const DESIGN_FILE_NAME = 'wine-label-design.json';
 /** Marks the app's design fields in a theme form; the value says which one. */
 const DESIGN_ATTRIBUTE = 'data-wld-design';
-type DesignField = 'file' | 'id' | 'template';
+type DesignField = 'file' | 'id' | 'template' | 'kind';
 const DESIGN_FIELDS: Readonly<Record<DesignField, string>> = {
   file: DESIGN_PROPERTY,
   id: DESIGN_ID_PROPERTY,
   template: TEMPLATE_PROPERTY,
+  kind: KIND_PROPERTY,
 };
+
+/** The kind of label a variant needs: none for the original label. */
+function kindOfChoice(choice: LabelChoice | null): LabelKind | null {
+  if (choice === 'personalised') return 'label';
+  if (choice === 'fullCover') return 'fullCover';
+  return null;
+}
+
+/** The label a kind is ordered with: the personalised label or the full cover. */
+export function choiceOfKind(kind: LabelKind): LabelChoice {
+  return kind === 'fullCover' ? 'fullCover' : 'personalised';
+}
 
 /** The saved label's design, as it goes with the order. */
 export interface OrderDesign {
@@ -49,6 +65,8 @@ export interface OrderDesign {
   file: Uint8Array;
   designId: string;
   templateId: string;
+  /** What was saved: a label or a full cover. It goes only with a variant of its own kind. */
+  labelKind: LabelKind;
 }
 /** Themes update the form after a picker change, some only after loading the new variant. */
 const RESYNC_DELAYS_MS = [0, 100, 500, 1500];
@@ -59,9 +77,14 @@ const RESYNC_DELAYS_MS = [0, 100, 500, 1500];
 const USER_INPUT_WINDOW_MS = 1000;
 
 export interface ThemeFormState {
-  /** The product form's variant is one with a personalised label. */
+  /** The product form's variant is one with a personalised label or a full cover. */
   personalised: boolean;
-  /** A label is saved and attached. */
+  /** Which of the two the variant needs; null for the original label. */
+  kind: LabelKind | null;
+  /**
+   * A label is saved, and for a personalised variant, of the kind it needs: a saved label never
+   * goes with the full cover's variant, nor a full cover with the label's.
+   */
   saved: boolean;
 }
 
@@ -93,8 +116,13 @@ function setVariant(form: HTMLFormElement, variantId: string): void {
 export class ThemeForm {
   private pdf: File | null = null;
   private paper: Paper | null = null;
-  private design: { file: File; designId: string; templateId: string } | null = null;
-  private last: ThemeFormState = { personalised: false, saved: false };
+  private design: {
+    file: File;
+    designId: string;
+    templateId: string;
+    labelKind: LabelKind;
+  } | null = null;
+  private last: ThemeFormState = { personalised: false, kind: null, saved: false };
   private readonly listeners = new Set<(state: ThemeFormState) => void>();
   private readonly refusedListeners = new Set<() => void>();
   private readonly pickedListeners = new Set<(choice: LabelChoice) => void>();
@@ -132,8 +160,24 @@ export class ThemeForm {
 
   state(): ThemeFormState {
     const form = this.forms()[0];
-    const personalised = form !== undefined && isPersonalised(this.config, variantOf(form));
-    return { personalised, saved: this.pdf !== null };
+    const kind = form === undefined ? null : this.kindOf(form);
+    return { personalised: kind !== null, kind, saved: this.savedFor(kind) };
+  }
+
+  /** The kind of label the form's variant needs, or null (the original label). */
+  private kindOf(form: HTMLFormElement): LabelKind | null {
+    return kindOfChoice(choiceOf(this.config, variantOf(form)));
+  }
+
+  /** The saved label's kind, or null when none is saved. */
+  savedKind(): LabelKind | null {
+    return this.pdf === null ? null : (this.design?.labelKind ?? 'label');
+  }
+
+  /** A saved label that may go with a variant needing this kind (any, for the original label). */
+  private savedFor(kind: LabelKind | null): boolean {
+    if (this.pdf === null) return false;
+    return kind === null || (this.design?.labelKind ?? 'label') === kind;
   }
 
   /** Watches the page, so the forms stay right whatever the theme changes. Returns a stop. */
@@ -149,7 +193,8 @@ export class ThemeForm {
       this.sync();
       const { target } = event;
       if (!(target instanceof HTMLFormElement) || !this.forms().includes(target)) return;
-      if (this.pdf || !isPersonalised(this.config, variantOf(target))) return;
+      const kind = this.kindOf(target);
+      if (kind === null || this.savedFor(kind)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       for (const listener of this.refusedListeners) listener();
@@ -208,12 +253,7 @@ export class ThemeForm {
     } else if (target instanceof HTMLSelectElement) {
       value = target.value;
     }
-    const choice: LabelChoice | null =
-      value === this.config.personalisedValue
-        ? 'personalised'
-        : value === this.config.originalValue
-          ? 'original'
-          : null;
+    const choice = value === null ? null : choiceOfValue(this.config, value);
     if (choice) for (const listener of this.pickedListeners) listener(choice);
   }
 
@@ -258,6 +298,7 @@ export class ThemeForm {
             }),
             designId: design.designId,
             templateId: design.templateId,
+            labelKind: design.labelKind,
           };
     this.sync();
   }
@@ -271,7 +312,12 @@ export class ThemeForm {
   /** Selects the label's value in the theme's own picker, so the theme shows its price. */
   choose(choice: LabelChoice): void {
     const value =
-      choice === 'personalised' ? this.config.personalisedValue : this.config.originalValue;
+      choice === 'personalised'
+        ? this.config.personalisedValue
+        : choice === 'fullCover'
+          ? this.config.fullCoverValue
+          : this.config.originalValue;
+    if (value === undefined) return;
     const radio = [...this.doc.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
       (input) => input.value === value && this.isOurPicker(input),
     );
@@ -316,17 +362,20 @@ export class ThemeForm {
     }
     for (const form of forms) {
       const field = this.fieldIn(form);
-      if (isPersonalised(this.config, variantOf(form))) {
+      const kind = this.kindOf(form);
+      // The saved label goes only with a variant of its own kind.
+      const pdf = kind !== null && this.savedFor(kind) ? this.pdf : null;
+      if (kind !== null) {
         field.disabled = false;
         field.required = true;
         // Checks the field itself: a theme's form reset can empty it at any time.
         const current = field.files?.[0] ?? null;
-        if (current !== this.pdf) {
+        if (current !== pdf) {
           const transfer = new DataTransfer();
-          if (this.pdf) transfer.items.add(this.pdf);
+          if (pdf) transfer.items.add(pdf);
           field.files = transfer.files;
         }
-        field.setCustomValidity(this.pdf ? '' : this.requiredMessage);
+        field.setCustomValidity(pdf ? '' : this.requiredMessage);
       } else {
         // Disabled fields are neither sent nor checked.
         field.disabled = true;
@@ -336,10 +385,9 @@ export class ThemeForm {
       // The paper goes with the personalised label only, once it is saved.
       const paper = this.paperFieldIn(form);
       paper.value = this.paper ? PAPER_VALUES[this.paper] : '';
-      paper.disabled = !this.paper || !this.pdf || !isPersonalised(this.config, variantOf(form));
+      paper.disabled = !this.paper || !pdf;
       // The design goes with the saved label only, as the paper does.
-      const withDesign = this.design !== null && this.pdf !== null;
-      const designOn = withDesign && isPersonalised(this.config, variantOf(form));
+      const designOn = this.design !== null && pdf !== null;
       const file = this.designFieldIn(form, 'file');
       const wanted = designOn ? (this.design?.file ?? null) : null;
       if ((file.files?.[0] ?? null) !== wanted) {
@@ -351,6 +399,7 @@ export class ThemeForm {
       for (const [key, value] of [
         ['id', this.design?.designId],
         ['template', this.design?.templateId],
+        ['kind', this.design?.labelKind],
       ] as const) {
         const field = this.designFieldIn(form, key);
         field.value = value ?? '';
@@ -358,7 +407,11 @@ export class ThemeForm {
       }
     }
     const next = this.state();
-    if (next.personalised !== this.last.personalised || next.saved !== this.last.saved) {
+    if (
+      next.personalised !== this.last.personalised ||
+      next.kind !== this.last.kind ||
+      next.saved !== this.last.saved
+    ) {
       this.last = next;
       for (const listener of this.listeners) listener(next);
     }

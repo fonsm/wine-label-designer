@@ -176,6 +176,15 @@
    on its own, "Back" and "Next" stay below it, always reachable. On a phone they were behind the
    label and a tall bottle, about 1,500 px down. They are not laid over the content, so they
    never cover a field (WCAG 2.4.11, 2.5.8). The popup's parts around it are in label.css. */
+/* The popup of one kind, label or full cover (Designer.tsx): the steps' own layout as before.
+   Flex too, as `display: contents` would leave its `hidden` without effect in some browsers. */
+.popup-kind:not([hidden]) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .popup-steps {
   flex: 1;
   min-height: 0;

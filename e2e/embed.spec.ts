@@ -2,6 +2,7 @@
 // the shop's domain, the app's files from a CDN. Both are simulated here; Playwright answers
 // every request itself, so nothing reaches the internet.
 import AxeBuilder from '@axe-core/playwright';
+import { PDFDocument } from 'pdf-lib';
 import { exampleWineInfo } from '../src/fullCover/testing/exampleWine';
 import { expect, test, type Locator, type Page } from './fixtures';
 import { createI18n } from '../src/i18n';
@@ -55,6 +56,7 @@ async function openShop(
     beforeOpening,
     labelSize = null,
     fullCover = null,
+    fullCoverVariant = false,
     // Like a real shop, the bottle has a template: the Classic one, by its German name.
     templates = [
       { id: 'classic', name: de('templates:templateNames.classic'), design: classicTemplate },
@@ -65,6 +67,11 @@ async function openShop(
     labelSize?: [number, number] | null;
     /** The bottle's full-cover sizes (attributes) and the product's wine_info (a JSON script). */
     fullCover?: { attributes: Record<string, string>; wineInfo: unknown } | null;
+    /**
+     * The product has a third label value, "Full cover label" (variant 103, 29,00 €), and the
+     * block names it (data-full-cover-value).
+     */
+    fullCoverVariant?: boolean;
     /** The bottle's label templates, as the block writes them (a JSON list); null for none. */
     templates?: unknown[] | null;
     /** The shop's own graphics, as the block writes them (a JSON list); null for none. */
@@ -173,6 +180,39 @@ async function openShop(
       },
       { attributes: fullCover.attributes, json: JSON.stringify(fullCover.wineInfo) },
     );
+  }
+  if (fullCoverVariant) {
+    await page.addInitScript(() => {
+      document.addEventListener('readystatechange', () => {
+        const host = document.querySelector('[data-wine-label-designer]');
+        if (document.readyState !== 'interactive' || !host) return;
+        host.setAttribute('data-full-cover-value', 'Full cover label');
+        const product = host.querySelector('script[data-product]');
+        if (product) {
+          const data = JSON.parse(product.textContent) as { variants: unknown[] };
+          data.variants.push({ id: 103, options: ['Full cover label'] });
+          product.textContent = JSON.stringify(data);
+        }
+        // The theme's picker gets the third value, with its own variant and price.
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        Object.assign(input, { type: 'radio', name: 'Label', value: 'Full cover label' });
+        label.append(input, ' Full cover label');
+        document.querySelector('[data-theme-picker]')?.append(label);
+        input.addEventListener('change', () => {
+          setTimeout(() => {
+            for (const form of document.querySelectorAll<HTMLFormElement>(
+              '#product-form-main, #product-form-sticky',
+            )) {
+              const id = form.elements.namedItem('id');
+              if (id instanceof HTMLInputElement) id.value = '103';
+            }
+            const price = document.querySelector('[data-theme-price]');
+            if (price) price.textContent = '29,00 €';
+          }, 50);
+        });
+      });
+    });
   }
   if (templates) {
     await page.addInitScript((json) => {
@@ -1627,6 +1667,7 @@ test.describe('personalised label in a popup', () => {
       'properties[_Label design]',
       'properties[_Design ID]',
       'properties[_Label template]',
+      'properties[_Label kind]',
     ]);
     expect(body).toMatch(/name="properties\[Papier\]"\r\n\r\nMatt\r\n/);
     // The design file goes with it (AGENTS.md, "Order upload"), with its ID and its template:
@@ -1638,6 +1679,8 @@ test.describe('personalised label in a popup', () => {
     expect(designId).toMatch(UUID);
     expect(body).toContain(`"designId": "${String(designId)}"`);
     expect(body).toMatch(/name="properties\[_Label template\]"\r\n\r\nclassic\r\n/);
+    // What was saved: a label (a full cover says "fullCover"; docs/specs/full-cover-label.md).
+    expect(body).toMatch(/name="properties\[_Label kind\]"\r\n\r\nlabel\r\n/);
     expect(body).toContain('"templateId": "classic"');
     expect(body).toMatch(/name="id"\r\n\r\n102\r\n/);
     expect(body).toContain('filename="wine-label.pdf"');
@@ -1906,6 +1949,7 @@ test.describe('personalised label in a popup', () => {
       'properties[_Label design]',
       'properties[_Design ID]',
       'properties[_Label template]',
+      'properties[_Label kind]',
     ]);
     expect(posts[1]?.body).toContain('%PDF-');
     expect(posts[1]?.body).toContain('filename="wine-label-design.json"');
@@ -1964,6 +2008,7 @@ test.describe('personalised label in a popup', () => {
       'properties[_Label design]',
       'properties[_Design ID]',
       'properties[_Label template]',
+      'properties[_Label kind]',
     ]);
   });
 
@@ -3021,3 +3066,214 @@ test.describe('on a phone, the shopper', () => {
     await expect(block.getByText(de('editor:graphics.hint'))).toHaveCount(0);
   });
 });
+
+// The full cover (docs/specs/full-cover-label.md, step 6): the third value of the label option.
+test.describe('the full cover in the popup', () => {
+  const attributes = {
+    'data-bottle': 'schlegel-750',
+    'data-full-cover-width': '247',
+    'data-full-cover-height': '110',
+    'data-full-cover-panel-width': '127',
+    'data-label-language': 'de',
+  };
+  const coverTemplate = {
+    id: 'green-cover',
+    name: 'Grünes Rundum',
+    design: {
+      ...classicTemplate,
+      labelKind: 'fullCover',
+      fullCover: { panelColor: '#1e3a2b' },
+    },
+  };
+  const themeAdd = (page: Page) => page.locator('#product-form-main button');
+  const panel = (page: Page) => popup(page).getByTestId('full-cover-panel');
+
+  function cartBodies(page: Page) {
+    const bodies: Buffer[] = [];
+    page.on('request', (request) => {
+      if (request.url() !== CART_ADD || request.method() !== 'POST') return;
+      bodies.push(request.postDataBuffer() ?? Buffer.alloc(0));
+    });
+    return bodies;
+  }
+  const names = (body: Buffer) =>
+    [...body.toString('latin1').matchAll(/; name="([^"]+)"/g)].map((match) => match[1] ?? '');
+
+  async function openFullCover(page: Page, wineInfo: unknown = exampleWineInfo) {
+    const requests = await openShop(page, {
+      fullCover: { attributes, wineInfo },
+      fullCoverVariant: true,
+      beforeOpening: async (each) => {
+        await each.addInitScript(
+          (json) => {
+            document.addEventListener('readystatechange', () => {
+              const host = document.querySelector('[data-wine-label-designer]');
+              if (document.readyState !== 'interactive' || !host) return;
+              const script = document.createElement('script');
+              script.type = 'application/json';
+              script.dataset.fullCoverTemplates = '';
+              script.textContent = json;
+              host.append(script);
+            });
+          },
+          JSON.stringify([coverTemplate]),
+        );
+      },
+    });
+    await radio(page, 'Full cover label').check();
+    await expect(popup(page)).toBeVisible();
+    return requests;
+  }
+
+  test('designs the front, shows the fixed panel beside it, and orders the whole label', async ({
+    page,
+  }) => {
+    const bodies = cartBodies(page);
+    const { requests } = await openFullCover(page);
+    // Step 1: the empty full cover and the bottle's full-cover templates, not the labels'.
+    const templates = popup(page).getByRole('group', { name: de('templates:templates') });
+    await expect(templates.getByRole('button')).toHaveText([
+      de('export:fullCover.emptyTemplate'),
+      'Grünes Rundum',
+    ]);
+    await templates.getByRole('button', { name: 'Grünes Rundum' }).click();
+
+    // Step 2: the panel, locked, at the canvas's scale; its colour is the template's.
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page)).toHaveAttribute('data-panel-color', '#1e3a2b');
+    const canvas = popup(page).getByRole('application', { name: de('editor:canvasLabel') });
+    const [panelBox, canvasBox] = [await panel(page).boundingBox(), await canvas.boundingBox()];
+    // The panel (127 mm and 3 mm bleed) and the design area (120 mm and 6 mm bleed): one scale.
+    expect((panelBox?.width ?? 0) / (canvasBox?.width ?? 1)).toBeCloseTo(130 / 126, 1);
+    expect(Math.abs((panelBox?.height ?? 0) - (canvasBox?.height ?? 0))).toBeLessThan(2);
+    expect((panelBox?.x ?? 0) + (panelBox?.width ?? 0)).toBeLessThanOrEqual(
+      (canvasBox?.x ?? 0) + 1,
+    );
+    // A click on it opens "Back of the bottle": the panel colour, the only choice there.
+    await panel(page).click();
+    const backSection = popup(page).getByRole('region', { name: de('export:fullCover.back') });
+    await expect(backSection).toBeFocused();
+    await backSection.getByLabel(de('export:fullCover.anyColor')).fill('#7a2230');
+    await expect(panel(page)).toHaveAttribute('data-panel-color', '#7a2230');
+    await expect(page.getByTestId('bottle-preview')).toHaveAttribute('data-mode', /3d|flat/, {
+      timeout: 20_000,
+    });
+    await typeOnLabelText(page);
+    await page.screenshot({ path: test.info().outputPath('full-cover-editor.png') });
+
+    await toStep(page, 'finish');
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 30_000 });
+    await expect(radio(page, 'Full cover label')).toBeChecked();
+    await expect(page.locator('#product-form-main input[name="id"]')).toHaveValue('103');
+    await expect(page.getByRole('button', { name: de('export:label.edit') })).toBeVisible();
+
+    await themeAdd(page).click();
+    await expect.poll(() => bodies.length).toBe(1);
+    const body = bodies[0] ?? Buffer.alloc(0);
+    expect(names(body)).toEqual([
+      'id',
+      'quantity',
+      'properties[Label PDF]',
+      'properties[Papier]',
+      'properties[_Label design]',
+      'properties[_Design ID]',
+      'properties[_Label template]',
+      'properties[_Label kind]',
+    ]);
+    const text = body.toString('latin1');
+    expect(text).toMatch(/name="properties\[_Label kind\]"\r\n\r\nfullCover\r\n/);
+    expect(text).toMatch(/name="properties\[_Label template\]"\r\n\r\ngreen-cover\r\n/);
+    // The design file records the kind and the panel colour, never the panel's content.
+    expect(text).toContain('"labelKind": "fullCover"');
+    expect(text).toContain('"panelColor": "#7a2230"');
+    expect(text).not.toContain('Moselweinstraße');
+    // The PDF is the whole full cover with bleed: 253 x 116 mm on the Schlegel.
+    const start = body.indexOf('%PDF-');
+    const end = body.lastIndexOf('%%EOF') + 5;
+    const pdf = await PDFDocument.load(body.subarray(start, end));
+    const { width, height } = pdf.getPage(0).getSize();
+    expect((width * 25.4) / 72).toBeCloseTo(253, 1);
+    expect((height * 25.4) / 72).toBeCloseTo(116, 1);
+
+    // Nothing else left the browser, and every request follows the usual rules.
+    const all = await requests();
+    expect(all.filter((request) => request.method !== 'GET')).toHaveLength(1);
+    expect(
+      privacyProblems(
+        all.filter((request) => request.method === 'GET'),
+        { sources: SOURCES, userData: [USER_TEXT] },
+      ),
+    ).toEqual([]);
+  });
+
+  test('a saved full cover never goes with the personalised label, nor a label with the full cover', async ({
+    page,
+  }) => {
+    const bodies = cartBodies(page);
+    await openFullCover(page);
+    await popup(page)
+      .getByRole('group', { name: de('templates:templates') })
+      .getByRole('button', { name: 'Grünes Rundum' })
+      .click();
+    await expect(panel(page)).toBeVisible();
+    await toStep(page, 'finish');
+    await popup(page)
+      .getByRole('button', { name: de('export:label.save') })
+      .click();
+    await expect(popup(page)).toBeHidden({ timeout: 30_000 });
+
+    // The personalised label: the full cover is not its label, so the popup opens for one.
+    await radio(page, 'Personalised label').check();
+    await expect(popup(page)).toBeVisible();
+
+    await expect(panel(page)).toBeHidden();
+    // Closed without a label: back to the original label, which is sent without any.
+    await page.keyboard.press('Escape');
+    await expect(popup(page)).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(popup(page)).toBeHidden();
+    await expect(radio(page, 'Original label')).toBeChecked();
+    await expect(page.locator('#product-form-main input[name="id"]')).toHaveValue('101');
+    await themeAdd(page).click();
+    await expect.poll(() => bodies.length).toBe(1);
+    expect(names(bodies[0] ?? Buffer.alloc(0))).toEqual(['id', 'quantity']);
+
+    // The full cover again: its saved label is there, without the popup.
+    await radio(page, 'Full cover label').check();
+    await expect(page.locator('#product-form-main input[name="id"]')).toHaveValue('103');
+    await expect(page.getByRole('button', { name: de('export:label.edit') })).toBeVisible();
+    await expect(popup(page)).toBeHidden();
+    await themeAdd(page).click();
+    await expect.poll(() => bodies.length).toBe(2);
+    expect(names(bodies[1] ?? Buffer.alloc(0))).toContain('properties[Label PDF]');
+  });
+
+  test("not offered when the wine's details do not fit the panel: the shopper is told, the console says why", async ({
+    page,
+  }) => {
+    const warnings: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'warning') warnings.push(message.text());
+    });
+    const long = Array.from({ length: 60 }, (_, index) => `Zutat ${String(index)}`).join(', ');
+    await openFullCover(page, { ...exampleWineInfo, ingredients: long });
+    await expect(popup(page).getByRole('alert')).toHaveText(de('export:fullCover.notOffered'), {
+      timeout: 20_000,
+    });
+    await expect(panel(page)).toHaveCount(0);
+    expect(warnings.join('\n')).toContain('No full cover for this product: the text is');
+    await page.keyboard.press('Escape');
+    await expect(radio(page, 'Original label')).toBeChecked();
+  });
+});
+
+/** Types the shopper's text into the first text of the label, as in `makeLabel`. */
+async function typeOnLabelText(page: Page) {
+  await openLayers(page);
+  const layers = page.getByRole('list', { name: de('editor:layers') });
+  await layers.getByRole('button', { name: 'Spätburgunder' }).click();
+  await typeOnLabel(page, USER_TEXT);
+}

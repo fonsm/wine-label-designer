@@ -99,6 +99,8 @@ export type EditorAction =
    * design's images; null removes it. A previous photo's image goes.
    */
   | { type: 'setSealPhoto'; photo: { assetId: string; dataUrl: string } | null }
+  /** A full cover's panel colour ("Back of the bottle"); `merge`: dragging it is one undo step. */
+  | { type: 'setPanelColor'; color: string; merge?: boolean }
   /** Replaces the design (opened from a file) and starts a fresh history. */
   | { type: 'load'; design: Design };
 
@@ -294,6 +296,15 @@ function reduce(
           next,
           action.merge ? `collar:${Object.keys(action.patch).join(',')}` : undefined,
         ),
+      );
+    }
+    case 'setPanelColor': {
+      if (!design.fullCover || design.fullCover.panelColor === action.color) return state;
+      const next = { ...design, fullCover: { panelColor: action.color } };
+      if (!schema.safeParse(next).success) return state;
+      return withHistory(
+        state,
+        commit(state.history, next, action.merge ? 'panel-color' : undefined),
       );
     }
     case 'load':

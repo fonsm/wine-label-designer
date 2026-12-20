@@ -3,6 +3,11 @@
 // workshop and the admin's template editor keep the plain editor. The label lives here, across
 // the steps; any step already reached can be opened again.
 import { useEffect, useId, useRef, useState } from 'react';
+import { BackOfBottle } from '../fullCover/BackOfBottle';
+import { asFullCover } from '../fullCover/design';
+import type { FullCoverOffer } from '../fullCover/offer';
+import { PanelBeside, panelBesideWidthMm } from '../fullCover/PanelBeside';
+import type { PanelLayout } from '../fullCover/panelLayout';
 import { CollarPanel } from '../editor/CollarPanel';
 import { CollarChoice } from './CollarChoice';
 import type { ShopCollarTemplate } from './config';
@@ -11,15 +16,10 @@ import { resizeLabel } from '../editor/operations';
 import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { newDesignId, withDesignId } from '../model/designId';
-import { createEmptyDesign, type Design } from '../model/schema';
-import type { LabelSize } from '../print/geometry';
+import { DEFAULT_TEMPLATE_ID, createEmptyDesign, type Design } from '../model/schema';
+import { BLEED_MM, type LabelSize } from '../print/geometry';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
-import {
-  activeTemplates,
-  bottleShape,
-  defaultBottleId,
-  templateDesign,
-} from '../templates/catalog';
+import { activeTemplates, bottleShape, defaultBottleId, type Template } from '../templates/catalog';
 import { TemplateThumbnail } from '../templates/GalleryPanel';
 import { occasionsIn, type Occasion } from '../templates/occasions';
 import { DEFAULT_PAPER, PAPERS, type Paper } from './paper';
@@ -30,6 +30,15 @@ import { sealPhotoUrl } from '../collar/seal';
 import type { StyleSources } from '../styles/runner';
 
 type Step = 1 | 2 | 3;
+
+/** The full cover the popup designs (docs/specs/full-cover-label.md), checked and laid out. */
+export interface PopupFullCover {
+  offer: FullCoverOffer;
+  /** The fixed panel's layout with the product's details (it fits: checked before). */
+  layout: PanelLayout;
+  /** The bottle's full-cover templates, fitted to the design area. */
+  templates: readonly Template[];
+}
 
 const STEP_KEYS = { 1: 'template', 2: 'design', 3: 'finish' } as const;
 const STEP_TITLES = { 1: 'pickTitle', 2: 'designTitle', 3: 'finishTitle' } as const;
@@ -50,6 +59,11 @@ interface PopupStepsProps {
   linkedDesign?: Design | null;
   /** The photo styles' files in the shop's Files, when the shop offers them; else none. */
   styleSources?: StyleSources | null;
+  /**
+   * The full cover: then `labelSize` is its design area, step 1 offers its templates, and the
+   * panel is shown locked next to the canvas. None: the personalised label.
+   */
+  fullCover?: PopupFullCover | null;
 }
 
 export function PopupSteps({
@@ -61,17 +75,22 @@ export function PopupSteps({
   saves,
   linkedDesign = null,
   styleSources = null,
+  fullCover = null,
 }: PopupStepsProps) {
   // The place below the step for the editor's toolbar and blocks on phones (steps.css).
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   const t = useT();
+  /** A full cover's design area knows its kind and panel colour; a label stays as it is. */
+  const ofKind = (each: Design) => (fullCover ? asFullCover(each) : each);
   // Every design started here gets its own ID (one ID per design, src/model/designId.ts).
-  const [state, dispatch] = useEditorState({
-    ...createEmptyDesign(),
-    designId: newDesignId(),
-    bottleId: initialBottleId ?? defaultBottleId(),
-    labelSize,
-  });
+  const [state, dispatch] = useEditorState(
+    ofKind({
+      ...createEmptyDesign(),
+      designId: newDesignId(),
+      bottleId: initialBottleId ?? defaultBottleId(),
+      labelSize,
+    }),
+  );
   const design = state.history.present;
   const [step, setStep] = useState<Step>(1);
   const [reached, setReached] = useState<Step>(1);
@@ -79,7 +98,22 @@ export function PopupSteps({
   const heading = useRef<HTMLHeadingElement>(null);
   /** Step 1 shows only this occasion's templates; null for all. Kept while the popup is open. */
   const [occasion, setOccasion] = useState<Occasion | null>(null);
-  const occasions = occasionsIn(activeTemplates());
+  // Step 1's templates: the full cover's (and its empty design area), or the bottle's labels.
+  const [templates] = useState<readonly Template[]>(() =>
+    fullCover
+      ? [
+          {
+            id: DEFAULT_TEMPLATE_ID,
+            name: t('export:fullCover.emptyTemplate'),
+            design: { ...createEmptyDesign(), labelSize },
+          },
+          ...fullCover.templates,
+        ]
+      : activeTemplates(),
+  );
+  const occasions = occasionsIn(templates);
+  const backRef = useRef<HTMLElement>(null);
+  const previewCover = fullCover && { layout: fullCover.layout, cover: fullCover.offer };
 
   function go(next: Step) {
     setStep(next);
@@ -102,7 +136,7 @@ export function PopupSteps({
   /** An ordered design ("Use this design"): the shop's bottle and label size stay, and so does its ID. */
   function load(loaded: Design) {
     const kept = { ...withDesignId(loaded), bottleId: design.bottleId };
-    dispatch({ type: 'load', design: resizeLabel(kept, labelSize) });
+    dispatch({ type: 'load', design: ofKind(resizeLabel(kept, labelSize)) });
     go(2);
   }
 
@@ -161,7 +195,7 @@ export function PopupSteps({
               </div>
             )}
             <div className="steps-templates" role="group" aria-label={t('templates:templates')}>
-              {activeTemplates().map((template) => (
+              {templates.map((template) => (
                 <button
                   key={template.id}
                   type="button"
@@ -176,7 +210,7 @@ export function PopupSteps({
                   onClick={() => {
                     dispatch({
                       type: 'applyTemplate',
-                      design: resizeLabel(templateDesign(template.id), labelSize),
+                      design: ofKind(resizeLabel(structuredClone(template.design), labelSize)),
                       designId: newDesignId(),
                     });
                     go(2);
@@ -204,8 +238,36 @@ export function PopupSteps({
             templates={false}
             designFiles={false}
             styleSources={styleSources}
-            preview={<LazyBottlePreview design={design} />}
+            preview={<LazyBottlePreview design={design} fullCover={previewCover} />}
             dock={dock}
+            beside={
+              fullCover && {
+                widthMm: panelBesideWidthMm(fullCover.layout, BLEED_MM),
+                node: (
+                  <PanelBeside
+                    layout={fullCover.layout}
+                    panelColor={design.fullCover?.panelColor ?? '#ffffff'}
+                    overlapMm={fullCover.offer.overlapMm}
+                    bleedMm={BLEED_MM}
+                    onOpen={() => {
+                      backRef.current?.scrollIntoView({ block: 'nearest' });
+                      backRef.current?.focus();
+                    }}
+                  />
+                ),
+              }
+            }
+            panelTop={
+              fullCover && (
+                <BackOfBottle
+                  ref={backRef}
+                  design={design}
+                  onColor={(color, merge) => {
+                    dispatch({ type: 'setPanelColor', color, merge });
+                  }}
+                />
+              )
+            }
           />
         )}
 
@@ -218,6 +280,7 @@ export function PopupSteps({
             labelSave={labelSave}
             paper={paper}
             onPaper={setPaper}
+            fullCover={fullCover}
           />
         )}
       </div>
@@ -265,6 +328,7 @@ function FinishStep({
   labelSave,
   paper,
   onPaper,
+  fullCover,
 }: {
   design: Design;
   dispatch: EditorDispatch;
@@ -273,12 +337,14 @@ function FinishStep({
   labelSave: LabelSave;
   paper: Paper;
   onPaper: (paper: Paper) => void;
+  fullCover: PopupFullCover | null;
 }) {
+  const previewCover = fullCover && { layout: fullCover.layout, cover: fullCover.offer };
   return (
     <div className="steps-finish">
       {/* The bottle first: the paper's hint points to it (on phones it was screens below). */}
       <div className="steps-finish-preview">
-        <LazyBottlePreview design={design} paper={paper} />
+        <LazyBottlePreview design={design} paper={paper} fullCover={previewCover} />
       </div>
       <div className="steps-finish-panel">
         <PaperPanel paper={paper} onChange={onPaper} />
@@ -302,7 +368,12 @@ function FinishStep({
             }}
           />
         )}
-        <SaveLabelPanel design={design} save={labelSave} paper={paper} />
+        <SaveLabelPanel
+          design={design}
+          save={labelSave}
+          paper={paper}
+          fullCover={fullCover && { offer: fullCover.offer, layout: fullCover.layout }}
+        />
       </div>
     </div>
   );
