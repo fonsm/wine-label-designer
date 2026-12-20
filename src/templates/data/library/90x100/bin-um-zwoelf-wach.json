@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "bin-um-zwoelf-wach",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#17605c",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 3.73,
+      "width": 58,
+      "height": 27.76,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Bin um zwölf wieder wach",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 20.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 6.3,
+      "y": 24.76,
+      "width": 77.4,
+      "height": 61.24,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-sleeping-cat",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 86.42,
+      "width": 78,
+      "height": 5.46,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Sofa-Susi",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffcf33",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.28,
+      "width": 78,
+      "height": 4.72,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Müller-Thurgau 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

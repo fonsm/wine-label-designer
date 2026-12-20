@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "festtagspferd",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fbf1dd",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 7.56,
+      "y": 0.36,
+      "width": 74.04,
+      "height": 74.04,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "christmas-folk-horse",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 76.5,
+      "width": 78,
+      "height": 10.1,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frohe Festtage",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 16,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#a3261a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 87.02,
+      "width": 78,
+      "height": 5.22,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Familie Sundermann",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#14573c",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Spätburgunder 2023",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

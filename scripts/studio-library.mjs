@@ -14,6 +14,7 @@ import { createServer } from 'vite';
 const SIZES = [
   { widthMm: 90, heightMm: 120 },
   { widthMm: 90, heightMm: 110 },
+  { widthMm: 90, heightMm: 100 },
 ];
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -53,14 +54,17 @@ try {
     const details = { ...candidate };
     delete details.status;
     delete details.photoFilter;
+    // Each draft starts from the next higher label, so corrections made by hand there carry over.
+    let higher = design;
     for (const labelSize of SIZES) {
       const path = `${folderOf(labelSize)}/${id}.json`;
       if (!existsSync(path)) {
         mkdirSync(folderOf(labelSize), { recursive: true });
-        const draft = labelSize === SIZES[0] ? design : resizeHeight(design, labelSize.heightMm);
+        const draft = labelSize === SIZES[0] ? design : resizeHeight(higher, labelSize.heightMm);
         writeFileSync(path, `${JSON.stringify(draft, null, 2)}\n`);
         console.log(`NEW  ${path.slice(root.length)}`);
       }
+      higher = json(path);
       const dir = `${id}-${String(labelSize.widthMm)}x${String(labelSize.heightMm)}`;
       items.push({
         dir,

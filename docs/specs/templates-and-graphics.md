@@ -22,7 +22,8 @@ Built-in drawings for labels (decided by the project owner on 2026-12-04): frame
 
 82 label templates for New Year, Christmas, Easter, Mother's Day, Father's Day, weddings and more,
 made in the label studio and approved by the project owner on 2026-12-20 (docs/specs/design-studio.md),
-each at 90 × 120 and 90 × 110 mm, the label sizes of the shop's bottles.
+each at 90 × 120, 90 × 110 and (since the same day, for the Champagne) 90 × 100 mm, the label sizes of
+the shop's bottles.
 
 - **Files:** `src/templates/data/library/<width>x<height>/<id>.json`, the same id in each size;
   `occasions.json` puts each template under one occasion; the names are in
@@ -36,7 +37,7 @@ each at 90 × 120 and 90 × 110 mm, the label sizes of the shop's bottles.
   **app must be deployed before** a new template is added to a bottle: an older storefront does not
   know its drawings.
 - "Zwanzig siebenundzwanzig" shows the year 2027: take it off the bottles after New Year.
-- **Tests:** `src/templates/library.test.ts` (both sizes, the hard checks at each size, unchanged
+- **Tests:** `src/templates/library.test.ts` (every size, the hard checks at each size, unchanged
   from the approved candidate, occasions, names, licence), `src/admin/library.test.ts`,
   `e2e/admin.spec.ts` ("the library groups the templates by occasion").
 

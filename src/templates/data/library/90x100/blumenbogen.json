@@ -1,0 +1,134 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "blumenbogen",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fff0dc",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 21.44,
+      "y": 9.2,
+      "width": 47.12,
+      "height": 62.26,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "arch"
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 9.66,
+      "y": -2.16,
+      "width": 70.66,
+      "height": 78.03,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-flower-arch",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 11,
+      "y": 75.24,
+      "width": 68,
+      "height": 13.04,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Carla & Vincent",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 17.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#8f1a2a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.93,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 6,
+      "y": 88.44,
+      "width": 78,
+      "height": 4.72,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Ja, wir haben uns getraut",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1b5c43",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 92.46,
+      "width": 78,
+      "height": 4.54,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "16. Mai 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

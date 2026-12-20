@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "vierblatt",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#f6eeda",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 10.5,
+      "y": -0.06,
+      "width": 68.98,
+      "height": 68.98,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-clover",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 67.66,
+      "width": 62,
+      "height": 18.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Ein Jahr\nvoller Glück",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 20.2,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14573c",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 1.02,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 86.6,
+      "width": 62,
+      "height": 5.46,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Annika",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 10.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b3261a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 62,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Grüner Silvaner 2025",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

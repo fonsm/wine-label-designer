@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "eierkarton",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fff3df",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 77.9,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-carton",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 5,
+      "y": 76.5,
+      "width": 80,
+      "height": 12.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frohe Ostern, ihr Früchtchen!",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 15.2,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#4a3aa8",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 5,
+      "y": 89.8,
+      "width": 80,
+      "height": 4.38,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Eure Nachbarin Gerda",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.4,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b3231a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 5,
+      "y": 93.04,
+      "width": 80,
+      "height": 3.96,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Kerner Kabinett",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.1,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
