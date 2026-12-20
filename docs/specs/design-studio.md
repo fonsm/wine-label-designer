@@ -145,10 +145,10 @@ added to the built-in template library. The working files are in `design-studio/
    templates ([templates and graphics](templates-and-graphics.md), "The occasion library").
 8. **Library templates in other label sizes** (`npm run studio:library`:
    `scripts/studio-library.mjs`, `src/studio/resize.ts`): the shop's bottles have labels of
-   90 × 120 and 90 × 110 mm, and a template is offered only at exactly its size. The script copies
-   each approved design into the library and makes a first draft for the other size: everything
+   90 × 120, 90 × 110 and (the Champagne) 90 × 100 mm, and a template is offered only at exactly its size. The script copies
+   each approved design into the library and makes a first draft for each other size, from the next higher one (its corrections carry over): everything
    moves and shrinks in proportion to the label with its bleed; only a picture that runs from
-   edge to edge is stretched (8 % lower), so no gap opens at the sides; texts keep their width and
+   edge to edge is stretched (8 % lower at 110 mm, 16 % at 100 mm), so no gap opens at the sides; texts keep their width and
    never go below 6 pt. It never overwrites a file, so a draft can be corrected by hand, and then
    runs every check, also with the long buyer texts. Every draft is **looked at**
    (`design-studio/library/`, git-ignored). The owner sees the size variant before adding it, in

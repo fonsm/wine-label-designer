@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "kapitaen-papa",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffbf7a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -2.16,
+      "width": 96,
+      "height": 75.72,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-walrus",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 72.3,
+      "width": 96,
+      "height": 30.7,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#5d4c70",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 73.14,
+      "width": 78,
+      "height": 13.88,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Kapitän Papa",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 18.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 87.02,
+      "width": 78,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Alles hört auf Günter",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffcf6e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Riesling trocken 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

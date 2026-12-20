@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "mama-und-ich",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fffaf0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 80.76,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-child-drawing",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 70.62,
+      "width": 78,
+      "height": 16.24,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Mama und ich",
+      "style": {
+        "fontFamily": "Delicious Handrawn",
+        "fontSizePt": 25.2,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#b3256a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 0.9,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 87.44,
+      "width": 78,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "von Mia, 5 Jahre (und Papa)",
+      "style": {
+        "fontFamily": "Delicious Handrawn",
+        "fontSizePt": 11.8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#1d3a9e",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Riesling feinherb 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

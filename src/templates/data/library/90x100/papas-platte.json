@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "papas-platte",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffb52e",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 29.06,
+      "y": 1.62,
+      "width": 63.94,
+      "height": 74.88,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-record",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 76.92,
+      "width": 81,
+      "height": 14.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Papas größte Hits",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 17.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#8f1a1a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 91.28,
+      "width": 78,
+      "height": 5.72,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Bernd & die Grillmeister",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 49.74,
+      "y": 25.6,
+      "width": 28.52,
+      "height": 10.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Seite A:\nMerlot 2023",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.05,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

@@ -15,13 +15,13 @@ const ids = [...new Set(LIBRARY.map((template) => template.id))].sort();
 const sizeOf = (widthMm: number, heightMm: number) => `${String(widthMm)}x${String(heightMm)}`;
 
 describe('the occasion library', () => {
-  it('has the 82 templates the owner approved on 2026-12-20, each for both label sizes', () => {
+  it('has the 82 templates the owner approved on 2026-12-20, each for every label size of the bottles', () => {
     expect(ids).toHaveLength(82);
     for (const id of ids) {
       const sizes = LIBRARY.filter((template) => template.id === id).map(({ design }) =>
         sizeOf(design.labelSize.widthMm, design.labelSize.heightMm),
       );
-      expect(sizes.sort(), id).toEqual(['90x110', '90x120']);
+      expect(sizes.sort(), id).toEqual(['90x100', '90x110', '90x120']);
     }
   });
 

@@ -1,0 +1,168 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "katzenkoenigin",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#9fe6cf",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 38.32,
+      "y": 16.35,
+      "width": 54.68,
+      "height": 68.98,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ff6fae",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 38.32,
+      "y": 16.35,
+      "width": 54.68,
+      "height": 68.98,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "ellipse"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 53.58,
+      "y": 13.82,
+      "width": 20,
+      "height": 5.88,
+      "rotation": 10,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-4",
+      "type": "graphic",
+      "x": 48.47,
+      "y": 2.04,
+      "width": 26.92,
+      "height": 21.04,
+      "rotation": 10,
+      "opacity": 1,
+      "graphicId": "game-icons-crown",
+      "style": {
+        "color": "#14323a",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": -29.74,
+      "y": 40,
+      "width": 87.5,
+      "height": 20,
+      "rotation": 270,
+      "opacity": 1,
+      "text": "Mimi die Unbestechliche",
+      "style": {
+        "fontFamily": "Bebas Neue",
+        "fontSizePt": 23.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "line",
+      "type": "text",
+      "x": 38.7,
+      "y": 86.18,
+      "width": 48.3,
+      "height": 6.31,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Königin des Sofas",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.4,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 38.7,
+      "y": 91.96,
+      "width": 48.3,
+      "height": 5.04,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Silvaner trocken",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.1,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14323a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
