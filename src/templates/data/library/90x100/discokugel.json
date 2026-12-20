@@ -1,0 +1,149 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "discokugel",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1a0f3d",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 64.02,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-mirrorball",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": 69.4,
+      "y": 49.16,
+      "width": 13.46,
+      "height": 13.46,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "sparkles-trio",
+      "style": {
+        "color": "#ffcf33",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "graphic-4",
+      "type": "graphic",
+      "x": 9.66,
+      "y": 50,
+      "width": 10.1,
+      "height": 10.1,
+      "rotation": 180,
+      "opacity": 1,
+      "graphicId": "sparkles-trio",
+      "style": {
+        "color": "#ff9cc7",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 62.2,
+      "width": 78,
+      "height": 19.35,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Und jetzt wird getanzt",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 21,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ff9cc7",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 16,
+      "y": 81.12,
+      "width": 58,
+      "height": 11.36,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Nele & Tom",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 15.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffcf33",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 91.96,
+      "width": 78,
+      "height": 5.04,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Samstag, 18. Juli 2026",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

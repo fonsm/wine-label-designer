@@ -1,0 +1,21 @@
+{
+  "id": "patchworkstern",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Patchworkstern",
+    "en": "Quilt Star"
+  },
+  "category": "vintage-artisan",
+  "description": "A large star sewn from diamonds in red, pink, yellow, cream and green, like an heirloom quilt, above dark blue.",
+  "rationale": "Folk craft in new colours. It is Christmas without any figure, so it suits every household.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

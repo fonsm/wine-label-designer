@@ -1,0 +1,21 @@
+{
+  "id": "schwein-gehabt",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Schwein gehabt",
+    "en": "Lucky Pig"
+  },
+  "category": "contemporary-art",
+  "description": "A happy pink pig in a chimney sweep’s hat holds a four-leaf clover in its mouth, on warm yellow.",
+  "rationale": "Germany’s New Year lucky charms in one face. People give this bottle to the host and put it in the middle of the table.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

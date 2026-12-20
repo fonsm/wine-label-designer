@@ -1,0 +1,21 @@
+{
+  "id": "grosse-schleife",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Große Schleife",
+    "en": "Big Bow"
+  },
+  "category": "contemporary-art",
+  "description": "One enormous red bow with pink stripes ties up the whole label, on soft awning stripes.",
+  "rationale": "The bottle is the present, and the label is its ribbon. Bows are everywhere this year; this one is bold instead of sweet.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

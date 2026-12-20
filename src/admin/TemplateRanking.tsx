@@ -1,4 +1,4 @@
-// "Best-selling templates" on the admin start page (src/admin/ranking.ts): the Label templates
+// "Best-selling templates" in the admin's "Orders" tab (src/admin/ranking.ts): the Label templates
 // ranked by the sales the order workflow counted. Read from the shop's metaobjects only.
 import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
@@ -35,7 +35,7 @@ export function TemplateRanking({ bottles }: { bottles: readonly AdminBottle[] }
 
   return (
     <section className="admin-ranking" aria-labelledby={headingId}>
-      <h2 id={headingId}>{t('admin:rankingTitle')}</h2>
+      <h3 id={headingId}>{t('admin:rankingTitle')}</h3>
       <p>{t('admin:rankingIntro')}</p>
       {state.kind === 'loading' && <p role="status">{t('admin:rankingLoading')}</p>}
       {/* Shopify's message is plain text. */}

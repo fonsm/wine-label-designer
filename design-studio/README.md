@@ -10,7 +10,8 @@ library. How it works and why: [docs/specs/design-studio.md](../docs/specs/desig
 2. **The daily review**, on the review page and in the chat (the `label-review` skill):
    - approve, reject or ask for a revision of each open candidate, with feedback: on the review
      page (`npm run studio:review`, opens in the browser) or in the chat;
-   - approved candidates are copied into the built-in templates (one pull request);
+   - approved candidates are copied into the occasion library, in each label size of the shop's
+     bottles (`npm run studio:library`, one pull request);
    - instructions for the next batch go into [brief.md](brief.md), "Next batch";
    - improvements to the workflow itself.
 
@@ -33,6 +34,8 @@ Only the project owner approves (by merging). The studio never merges, approves 
 
 ## Commands
 
+- `npm run studio:library`: puts the approved candidates into the occasion library in each label
+  size and checks them (previews in `design-studio/library/`, local only).
 - `npm run studio:render`: renders and checks every candidate (on macOS 13:
   `PW_CHANNEL=chrome npm run studio:render`). Fails if any candidate breaks a hard check.
 - `npx vitest run src/studio`: the same hard checks as unit tests (CI runs them with `npm test`).

@@ -1,0 +1,21 @@
+{
+  "id": "papas-platte",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Papas Platte",
+    "en": "Dad’s Record"
+  },
+  "category": "vintage-artisan",
+  "description": "A black record with a red centre spins on mustard yellow, sliding out of the picture, like an album cover.",
+  "rationale": "For fathers with a record shelf. The name stands where the band used to stand.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

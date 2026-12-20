@@ -1,0 +1,134 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "foto-ei",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 26.08,
+      "y": 10.04,
+      "width": 37.86,
+      "height": 47.54,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "ellipse"
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 9.66,
+      "y": -2.16,
+      "width": 70.66,
+      "height": 70.66,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-photo-egg",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 13,
+      "y": 69.77,
+      "width": 64,
+      "height": 15.56,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Das schönste Ei\nim Nest",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 18.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#1f3aa8",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 86.6,
+      "width": 78,
+      "height": 5.88,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Oma und Opa",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#a3161a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 91.96,
+      "width": 78,
+      "height": 5.04,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Riesling Kabinett",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

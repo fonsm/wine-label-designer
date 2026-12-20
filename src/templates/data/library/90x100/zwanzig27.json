@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "zwanzig27",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#0f2a33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 10.5,
+      "y": 2.04,
+      "width": 68.98,
+      "height": 68.98,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-2027",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 73.56,
+      "width": 78,
+      "height": 11.78,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Auf ein gutes neues Jahr",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 14.7,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 86.84,
+      "width": 78,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Familie von Behren",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9.2,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#e6b85c",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Blanc de Blancs brut",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

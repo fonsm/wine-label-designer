@@ -11,6 +11,8 @@ test-results
 # (AGENTS.md, "Template ideas"). The shop's credentials live outside the repository; .env too,
 # should anyone put them here.
 design-studio/shop/
+# The library check's previews (npm run studio:library).
+design-studio/library/
 # The owner's moodboard: other people's pictures, for inspiration only (design-studio/rules.md,
 # rule 10). Only its README is in the repository.
 design-studio/moodboard/*

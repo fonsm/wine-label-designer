@@ -1,0 +1,21 @@
+{
+  "id": "papas-platz",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Papas Platz",
+    "en": "Dad’s Seat"
+  },
+  "category": "vineyard-estate",
+  "description": "A green wing chair with an open book, a glass of red wine on the arm and a dachshund asleep in front of it.",
+  "rationale": "Every family has this chair. A quiet joke with a lot of detail, for a serious red wine.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

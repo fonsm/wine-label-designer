@@ -1,7 +1,7 @@
-// "Print from a design file" on a bottle's page (src/admin/print.ts): the shop owner chooses an
+// "Print an order again" (src/admin/print.ts): the shop owner chooses an
 // order's design file; it is read and checked here like "Open design" (format, version, photos by
-// their content), and the print PDF is made from it in the browser with this bottle. Nothing is
-// uploaded or stored.
+// their content), and the print PDF is made from it in the browser, with the bottle the page finds
+// for it or the one the shop owner chooses. Nothing is uploaded or stored.
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { ORDER_PDF_OPTIONS } from '../embed/SaveLabelPanel';
 import { useT } from '../i18n/I18nContext';
@@ -10,7 +10,8 @@ import type { Design } from '../model/schema';
 import { readDesignFile, type DesignFileError } from '../model/serialize';
 import { saveFile } from '../util/download';
 import type { AdminBottle } from './api';
-import { printBottle, printFileName, printWarnings } from './print';
+import { DownloadIcon, WithIcon } from './icons';
+import { bottleForDesign, printBottle, printFileName, printWarnings } from './print';
 
 /** pdf-lib and the export code are loaded on the first use only. */
 const loadExport = () => import('../export/exportPdf');
@@ -20,10 +21,13 @@ type Chosen =
   | { kind: 'error'; fileName: string; error: DesignFileError }
   | { kind: 'ready'; fileName: string; design: Design };
 
-export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
+export function PrintFromDesign({ bottles }: { bottles: readonly AdminBottle[] }) {
   const t = useT();
   const headingId = useId();
   const inputId = useId();
+  const bottleId = useId();
+  /** The bottle the PDF is made with: found by the page, or chosen. */
+  const [bottle, setBottle] = useState<AdminBottle | undefined>();
   const [chosen, setChosen] = useState<Chosen>({ kind: 'none' });
   const [status, setStatus] = useState<'idle' | 'working' | 'failed'>('idle');
   const latestRequest = useRef(0);
@@ -33,6 +37,7 @@ export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
     const result = await readDesignFile(file);
     if (request !== latestRequest.current) return;
     setStatus('idle');
+    if (result.ok) setBottle(bottleForDesign(result.design, bottles));
     setChosen(
       result.ok
         ? { kind: 'ready', fileName: file.name, design: result.design }
@@ -48,7 +53,7 @@ export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
   }
 
   async function print(design: Design, fileName: string) {
-    if (status === 'working') return;
+    if (status === 'working' || !bottle) return;
     setStatus('working');
     try {
       const { createLabelPdf } = await loadExport();
@@ -78,7 +83,7 @@ export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
       {chosen.kind === 'error' && (
         <p role="alert">{formatDesignFileError(t, chosen.error, chosen.fileName)}</p>
       )}
-      {chosen.kind === 'ready' && (
+      {chosen.kind === 'ready' && bottle && (
         <>
           <p role="status">
             {t('admin:printReady', {
@@ -86,6 +91,22 @@ export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
               template: chosen.design.templateId,
             })}
           </p>
+          <div className="editor-field">
+            <label htmlFor={bottleId}>{t('admin:printBottle')}</label>
+            <select
+              id={bottleId}
+              value={bottle.id}
+              onChange={(event) => {
+                setBottle(bottles.find((each) => each.id === event.target.value));
+              }}
+            >
+              {bottles.map((each) => (
+                <option key={each.id} value={each.id}>
+                  {each.name}
+                </option>
+              ))}
+            </select>
+          </div>
           {printWarnings(chosen.design, bottle).map((warning) => (
             <p key={warning.kind} className="admin-warning">
               {warning.kind === 'otherBottle'
@@ -101,7 +122,7 @@ export function PrintFromDesign({ bottle }: { bottle: AdminBottle }) {
             aria-disabled={status === 'working'}
             onClick={() => void print(chosen.design, chosen.fileName)}
           >
-            {t('admin:printDownload')}
+            <WithIcon icon={<DownloadIcon />}>{t('admin:printDownload')}</WithIcon>
           </button>
           {status === 'working' && <p role="status">{t('admin:printWorking')}</p>}
           {status === 'failed' && <p role="alert">{t('admin:printFailed')}</p>}

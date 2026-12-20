@@ -1,13 +1,13 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { SideBlock } from '../editor/SideBlock';
 import { useLiveThumbnail } from './liveThumbnail';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
-import type { BottleShape } from './bottles';
+import { BottleSilhouette } from './BottleSilhouette';
 import { activeBottles, activeTemplates, type Template } from './catalog';
 import './gallery.css';
-import { silhouette } from './silhouette';
 import { thumbnailUrl } from './thumbnails';
+import { useSeen } from './useSeen';
 
 interface GalleryPanelProps {
   /** For the editor's "Templates" button's `aria-controls`. */
@@ -74,7 +74,9 @@ export function GalleryPanel({
                 onPickBottle(bottle.id);
               }}
             >
-              <BottleSilhouette bottle={bottle} />
+              <span className="gallery-picture">
+                <BottleSilhouette bottle={bottle} />
+              </span>
               <span>{bottle.name ?? t(`templates:bottleNames.${bottle.id}`)}</span>
             </button>
           ))}
@@ -87,47 +89,23 @@ export function GalleryPanel({
 /**
  * The template's picture: pre-rendered for the built-in ones, drawn live for a shop's (they carry
  * their own name; their id may be a built-in one's, the design is the shop's own). Decorative:
- * the button has the name.
+ * the button has the name. Drawn only once it comes into view: a bottle may have 250 templates.
  */
 export function TemplateThumbnail({ template }: { template: Template }) {
   const { design } = template;
   const prerendered = template.name === undefined ? thumbnailUrl(template.id) : null;
-  const live = useLiveThumbnail(design, prerendered === null);
+  const place = useRef<HTMLSpanElement>(null);
+  const seen = useSeen(place);
+  const live = useLiveThumbnail(design, prerendered === null && seen);
   const src = prerendered ?? live;
   const { widthMm, heightMm } = design.labelSize;
   return (
     <span
+      ref={place}
       className="gallery-picture gallery-label"
       style={{ aspectRatio: `${String(widthMm)} / ${String(heightMm)}` }}
     >
       {src && <img src={src} alt="" />}
-    </span>
-  );
-}
-
-function BottleSilhouette({ bottle }: { bottle: BottleShape }) {
-  const clipId = useId();
-  const { viewBox, outline, capsuleHeight } = silhouette(bottle);
-  return (
-    <span className="gallery-picture">
-      <svg
-        viewBox={`${String(viewBox.x)} ${String(viewBox.y)} ${String(viewBox.width)} ${String(viewBox.height)}`}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <clipPath id={clipId}>
-          <path d={outline} />
-        </clipPath>
-        <path d={outline} fill={bottle.glassColor} />
-        <rect
-          x={viewBox.x}
-          y={0}
-          width={viewBox.width}
-          height={capsuleHeight}
-          fill={bottle.capsuleColor}
-          clipPath={`url(#${clipId})`}
-        />
-      </svg>
     </span>
   );
 }

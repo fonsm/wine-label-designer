@@ -7,10 +7,12 @@ import { I18nProvider } from '../i18n/I18nContext';
 import '../fonts/fonts.css';
 import '../styles.css';
 import { AdminApp } from './AdminApp';
+import { libraryMessages } from '../templates/libraryMessages';
 import { adminMessages } from './messages';
 
 // The admin page's own texts (not part of the shop's or the workshop's bundle).
 addMessages('admin', adminMessages);
+addMessages('library', libraryMessages);
 
 const root = document.getElementById('admin');
 if (root) {

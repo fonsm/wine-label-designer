@@ -1,0 +1,21 @@
+{
+  "id": "verheddert",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Verheddert",
+    "en": "Tangled Up"
+  },
+  "category": "contemporary-art",
+  "description": "A red-nosed reindeer looks up innocently: its antlers are caught in the fairy lights.",
+  "rationale": "It happens every year when the tree is decorated. A Christmas label with a smile instead of glitter.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

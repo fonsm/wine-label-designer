@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "loewenmama",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#12493f",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 5,
+      "width": 78,
+      "height": 20,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Löwenmama",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 28,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffcf6e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 24.5,
+      "width": 78,
+      "height": 6.2,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Sabine",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 12,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 30.5,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Spätburgunder 2023",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffcf6e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": 33,
+      "width": 96,
+      "height": 90,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-lioness",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "loewenmama",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Löwenmama",
+    "en": "Lioness Mum"
+  },
+  "category": "contemporary-art",
+  "description": "A lioness with closed eyes holds her two cubs close, as one large golden shape on deep green.",
+  "rationale": "Strong and tender in one picture. The word is a compliment that every mother understands.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

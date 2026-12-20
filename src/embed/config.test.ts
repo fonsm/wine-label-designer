@@ -285,6 +285,23 @@ describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)
     expect(config.warnings).toEqual([]);
   });
 
+  it("has each template's occasion: the shop's choice, else the library's", () => {
+    const fromLibrary = { ...classic, templateId: 'nussknacker' };
+    const config = parseTemplates([
+      { ...shopTemplate('a', 'A', fromLibrary), occasion: null },
+      { ...shopTemplate('b', 'B', fromLibrary), occasion: 'wedding' },
+      { ...shopTemplate('c', 'C'), occasion: 'Hochzeit' },
+      shopTemplate('d', 'D'),
+    ]);
+    expect(config.templates.map((template) => template.occasion)).toEqual([
+      'christmas',
+      'wedding',
+      'more',
+      'more',
+    ]);
+    expect(config.warnings).toEqual([]);
+  });
+
   it("fits a template to the bottle's label size", () => {
     const config = parseTemplates([shopTemplate('wide', 'Wide')], {
       labelWidth: '100',

@@ -1,0 +1,102 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "zeit-zu-zweit",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-lake",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 85.38,
+      "width": 78,
+      "height": 10.59,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Zeit zu zweit",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 18.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 95.97,
+      "width": 78,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Papa, in Liebe",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 10.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffcf9a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 101.77,
+      "width": 78,
+      "height": 5.06,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Cabernet Sauvignon 2022",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 8.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

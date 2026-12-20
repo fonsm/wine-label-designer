@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "im-homeoffice",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#bdeee0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": -3,
+      "y": 99,
+      "width": 96,
+      "height": 24,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffd88a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": -3,
+      "y": 26.5,
+      "width": 96,
+      "height": 82,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-hammock",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 5,
+      "width": 78,
+      "height": 24,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Papa ist im Homeoffice",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 24,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#a3261a",
+        "align": "center",
+        "verticalAlign": "top",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 14,
+      "y": 104,
+      "width": 62,
+      "height": 6.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Uwe",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 10,
+      "y": 110.5,
+      "width": 70,
+      "height": 5.8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Sauvignon Blanc 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

@@ -16,6 +16,7 @@ import {
   shopSeesGraphics,
   loadTemplates,
   saveFailureText,
+  saveOccasion,
   saveTemplate,
   storeTemplate,
   setBottleTemplates,
@@ -340,6 +341,54 @@ describe('the template editor: reading and writing label templates', () => {
     });
   });
 
+  it('creates a template with an occasion only if one is given (the field is optional)', async () => {
+    const done = (name: string) => ({
+      data: {
+        [name]: { metaobject: { id: 'gid://shopify/Metaobject/11' }, userErrors: [] },
+      },
+    });
+    const { fetch, calls } = fakeFetch(
+      definitions,
+      done('metaobjectCreate'),
+      done('metaobjectUpdate'),
+    );
+    const bottle = { id: 'gid://shopify/Metaobject/1', templateIds: [] };
+    await createTemplate(bottle, 'New', design, fetch, 'label', 'wedding');
+    const { metaobject } = sent(calls[1]).variables as { metaobject: { fields: unknown[] } };
+    expect(metaobject.fields.at(-1)).toEqual({ key: 'occasion', value: 'wedding' });
+  });
+
+  it("saves a template's occasion, and nothing else of it", async () => {
+    const { fetch, calls } = fakeFetch({
+      data: { metaobjectUpdate: { metaobject: { id: 'x' }, userErrors: [] } },
+    });
+    await saveOccasion('gid://shopify/Metaobject/10', 'easter', fetch);
+    expect(sent(calls[0]).variables).toEqual({
+      id: 'gid://shopify/Metaobject/10',
+      metaobject: { fields: [{ key: 'occasion', value: 'easter' }] },
+    });
+  });
+
+  it("reads a template's occasion; an unknown one counts as none", async () => {
+    const node = (id: string, occasion: string | null) => ({
+      id,
+      handle: id,
+      fields: [
+        { key: 'name', value: id },
+        { key: 'occasion', value: occasion },
+      ],
+    });
+    const { fetch } = fakeFetch({
+      data: { nodes: [node('a', 'wedding'), node('b', 'Hochzeit'), node('c', null)] },
+    });
+    const templates = await loadTemplates(['a', 'b', 'c'], fetch);
+    expect(templates.map((template) => template.occasion)).toEqual([
+      'wedding',
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('unlinks a template from a bottle, without deleting it', async () => {
     const { fetch, calls } = fakeFetch({
       data: {
@@ -392,6 +441,34 @@ describe("listAllTemplates (the shop's templates, to add one to a bottle)", () =
       { id: 'gid://shopify/Metaobject/20', handle: 'silver', name: 'Silver', design },
     ]);
     expect(sent(calls[1]).variables).toEqual({ type: 'label_template' });
+  });
+
+  it('reads on until the last page: a shop can have more than the 250 Shopify sends at once', async () => {
+    const node = (name: string) => ({
+      id: name,
+      handle: name,
+      fields: [{ key: 'name', value: name }],
+    });
+    const { fetch, calls } = fakeFetch(
+      {
+        data: {
+          metaobjectDefinitions: { nodes: [{ type: 'label_template', name: 'Label template' }] },
+        },
+      },
+      {
+        data: {
+          metaobjects: { nodes: [node('b')], pageInfo: { hasNextPage: true, endCursor: 'c1' } },
+        },
+      },
+      {
+        data: {
+          metaobjects: { nodes: [node('a')], pageInfo: { hasNextPage: false, endCursor: 'c2' } },
+        },
+      },
+    );
+    expect((await listAllTemplates(fetch)).map((template) => template.name)).toEqual(['a', 'b']);
+    expect(sent(calls[2]).variables).toEqual({ type: 'label_template', after: 'c1' });
+    expect(calls).toHaveLength(3);
   });
 });
 

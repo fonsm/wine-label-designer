@@ -4,6 +4,8 @@
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import type { AdminBottle } from './api';
+import { waitsForClaude } from './ideaChat';
+export { localDate } from './templateIdeas';
 import {
   ideaFamilies,
   sameLabelSize,
@@ -78,14 +80,51 @@ export function similarityOthers(
   const family = families.get(idea.id);
   const related = ideas.filter((other) => families.get(other.id) === family);
   const own = new Set(related.map((other) => other.templateId));
+  const ids = new Set(related.map((other) => other.details.id));
   return [
     ...templates
-      .filter((template) => !own.has(template.id))
+      // Made from one of them, or recreated from such a label in the app (it keeps the design's id).
+      .filter((template) => !own.has(template.id) && !ids.has(template.design.templateId))
       .map(({ handle, design }) => ({ id: handle, design })),
     ...ideas
       .filter((other) => !related.includes(other))
       .map((other) => ({ id: other.details.id, design: other.design })),
   ];
+}
+
+/** A label template of the shop, with its design as the app reads it. */
+export interface ShopTemplate {
+  id: string;
+  handle: string;
+  name: string;
+  design: Design;
+}
+
+/**
+ * The label a new version of an approved idea can replace: the one made from the newest earlier
+ * version, if the shop still has it at the same label size. `changed`: the shop owner changed it
+ * in the designer since, which replacing would undo.
+ */
+export function currentTemplate(
+  idea: TemplateIdea,
+  ideas: readonly TemplateIdea[],
+  templates: readonly ShopTemplate[],
+): { template: ShopTemplate; changed: boolean } | null {
+  const [made] = ideas
+    .filter(
+      (each) =>
+        each.requestId === idea.requestId &&
+        each.details.id === idea.details.id &&
+        each.details.version < idea.details.version &&
+        each.templateId !== null,
+    )
+    .sort((a, b) => b.details.version - a.details.version);
+  const template = templates.find((each) => each.id === made?.templateId);
+  if (!made || !template) return null;
+  if (!sameLabelSize(template.design.labelSize, idea.design.labelSize)) return null;
+  // The bottle it is shown on is no part of the label.
+  const plain = (design: Design) => JSON.stringify({ ...design, bottleId: null });
+  return { template, changed: plain(template.design) !== plain(made.design) };
 }
 
 /** The idea's title in the page's language: German for German, English otherwise. */
@@ -103,6 +142,20 @@ export function requestIdeas(
     .sort(
       (a, b) => a.details.id.localeCompare(b.details.id) || b.details.version - a.details.version,
     );
+}
+
+/** The parts of the "Ideas" tab, in order. */
+export const REQUEST_GROUPS = ['waiting', 'working', 'decided'] as const;
+export type RequestGroup = (typeof REQUEST_GROUPS)[number];
+
+/** Whether a request waits for the shop owner, for Claude, or for nobody. */
+export function requestGroup(
+  request: TemplateRequest,
+  ideas: readonly TemplateIdea[],
+): RequestGroup {
+  const own = ideas.filter((idea) => idea.requestId === request.id);
+  if (waitingIdeas(own) > 0) return 'waiting';
+  return waitsForClaude([request], own) ? 'working' : 'decided';
 }
 
 /** How many ideas wait for the shop owner's review. */
@@ -145,10 +198,4 @@ const ISSUE_KEYS: Record<string, string> = {
 /** The message key that names a check's problem (src/studio/check.ts, fit.ts) in plain words. */
 export function issueLabelKey(code: string): string {
   return ISSUE_KEYS[code] ?? 'admin:ideaIssueOther';
-}
-
-/** A day as the shop stores dates (YYYY-MM-DD), in local time. */
-export function localDate(date: Date = new Date()): string {
-  const two = (value: number) => String(value).padStart(2, '0');
-  return `${String(date.getFullYear())}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }

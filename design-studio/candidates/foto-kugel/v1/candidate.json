@@ -1,0 +1,21 @@
+{
+  "id": "foto-kugel",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Foto-Kugel",
+    "en": "Photo Bauble"
+  },
+  "category": "contemporary-art",
+  "description": "The buyer’s own photo hangs on a fir branch inside a big red bauble with stars.",
+  "rationale": "The Christmas card on a bottle: family, dog or baby in the middle. The round frame flatters almost every photo.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

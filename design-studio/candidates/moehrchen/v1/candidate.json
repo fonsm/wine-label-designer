@@ -1,0 +1,21 @@
+{
+  "id": "moehrchen",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Möhrchen",
+    "en": "Carrots"
+  },
+  "category": "contemporary-art",
+  "description": "Three fat carrots hang in dark soil under a pink sky; below them the greeting in cream.",
+  "rationale": "A kitchen-garden picture with a wink, for Easter brunch, gardeners and vegetable lovers. The dark soil gives long texts a quiet place.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

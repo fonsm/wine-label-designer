@@ -1,0 +1,21 @@
+{
+  "id": "zwanzig27",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Zwanzig siebenundzwanzig",
+    "en": "Twenty Twenty-Seven"
+  },
+  "category": "modern-luxury",
+  "description": "The year 2027 in huge golden art deco numerals, ruled with fine lines, on deep petrol.",
+  "rationale": "The year as the whole picture: an elegant gift at midnight and a bottle to keep. It is made for this one year.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:39:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

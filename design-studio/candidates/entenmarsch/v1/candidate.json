@@ -1,0 +1,21 @@
+{
+  "id": "entenmarsch",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "revision_requested",
+  "title": {
+    "de": "Immer Mama hinterher",
+    "en": "Follow Mum"
+  },
+  "category": "scandinavian-minimal",
+  "description": "A white duck in a red headscarf swims ahead, three ducklings follow in a row across a clean blue pond.",
+  "rationale": "Friendly and tidy, with lots of air. The three ducklings make it fit mothers of several children.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

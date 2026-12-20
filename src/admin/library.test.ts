@@ -3,7 +3,9 @@ import type { AdminBottle } from './api';
 import { TemplateNotLinkedError } from './api';
 import {
   addFromLibrary,
+  byOccasion,
   libraryDesign,
+  libraryNames,
   libraryTemplates,
   libraryTemplatesFor,
   onBottle,
@@ -91,6 +93,33 @@ describe('the template library for a bottle', () => {
     expect(ids).toContain('classic');
   });
 
+  it('offers the occasion library at the label size of each bottle', () => {
+    const sized = (heightMm: number) =>
+      libraryTemplatesFor({ ...bottle, labelSize: { widthMm: 90, heightMm } });
+    for (const heightMm of [100, 110, 120]) {
+      const found = sized(heightMm).filter((each) => each.id === 'nussknacker');
+      expect(found.map((each) => each.design.labelSize.heightMm)).toEqual([heightMm]);
+    }
+    expect(sized(100)).toHaveLength(82);
+    expect(sized(110)).toHaveLength(82);
+    expect(sized(120)).toHaveLength(82 + 15);
+  });
+
+  it('groups them by occasion, without empty groups; the built-in ones come last', () => {
+    const groups = byOccasion([{ id: 'classic' }, { id: 'nussknacker' }, { id: 'plopp' }]);
+    expect(groups).toEqual([
+      { occasion: 'newYear', templates: [{ id: 'plopp' }] },
+      { occasion: 'christmas', templates: [{ id: 'nussknacker' }] },
+      { occasion: 'more', templates: [{ id: 'classic' }] },
+    ]);
+  });
+
+  it('knows a template by its name in each language', () => {
+    expect(libraryNames('nussknacker')).toContain('Nussknacker');
+    expect(libraryNames('nussknacker')).toContain('Nutcracker');
+    expect(libraryNames('classic')).toContain('Klassisch');
+  });
+
   it("saves a template unchanged, with the bottle's shape", () => {
     const template = templateOf('classic');
     expect(libraryDesign(template, bottle)).toEqual({
@@ -153,6 +182,26 @@ describe('addFromLibrary', () => {
     await addFromLibrary(bottle, [item('classic')], fetch);
     expect(entries).toHaveLength(1);
     expect(links).toEqual([[...bottle.templateIds, 'gid://shopify/Metaobject/77']]);
+  });
+
+  it('links an entry of the shop given with the item, though the label is another one', async () => {
+    const { fetch, links, entries } = shop([]);
+    const template = { id: 'gid://shopify/Metaobject/5', handle: 'x', name: 'Own', design: {} };
+    const result = await addFromLibrary(bottle, [{ ...item('classic'), template }], fetch);
+    expect(entries).toEqual([]);
+    expect(links).toEqual([[...bottle.templateIds, 'gid://shopify/Metaobject/5']]);
+    expect(result.added).toEqual([template]);
+  });
+
+  it("keeps the occasion the shop owner chose for the template's other sizes", async () => {
+    const { fetch, entries } = shop([]);
+    const items = [{ ...item('classic'), occasion: 'wedding' as const }, item('modern')];
+    const result = await addFromLibrary(bottle, items, fetch);
+    const occasions = entries.map(
+      (entry) => entry.fields.find((field) => field.key === 'occasion')?.value,
+    );
+    expect(occasions).toEqual(['wedding', undefined]);
+    expect(result.added.map((template) => template.occasion)).toEqual(['wedding', undefined]);
   });
 
   it('when the shop refuses one, the ones before it are still added', async () => {

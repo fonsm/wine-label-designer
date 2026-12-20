@@ -1,0 +1,21 @@
+{
+  "id": "drei-zwei-eins",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Drei, zwei, eins",
+    "en": "Three, Two, One"
+  },
+  "category": "modern-luxury",
+  "description": "Three, two, one: huge round numbers in red, blue and yellow tumble down the cream label with shadows like a riso print.",
+  "rationale": "The last three seconds of the year as a poster. Bold, simple and readable from across the room.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -1,0 +1,102 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "luftschlangen",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-streamers",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 11,
+      "y": 43.95,
+      "width": 68,
+      "height": 33.14,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Neues Jahr,\nneue Flasche",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 23,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#b3261a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 16,
+      "y": 81.7,
+      "width": 58,
+      "height": 6.44,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Lotte & Henrik",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1d3a9e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 17,
+      "y": 89.06,
+      "width": 56,
+      "height": 5.16,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Rosé Sekt extra dry",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

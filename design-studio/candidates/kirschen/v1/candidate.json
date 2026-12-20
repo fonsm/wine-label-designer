@@ -1,0 +1,21 @@
+{
+  "id": "kirschen",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Kirschenpaar",
+    "en": "Pair of Cherries"
+  },
+  "category": "botanical-organic",
+  "description": "Two giant cherries on one stem fill the upper label, speckled like a screen print, on cool mint green.",
+  "rationale": "Plays on the German saying that some people are good to eat cherries with. Reads as love at once, without hearts or rings.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:05:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

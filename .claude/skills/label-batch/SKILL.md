@@ -144,6 +144,8 @@ the shop, and the work folder `design-studio/shop/` stays on this computer (it i
      the idea's whole `conversation`** in the inbox: what was agreed there counts, the newest word
      first. Write the `revisionNote` in the shop owner's language, to them, in one or two sentences:
      it appears in the conversation as your message.
+     Of an approved idea (it has a `templateHandle`): start from that label's design in
+     `templates`, as the owner may have changed it, and change only what was asked.
 4. **Check and repair:** `npm run studio:shop check` (`PW_CHANNEL=chrome` on macOS 13). It writes
    `preview.png`, `preview-stress.png` and `report.json` next to each idea and fails on any hard
    check at its request's label size (the same check as the admin page). Repair as in section 5:

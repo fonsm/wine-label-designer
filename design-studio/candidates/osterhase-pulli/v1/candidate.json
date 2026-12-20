@@ -1,0 +1,21 @@
+{
+  "id": "osterhase-pulli",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Hase im Pulli",
+    "en": "Rabbit in a Jumper"
+  },
+  "category": "contemporary-art",
+  "description": "A big rabbit in a striped jumper looks sideways at the reader, one ear folded; the words sit on a patch on its chest.",
+  "rationale": "A character people smile at before they read a word. The patch keeps every text readable, so the rabbit works for a family, a host or a whole office.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

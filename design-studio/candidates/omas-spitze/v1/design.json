@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "omas-spitze",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#a8442c",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 4,
+      "y": 1.5,
+      "width": 82,
+      "height": 82,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-lace",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 87,
+      "width": 78,
+      "height": 15,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für die liebste Oma",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 19,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff8ec",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 103.8,
+      "width": 78,
+      "height": 6.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Von deinen fünf Enkeln",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 11.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffe3ad",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 110.8,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Scheurebe Kabinett 2025",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff8ec",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

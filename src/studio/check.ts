@@ -117,6 +117,63 @@ export const STANDARD_LABEL_SIZE: LabelSize = {
 };
 
 /**
+ * The hard checks of each element on its own: inside the bleed or the safe margin, bundled fonts
+ * and library graphics only, readable texts. Messages start with the element's id. Also used for a
+ * template laid out again in the admin page (src/admin/recreate.ts).
+ */
+export function elementIssues(design: Design): Issue[] {
+  const issues: Issue[] = [];
+  const add = (code: string, message: string) => issues.push({ code, message });
+  const { widthMm, heightMm } = design.labelSize;
+  const families = new Set(FONTS.map((font) => font.family));
+  const graphics = new Set(GRAPHICS.map((graphic) => graphic.id));
+
+  design.elements.forEach((element, index) => {
+    const box = elementBounds(element);
+    const margin = element.type === 'text' ? -SAFE_MARGIN_MM : BLEED_MM;
+    if (
+      box.left < -margin - EPSILON ||
+      box.top < -margin - EPSILON ||
+      box.right > widthMm + margin + EPSILON ||
+      box.bottom > heightMm + margin + EPSILON
+    ) {
+      add(
+        'bounds',
+        element.type === 'text'
+          ? `${element.id}: text outside the safe margin`
+          : `${element.id}: outside the bleed`,
+      );
+    }
+    if (element.type === 'graphic' && !graphics.has(element.graphicId)) {
+      add('graphic', `${element.id}: "${element.graphicId}" is not in the graphics library`);
+    }
+    if (element.type !== 'text') return;
+    const { style } = element;
+    if (!families.has(style.fontFamily))
+      add('font', `${element.id}: "${style.fontFamily}" is not a bundled font`);
+    if (style.fontSizePt < MIN_FONT_SIZE_PT)
+      add(
+        'font-size',
+        `${element.id}: ${String(style.fontSizePt)} pt is below ${String(MIN_FONT_SIZE_PT)} pt`,
+      );
+    if (element.text.trim() === '') add('empty-text', `${element.id}: empty text`);
+    const background = textBackground(design, index);
+    if (background !== null && opaque(style.color)) {
+      const large =
+        style.fontSizePt >= 18 || (style.fontSizePt >= 14 && style.fontWeight === 'bold');
+      const needed = large ? MIN_CONTRAST_LARGE : MIN_CONTRAST;
+      const ratio = contrastRatio(style.color.slice(0, 7), background);
+      if (ratio < needed)
+        add(
+          'contrast',
+          `${element.id}: contrast ${ratio.toFixed(2)}:1 on ${background}, needs ${String(needed)}:1`,
+        );
+    }
+  });
+  return issues;
+}
+
+/**
  * Every hard check for one candidate version. `others` are the designs it must not copy: the
  * built-in templates and the other candidates. `licensedPictures`: the pictures LICENSES.md lists
  * (src/templates/pictures.ts). `labelSize`: the size it is made for, a bottle's label size for a
@@ -164,53 +221,8 @@ export function checkCandidate(
     }
   }
 
-  const families = new Set(FONTS.map((font) => font.family));
-  const graphics = new Set(GRAPHICS.map((graphic) => graphic.id));
-  const texts: string[] = [];
-
-  design.elements.forEach((element, index) => {
-    const box = elementBounds(element);
-    const margin = element.type === 'text' ? -SAFE_MARGIN_MM : BLEED_MM;
-    if (
-      box.left < -margin - EPSILON ||
-      box.top < -margin - EPSILON ||
-      box.right > widthMm + margin + EPSILON ||
-      box.bottom > heightMm + margin + EPSILON
-    ) {
-      add(
-        'bounds',
-        element.type === 'text'
-          ? `${element.id}: text outside the safe margin`
-          : `${element.id}: outside the bleed`,
-      );
-    }
-    if (element.type === 'graphic' && !graphics.has(element.graphicId)) {
-      add('graphic', `${element.id}: "${element.graphicId}" is not in the graphics library`);
-    }
-    if (element.type !== 'text') return;
-    texts.push(element.id);
-    const { style } = element;
-    if (!families.has(style.fontFamily))
-      add('font', `${element.id}: "${style.fontFamily}" is not a bundled font`);
-    if (style.fontSizePt < MIN_FONT_SIZE_PT)
-      add(
-        'font-size',
-        `${element.id}: ${String(style.fontSizePt)} pt is below ${String(MIN_FONT_SIZE_PT)} pt`,
-      );
-    if (element.text.trim() === '') add('empty-text', `${element.id}: empty text`);
-    const background = textBackground(design, index);
-    if (background !== null && opaque(style.color)) {
-      const large =
-        style.fontSizePt >= 18 || (style.fontSizePt >= 14 && style.fontWeight === 'bold');
-      const needed = large ? MIN_CONTRAST_LARGE : MIN_CONTRAST;
-      const ratio = contrastRatio(style.color.slice(0, 7), background);
-      if (ratio < needed)
-        add(
-          'contrast',
-          `${element.id}: contrast ${ratio.toFixed(2)}:1 on ${background}, needs ${String(needed)}:1`,
-        );
-    }
-  });
+  issues.push(...elementIssues(design));
+  const texts = design.elements.flatMap((element) => (element.type === 'text' ? [element.id] : []));
 
   const hasSpot = design.elements.some(
     (element) => element.type === 'image' && element.assetId === null,

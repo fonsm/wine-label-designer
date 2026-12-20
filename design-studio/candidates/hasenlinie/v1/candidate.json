@@ -1,0 +1,21 @@
+{
+  "id": "hasenlinie",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Hase in einer Linie",
+    "en": "Hare in One Line"
+  },
+  "category": "modern-luxury",
+  "description": "A sitting hare, drawn in one golden line that comes in from the left edge and leaves on the right, on dark green.",
+  "rationale": "Easter for people who do not buy Easter labels: elegant, almost silent, and good enough for a fine bottle or a business gift.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:07:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -1,0 +1,376 @@
+{
+  "runId": "2026-12-19-manual-2",
+  "kind": "manual",
+  "workflow": "label-studio: New Year's Eve, Christmas, Mother's Day and Father's Day; the owner asked for \"the same\" as for weddings and Easter (the same exceptions to rules.md: more than three, rule 2; a web search for trends, rule 9: looking only, nothing downloaded or copied). Two independent reviews (36, then 50 labels), a repair round after each.",
+  "createdBy": "label-studio/claude-opus-5-5",
+  "startedAt": "2026-12-19T15:18:00Z",
+  "finishedAt": "2026-12-19T15:47:00Z",
+  "attempted": 52,
+  "passed": 52,
+  "submitted": 52,
+  "failed": 0,
+  "candidates": [
+    {
+      "id": "nussknacker",
+      "version": 1,
+      "result": "submitted",
+      "score": 89,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "zwanzig27",
+      "version": 1,
+      "result": "submitted",
+      "score": 88,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "mama-und-ich",
+      "version": 1,
+      "result": "submitted",
+      "score": 88,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "kapitaen-papa",
+      "version": 1,
+      "result": "submitted",
+      "score": 88,
+      "notes": "Passes the mark of 85."
+    },
+    {
+      "id": "patchworkstern",
+      "version": 1,
+      "result": "submitted",
+      "score": 87,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "letzte-etappe",
+      "version": 1,
+      "result": "submitted",
+      "score": 87,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "null-uhr-eins",
+      "version": 1,
+      "result": "submitted",
+      "score": 87,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "papas-platte",
+      "version": 1,
+      "result": "submitted",
+      "score": 87,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "stern-im-weinberg",
+      "version": 1,
+      "result": "submitted",
+      "score": 86,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "glaeserturm",
+      "version": 1,
+      "result": "submitted",
+      "score": 85,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "gasse-im-schnee",
+      "version": 1,
+      "result": "submitted",
+      "score": 85,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "blumen-im-kopf",
+      "version": 1,
+      "result": "submitted",
+      "score": 85,
+      "notes": "Passes the mark of 85. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "omas-spitze",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "foto-bluete",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice."
+    },
+    {
+      "id": "weckt-mich",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "wunderkerze",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "verheddert",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "pfingstrose",
+      "version": 1,
+      "result": "submitted",
+      "score": 84,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "lebkuchenhaus",
+      "version": 1,
+      "result": "submitted",
+      "score": 83,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "hallo-ich-bin",
+      "version": 1,
+      "result": "submitted",
+      "score": 83,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "foto-orden",
+      "version": 1,
+      "result": "submitted",
+      "score": 83,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "bin-um-zwoelf-wach",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "ganz-foto",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "mama-badet",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "vierblatt",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "eine-kerze",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "drei-zwei-eins",
+      "version": 1,
+      "result": "submitted",
+      "score": 82,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "feuerblumen",
+      "version": 1,
+      "result": "submitted",
+      "score": 81,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "papierblumen",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "selbst-gepflueckt",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "schwein-gehabt",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "zeit-zu-zweit",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "tannenstille",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "foto-kugel",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "bollerwagen",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "fuenf-vor-zwoelf",
+      "version": 1,
+      "result": "submitted",
+      "score": 80,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "plopp",
+      "version": 1,
+      "result": "submitted",
+      "score": 79,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "werkzeugwand",
+      "version": 1,
+      "result": "submitted",
+      "score": 79,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "gans-gerettet",
+      "version": 1,
+      "result": "submitted",
+      "score": 79,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "klein-aber-unser",
+      "version": 1,
+      "result": "submitted",
+      "score": 78,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "entenmarsch",
+      "version": 1,
+      "result": "submitted",
+      "score": 78,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "guten-rutsch",
+      "version": 1,
+      "result": "submitted",
+      "score": 78,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "loewenmama",
+      "version": 1,
+      "result": "submitted",
+      "score": 78,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "erst-kaffee",
+      "version": 1,
+      "result": "submitted",
+      "score": 77,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "papa-kennt-den-weg",
+      "version": 1,
+      "result": "submitted",
+      "score": 77,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "luftschlangen",
+      "version": 1,
+      "result": "submitted",
+      "score": 76,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "papas-platz",
+      "version": 1,
+      "result": "submitted",
+      "score": 75,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "im-homeoffice",
+      "version": 1,
+      "result": "submitted",
+      "score": 74,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "festtagspferd",
+      "version": 1,
+      "result": "submitted",
+      "score": 74,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "huckepack",
+      "version": 1,
+      "result": "submitted",
+      "score": 65,
+      "notes": "Below the mark of 85; kept because the owner asked for a large choice. Repaired again after this score; not scored again."
+    },
+    {
+      "id": "opa-original",
+      "version": 1,
+      "result": "submitted",
+      "notes": "Made after the last review; not scored."
+    },
+    {
+      "id": "danke-vater",
+      "version": 1,
+      "result": "submitted",
+      "notes": "Made after the last review; not scored."
+    }
+  ]
+}

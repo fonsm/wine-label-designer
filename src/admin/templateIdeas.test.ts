@@ -6,9 +6,11 @@ import {
   createTemplateRequest,
   decideIdea,
   decisionFields,
+  deleteIdea,
   ideaDetailsOf,
   ideaFamilies,
   ideaFields,
+  ideaVersionsToDelete,
   listTemplateIdeas,
   listTemplateRequests,
   MAX_BRIEF_LENGTH,
@@ -19,6 +21,8 @@ import {
   setRequestStatus,
   sizeGroups,
   templateIdeasReady,
+  type TemplateIdea,
+  versionToRestore,
 } from './templateIdeas';
 
 type Call = { url: string; init: RequestInit | undefined };
@@ -346,6 +350,115 @@ describe("the shop's template requests and ideas (Admin API)", () => {
       id: 'idea',
       metaobject: { fields: decisionFields(decision) },
     });
+  });
+});
+
+describe('deleting a rejected idea for good', () => {
+  const version = (
+    entry: number,
+    number: number,
+    status: TemplateIdea['status'],
+    other: { id?: string; requestId?: string } = {},
+  ): TemplateIdea => ({
+    id: `gid://shopify/Metaobject/${String(entry)}`,
+    handle: `idea-${String(entry)}`,
+    requestId: other.requestId ?? REQUEST,
+    details: { ...details, id: other.id ?? details.id, version: number },
+    design,
+    status,
+    comment: null,
+    decidedAt: null,
+    templateId: null,
+  });
+  const second = version(61, 2, 'rejected');
+  const first = version(60, 1, 'revision_requested');
+  const otherIdea = version(62, 1, 'rejected', { id: 'other' });
+  const otherRequest = version(63, 1, 'rejected', { requestId: 'gid://shopify/Metaobject/51' });
+  const ideas = [second, otherIdea, first, otherRequest];
+  const gone = { data: { metaobjectDelete: { deletedId: 'x', userErrors: [] } } };
+
+  it('takes its earlier versions along, the rejected one last', () => {
+    // Otherwise an earlier version would come back, with its revision still to make.
+    expect(ideaVersionsToDelete(second, ideas)).toEqual([first.id, second.id]);
+    expect(ideaVersionsToDelete(otherIdea, ideas)).toEqual([otherIdea.id]);
+  });
+
+  it('never takes an idea that is not rejected, an approved version or a newer one', () => {
+    expect(ideaVersionsToDelete(first, ideas)).toEqual([]);
+    expect(ideaVersionsToDelete(version(60, 1, 'approved'), ideas)).toEqual([]);
+    expect(ideaVersionsToDelete(version(60, 1, 'pending_review'), ideas)).toEqual([]);
+    const approved = version(64, 1, 'approved');
+    expect(ideaVersionsToDelete(second, [second, approved])).toEqual([second.id]);
+    const old = version(60, 1, 'rejected');
+    expect(ideaVersionsToDelete(old, [old, second])).toEqual([]);
+  });
+
+  it('keeps a version whose label is in the shop, and takes back the revision asked for', async () => {
+    const live = { ...first, templateId: 'gid://shopify/Metaobject/70', comment: 'Pink cheeks' };
+    const dated = { ...live, decidedAt: '2026-12-20' };
+    expect(ideaVersionsToDelete(second, [second, dated])).toEqual([second.id]);
+    expect(versionToRestore(second, [second, dated])).toEqual({ ...dated, status: 'approved' });
+    // Otherwise the revision would count as still to make, and Claude would start again.
+    const saved = { data: { metaobjectUpdate: { metaobject: { id: 'x' }, userErrors: [] } } };
+    const { fetch, calls } = fakeFetch(saved, gone);
+    expect(await deleteIdea(second, [second, dated], fetch)).toEqual([second.id]);
+    expect(sent(calls[0]).variables).toEqual({
+      id: first.id,
+      metaobject: {
+        fields: decisionFields({
+          status: 'approved',
+          comment: 'Pink cheeks',
+          decidedAt: '2026-12-20',
+        }),
+      },
+    });
+    expect(sent(calls[1]).variables).toEqual({ id: second.id });
+  });
+
+  it('takes nothing back where nothing is kept, or the kept version is approved', () => {
+    expect(versionToRestore(second, ideas)).toBeNull();
+    const approved = { ...version(64, 1, 'approved'), templateId: 'gid://shopify/Metaobject/70' };
+    expect(versionToRestore(second, [second, approved])).toBeNull();
+  });
+
+  it('deletes the entries in the shop, one after the other', async () => {
+    const { fetch, calls } = fakeFetch(gone, gone);
+    expect(await deleteIdea(second, ideas, fetch)).toEqual([first.id, second.id]);
+    expect(calls).toHaveLength(2);
+    expect(sent(calls[0]).query).toContain('metaobjectDelete');
+    expect(calls.map((call) => sent(call).variables)).toEqual([
+      { id: first.id },
+      { id: second.id },
+    ]);
+  });
+
+  it('goes on when an entry is gone already (a second try)', async () => {
+    const missing = {
+      data: {
+        metaobjectDelete: {
+          deletedId: null,
+          userErrors: [{ message: 'Record not found', code: 'RECORD_NOT_FOUND' }],
+        },
+      },
+    };
+    const { fetch, calls } = fakeFetch(missing, gone);
+    await deleteIdea(second, ideas, fetch);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('stops at an error and keeps the rejected version for another try', async () => {
+    const refused = {
+      data: {
+        metaobjectDelete: {
+          deletedId: null,
+          userErrors: [{ message: 'Not allowed.', code: 'NOT_AUTHORIZED' }],
+        },
+      },
+    };
+    const { fetch, calls } = fakeFetch(refused, gone);
+    await expect(deleteIdea(second, ideas, fetch)).rejects.toThrow('Not allowed.');
+    expect(calls).toHaveLength(1);
+    await expect(deleteIdea(second, ideas, fakeFetch({ data: {} }).fetch)).rejects.toThrow();
   });
 });
 

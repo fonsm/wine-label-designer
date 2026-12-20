@@ -1,0 +1,21 @@
+{
+  "id": "discokugel",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Discokugel",
+    "en": "Mirror Ball"
+  },
+  "category": "contemporary-art",
+  "description": "A huge mirror ball in pink, violet and gold hangs into a midnight label, above a fat line that calls everyone to dance.",
+  "rationale": "For the party after the ceremony: the bottle for the dance floor and the midnight table. Works for every other big party too.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "names": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

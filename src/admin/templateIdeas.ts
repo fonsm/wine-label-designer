@@ -9,6 +9,7 @@ import { parseDesignJson } from '../model/serialize';
 import type { LabelSize } from '../print/geometry';
 import { candidateSchema, type Candidate } from '../studio/candidate';
 import {
+  AdminApiError,
   CREATE,
   UPDATE,
   adminQuery,
@@ -432,4 +433,94 @@ export async function createTemplateIdea(input: IdeaInput, fetchFn?: Fetch): Pro
 /** The shop owner's decision on an idea (the admin page). */
 export async function decideIdea(id: string, decision: Decision, fetchFn?: Fetch): Promise<void> {
   await update(id, decisionFields(decision), fetchFn);
+}
+
+/**
+ * The entries to delete for a rejected idea, itself last: its earlier versions go with it, or the
+ * one before would count as a revision still to make. Empty for an idea that is not rejected or
+ * has a newer version; a version that was approved (its label is in the shop) always stays.
+ */
+export function ideaVersionsToDelete(idea: TemplateIdea, ideas: readonly TemplateIdea[]): string[] {
+  if (idea.status !== 'rejected') return [];
+  const versions = ideas.filter(
+    (each) => each.requestId === idea.requestId && each.details.id === idea.details.id,
+  );
+  if (versions.some((each) => each.details.version > idea.details.version)) return [];
+  return [
+    ...versions
+      .filter(
+        (each) => each.id !== idea.id && each.status !== 'approved' && each.templateId === null,
+      )
+      .sort((a, b) => a.details.version - b.details.version)
+      .map((each) => each.id),
+    idea.id,
+  ];
+}
+
+/**
+ * The version that stays when a rejected idea is deleted and that a revision was asked for: it is
+ * simply approved again, or that revision would count as still to make. Null if there is none.
+ */
+export function versionToRestore(
+  idea: TemplateIdea,
+  ideas: readonly TemplateIdea[],
+): TemplateIdea | null {
+  const deleted = ideaVersionsToDelete(idea, ideas);
+  if (deleted.length === 0) return null;
+  const [newest] = ideas
+    .filter(
+      (each) =>
+        each.requestId === idea.requestId &&
+        each.details.id === idea.details.id &&
+        !deleted.includes(each.id),
+    )
+    .sort((a, b) => b.details.version - a.details.version);
+  return newest?.status === 'revision_requested' ? { ...newest, status: 'approved' } : null;
+}
+
+const DELETE = `mutation Delete($id: ID!) {
+  metaobjectDelete(id: $id) { deletedId userErrors { message code } }
+}`;
+
+const deletedSchema = z.object({
+  metaobjectDelete: z.object({
+    deletedId: z.string().nullable(),
+    userErrors: z.array(z.object({ message: z.string(), code: z.string().nullable() })),
+  }),
+});
+
+/**
+ * Deletes a rejected idea and its earlier versions from the shop for good (the admin page, after
+ * the shop owner confirmed). Returns the deleted entries' ids. If one fails, the rejected version
+ * is still there, so it can be tried again.
+ */
+export async function deleteIdea(
+  idea: TemplateIdea,
+  ideas: readonly TemplateIdea[],
+  fetchFn?: Fetch,
+): Promise<string[]> {
+  const ids = ideaVersionsToDelete(idea, ideas);
+  const restored = versionToRestore(idea, ideas);
+  // First: if it fails, nothing is deleted, and it can be tried again.
+  if (restored) {
+    const { comment, decidedAt } = restored;
+    const decision = { comment: comment ?? '', decidedAt: decidedAt ?? localDate() };
+    await decideIdea(restored.id, { status: 'approved', ...decision }, fetchFn);
+  }
+  for (const id of ids) {
+    const { deletedId, userErrors } = deletedSchema.parse(
+      await adminQuery(DELETE, { id }, fetchFn),
+    ).metaobjectDelete;
+    // Gone already, for example after a try that stopped half-way: that is what we want.
+    const errors = userErrors.filter((error) => error.code !== 'RECORD_NOT_FOUND');
+    if (errors.length > 0) throw new AdminApiError(errors.map((error) => error.message).join(' '));
+    if (!deletedId && userErrors.length === 0) throw new AdminApiError('Shopify sent no result.');
+  }
+  return ids;
+}
+
+/** A day as the shop stores dates (YYYY-MM-DD), in local time. */
+export function localDate(date: Date = new Date()): string {
+  const two = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }

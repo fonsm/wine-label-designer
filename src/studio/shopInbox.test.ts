@@ -544,6 +544,51 @@ describe('recreating an approved idea for other bottles', () => {
   });
 });
 
+describe('a new version of an approved idea', () => {
+  const frog = { ...template, design: { ...sampleDesign(), templateId: 'frog' } };
+  const inbox = buildInbox({
+    pulledAt: '2026-12-20T10:00:00Z',
+    requests: [request('r1', { status: 'done' })],
+    ideas: [
+      idea('i1', 'frog', 1, {
+        requestId: 'r1',
+        status: 'revision_requested',
+        comment: 'Pink cheeks, please.',
+        templateId: frog.id,
+      }),
+    ],
+    broken: [],
+    bottles,
+    templates: [frog],
+    sales,
+  });
+  const local = (id: string, version: number): LocalIdea => ({
+    dir: `ideas/request-r1/${id}/v${String(version)}`,
+    requestHandle: 'request-r1',
+    candidate: sampleCandidate({ id, version }),
+    design: { ...sampleDesign(), templateId: id },
+    passed: true,
+    pushed: false,
+  });
+
+  it('is asked for and sent like any other revision', () => {
+    expect(inbox.revisions).toEqual(['i1']);
+    expect(pushPlan([local('frog', 2)], inbox).push).toHaveLength(1);
+  });
+
+  it('may look like the label it improves; a new idea may not', () => {
+    expect(relatedIds(inbox, [], local('frog', 2))).toEqual(['shop-template:gold-classic']);
+    expect(relatedIds(inbox, [], local('frog', 1))).toEqual([]);
+    expect(relatedIds(inbox, [], local('penguin', 2))).toEqual([]);
+  });
+
+  it('starts from the label in the shop, which the owner may have changed', () => {
+    expect(inboxSummary(inbox)).toContain(
+      'is in the shop as "gold-classic": start from that design ("templates" in the inbox)',
+    );
+  });
+});
+
 describe('newWork (what the Mac starts right away, without waiting for the morning)', () => {
   const inbox = buildInbox({
     pulledAt: '2026-12-19T10:00:00Z',

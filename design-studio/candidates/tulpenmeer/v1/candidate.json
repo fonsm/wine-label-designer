@@ -1,0 +1,21 @@
+{
+  "id": "tulpenmeer",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Tulpenmeer",
+    "en": "Sea of Tulips"
+  },
+  "category": "botanical-organic",
+  "description": "Four rows of fat tulips in red, pink, yellow, violet and cream fill the lower label; the greeting stands in the open sky.",
+  "rationale": "Pure spring. It works for Easter as well as for Mother’s Day or a thank-you, because the words decide.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

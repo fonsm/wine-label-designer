@@ -1,0 +1,21 @@
+{
+  "id": "omas-spitze",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "rejected",
+  "title": {
+    "de": "Omas Spitze",
+    "en": "Grandma’s Lace"
+  },
+  "category": "vintage-artisan",
+  "description": "A crocheted lace doily with a heart in its middle, cream thread on warm terracotta.",
+  "rationale": "The doily from every grandmother’s table as a graphic pattern. For grandmothers on Mother’s Day and birthdays.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

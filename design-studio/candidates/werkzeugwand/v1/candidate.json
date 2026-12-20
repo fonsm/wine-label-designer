@@ -1,0 +1,21 @@
+{
+  "id": "werkzeugwand",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Werkzeugwand",
+    "en": "Tool Wall"
+  },
+  "category": "vintage-artisan",
+  "description": "Saw, hammer, spanner, screwdriver, pliers and a tape measure hang on a green pegboard around a note.",
+  "rationale": "For fathers who repair everything. The note in the middle is the label: the text stays easy to change.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

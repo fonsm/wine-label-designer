@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "fuenf-vor-zwoelf",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#b92b1b",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 5.5,
+      "y": 2.5,
+      "width": 79,
+      "height": 79,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-clock",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 4,
+      "y": 82.5,
+      "width": 82,
+      "height": 19.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Kurz vor zwölf",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 26,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 103,
+      "width": 78,
+      "height": 6.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für die Silvesterrunde",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffe27a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 110,
+      "width": 78,
+      "height": 5.6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "31. Dezember 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

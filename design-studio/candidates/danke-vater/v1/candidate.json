@@ -1,0 +1,22 @@
+{
+  "id": "danke-vater",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "rejected",
+  "title": {
+    "de": "Danke, Vater",
+    "en": "Thank You, Father"
+  },
+  "category": "french-heritage",
+  "description": "Classic lettering in cream and bronze on near-black green, set between fine lines, with a lot of calm.",
+  "rationale": "The serious Father’s Day label: no joke, no picture. It suits a mature red wine and a long story.",
+  "placeholderCopy": true,
+  "fields": {
+    "date": "date",
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

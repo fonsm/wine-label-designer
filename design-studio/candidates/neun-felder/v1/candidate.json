@@ -1,0 +1,21 @@
+{
+  "id": "neun-felder",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Neun kleine Dinge",
+    "en": "Nine Little Things"
+  },
+  "category": "contemporary-art",
+  "description": "Nine bright tiles show what makes a life together: a house, a bird, a glass of wine, a lemon, the sun and the moon.",
+  "rationale": "Looks like a card game or a tiled wall in a modern kitchen. Everyone finds their own tile, so it also suits a new home.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:05:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

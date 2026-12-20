@@ -1,0 +1,21 @@
+{
+  "id": "fruehling-im-ei",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Frühling im Ei",
+    "en": "Spring in an Egg"
+  },
+  "category": "contemporary-art",
+  "description": "Inside one huge egg lies a whole spring landscape: sun, vineyard hills, a small estate, a path and tulips.",
+  "rationale": "Easter and wine country in one picture, so it also suits a winery. It looks like an art print rather than a greeting card.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "kapitaen-papa",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Kapitän Papa",
+    "en": "Captain Dad"
+  },
+  "category": "vintage-artisan",
+  "description": "A walrus in a captain’s cap wears a magnificent ginger moustache, on warm apricot.",
+  "rationale": "Dignity and nonsense in one portrait. For fathers, grandfathers and everyone with a beard.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

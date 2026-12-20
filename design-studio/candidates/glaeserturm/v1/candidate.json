@@ -1,0 +1,21 @@
+{
+  "id": "glaeserturm",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Gläserturm",
+    "en": "Tower of Glasses"
+  },
+  "category": "champagne-prestige",
+  "description": "Six champagne bowls in gold, rose and orange stand stacked in a pyramid under a spray of stars, on bottle green.",
+  "rationale": "Geometric and festive like a poster from a grand hotel bar. It suits New Year and every round birthday.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

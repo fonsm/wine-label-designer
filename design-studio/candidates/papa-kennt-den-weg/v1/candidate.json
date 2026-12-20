@@ -1,0 +1,21 @@
+{
+  "id": "papa-kennt-den-weg",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Papa kennt den Weg",
+    "en": "Dad Knows the Way"
+  },
+  "category": "vineyard-estate",
+  "description": "A signpost with three coloured arrows points in every direction in front of mountains and a winding path.",
+  "rationale": "Every family hike in one sentence. It fits fathers, walking groups and retirement.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

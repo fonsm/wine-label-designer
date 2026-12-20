@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { sampleCandidate, sampleDesign } from '../studio/testing';
 import type { AdminBottle } from './api';
 import {
+  currentTemplate,
   ideaBottles,
   ideaTitle,
   issueLabelKey,
   localDate,
   recreateBottles,
   similarityOthers,
+  requestGroup,
   requestIdeas,
   requestsForBottle,
   sizeText,
@@ -189,5 +191,83 @@ describe('recreating an approved idea for other bottles', () => {
       ],
     );
     expect(others.map((each) => each.id)).toEqual(['gold-classic', 'tiles']);
+  });
+
+  it("also leaves out its label recreated for other bottles in the app (the design's id)", () => {
+    const frog = idea('i1', 'party-frog', 2);
+    const recreated = { ...frog.design, templateId: 'party-frog' };
+    expect(
+      similarityOthers(
+        frog,
+        [request('r1', ['b1'])],
+        [frog],
+        [
+          { id: 't3', handle: 'frog-champagne', design: recreated },
+          { id: 't2', handle: 'gold-classic', design: { ...frog.design, templateId: 'gold' } },
+        ],
+      ).map((each) => each.id),
+    ).toEqual(['gold-classic']);
+  });
+});
+
+describe('currentTemplate (what a new version of an approved idea can replace)', () => {
+  const live = { id: 't1', handle: 'frog', name: 'Party frog', design: sampleDesign() };
+  const first = idea('i1', 'frog', 1, { status: 'revision_requested', templateId: 't1' });
+  const second = idea('i2', 'frog', 2);
+
+  it('is the label made from the newest earlier version, if the shop still has it', () => {
+    expect(currentTemplate(second, [second, first], [live])).toEqual({
+      template: live,
+      changed: false,
+    });
+    expect(currentTemplate(second, [second, first], [])).toBeNull();
+    expect(currentTemplate(first, [second, first], [live])).toBeNull();
+    const own = idea('i3', 'other', 1, { templateId: 't1' });
+    expect(currentTemplate(second, [second, own], [live])).toBeNull();
+    const newer = { ...live, id: 't2' };
+    const third = idea('i4', 'frog', 3);
+    const replaced = { ...second, templateId: 't2' };
+    expect(currentTemplate(third, [first, replaced, third], [live, newer])?.template.id).toBe('t2');
+  });
+
+  it('only at the same label size', () => {
+    const small = {
+      ...live,
+      design: { ...live.design, labelSize: { widthMm: 80, heightMm: 110 } },
+    };
+    expect(currentTemplate(second, [second, first], [small])).toBeNull();
+  });
+
+  it('says when the shop owner changed the label in the designer since', () => {
+    // The bottle it was made on is no change.
+    const moved = { ...live, design: { ...live.design, bottleId: 'bordeaux-750' } };
+    expect(currentTemplate(second, [second, first], [moved])?.changed).toBe(false);
+    const edited = { ...live, design: { ...live.design, background: { color: '#123456' } } };
+    expect(
+      currentTemplate(second, [second, first], [edited as unknown as typeof live])?.changed,
+    ).toBe(true);
+  });
+});
+
+describe('requestGroup (where the "Ideas" tab shows a request)', () => {
+  const asked = request('r1', ['1']);
+  it('waiting: an idea of it waits for the shop owner, whatever else is going on', () => {
+    expect(requestGroup(asked, [idea('a', 'gold', 1)])).toBe('waiting');
+    expect(requestGroup({ ...asked, status: 'working' }, [idea('a', 'gold', 1)])).toBe('waiting');
+  });
+
+  it('working: Claude still makes ideas, a new version or an answer', () => {
+    expect(requestGroup({ ...asked, status: 'open' }, [])).toBe('working');
+    const revision = idea('a', 'gold', 1, { status: 'revision_requested' });
+    expect(requestGroup(asked, [revision])).toBe('working');
+    // Followed by a newer version that is decided: nothing left to do.
+    const newer = idea('b', 'gold', 2, { status: 'approved' });
+    expect(requestGroup(asked, [revision, newer])).toBe('decided');
+  });
+
+  it('decided: everything else, also without ideas; ideas of other requests do not count', () => {
+    expect(requestGroup(asked, [])).toBe('decided');
+    expect(requestGroup(asked, [idea('a', 'gold', 1, { status: 'rejected' })])).toBe('decided');
+    expect(requestGroup(asked, [idea('a', 'gold', 1, { requestId: 'r2' })])).toBe('decided');
   });
 });

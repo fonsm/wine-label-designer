@@ -18,6 +18,7 @@ export type { EmbedInput, LabelOrderConfig, ProductVariant } from './blockConfig
 import type { ShopGraphicInput } from '../graphics/library';
 import type { BottleShape } from '../templates/bottles';
 import { BOTTLES, type Template } from '../templates/catalog';
+import { templateOccasion } from '../templates/occasions';
 import { resizeLabel } from '../editor/operations';
 import type { CollarTemplate } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
@@ -180,6 +181,8 @@ const shopTemplateSchema = z.object({
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]{0,63}$/)),
   name: z.string().check(z.trim(), z.minLength(1), z.maxLength(MAX_TEMPLATE_NAME_LENGTH)),
   design: z.unknown(),
+  /** The shop owner's choice; anything unknown counts as none (older blocks send none). */
+  occasion: z.optional(z.unknown()),
 });
 
 /**
@@ -195,7 +198,7 @@ function shopTemplateEntries(
   json: string | null | undefined,
   what: string,
   warnings: string[],
-): { id: string; name: string; design: unknown }[] {
+): z.infer<typeof shopTemplateSchema>[] {
   const text = json?.trim() ?? '';
   if (text === '' || text === 'null') return [];
   let data: unknown;
@@ -220,16 +223,25 @@ function shopTemplateEntries(
 }
 
 function shopTemplates(json: string | null, labelSize: LabelSize, warnings: string[]): Template[] {
-  return shopTemplateEntries(json, 'template', warnings).flatMap(({ id, name, design }) => {
-    const loaded = parseDesignJson(JSON.stringify(design ?? null));
-    if (!loaded.ok) {
-      warnings.push(
-        `The bottle's template "${id}" is not a valid design (${loaded.error.code}); left out.`,
-      );
-      return [];
-    }
-    return [{ id, name, design: { ...resizeLabel(loaded.design, labelSize), templateId: id } }];
-  });
+  return shopTemplateEntries(json, 'template', warnings).flatMap(
+    ({ id, name, design, occasion }) => {
+      const loaded = parseDesignJson(JSON.stringify(design ?? null));
+      if (!loaded.ok) {
+        warnings.push(
+          `The bottle's template "${id}" is not a valid design (${loaded.error.code}); left out.`,
+        );
+        return [];
+      }
+      return [
+        {
+          id,
+          name,
+          occasion: templateOccasion(occasion, loaded.design.templateId),
+          design: { ...resizeLabel(loaded.design, labelSize), templateId: id },
+        },
+      ];
+    },
+  );
 }
 
 /** A collar template the shopper can choose (the owner's plan, 2026-12-05). */

@@ -1,0 +1,21 @@
+{
+  "id": "nussknacker",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Nussknacker",
+    "en": "Nutcracker"
+  },
+  "category": "vintage-artisan",
+  "description": "A nutcracker with a blue hat and a fierce look fills the whole label; the text stands on his long white beard.",
+  "rationale": "The bottle becomes the figure. Lined up on a sideboard, a case of these is the decoration.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

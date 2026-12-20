@@ -1,0 +1,21 @@
+{
+  "id": "osterfruehstueck",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Osterfrühstück",
+    "en": "Easter Breakfast"
+  },
+  "category": "contemporary-art",
+  "description": "A soft-boiled egg in a bobble hat sits at the laid table between juice, wine and plaited bread.",
+  "rationale": "The long breakfast is the real German Easter feast. A host’s label with a small joke that needs no explaining.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

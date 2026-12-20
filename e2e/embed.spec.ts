@@ -449,6 +449,98 @@ test("offers the bottle's own label templates from the shop, and the empty label
   ).toBeVisible();
 });
 
+// The categories in step 1 (the project owner, 2026-12-20).
+const occasionChips = (page: Page) =>
+  popup(page).getByRole('group', { name: de('templates:occasion') });
+
+test('step 1 shows the templates by occasion: only those the bottle has', async ({ page }) => {
+  const design = (templateId: string) => ({ ...classicTemplate, templateId });
+  await openShop(page, {
+    labelSize: [90, 120],
+    templates: [
+      { id: 'our-wine', name: 'Unser Wein', design: design('our-wine'), occasion: null },
+      // From the app's library: its occasion is known.
+      { id: 'guard', name: 'Nussknacker', design: design('nussknacker'), occasion: null },
+      // The shop owner's own choice.
+      { id: 'big-day', name: 'Großer Tag', design: design('big-day'), occasion: 'wedding' },
+    ],
+  });
+  await openPopup(page);
+  const gallery = popup(page).getByRole('group', { name: de('templates:templates') });
+  const chips = occasionChips(page);
+  const chip = (name: string) => chips.getByRole('button', { name, exact: true });
+  const blank = de('templates:templateNames.blank');
+  await expect(chips.getByRole('button')).toHaveText([
+    de('templates:occasionAll'),
+    de('templates:occasions.christmas'),
+    de('templates:occasions.wedding'),
+    de('templates:occasions.more'),
+  ]);
+  await expect(chip(de('templates:occasionAll'))).toHaveAttribute('aria-pressed', 'true');
+  // "All": in the shop owner's order.
+  await expect(gallery.getByRole('button')).toHaveText([
+    blank,
+    'Unser Wein',
+    'Nussknacker',
+    'Großer Tag',
+  ]);
+
+  // The empty label is always offered.
+  await chip(de('templates:occasions.christmas')).click();
+  await expect(chip(de('templates:occasions.christmas'))).toHaveAttribute('aria-pressed', 'true');
+  await expect(gallery.getByRole('button')).toHaveText([blank, 'Nussknacker']);
+  await expect(gallery.getByRole('button', { name: 'Nussknacker' }).locator('img')).toHaveAttribute(
+    'src',
+    /^data:image\/png/,
+    { timeout: 20_000 },
+  );
+
+  // Back from step 2, the choice is still there.
+  await gallery.getByRole('button', { name: 'Nussknacker' }).click();
+  await stepButton(page, 'template').click();
+  await expect(gallery.getByRole('button')).toHaveText([blank, 'Nussknacker']);
+  await chip(de('templates:occasionAll')).click();
+  await expect(gallery.getByRole('button')).toHaveCount(4);
+});
+
+test('step 1 has no occasions to choose from when all templates have the same', async ({
+  page,
+}) => {
+  await openShop(page, {
+    templates: ['a', 'b'].map((id) => ({ id, name: id, design: classicTemplate })),
+  });
+  await openPopup(page);
+  await expect(
+    popup(page)
+      .getByRole('group', { name: de('templates:templates') })
+      .getByRole('button'),
+  ).toHaveCount(3);
+  await expect(occasionChips(page)).toHaveCount(0);
+});
+
+test('step 1 draws a template only once it comes into view: a bottle may have 250', async ({
+  page,
+}) => {
+  await openShop(page, {
+    labelSize: [90, 120],
+    templates: Array.from({ length: 250 }, (_, index) => ({
+      id: `t-${String(index)}`,
+      name: `Nr. ${String(index)}`,
+      design: classicTemplate,
+    })),
+  });
+  await openPopup(page);
+  const gallery = popup(page).getByRole('group', { name: de('templates:templates') });
+  await expect(gallery.getByRole('button')).toHaveCount(251);
+  await expect(gallery.getByRole('button', { name: 'Nr. 0' }).locator('img')).toHaveCount(1, {
+    timeout: 20_000,
+  });
+  const last = gallery.getByRole('button', { name: 'Nr. 249' });
+  await expect(last.locator('img')).toHaveCount(0);
+  await last.scrollIntoViewIfNeeded();
+  await expect(last.locator('img')).toHaveCount(1, { timeout: 20_000 });
+});
+
 test("a shop template's empty photo spot: the shopper fills it with a photo, saved for the order as before", async ({
   page,
 }) => {

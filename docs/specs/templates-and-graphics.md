@@ -15,7 +15,51 @@ Built-in drawings for labels (decided by the project owner on 2026-12-04): frame
 - **Modern set** (decided by the project owner on 2026-12-18 from a shortlist with sample labels, for the contemporary look of docs/specs/design-studio.md): 23 graphics drawn for the app (CC0). A new gallery category **Shapes** holds the soft blob, pebble, arch, rainbow arches, bold sun, rising sun, three sparkles, squiggle and the hand-drawn heart. Cut-paper nature: flower, leaf, leaves, vine leaf, fir tree and grapes (in "Nature and animals"), and a bright bouquet in its own colours. Two line drawings (bottle and glass, clinking glasses) and bright confetti in its own colours are in "Occasions". Four backgrounds in two or three shades of one colour (arches, soft shapes, halftone dots, hills) stretch over the whole label with bleed like the pinstripe. One-colour graphics start in the palette of the sample labels (terracotta, blush, saffron, sage, forest green, plum). Test: `library.test.ts` ("has the modern set"). **Assumption:** the grapes, the line drawings and the heart stay out of the occasion categories Wine and Love, because those hold only the icon pack (its test counts them); they can move there if the owner wants.
 - **Pattern series** (decided by the project owner on 2026-12-18: "pattern series in several colourways, drawn by me"): ten full-label patterns drawn for the app (CC0) in a new gallery category **Patterns**: wavy checks, wavy stripes, sunburst, scallops, small arches, daisies, big dots, gingham, small hearts and small grapes. Each is one colour, its shades made with transparency, and stretches over the whole label with bleed like the backgrounds, so a template gives it any colourway by its colour and the colour field behind it. Each repeat is drawn so that no motif is cut at a tile edge. Test: `library.test.ts` ("has the pattern series").
 - **Icon pack** (decided by the project owner on 2026-12-17: "Import all 170 icons" from a shortlist of 170 candidates, of which 130 were recommended; the owner asked for at least 100): icons for **six occasions**, each its own category in the gallery: Wine (28), Love and honeymoon (39), Birthday (28), Christmas (26), New Year's Eve (22, with the German lucky symbols: pig, four-leaf clover, horseshoe, toadstool, ladybird) and Easter (27). Each occasion has two styles: **fine lines** from Tabler Icons (MIT) and Lucide (ISC), and **silhouettes** from Game Icons (CC BY 3.0). They were chosen through Iconify (iconify.design) from the sets whose licence we may use (not CC BY-SA, GPL, MPL or non-commercial); each file comes from its set's own GitHub repository at a fixed commit, linked in its LICENSES.md row. All are one colour, placed like an object (in the middle), and start in their occasion's colour (wine Bordeaux, love rose, birthday and New Year gold, Christmas green, Easter olive). Changes: the line icons are drawn with a 1.5 line instead of 2 (finer on a label; the three Lucide icons added before keep theirs), Tabler's metadata comment and empty bounding box were removed, and Game Icons' black background square was removed and the white shape drawn in `currentColor`. Game Icons asks for credit: every row names the icon's artist (Delapouite, Lorc, Skoll, Caro Asercion, sbed), and the "Licences" dialog names Tabler Icons and Game Icons with their licence texts (`src/graphics/licenses/`). In the gallery every thumbnail now fills its box in its own proportions; before, a drawing smaller than the box (the 24-pixel line icons) stayed small. Tests: `library.test.ts` ("has the icon pack"), `scripts/notices.test.mjs`, `e2e/graphics.spec.ts` ("the icon pack", "a small graphic fills its box") and `e2e/app.spec.ts` (Licences). **Assumptions:** the six occasions are new gallery categories next to "Occasions", whose earlier graphics stay where they are; the names (English and German) are ours; Tabler's "rings" are gymnastics rings, kept because the owner chose all 170 (named "Hanging rings").
+- **Festive drawings** (2026-12-19, drawn for the label studio's two festive batches, which the project owner asked for; docs/specs/design-studio.md): 91 big pictures in their own colours, 21 for Easter (rabbits, a lamb, a chick, a hen, painted eggs, carrots, tulips, a dachshund with rabbit ears, an egg frame and rabbit ears for a photo) and 21 for weddings (a cake, a mirror ball, folk birds, a cross-stitch couple, a long table, lemons, a tandem, a heart pretzel, a flower arch for a photo), 13 for New Year's Eve (a lucky pig, fireworks, a clock, penguins, the year 2027), 13 for Christmas (a nutcracker, a gingerbread house, a reindeer, a quilt star, a candle, a bauble frame for a photo), 11 for Mother's Day (a lioness, a bath, a child's drawing, a lace doily, a flower frame) and 12 for Father's Day (a tool wall, a handcart, a walrus, a record, a bicycle, a rosette frame). They are in the gallery under **Occasions**, not under "Love" or "Easter", because those two hold one-colour icons only. All are drawn by the studio as plain shapes (CC0), each under the 40 kB limit, and load only when used. Test: `library.test.ts` ("has the festive drawings"). Assumption: buyers may use them in their own designs, like every library graphic.
 - **Adding a graphic:** put the cleaned file into `src/graphics/svg/` (one colour: `currentColor` only), add it to `GRAPHICS` in `library.ts`, give it a name in `src/graphics/messages.ts`, and an entry in LICENSES.md; the tests check the rest.
+
+## The occasion library
+
+82 label templates for New Year, Christmas, Easter, Mother's Day, Father's Day, weddings and more,
+made in the label studio and approved by the project owner on 2026-12-20 (docs/specs/design-studio.md),
+each at 90 × 120, 90 × 110 and (since the same day, for the Champagne) 90 × 100 mm, the label sizes of
+the shop's bottles.
+
+- **Files:** `src/templates/data/library/<width>x<height>/<id>.json`, the same id in each size;
+  `occasions.json` puts each template under one occasion; the names are in
+  `src/templates/libraryMessages.ts` (the candidates' titles, German and English).
+- **Where:** only in the admin page, "Add from library" (docs/specs/admin.md). Assumption: not in
+  the standalone workshop's gallery, because all its templates are part of the first load, which was
+  at 240 of its 250 kB; there it keeps the 15 built-in templates and the empty label. The shop's
+  storefront never loads the library: a buyer gets the templates linked to the bottle.
+- **Adding one:** `npm run studio:library` (design-studio spec, "How it works", 8), then its
+  occasion, its names and the status `published`. An approved label uses the app's drawings, so the
+  **app must be deployed before** a new template is added to a bottle: an older storefront does not
+  know its drawings.
+- "Zwanzig siebenundzwanzig" shows the year 2027: take it off the bottles after New Year.
+- **Tests:** `src/templates/library.test.ts` (every size, the hard checks at each size, unchanged
+  from the approved candidate, occasions, names, licence), `src/admin/library.test.ts`,
+  `e2e/admin.spec.ts` ("the library groups the templates by occasion").
+
+### Occasions
+
+Decided by the project owner on 2026-12-20: buyers choose an occasion in the popup's step 1
+(docs/specs/shop.md), and the admin's gallery has the same ones as a filter. Both use
+`templateOccasion` (`src/templates/occasions.ts`), so they never disagree:
+
+1. the shop owner's choice, the Label template's field **`occasion`** (Single line text, optional):
+   `newYear`, `christmas`, `easter`, `mothersDay`, `fathersDay`, `wedding` or `more`. It is set in
+   the admin page, at the opened template; nobody types these words. Anything else counts as not set.
+2. Otherwise the library's, by the `templateId` in the stored design: a library template, also an
+   edited one, has its occasion without the field.
+3. Otherwise "More templates".
+
+- A choice is saved for all label sizes of a template, and a copy, a recreated or an adjusted
+  version keeps it. Without the field in the shop, the page says how to add it; everything else works.
+- Assumption: one occasion for each template; approved ideas start under "More templates" until the
+  shop owner chooses.
+- Tests: `src/templates/occasions.test.ts`, `src/admin/api.test.ts`, `src/admin/families.test.ts`,
+  `src/admin/library.test.ts`, `e2e/admin.spec.ts`.
 
 ## Shop graphics
 

@@ -1,0 +1,21 @@
+{
+  "id": "mama-und-ich",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "published",
+  "title": {
+    "de": "Mama und ich",
+    "en": "Mum and Me"
+  },
+  "category": "contemporary-art",
+  "description": "A child’s drawing in thick crayon: a huge mother, a small child, a house, the sun in the corner and three hearts.",
+  "rationale": "The picture on every fridge, now on the bottle. Grandparents and children over thirty like it too.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

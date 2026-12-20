@@ -14,6 +14,7 @@ import {
   type DeletionEntry,
 } from './deletion';
 import { checkSvg } from '../graphics/check';
+import { isOccasion, type Occasion } from '../templates/occasions';
 import { errorText } from './errorText';
 
 /** Direct API access: App Bridge answers this URL inside the Shopify admin. */
@@ -257,6 +258,8 @@ export interface AdminTemplate {
   name: string;
   /** The design as stored (checked when opened in the editor). */
   design: unknown;
+  /** The shop owner's choice of an occasion (field `occasion`), if there is one. */
+  occasion?: Occasion;
 }
 
 const templatesSchema = z.object({
@@ -293,42 +296,54 @@ type TemplateNode = { id: string; handle: string; fields: { key: string; value: 
 
 function toTemplate(node: TemplateNode): AdminTemplate {
   const field = (key: string) => node.fields.find((each) => each.key === key)?.value ?? null;
+  const occasion = field('occasion');
   return {
     id: node.id,
     handle: node.handle,
     name: field('name') ?? node.handle,
     design: parseJson(field('design')),
+    ...(isOccasion(occasion) && { occasion }),
   };
 }
 
-/** All the shop's template entries of a kind (for adding one to a bottle), by name. */
+const pageSchema = z.object({
+  metaobjects: z.object({
+    nodes: z.array(
+      z.object({
+        id: z.string(),
+        handle: z.string(),
+        fields: z.array(z.object({ key: z.string(), value: z.string().nullable() })),
+      }),
+    ),
+    pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }).nullish(),
+  }),
+});
+
+/** All the shop's template entries of a kind, by name: every page of them (250 at a time). */
 export async function listAllTemplates(
   fetchFn?: Fetch,
   kind: TemplateKind = 'label',
 ): Promise<AdminTemplate[]> {
   const type = await definitionType(TEMPLATE_KINDS[kind].definition, fetchFn);
-  const data = z
-    .object({
-      metaobjects: z.object({
-        nodes: z.array(
-          z.object({
-            id: z.string(),
-            handle: z.string(),
-            fields: z.array(z.object({ key: z.string(), value: z.string().nullable() })),
-          }),
-        ),
-      }),
-    })
-    .parse(
+  const nodes: TemplateNode[] = [];
+  let after: string | null = null;
+  do {
+    const { metaobjects }: z.infer<typeof pageSchema> = pageSchema.parse(
       await adminQuery(
-        `query AllTemplates($type: String!) {
-          metaobjects(type: $type, first: 250) { nodes { id handle fields { key value } } }
+        `query AllTemplates($type: String!, $after: String) {
+          metaobjects(type: $type, first: 250, after: $after) {
+            nodes { id handle fields { key value } }
+            pageInfo { hasNextPage endCursor }
+          }
         }`,
-        { type },
+        after === null ? { type } : { type, after },
         fetchFn,
       ),
     );
-  return data.metaobjects.nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
+    nodes.push(...metaobjects.nodes);
+    after = metaobjects.pageInfo?.hasNextPage ? metaobjects.pageInfo.endCursor : null;
+  } while (after !== null);
+  return nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 const fieldValue = z.object({ value: z.string().nullable() }).nullable();
@@ -423,6 +438,12 @@ export async function saveTemplate(
   mutationId(await adminQuery(UPDATE, { id, metaobject: { fields } }, fetchFn), 'metaobjectUpdate');
 }
 
+/** Saves the occasion buyers find a label template under (its optional field `occasion`). */
+export async function saveOccasion(id: string, occasion: Occasion, fetchFn?: Fetch): Promise<void> {
+  const fields = [{ key: 'occasion', value: occasion }];
+  mutationId(await adminQuery(UPDATE, { id, metaobject: { fields } }, fetchFn), 'metaobjectUpdate');
+}
+
 /** Sets which templates a bottle offers, in this order (unlinking never deletes a template). */
 export async function setBottleTemplates(
   bottleId: string,
@@ -437,14 +458,19 @@ export async function setBottleTemplates(
   );
 }
 
-/** Creates a template entry of a kind, shown in the shop, without linking it. Returns its id. */
+/**
+ * Creates a template entry of a kind, shown in the shop, without linking it. Returns its id.
+ * `occasion`: only if the shop owner chose one, as the field may not be there yet.
+ */
 export async function createEntry(
   name: string,
   design: unknown,
   fetchFn?: Fetch,
   kind: TemplateKind = 'label',
+  occasion: Occasion | null = null,
 ): Promise<string> {
   const fields = templateFields(name, design);
+  if (occasion) fields.push({ key: 'occasion', value: occasion });
   const definition = await definitionOf(TEMPLATE_KINDS[kind].definition, fetchFn);
   const type = definition.type;
   const id = mutationId(
@@ -466,8 +492,9 @@ export async function createTemplate(
   design: unknown,
   fetchFn?: Fetch,
   kind: TemplateKind = 'label',
+  occasion: Occasion | null = null,
 ): Promise<string> {
-  const id = await createEntry(name, design, fetchFn, kind);
+  const id = await createEntry(name, design, fetchFn, kind, occasion);
   try {
     await setBottleTemplates(bottle.id, [...bottle.templateIds, id], fetchFn, kind);
   } catch (error) {
@@ -494,6 +521,7 @@ export async function storeTemplate(
   name: string,
   design: unknown,
   fetchFn?: Fetch,
+  occasion: Occasion | null = null,
 ): Promise<{ id: string; ids: string[] | null }> {
   const before = bottleTemplateIds(bottle, kind);
   if (!saved) {
@@ -503,6 +531,7 @@ export async function storeTemplate(
       design,
       fetchFn,
       kind,
+      occasion,
     );
     return { id, ids: [...before, id] };
   }

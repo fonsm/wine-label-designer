@@ -141,6 +141,18 @@ added to the built-in template library. The working files are in `design-studio/
    `design-studio/feedback.md` and the candidate's status; approved candidates copied into the
    built-in templates in one pull request; the next batch's instructions into `brief.md`;
    general taste into `preferences.md` only with the owner's OK. `rules.md` is the owner's.
+   Since 2026-12-20 approved candidates go into the **occasion library** instead of the built-in
+   templates ([templates and graphics](templates-and-graphics.md), "The occasion library").
+8. **Library templates in other label sizes** (`npm run studio:library`:
+   `scripts/studio-library.mjs`, `src/studio/resize.ts`): the shop's bottles have labels of
+   90 × 120, 90 × 110 and (the Champagne) 90 × 100 mm, and a template is offered only at exactly its size. The script copies
+   each approved design into the library and makes a first draft for each other size, from the next higher one (its corrections carry over): everything
+   moves and shrinks in proportion to the label with its bleed; only a picture that runs from
+   edge to edge is stretched (8 % lower at 110 mm, 16 % at 100 mm), so no gap opens at the sides; texts keep their width and
+   never go below 6 pt. It never overwrites a file, so a draft can be corrected by hand, and then
+   runs every check, also with the long buyer texts. Every draft is **looked at**
+   (`design-studio/library/`, git-ignored). The owner sees the size variant before adding it, in
+   "Add from library" (assumption: no separate review of a size variant).
 
 ## Shop mode
 
@@ -193,6 +205,7 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 ## Tests
 
 - `src/studio/candidate.test.ts`: the metadata rules.
+- `src/studio/resize.test.ts`: a template laid out for a lower label.
 - `scripts/studio-files.test.mjs`: the owner's moodboard pictures and the shop mode's work folder
   stay local (git ignores them; the moodboard's README stays in the repository).
 - `src/studio/check.test.ts`: every hard check, the background under a text, the similarity, and
@@ -244,7 +257,9 @@ Those 11 are kept, not dropped, because the owner wants to decide on 20
 
 **Reviewed** (the project owner, 2026-12-18): 12 approved and added to the built-in template library
 (Gemalte Liebe, Grillmeister, Hallo Welt, Neonnacht, Papa in der Sonne, Prost!, Sofortbild, Sommer
-am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); 8 are still waiting. In the shop a buyer
+am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); of the other 8, the owner approved three on
+2026-12-20 for the occasion library (Katzenkönigin, Mama-Blüten, Nachtporträt), rejected four, and
+Familienbild has no decision yet. In the shop a buyer
 sees only the templates linked to the product's bottle, so the shop owner starts from these in the
 admin page and saves them for a bottle. "Vierzig" lost its white disc behind the photo the same day
 (version 2, the owner's decision): the line filters let it show through, across the people in the photo.
@@ -263,6 +278,48 @@ admin page and saves them for a bottle. "Vierzig" lost its white disc behind the
 - **Tests:** `src/studio/samplePhoto.test.ts`, `scripts/studio-files.test.mjs`,
   `scripts/studio-review.test.mjs`.
 - Not checked: a photo spot that covers a text (the creative review looks for it).
+
+## Weddings and Easter (2026-12-19)
+
+**Asked for** (the project owner, 2026-12-19): as many templates for weddings and Easter as the
+weekly Claude credit allows, in line with the trends of 2026 (an exception to rules.md, rule 2; the
+rule stays). For this batch the owner allowed a web search for trends (an exception to rule 9:
+looking only, nothing downloaded or copied; the two Pinterest pages opened empty without a sign-in).
+
+**Made:** 41 candidates, 21 for weddings and 20 for Easter, with 42 new drawings of the app's own
+([templates and graphics](templates-and-graphics.md), "Festive drawings"). Three of them have a
+spot for the buyer's photo (Blumenbogen, Foto-Ei, Hasenohren). All pass the hard checks. Independent
+creative reviews after each round found drawing errors the checks cannot see (a picture cut off by
+its own frame, shapes of one colour cancelling each other out); these were repaired. The last review
+scored 23 at 85 or more and 18 below (72 to 84). Those below are kept, not dropped, because the owner
+wants a large choice; most were repaired once more afterwards and not scored again
+(`design-studio/runs/2026-12-19-manual.json`).
+
+**Reviewed** (the project owner, 2026-12-20): 38 approved and added to the occasion library
+([templates and graphics](templates-and-graphics.md), "The occasion library"): all 20 for Easter and
+18 for weddings. Rejected: Anstoßen. A revision is asked for "Eine Linie"; Folklorevögel has no
+decision yet.
+
+## New Year, Christmas, Mother's Day and Father's Day (2026-12-19)
+
+**Asked for** (the project owner, 2026-12-19): the same as for weddings and Easter for four more
+occasions, with the same two exceptions (more than three labels; a web search for trends, looking
+only).
+
+**Made:** 52 candidates, 13 for New Year's Eve, 14 for Christmas, 11 for Mother's Day (one for grandmothers)
+and 14 for Father's Day (one for grandfathers), with 49 new drawings of the app's own
+([templates and graphics](templates-and-graphics.md), "Festive drawings"). Four have a spot for the
+buyer's photo (Foto-Kugel, Foto-Blüte, Foto-Orden, Ganz Foto). "Zwanzig siebenundzwanzig" shows the
+year 2027 in its drawing, so it is only right for that year. All pass the hard checks. An independent
+reviewer scored them twice: in the first round 2 of 36 reached 85, in the second 12 of 50; the other
+38 scored 65 to 84. Almost all were repaired once more after that and not scored again, and two were
+made after the last review (`design-studio/runs/2026-12-19-manual-2.json`).
+
+**Reviewed** (the project owner, 2026-12-20): 41 approved and added to the occasion library: 11 for
+New Year, 11 for Christmas, 7 for Mother's Day and 12 for Father's Day. Seven rejected, mostly as
+"boring" (the quiet, typographic ones and the engraved candle among them: the owner likes the bold,
+funny pictures). A revision is asked for "Entenmarsch"; Null Uhr eins, Fünf vor zwölf and Stern im
+Weinberg have no decision yet.
 
 ## Open questions
 

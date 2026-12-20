@@ -1,0 +1,21 @@
+{
+  "id": "zitronenhain",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Zitronenhain",
+    "en": "Lemon Grove"
+  },
+  "category": "botanical-organic",
+  "description": "One giant lemon on bright blue, with blossom and smaller lemons around it; the names are written on the fruit.",
+  "rationale": "The south in two colours, and one shape you see across the room. Lemons are a favourite of summer weddings, and the label also suits a holiday or a garden party.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:04:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

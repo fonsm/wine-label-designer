@@ -1,0 +1,21 @@
+{
+  "id": "falscher-hase",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "published",
+  "title": {
+    "de": "Falscher Hase",
+    "en": "False Hare"
+  },
+  "category": "contemporary-art",
+  "description": "A long dachshund in a striped coat walks across the whole label, wearing rabbit ears and guarding three painted eggs.",
+  "rationale": "The name is the joke: in German a \"false hare\" is a meat loaf. For dog people, hosts and everybody who likes a grin at Easter.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:05:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
