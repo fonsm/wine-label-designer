@@ -3,8 +3,10 @@
 // collar label.
 import { useId, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
+import { BottleSilhouette } from '../templates/BottleSilhouette';
 import { occasionsIn, templateOccasion } from '../templates/occasions';
 import type { AdminBottle, AdminTemplate, TemplateKind } from './api';
+import { bottlePicture } from './bottlePicture';
 import { collarBottle } from './collar';
 import { CollarTemplates } from './CollarTemplates';
 import {
@@ -85,6 +87,7 @@ function Shelf({
   );
   const [all, setAll] = useState(false);
   const visible = all ? shown : shown.slice(0, FIRST_SHOWN);
+  const picture = bottlePicture(bottle);
   /** The template being dragged, and the one it would be put next to. */
   const [dragged, setDragged] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
@@ -103,20 +106,27 @@ function Shelf({
   return (
     <section className="admin-shelf" aria-labelledby={titleId}>
       <div className="admin-page-head">
-        <div>
-          {/* The bottle's name is the shop's own text. */}
-          <h3 id={titleId}>{bottle.name}</h3>
-          <p className="editor-hint">
-            {t('admin:labelSize')}:{' '}
-            {bottle.labelSize ? sizeText(bottle.labelSize) : t('admin:sizeMissing')} ·{' '}
-            {t('admin:shape')}: {bottle.shape}
-            {!collarBottle(bottle) && (
-              <>
-                {' · '}
-                <span>{t('admin:collarNotOffered')}</span>
-              </>
-            )}
-          </p>
+        <div className="admin-shelf-title">
+          {picture && (
+            <span className="admin-shelf-bottle">
+              <BottleSilhouette {...picture} />
+            </span>
+          )}
+          <div>
+            {/* The bottle's name is the shop's own text. */}
+            <h3 id={titleId}>{bottle.name}</h3>
+            <p className="editor-hint">
+              {t('admin:labelSize')}:{' '}
+              {bottle.labelSize ? sizeText(bottle.labelSize) : t('admin:sizeMissing')} ·{' '}
+              {t('admin:shape')}: {bottle.shape}
+              {!collarBottle(bottle) && (
+                <>
+                  {' · '}
+                  <span>{t('admin:collarNotOffered')}</span>
+                </>
+              )}
+            </p>
+          </div>
         </div>
         <div className="admin-actions">
           <button

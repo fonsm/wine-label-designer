@@ -3,10 +3,9 @@ import { SideBlock } from '../editor/SideBlock';
 import { useLiveThumbnail } from './liveThumbnail';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
-import type { BottleShape } from './bottles';
+import { BottleSilhouette } from './BottleSilhouette';
 import { activeBottles, activeTemplates, type Template } from './catalog';
 import './gallery.css';
-import { silhouette } from './silhouette';
 import { thumbnailUrl } from './thumbnails';
 import { useSeen } from './useSeen';
 
@@ -75,7 +74,9 @@ export function GalleryPanel({
                 onPickBottle(bottle.id);
               }}
             >
-              <BottleSilhouette bottle={bottle} />
+              <span className="gallery-picture">
+                <BottleSilhouette bottle={bottle} />
+              </span>
               <span>{bottle.name ?? t(`templates:bottleNames.${bottle.id}`)}</span>
             </button>
           ))}
@@ -105,33 +106,6 @@ export function TemplateThumbnail({ template }: { template: Template }) {
       style={{ aspectRatio: `${String(widthMm)} / ${String(heightMm)}` }}
     >
       {src && <img src={src} alt="" />}
-    </span>
-  );
-}
-
-function BottleSilhouette({ bottle }: { bottle: BottleShape }) {
-  const clipId = useId();
-  const { viewBox, outline, capsuleHeight } = silhouette(bottle);
-  return (
-    <span className="gallery-picture">
-      <svg
-        viewBox={`${String(viewBox.x)} ${String(viewBox.y)} ${String(viewBox.width)} ${String(viewBox.height)}`}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <clipPath id={clipId}>
-          <path d={outline} />
-        </clipPath>
-        <path d={outline} fill={bottle.glassColor} />
-        <rect
-          x={viewBox.x}
-          y={0}
-          width={viewBox.width}
-          height={capsuleHeight}
-          fill={bottle.capsuleColor}
-          clipPath={`url(#${clipId})`}
-        />
-      </svg>
     </span>
   );
 }
