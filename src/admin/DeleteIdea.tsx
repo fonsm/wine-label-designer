@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { DeleteIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
-import { deleteIdea, type TemplateIdea } from './templateIdeas';
+import { deleteIdea, versionToRestore, type TemplateIdea } from './templateIdeas';
 
 type Status = { kind: 'idle' | 'asking' | 'deleting' } | { kind: 'failed'; details: string };
 
@@ -13,6 +13,7 @@ export function DeleteIdea({
   ideas,
   title,
   onSending,
+  onRestored,
   onDeleted,
 }: {
   idea: TemplateIdea;
@@ -20,6 +21,8 @@ export function DeleteIdea({
   ideas: readonly TemplateIdea[];
   title: string;
   onSending: () => void;
+  /** An earlier version whose label is in the shop stays, approved again. */
+  onRestored: (idea: TemplateIdea) => void;
   onDeleted: (ids: string[], title: string) => void;
 }) {
   const t = useT();
@@ -41,7 +44,10 @@ export function DeleteIdea({
     setStatus({ kind: 'deleting' });
     onSending();
     try {
-      onDeleted(await deleteIdea(idea, ideas), title);
+      const ids = await deleteIdea(idea, ideas);
+      const restored = versionToRestore(idea, ideas);
+      if (restored) onRestored(restored);
+      onDeleted(ids, title);
     } catch (error) {
       setStatus({ kind: 'failed', details: errorText(error) });
     }

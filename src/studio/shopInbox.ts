@@ -338,13 +338,26 @@ export function ideaOthers(
 /**
  * For an idea that recreates an approved one: the ids in `ideaOthers` it may look like, because
  * they are the same design at other label sizes (its family, their templates, and the other local
- * ideas of its request). Empty for any other idea.
+ * ideas of its request). For a new version of an idea whose label is in the shop: that label, and
+ * the ones recreated from it in the app (they keep the design's id). Empty for any other idea.
  */
 export function relatedIds(inbox: Inbox, local: readonly LocalIdea[], idea: LocalIdea): string[] {
   const request = inbox.requests.find((each) => each.handle === idea.requestHandle);
   const family = request?.recreates?.family;
-  if (family === undefined) return [];
+  const { id, version } = idea.candidate;
+  const before = inbox.ideas.filter(
+    (each) => version > 1 && each.id === id && each.requestHandle === idea.requestHandle,
+  );
+  const handles = new Set(before.map((each) => each.templateHandle));
+  const labels = inbox.templates
+    .filter(
+      ({ handle, design }) =>
+        handles.has(handle) || (before.length > 0 && design?.templateId === id),
+    )
+    .map(({ handle }) => `shop-template:${handle}`);
+  if (family === undefined) return labels;
   return [
+    ...labels,
     ...inbox.ideas
       .filter((each) => each.family === family)
       .flatMap((each) => [
@@ -553,6 +566,11 @@ export function inboxSummary(inbox: Inbox): string {
                 'message',
                 'messages',
               )})`,
+            ]
+          : []),
+        ...(idea.templateHandle
+          ? [
+              `    Its label is in the shop as "${idea.templateHandle}": start from that design ("templates" in the inbox), the shop owner may have changed it`,
             ]
           : []),
         idea.requestHandle

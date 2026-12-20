@@ -10,6 +10,7 @@ import {
   createTemplate,
   listAllTemplates,
   saveFailureText,
+  saveTemplate,
   setBottleTemplates,
   TemplateNotLinkedError,
   type AdminBottle,
@@ -29,6 +30,7 @@ import {
 } from './ideaChat';
 import { checkIdea, type IdeaCheckResult } from './ideaCheck';
 import {
+  currentTemplate,
   ideaBottles,
   ideaTitle,
   issueLabelKey,
@@ -41,6 +43,7 @@ import {
   sizeText,
   waitingIdeas,
   type RequestGroup,
+  type ShopTemplate,
 } from './ideaReview';
 import { printBottle } from './print';
 import { RecreateIdea } from './RecreateIdea';
@@ -67,7 +70,7 @@ type Loaded =
       /** Each request's part of the page. */
       groups: Groups;
       /** The shop's label templates: an idea must not copy them. */
-      shopTemplates: { id: string; handle: string; design: Design }[];
+      shopTemplates: ShopTemplate[];
     };
 
 type Groups = Record<string, RequestGroup>;
@@ -130,7 +133,8 @@ export default function TemplateIdeasPage({
         ]);
         const shopTemplates = templates.flatMap((template) => {
           const design = storedDesign(template);
-          return design ? [{ id: template.id, handle: template.handle, design }] : [];
+          const { id, handle, name } = template;
+          return design ? [{ id, handle, name, design }] : [];
         });
         if (run.active) {
           setLoaded({
@@ -213,6 +217,21 @@ export default function TemplateIdeasPage({
     setLoaded((current) =>
       current.kind === 'ready'
         ? { ...current, ideas: current.ideas.map((each) => (each.id === idea.id ? idea : each)) }
+        : current,
+    );
+  }
+
+  /** A label made from an idea, or replaced by its new version: what a next version replaces. */
+  function templateSaved(template: ShopTemplate) {
+    setLoaded((current) =>
+      current.kind === 'ready'
+        ? {
+            ...current,
+            shopTemplates: [
+              ...current.shopTemplates.filter((each) => each.id !== template.id),
+              template,
+            ],
+          }
         : current,
     );
   }
@@ -300,6 +319,8 @@ export default function TemplateIdeasPage({
                     }}
                     bottles={bottles}
                     checks={checks}
+                    shopTemplates={loaded.shopTemplates}
+                    onTemplateSaved={templateSaved}
                     onChanged={changed}
                     onDeleted={deleted}
                     onRequested={requested}
@@ -357,6 +378,8 @@ function RequestSection({
   onSending,
   bottles,
   checks,
+  shopTemplates,
+  onTemplateSaved,
   onChanged,
   onDeleted,
   onRequested,
@@ -369,6 +392,8 @@ function RequestSection({
   onSending: () => void;
   bottles: AdminBottle[];
   checks: Record<string, Check>;
+  shopTemplates: readonly ShopTemplate[];
+  onTemplateSaved: (template: ShopTemplate) => void;
   onChanged: (idea: TemplateIdea) => void;
   onDeleted: (ids: string[]) => void;
   onRequested: (request: TemplateRequest) => void;
@@ -412,6 +437,8 @@ function RequestSection({
           requests={requests}
           bottles={bottles}
           check={checks[idea.id]}
+          current={currentTemplate(idea, ideas, shopTemplates)}
+          onTemplateSaved={onTemplateSaved}
           onChanged={onChanged}
           onDeleted={(ids, title) => {
             onDeleted(ids);
@@ -440,6 +467,8 @@ function IdeaCard({
   requests,
   bottles,
   check,
+  current,
+  onTemplateSaved,
   onChanged,
   onDeleted,
   onRequested,
@@ -453,6 +482,9 @@ function IdeaCard({
   requests: readonly TemplateRequest[];
   bottles: AdminBottle[];
   check: Check | undefined;
+  /** The label in the shop that this new version can replace. */
+  current: ReturnType<typeof currentTemplate>;
+  onTemplateSaved: (template: ShopTemplate) => void;
   onChanged: (idea: TemplateIdea) => void;
   onDeleted: (ids: string[], title: string) => void;
   onRequested: (request: TemplateRequest) => void;
@@ -465,7 +497,11 @@ function IdeaCard({
   const feedbackHintId = useId();
   const title = ideaTitle(idea.details, pageLanguage());
   const { fitting, resized } = ideaBottles(idea, request, bottles);
-  const [name, setName] = useState(title);
+  /** A new version replaces its label unless the shop owner wants both. */
+  const [keepBoth, setKeepBoth] = useState(false);
+  const replaced = keepBoth ? null : current;
+  const [typedName, setName] = useState<string | null>(null);
+  const name = typedName ?? replaced?.template.name ?? title;
   const [ticked, setTicked] = useState<ReadonlySet<string>>(
     () => new Set(fitting.filter((choice) => choice.requested).map((choice) => choice.bottle.id)),
   );
@@ -480,6 +516,9 @@ function IdeaCard({
   const saving = status.kind === 'saving';
   const newest = isNewestVersion(idea, ideas);
   const talk = conversation(idea, ideas);
+  const offeredOn = bottles
+    .filter((bottle) => current && bottle.templateIds.includes(current.template.id))
+    .map((bottle) => bottle.name);
   const previewBottle =
     fitting.find((choice) => ticked.has(choice.bottle.id))?.bottle ?? fitting[0]?.bottle;
 
@@ -490,6 +529,33 @@ function IdeaCard({
       else next.add(id);
       return next;
     });
+  }
+
+  /** The new version in place of its label, which keeps its bottles, then the decision. */
+  async function replace(template: ShopTemplate) {
+    if (saving || !passed) return;
+    setStatus({ kind: 'saving' });
+    onSending();
+    const templateName = name.trim() || template.name;
+    const design = { ...idea.design, bottleId: template.design.bottleId };
+    const decidedAt = localDate();
+    try {
+      await saveTemplate(template.id, templateName, design);
+    } catch (error) {
+      setStatus({ kind: 'error', message: saveFailureText(t, error, 'label') });
+      return;
+    }
+    const decision = { status: 'approved' as const, decidedAt, templateId: template.id };
+    try {
+      await decideIdea(idea.id, { ...decision, comment });
+    } catch (error) {
+      const details = errorText(error);
+      setStatus({ kind: 'error', message: t('admin:ideaDecisionFailed', { details }) });
+      return;
+    }
+    setStatus({ kind: 'idle' });
+    onTemplateSaved({ ...template, name: templateName, design });
+    onChanged({ ...idea, ...decision, comment: comment.trim() || null });
   }
 
   /** A new Label template on the ticked bottles, then the decision. */
@@ -555,6 +621,12 @@ function IdeaCard({
           }
         : { kind: 'idle' },
     );
+    onTemplateSaved({
+      id: templateId,
+      handle: idea.details.id,
+      name: templateName,
+      design: { ...idea.design, bottleId: chosen[0]?.shape ?? idea.design.bottleId },
+    });
     onChanged({
       ...idea,
       status: 'approved',
@@ -683,6 +755,14 @@ function IdeaCard({
               })}
             </p>
           )}
+          {idea.status === 'revision_requested' &&
+            idea.templateId !== null &&
+            !ideas.some(
+              (each) =>
+                each.details.id === idea.details.id &&
+                each.details.version > idea.details.version &&
+                each.status === 'approved',
+            ) && <p className="editor-hint">{t('admin:ideaStillOffered')}</p>}
           {idea.status === 'rejected' && (
             <p className="admin-idea-decision">
               {t('admin:ideaRejected', { date: idea.decidedAt ?? '', comment: idea.comment ?? '' })}
@@ -694,6 +774,7 @@ function IdeaCard({
               ideas={ideas}
               title={title}
               onSending={onSending}
+              onRestored={onChanged}
               onDeleted={onDeleted}
             />
           )}
@@ -704,6 +785,33 @@ function IdeaCard({
               )}
               {passed && (
                 <>
+                  {current && (
+                    <fieldset>
+                      <legend>{t('admin:ideaReplaceAsk')}</legend>
+                      <label className="admin-check">
+                        <input
+                          type="radio"
+                          name={`${nameId}-replace`}
+                          checked={!keepBoth}
+                          onChange={() => {
+                            setKeepBoth(false);
+                          }}
+                        />
+                        {t('admin:ideaReplace', { name: current.template.name })}
+                      </label>
+                      <label className="admin-check">
+                        <input
+                          type="radio"
+                          name={`${nameId}-replace`}
+                          checked={keepBoth}
+                          onChange={() => {
+                            setKeepBoth(true);
+                          }}
+                        />
+                        {t('admin:ideaKeepBoth')}
+                      </label>
+                    </fieldset>
+                  )}
                   <label htmlFor={nameId}>{t('admin:ideaName')}</label>
                   <input
                     id={nameId}
@@ -713,35 +821,61 @@ function IdeaCard({
                       setName(event.target.value);
                     }}
                   />
-                  <fieldset>
-                    <legend>{t('admin:ideaBottles')}</legend>
-                    {fitting.length === 0 && <p>{t('admin:ideaNoFittingBottle')}</p>}
-                    {fitting.map(({ bottle }) => (
-                      <label key={bottle.id} className="admin-check">
-                        <input
-                          type="checkbox"
-                          checked={ticked.has(bottle.id)}
-                          onChange={() => {
-                            toggle(bottle.id);
-                          }}
-                        />
-                        {bottle.name}
-                      </label>
-                    ))}
-                  </fieldset>
-                  {fitting.length > 0 && (
+                  {replaced && (
                     <>
-                      <p className="editor-hint">{t('admin:ideaApproveHint')}</p>
+                      <p className="editor-hint">
+                        {offeredOn.length > 0
+                          ? t('admin:ideaReplaceHint', { bottles: offeredOn.join(', ') })
+                          : t('admin:ideaReplaceNowhere')}
+                      </p>
+                      {replaced.changed && (
+                        <p className="editor-hint">{t('admin:ideaReplaceChanged')}</p>
+                      )}
                       <div className="admin-actions">
                         <button
                           type="button"
                           className="export-primary"
                           aria-disabled={saving}
-                          onClick={() => void approve()}
+                          onClick={() => void replace(replaced.template)}
                         >
-                          {t('admin:ideaApprove')}
+                          {t('admin:ideaReplaceConfirm')}
                         </button>
                       </div>
+                    </>
+                  )}
+                  {!replaced && (
+                    <>
+                      <fieldset>
+                        <legend>{t('admin:ideaBottles')}</legend>
+                        {fitting.length === 0 && <p>{t('admin:ideaNoFittingBottle')}</p>}
+                        {fitting.map(({ bottle }) => (
+                          <label key={bottle.id} className="admin-check">
+                            <input
+                              type="checkbox"
+                              checked={ticked.has(bottle.id)}
+                              onChange={() => {
+                                toggle(bottle.id);
+                              }}
+                            />
+                            {bottle.name}
+                          </label>
+                        ))}
+                      </fieldset>
+                      {fitting.length > 0 && (
+                        <>
+                          <p className="editor-hint">{t('admin:ideaApproveHint')}</p>
+                          <div className="admin-actions">
+                            <button
+                              type="button"
+                              className="export-primary"
+                              aria-disabled={saving}
+                              onClick={() => void approve()}
+                            >
+                              {t('admin:ideaApprove')}
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </>
                   )}
                 </>
@@ -772,29 +906,29 @@ function IdeaCard({
                 }}
               />
               <p id={feedbackHintId} className="editor-hint">
-                {t('admin:ideaFeedbackHint')}
+                {t(idea.status === 'approved' ? 'admin:ideaImproveHint' : 'admin:ideaFeedbackHint')}
               </p>
               <div className="admin-actions">
                 <button type="button" aria-disabled={saving} onClick={() => void sendMessage()}>
                   {t('admin:chatSend')}
                 </button>
+                {(pending || idea.status === 'approved') && (
+                  <button
+                    type="button"
+                    aria-disabled={saving}
+                    onClick={() => void decide('revision_requested')}
+                  >
+                    {t('admin:ideaRevise')}
+                  </button>
+                )}
                 {pending && (
-                  <>
-                    <button
-                      type="button"
-                      aria-disabled={saving}
-                      onClick={() => void decide('revision_requested')}
-                    >
-                      {t('admin:ideaRevise')}
-                    </button>
-                    <button
-                      type="button"
-                      aria-disabled={saving}
-                      onClick={() => void decide('rejected')}
-                    >
-                      {t('admin:ideaReject')}
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    aria-disabled={saving}
+                    onClick={() => void decide('rejected')}
+                  >
+                    {t('admin:ideaReject')}
+                  </button>
                 )}
               </div>
             </div>

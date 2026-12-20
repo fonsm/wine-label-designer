@@ -89,6 +89,18 @@ Claude Code's side.
   template). A bottle that refuses the link is named (offer it there under "Templates");
   if only recording the decision fails, approving again records it without a second template.
   **Ask for a revision** and **Reject** need a comment, which is saved with the date for Claude.
+- **Improving an approved idea** (the owner, 2026-12-20, after the first chat: an approved design
+  could only be changed by a new request): **Ask for a revision** is also offered on an approved
+  idea's newest version. Its label stays in the shop unchanged until the new version is approved.
+  Then the shop owner chooses: **Replace** (the default; assumption) saves the new version into the
+  same Label template, which keeps its bottles, its place in their order, its occasion and its
+  sales count; **Keep both** adds it as a second template, as for a new idea. Replacing is offered
+  only if the shop still has the label, at the same label size; the page says so if the owner
+  changed it in the designer since. Buyers' saved designs are copies and do not change. The same
+  label recreated for other bottles stays as it is there. If a rejected new version is deleted, the
+  approved one stays and counts as approved again (with the date of the revision; assumption).
+  Tests: `ideaReview.test.ts` ("currentTemplate"), `templateIdeas.test.ts`, `shopInbox.test.ts`
+  ("a new version of an approved idea"), `e2e/admin.spec.ts` ("an approved idea can be improved").
 - **Conversation** (the owner, 2026-12-19: the feedback should look like a chat and stay;
   `src/admin/ideaChat.ts`, `src/admin/ChatThread.tsx`): above the **Feedback** field each idea
   shows its conversation with Claude, the shop owner's messages on the right, Claude's on the left.

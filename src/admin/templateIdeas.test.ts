@@ -22,6 +22,7 @@ import {
   sizeGroups,
   templateIdeasReady,
   type TemplateIdea,
+  versionToRestore,
 } from './templateIdeas';
 
 type Call = { url: string; init: RequestInit | undefined };
@@ -390,6 +391,34 @@ describe('deleting a rejected idea for good', () => {
     expect(ideaVersionsToDelete(second, [second, approved])).toEqual([second.id]);
     const old = version(60, 1, 'rejected');
     expect(ideaVersionsToDelete(old, [old, second])).toEqual([]);
+  });
+
+  it('keeps a version whose label is in the shop, and takes back the revision asked for', async () => {
+    const live = { ...first, templateId: 'gid://shopify/Metaobject/70', comment: 'Pink cheeks' };
+    const dated = { ...live, decidedAt: '2026-12-20' };
+    expect(ideaVersionsToDelete(second, [second, dated])).toEqual([second.id]);
+    expect(versionToRestore(second, [second, dated])).toEqual({ ...dated, status: 'approved' });
+    // Otherwise the revision would count as still to make, and Claude would start again.
+    const saved = { data: { metaobjectUpdate: { metaobject: { id: 'x' }, userErrors: [] } } };
+    const { fetch, calls } = fakeFetch(saved, gone);
+    expect(await deleteIdea(second, [second, dated], fetch)).toEqual([second.id]);
+    expect(sent(calls[0]).variables).toEqual({
+      id: first.id,
+      metaobject: {
+        fields: decisionFields({
+          status: 'approved',
+          comment: 'Pink cheeks',
+          decidedAt: '2026-12-20',
+        }),
+      },
+    });
+    expect(sent(calls[1]).variables).toEqual({ id: second.id });
+  });
+
+  it('takes nothing back where nothing is kept, or the kept version is approved', () => {
+    expect(versionToRestore(second, ideas)).toBeNull();
+    const approved = { ...version(64, 1, 'approved'), templateId: 'gid://shopify/Metaobject/70' };
+    expect(versionToRestore(second, [second, approved])).toBeNull();
   });
 
   it('deletes the entries in the shop, one after the other', async () => {
