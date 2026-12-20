@@ -12,6 +12,7 @@ import { checkCandidate, type Issue } from '../studio/check';
 import { fitIssues } from '../studio/fit';
 import { stressDesign } from '../studio/stress';
 import { TEMPLATES } from '../templates/catalog';
+import { LIBRARY } from '../templates/library';
 import type { TemplateIdea } from './templateIdeas';
 
 /** Longer side of an idea's previews, in pixels. */
@@ -41,7 +42,7 @@ export async function checkIdea(
   const issues = checkCandidate(
     design,
     candidate,
-    [...TEMPLATES.map((template) => ({ id: template.id, design: template.design })), ...others],
+    [...[...TEMPLATES, ...LIBRARY].map(({ id, design: own }) => ({ id, design: own })), ...others],
     { labelSize },
   );
   const stressed = stressDesign(design, details);

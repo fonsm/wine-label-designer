@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "plopp",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ea4c86",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": 24.62,
+      "width": 96,
+      "height": 88.38,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-cork",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 5,
+      "y": 4.37,
+      "width": 82,
+      "height": 22.1,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Plopp!\nUnd Prost!",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 25.8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 52,
+      "y": 84.46,
+      "width": 34,
+      "height": 12.89,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Nina",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 12,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "right",
+        "verticalAlign": "bottom",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 50,
+      "y": 99.19,
+      "width": 36,
+      "height": 6.44,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Silvester 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.3,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "right",
+        "verticalAlign": "top",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

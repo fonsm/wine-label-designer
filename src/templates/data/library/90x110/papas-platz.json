@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "papas-platz",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#f6dfba",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": -3,
+      "y": 83.54,
+      "width": 96,
+      "height": 29.46,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#5b2c2a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": 3.57,
+      "y": -1.16,
+      "width": 82.86,
+      "height": 82.86,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-armchair",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 84.92,
+      "width": 78,
+      "height": 10.59,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Papas Platz",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 17.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 95.51,
+      "width": 78,
+      "height": 5.71,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Reserviert für Wolfgang",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffcf6e",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 101.77,
+      "width": 78,
+      "height": 5.06,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Cabernet Franc 2022",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

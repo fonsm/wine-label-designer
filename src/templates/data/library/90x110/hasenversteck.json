@@ -1,0 +1,134 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "hasenversteck",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#0a3a2d",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-hideout",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": 4.49,
+      "y": 49.48,
+      "width": 81.02,
+      "height": 48.79,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "shape-pebble",
+      "style": {
+        "color": "#fff3df",
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 16,
+      "y": 57.76,
+      "width": 58,
+      "height": 15.65,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Wer findet alle sieben Eier?",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 16.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#0a3a2d",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 13,
+      "y": 73.41,
+      "width": 64,
+      "height": 10.13,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Ostern bei Kramers",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#c2340f",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 19,
+      "y": 84,
+      "width": 52,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Grüner Silvaner",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#0a3a2d",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

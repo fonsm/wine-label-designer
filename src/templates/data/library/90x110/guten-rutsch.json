@@ -1,0 +1,102 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "guten-rutsch",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "newyear-sliding-penguins",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 69.27,
+      "width": 60,
+      "height": 27.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Guten Rutsch!",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 28.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#23358c",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 0.9,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 97.63,
+      "width": 78,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für alle im Haus 12",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b3261a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 102.4,
+      "width": 78,
+      "height": 4.6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Glühwein, weiß",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

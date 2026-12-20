@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "herzbrezel",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#8fd0f5",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 4.95,
+      "y": 1.6,
+      "width": 80.1,
+      "height": 70.7,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-pretzel",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 6,
+      "y": 76.17,
+      "width": 78,
+      "height": 17.95,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Resi & Korbinian",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 22.1,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#5a2508",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.93,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 6,
+      "y": 94.59,
+      "width": 78,
+      "height": 6.44,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Fest verschlungen",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1d3a8a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 101.48,
+      "width": 78,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "19. September 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.7,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#1d3a8a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

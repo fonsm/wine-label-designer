@@ -1,19 +1,22 @@
 // "Add from library": the app's own templates, several at once, for one bottle: those made
 // for its label size that it does not have yet.
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { saveFailureText, type AdminBottle, type AdminTemplate } from './api';
 import { sizeText } from './ideaReview';
 import {
   addFromLibrary,
+  byOccasion,
   libraryDesign,
+  libraryNameKey,
+  libraryNames,
   labelSizeOf,
   libraryTemplatesFor,
   onBottle,
   type LibraryResult,
 } from './library';
 import { DrawnPreview } from './TemplateList';
-import { templateMessages } from '../templates/messages';
+import type { Design } from '../model/schema';
 
 interface AddFromLibraryProps {
   bottle: AdminBottle;
@@ -24,7 +27,12 @@ interface AddFromLibraryProps {
   onClose: () => void;
 }
 
-export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromLibraryProps) {
+export default function AddFromLibrary({
+  bottle,
+  templates,
+  onAdded,
+  onClose,
+}: AddFromLibraryProps) {
   const t = useT();
   const titleId = useId();
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
@@ -41,15 +49,10 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
             design,
           };
         })
-        .filter(({ id, design }) => {
-          const names = Object.values(templateMessages).map(
-            (texts) => texts.templateNames[id] ?? id,
-          );
-          return !onBottle(templates, design, names);
-        }),
+        .filter(({ id, design }) => !onBottle(templates, design, libraryNames(id))),
     [bottle, templates],
   );
-  const nameOf = (id: string) => t(`templates:templateNames.${id}`);
+  const nameOf = (id: string) => t(libraryNameKey(id));
 
   function toggle(id: string) {
     const next = new Set(chosen);
@@ -97,32 +100,39 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
       ) : (
         <>
           <p className="editor-hint">{t('admin:libraryHint')}</p>
-          <ul className="admin-library" aria-labelledby={titleId}>
-            {choices.map(({ id, design }) => (
-              <li key={id}>
-                <label>
-                  <DrawnPreview design={design} />
-                  <span className="admin-check">
-                    <input
-                      type="checkbox"
-                      aria-label={nameOf(id)}
-                      checked={chosen.has(id)}
-                      onChange={() => {
-                        toggle(id);
-                      }}
-                    />
-                    <strong>{nameOf(id)}</strong>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          {byOccasion(choices).map((group) => (
+            <section key={group.occasion} aria-labelledby={`${titleId}-${group.occasion}`}>
+              <h4 id={`${titleId}-${group.occasion}`}>
+                {t(`library:occasions.${group.occasion}`)}
+              </h4>
+              <ul className="admin-library" aria-labelledby={`${titleId}-${group.occasion}`}>
+                {group.templates.map(({ id, design }) => (
+                  <li key={id}>
+                    <label>
+                      <PreviewInView design={design} />
+                      <span className="admin-check">
+                        <input
+                          type="checkbox"
+                          aria-label={nameOf(id)}
+                          checked={chosen.has(id)}
+                          onChange={() => {
+                            toggle(id);
+                          }}
+                        />
+                        <strong>{nameOf(id)}</strong>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
           {error && (
             <p role="alert" className="admin-error">
               {error}
             </p>
           )}
-          <div className="admin-actions">
+          <div className="admin-actions admin-library-actions">
             <button
               type="button"
               className="export-primary"
@@ -135,5 +145,33 @@ export function AddFromLibrary({ bottle, templates, onAdded, onClose }: AddFromL
         </>
       )}
     </section>
+  );
+}
+
+/** A preview drawn only once it is (nearly) in view: the library has about a hundred. */
+function PreviewInView({ design }: { design: Design }) {
+  const place = useRef<HTMLSpanElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (seen || !place.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+      },
+      { rootMargin: '300px' },
+    );
+    observer.observe(place.current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [seen]);
+  if (seen) return <DrawnPreview design={design} />;
+  const { widthMm, heightMm } = design.labelSize;
+  return (
+    <span
+      ref={place}
+      className="admin-preview"
+      style={{ aspectRatio: `${String(widthMm)} / ${String(heightMm)}` }}
+    />
   );
 }

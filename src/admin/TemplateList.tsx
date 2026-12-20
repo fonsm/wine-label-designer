@@ -1,7 +1,7 @@
 // One bottle's templates in the admin: its label templates and, if the shop offers the collar
 // label on it, its collar templates. Each with a drawn preview, edit, remove from the bottle
 // (after a confirmation; the template itself stays), a new template, and adding an existing one.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { collarSheet } from '../collar/sheet';
 import { parseCollarTemplateFile } from '../collar/templateFile';
 import { useCollarThumbnail } from '../collar/thumbnail';
@@ -9,7 +9,6 @@ import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
 import { useLiveThumbnail } from '../templates/liveThumbnail';
-import { AddFromLibrary } from './AddFromLibrary';
 import { AddTemplate } from './AddTemplate';
 import { BottleIdeas } from './BottleIdeas';
 import {
@@ -22,6 +21,9 @@ import {
 import { collarBottle } from './collar';
 import { PrintFromDesign } from './PrintFromDesign';
 import { errorText } from './errorText';
+
+// With about a hundred templates: loaded only when it is opened.
+const AddFromLibrary = lazy(() => import('./AddFromLibrary'));
 
 interface TemplateListProps {
   bottle: AdminBottle;
@@ -305,22 +307,24 @@ function TemplateSection({
       </div>
       {added !== null && <p role="status">{t('admin:libraryAdded', { number: added })}</p>}
       {adding === 'library' && templates && (
-        <AddFromLibrary
-          bottle={bottle}
-          templates={templates}
-          onAdded={(result) => {
-            if (result.added.length > 0) {
-              setTemplates((current) => [...(current ?? []), ...result.added]);
-              onTemplateIds(kind, result.ids);
-              setAdded(result.added.length);
-            }
-            // Stays open with its message if it stopped before the last one.
-            if (result.failed === null) setAdding(null);
-          }}
-          onClose={() => {
-            setAdding(null);
-          }}
-        />
+        <Suspense fallback={<p role="status">{t('admin:loadingTemplates')}</p>}>
+          <AddFromLibrary
+            bottle={bottle}
+            templates={templates}
+            onAdded={(result) => {
+              if (result.added.length > 0) {
+                setTemplates((current) => [...(current ?? []), ...result.added]);
+                onTemplateIds(kind, result.ids);
+                setAdded(result.added.length);
+              }
+              // Stays open with its message if it stopped before the last one.
+              if (result.failed === null) setAdding(null);
+            }}
+            onClose={() => {
+              setAdding(null);
+            }}
+          />
+        </Suspense>
       )}
       {adding === 'existing' && (
         <AddTemplate

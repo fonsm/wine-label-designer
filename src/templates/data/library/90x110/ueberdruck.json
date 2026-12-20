@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "ueberdruck",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#f6eedd",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 77.33,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-overprint",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 6,
+      "y": 73.87,
+      "width": 78,
+      "height": 19.79,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Lea & David",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 26.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#3b2d86",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 0.9,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 6,
+      "y": 94.59,
+      "width": 78,
+      "height": 6.44,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Wir zwei, jetzt eins",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#c2245c",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 101.48,
+      "width": 78,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "11. Juli 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.7,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#3b2d86",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

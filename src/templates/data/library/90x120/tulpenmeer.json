@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "tulpenmeer",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#a9dcf7",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": 37,
+      "width": 96,
+      "height": 86,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-tulips",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 3.5,
+      "width": 78,
+      "height": 23,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frohe Ostern",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 31,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14305e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 27,
+      "width": 78,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Deine Nachbarn von nebenan",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 12.5,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b01f3c",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 35.5,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Scheurebe 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#14305e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

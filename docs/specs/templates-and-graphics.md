@@ -18,6 +18,28 @@ Built-in drawings for labels (decided by the project owner on 2026-12-04): frame
 - **Festive drawings** (2026-12-19, drawn for the label studio's two festive batches, which the project owner asked for; docs/specs/design-studio.md): 91 big pictures in their own colours, 21 for Easter (rabbits, a lamb, a chick, a hen, painted eggs, carrots, tulips, a dachshund with rabbit ears, an egg frame and rabbit ears for a photo) and 21 for weddings (a cake, a mirror ball, folk birds, a cross-stitch couple, a long table, lemons, a tandem, a heart pretzel, a flower arch for a photo), 13 for New Year's Eve (a lucky pig, fireworks, a clock, penguins, the year 2027), 13 for Christmas (a nutcracker, a gingerbread house, a reindeer, a quilt star, a candle, a bauble frame for a photo), 11 for Mother's Day (a lioness, a bath, a child's drawing, a lace doily, a flower frame) and 12 for Father's Day (a tool wall, a handcart, a walrus, a record, a bicycle, a rosette frame). They are in the gallery under **Occasions**, not under "Love" or "Easter", because those two hold one-colour icons only. All are drawn by the studio as plain shapes (CC0), each under the 40 kB limit, and load only when used. Test: `library.test.ts` ("has the festive drawings"). Assumption: buyers may use them in their own designs, like every library graphic.
 - **Adding a graphic:** put the cleaned file into `src/graphics/svg/` (one colour: `currentColor` only), add it to `GRAPHICS` in `library.ts`, give it a name in `src/graphics/messages.ts`, and an entry in LICENSES.md; the tests check the rest.
 
+## The occasion library
+
+82 label templates for New Year, Christmas, Easter, Mother's Day, Father's Day, weddings and more,
+made in the label studio and approved by the project owner on 2026-12-20 (docs/specs/design-studio.md),
+each at 90 × 120 and 90 × 110 mm, the label sizes of the shop's bottles.
+
+- **Files:** `src/templates/data/library/<width>x<height>/<id>.json`, the same id in each size;
+  `occasions.json` puts each template under one occasion; the names are in
+  `src/templates/libraryMessages.ts` (the candidates' titles, German and English).
+- **Where:** only in the admin page, "Add from library" (docs/specs/admin.md). Assumption: not in
+  the standalone workshop's gallery, because all its templates are part of the first load, which was
+  at 240 of its 250 kB; there it keeps the 15 built-in templates and the empty label. The shop's
+  storefront never loads the library: a buyer gets the templates linked to the bottle.
+- **Adding one:** `npm run studio:library` (design-studio spec, "How it works", 8), then its
+  occasion, its names and the status `published`. An approved label uses the app's drawings, so the
+  **app must be deployed before** a new template is added to a bottle: an older storefront does not
+  know its drawings.
+- "Zwanzig siebenundzwanzig" shows the year 2027: take it off the bottles after New Year.
+- **Tests:** `src/templates/library.test.ts` (both sizes, the hard checks at each size, unchanged
+  from the approved candidate, occasions, names, licence), `src/admin/library.test.ts`,
+  `e2e/admin.spec.ts` ("the library groups the templates by occasion").
+
 ## Shop graphics
 
 Each shop can add its own label graphics (decided by the project owner on 2026-12-04, AGENTS.md "Shop graphics"): SVG drawings stored as "Graphic" metaobject entries with the file in the shop's Files. The designer offers them first in the "Graphics" panel, under **From the shop**, in the shop popup and in the template editor.

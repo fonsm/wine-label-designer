@@ -3,7 +3,9 @@ import type { AdminBottle } from './api';
 import { TemplateNotLinkedError } from './api';
 import {
   addFromLibrary,
+  byOccasion,
   libraryDesign,
+  libraryNames,
   libraryTemplates,
   libraryTemplatesFor,
   onBottle,
@@ -89,6 +91,32 @@ describe('the template library for a bottle', () => {
   it('offers a bottle without a label size the standard ones, as the editor uses that size', () => {
     const ids = libraryTemplatesFor({ ...bottle, labelSize: null }).map((each) => each.id);
     expect(ids).toContain('classic');
+  });
+
+  it('offers the occasion library at the label size of each bottle', () => {
+    const sized = (heightMm: number) =>
+      libraryTemplatesFor({ ...bottle, labelSize: { widthMm: 90, heightMm } });
+    for (const heightMm of [110, 120]) {
+      const found = sized(heightMm).filter((each) => each.id === 'nussknacker');
+      expect(found.map((each) => each.design.labelSize.heightMm)).toEqual([heightMm]);
+    }
+    expect(sized(110)).toHaveLength(82);
+    expect(sized(120)).toHaveLength(82 + 15);
+  });
+
+  it('groups them by occasion, without empty groups; the built-in ones come last', () => {
+    const groups = byOccasion([{ id: 'classic' }, { id: 'nussknacker' }, { id: 'plopp' }]);
+    expect(groups).toEqual([
+      { occasion: 'newYear', templates: [{ id: 'plopp' }] },
+      { occasion: 'christmas', templates: [{ id: 'nussknacker' }] },
+      { occasion: 'more', templates: [{ id: 'classic' }] },
+    ]);
+  });
+
+  it('knows a template by its name in each language', () => {
+    expect(libraryNames('nussknacker')).toContain('Nussknacker');
+    expect(libraryNames('nussknacker')).toContain('Nutcracker');
+    expect(libraryNames('classic')).toContain('Klassisch');
   });
 
   it("saves a template unchanged, with the bottle's shape", () => {
