@@ -10,9 +10,16 @@ import {
   collarDesignSchema,
   collarTemplateSchema,
   designSchema,
+  labelKindOf,
   type Design,
 } from './schema';
-import { JPEG_DATA_URL, PNG_DATA_URL, SVG_DATA_URL, sampleDesign } from './testing/fixtures';
+import {
+  JPEG_DATA_URL,
+  PNG_DATA_URL,
+  SVG_DATA_URL,
+  fullCoverDesign,
+  sampleDesign,
+} from './testing/fixtures';
 
 function issuesOf(value: unknown): string[] {
   const result = designSchema.safeParse(value);
@@ -476,5 +483,34 @@ describe('collarDesignSchema (editing a collar template on its front area)', () 
 
   it('checks everything else like a design', () => {
     expect(collarDesignSchema.safeParse({ ...sampleDesign(), extra: true }).success).toBe(false);
+  });
+});
+
+describe('designSchema: the label kind (version 12, the full cover)', () => {
+  it('is a label without labelKind: every design saved before, and every label since', () => {
+    const design = sampleDesign();
+    expect(designSchema.safeParse(design).success).toBe(true);
+    expect(labelKindOf(design)).toBe('label');
+    expect(labelKindOf({ ...design, labelKind: 'label' })).toBe('label');
+  });
+
+  it("is a full cover with its panel's colour, never the panel's content", () => {
+    const design = fullCoverDesign('#7A2230');
+    expect(designSchema.safeParse(design).success).toBe(true);
+    expect(labelKindOf(design)).toBe('fullCover');
+  });
+
+  it.each([
+    ['a full cover without its panel colour', { ...sampleDesign(), labelKind: 'fullCover' }],
+    ['a label with a panel colour', { ...fullCoverDesign(), labelKind: 'label' }],
+    ['a panel colour without the kind', { ...fullCoverDesign(), labelKind: undefined }],
+    ['a panel colour that is not #rrggbb', fullCoverDesign('red')],
+    ['an unknown kind', { ...sampleDesign(), labelKind: 'wrap' }],
+    [
+      "the panel's content",
+      { ...fullCoverDesign(), fullCover: { panelColor: '#7a2230', wine: { name: 'Riesling' } } },
+    ],
+  ])('refuses %s', (_title, design) => {
+    expect(designSchema.safeParse(design).success).toBe(false);
   });
 });

@@ -81,3 +81,8 @@ export function sampleDesign(): Design {
     ],
   };
 }
+
+/** The sample design as a full cover's design area (version 12): the shopper's part of it. */
+export function fullCoverDesign(panelColor = '#7a2230'): Design {
+  return { ...sampleDesign(), labelKind: 'fullCover', fullCover: { panelColor } };
+}

@@ -1,8 +1,8 @@
-// The label design data model and its saved-file format (schema version 11; version 2 added the
+// The label design data model and its saved-file format (schema version 12; version 2 added the
 // collar label, version 3 letter spacing, version 4 curved text, version 5 graphics from the
 // built-in library, version 6 collar templates, version 7 the seal, version 8 the collar sheet,
 // version 9 the design ID, version 10 the vertical alignment of texts, version 11 text effects
-// and photo spots, see migrate.ts).
+// and photo spots, version 12 the full cover's kind and panel colour, see migrate.ts).
 //
 // Units and geometry (decided with the project owner, see docs/specs/design-files-and-uploads.md):
 // - All lengths are millimetres. Pixels are derived only for display and export.
@@ -31,7 +31,14 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
  * 2026-12-05). Files and shop templates saved under it are read as today's format.
  */
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
-export const CURRENT_SCHEMA_VERSION = 11;
+export const CURRENT_SCHEMA_VERSION = 12;
+
+/**
+ * What a design is (version 12, docs/specs/full-cover-label.md): the label, or the shopper's part
+ * of a full cover, which wraps all around the bottle next to a fixed panel of the wine's details.
+ */
+export const LABEL_KINDS = ['label', 'fullCover'] as const;
+export type LabelKind = (typeof LABEL_KINDS)[number];
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -301,6 +308,15 @@ const makeDesignSchema = (side: z.ZodMiniNumber) =>
        * saved.
        */
       designId: z.optional(z.uuid()),
+      /** Without it, a label: every design saved before version 12, and every label since. */
+      labelKind: z.optional(z.enum(LABEL_KINDS)),
+      /**
+       * A full cover's own choices: only the panel's colour. The panel's content is never stored:
+       * it is drawn from the product's details each time, so a reorder prints the current ones.
+       */
+      fullCover: z.optional(
+        z.strictObject({ panelColor: z.string().check(z.regex(/^#[0-9a-f]{6}$/i)) }),
+      ),
       labelSize: z.strictObject({ widthMm: side, heightMm: side }),
       templateId: slug,
       bottleId: slug,
@@ -331,6 +347,13 @@ const makeDesignSchema = (side: z.ZodMiniNumber) =>
     })
     .check(
       z.superRefine((design, ctx) => {
+        if ((design.labelKind === 'fullCover') !== (design.fullCover !== undefined)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['fullCover'],
+            message: 'A full cover, and only a full cover, has its panel colour',
+          });
+        }
         const { sealPhoto } = design.collar;
         if (sealPhoto !== undefined) {
           if (!Object.hasOwn(design.assets, sealPhoto)) {
@@ -389,6 +412,11 @@ export type ShapeElement = z.infer<typeof shapeElementSchema>;
 export type GraphicElement = z.infer<typeof graphicElementSchema>;
 export type CollarTemplate = z.infer<typeof collarTemplateSchema>;
 export type CollarSeal = z.infer<typeof collarSealSchema>;
+
+/** The design's kind: a label unless it says otherwise. */
+export function labelKindOf(design: Pick<Design, 'labelKind'>): LabelKind {
+  return design.labelKind ?? 'label';
+}
 
 export function createEmptyDesign(): Design {
   return {

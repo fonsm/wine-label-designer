@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { upgradeDesign } from '../model/migrate';
 import licenses from '../../LICENSES.md?raw';
 import { FONTS } from '../fonts/fonts';
 import { GRAPHICS } from '../graphics/library';
 import { createI18n } from '../i18n';
 import {
+  CURRENT_SCHEMA_VERSION,
   createEmptyDesign,
   designSchema,
   DEFAULT_TEMPLATE_ID,
@@ -56,8 +58,8 @@ describe('template files', () => {
 
   for (const [path, data] of Object.entries(rawFiles)) {
     describe(path, () => {
-      it('validates against the design schema', () => {
-        const result = designSchema.safeParse(data);
+      it('validates against the design schema (an older version after its upgrade)', () => {
+        const result = designSchema.safeParse(upgradeDesign(data));
         expect(result.error?.issues ?? []).toEqual([]);
       });
 
@@ -148,6 +150,13 @@ describe('loadTemplates', () => {
     expect(() =>
       loadTemplates({ './data/templates/broken.json': { ...file('broken'), elements: 'none' } }),
     ).toThrow(/broken\.json.*elements/);
+  });
+
+  it('reads a file saved in an older version, as "Open design" does (no rewrite of every file)', () => {
+    const [template] = loadTemplates({
+      './data/templates/older.json': { ...file('older'), schemaVersion: 11 },
+    });
+    expect(template?.design.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
   });
 
   it('refuses a file whose templateId does not match its file name', () => {

@@ -25,6 +25,10 @@ const en: DesignMessages = {
       '“{{fileName}}” was saved with a newer version of the designer (file version {{version}}, this version supports up to {{supportedVersion}}). Please reload the page and try again.',
     INVALID_DESIGN:
       '“{{fileName}}” is damaged or incomplete and could not be opened. Problem found at: {{path}}.',
+    FULL_COVER_NOT_OFFERED:
+      '“{{fileName}}” is a full-cover label, which goes all around the bottle. It can only be opened where the full-cover label is offered.',
+    NOT_A_FULL_COVER:
+      '“{{fileName}}” is a front label, not a full-cover label. Please open it with the personalised label.',
   },
 };
 
@@ -44,6 +48,10 @@ const de: DesignMessages = {
       '„{{fileName}}“ wurde mit einer neueren Version des Designers gespeichert (Dateiversion {{version}}, diese Version unterstützt bis {{supportedVersion}}). Bitte laden Sie die Seite neu und versuchen Sie es erneut.',
     INVALID_DESIGN:
       '„{{fileName}}“ ist beschädigt oder unvollständig und konnte nicht geöffnet werden. Fehler gefunden bei: {{path}}.',
+    FULL_COVER_NOT_OFFERED:
+      '„{{fileName}}“ ist ein Rundum-Etikett, das um die ganze Flasche reicht. Es kann nur dort geöffnet werden, wo das Rundum-Etikett angeboten wird.',
+    NOT_A_FULL_COVER:
+      '„{{fileName}}“ ist ein Etikett für die Vorderseite, kein Rundum-Etikett. Bitte öffnen Sie es mit dem personalisierten Etikett.',
   },
 };
 

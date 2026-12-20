@@ -59,6 +59,8 @@ export const MIGRATIONS: Migrations = {
   9: (raw) => raw,
   // Version 11 added text effects and photo spots (optional): older designs have none.
   10: (raw) => raw,
+  // Version 12 added the full cover (optional `labelKind`): an older design is a label.
+  11: (raw) => raw,
 };
 
 const isRecord = (value: unknown): value is RawDesign =>
@@ -68,6 +70,20 @@ const isRecord = (value: unknown): value is RawDesign =>
 function withTextStyle(element: unknown, fields: RawDesign): unknown {
   if (!isRecord(element) || element.type !== 'text' || !isRecord(element.style)) return element;
   return { ...element, style: { ...element.style, ...fields } };
+}
+
+/**
+ * Raw data of an older version upgraded to the current one, as "Open design" reads it, so the
+ * built-in templates and the label studio's files need no rewrite for a new version. Anything
+ * else (the current or a newer version, or not a design) is returned unchanged, for the schema
+ * to judge.
+ */
+export function upgradeDesign(raw: unknown): unknown {
+  if (!isRecord(raw)) return raw;
+  const version = raw.schemaVersion;
+  if (typeof version !== 'number' || !Number.isInteger(version)) return raw;
+  if (version < 1 || version >= CURRENT_SCHEMA_VERSION) return raw;
+  return migrateDesign(raw, version);
 }
 
 /** Upgrades raw design data from `fromVersion` to `toVersion`, one step at a time. */

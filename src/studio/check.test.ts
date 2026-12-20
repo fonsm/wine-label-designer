@@ -10,6 +10,16 @@ const withVintage = (vintage: ReturnType<typeof sampleText>) =>
   sampleDesign([sampleFrame, sampleText('estate'), sampleText('wine', { y: 45 }), vintage]);
 
 describe('checkCandidate', () => {
+  it('reads a candidate saved in an older design version, as "Open design" does', () => {
+    expect(
+      checkCandidate(
+        { ...sampleDesign(), schemaVersion: 11 } as unknown as Design,
+        sampleCandidate(),
+        [],
+      ),
+    ).toEqual([]);
+  });
+
   it('passes a well-made candidate', () => {
     expect(checkCandidate(sampleDesign(), sampleCandidate(), [])).toEqual([]);
   });

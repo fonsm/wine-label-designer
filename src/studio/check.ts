@@ -2,6 +2,7 @@
 // Pure functions, run by Vitest on every candidate in design-studio/ (candidates.test.ts). What
 // can only be measured in a browser (text that fits its box, with long buyer texts too) is
 // checked by `npm run studio:render`.
+import { upgradeDesign } from '../model/migrate';
 import { contrastRatio } from '../collar/defaults';
 import { FONTS } from '../fonts/fonts';
 import { GRAPHICS } from '../graphics/library';
@@ -190,7 +191,7 @@ export function checkCandidate(
     labelSize = STANDARD_LABEL_SIZE,
   }: { licensedPictures?: ReadonlySet<string>; labelSize?: LabelSize } = {},
 ): Issue[] {
-  const parsed = designSchema.safeParse(input);
+  const parsed = designSchema.safeParse(upgradeDesign(input));
   if (!parsed.success) {
     return parsed.error.issues.map((issue) => ({
       code: 'schema',

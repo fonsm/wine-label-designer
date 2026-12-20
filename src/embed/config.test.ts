@@ -382,6 +382,18 @@ describe("parseEmbedConfig: the shop's label templates (the Bottle entry's list)
     expect(config.templates.map((template) => template.id)).toEqual(['old']);
   });
 
+  it("leaves out a full-cover design in the label templates' list, and says so", () => {
+    const fullCover = { ...classic, labelKind: 'fullCover', fullCover: { panelColor: '#7a2230' } };
+    const config = parseTemplates([
+      shopTemplate('good', 'Good'),
+      shopTemplate('wrap', 'Wrap', fullCover),
+    ]);
+    expect(config.templates.map((template) => template.id)).toEqual(['good']);
+    expect(config.warnings).toEqual([
+      'The bottle\'s template "wrap" is not a valid design (FULL_COVER_NOT_OFFERED); left out.',
+    ]);
+  });
+
   it('skips a broken template and says which, keeping the others', () => {
     const config = parseTemplates([
       shopTemplate('good', 'Good'),

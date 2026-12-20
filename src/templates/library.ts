@@ -3,13 +3,14 @@
 // (data/library/<width>x<height>/<id>.json). Only the admin page offers them (its "Templates" tab);
 // they are not in the workshop's gallery, so the app's first load stays small (assumption,
 // docs/specs/templates-and-graphics.md, "The occasion library").
+import { upgradeDesign } from '../model/migrate';
 import { designSchema } from '../model/schema';
 import { describeIssues, type DataFiles } from './bottleCatalog';
 import type { Template } from './catalog';
 
 function loadLibrary(files: DataFiles): Template[] {
   return Object.entries(files).map(([path, data]) => {
-    const result = designSchema.safeParse(data);
+    const result = designSchema.safeParse(upgradeDesign(data));
     if (!result.success) {
       throw new Error(`Invalid library file ${path}: ${describeIssues(result.error.issues)}`);
     }

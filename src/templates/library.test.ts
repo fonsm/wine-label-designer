@@ -1,6 +1,7 @@
 // The occasion library (docs/specs/templates-and-graphics.md, "The occasion library"): the
 // templates the shop owner adds to a bottle in the admin page, one file per label size.
 import { describe, expect, it } from 'vitest';
+import { upgradeDesign } from '../model/migrate';
 import licenses from '../../LICENSES.md?raw';
 import { createI18n } from '../i18n';
 import { designSchema } from '../model/schema';
@@ -27,7 +28,7 @@ describe('the occasion library', () => {
 
   it('lies in the folder of its label size, under its id', () => {
     for (const [path, data] of Object.entries(files)) {
-      const design = designSchema.parse(data);
+      const design = designSchema.parse(upgradeDesign(data));
       const { widthMm, heightMm } = design.labelSize;
       expect(path).toBe(`./data/library/${sizeOf(widthMm, heightMm)}/${design.templateId}.json`);
     }
@@ -69,7 +70,8 @@ describe('the occasion library', () => {
       if (!newest) throw new Error(`no candidate ${id}`);
       // Only the owner's approval puts a template here.
       expect(newest.candidate.status).toBe('published');
-      if (heightMm === 120) expect(design).toEqual(newest.design);
+      // The candidate's file as stored (an older design version, read with its upgrade).
+      if (heightMm === 120) expect(design).toEqual(upgradeDesign(newest.design));
       expect(
         checkCandidate(design, newest.candidate, [], {
           labelSize: design.labelSize,
