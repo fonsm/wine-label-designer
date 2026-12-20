@@ -428,6 +428,14 @@
   width: 100%;
 }
 
+/* The library is long: its button stays in view. */
+.admin-library-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--color-bg);
+}
+
 /* The conversation about an idea: the shop owner's messages on the right, Claude's on the left. */
 .admin-chat {
   display: flex;

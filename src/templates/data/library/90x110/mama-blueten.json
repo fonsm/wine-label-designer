@@ -1,0 +1,179 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "mama-blueten",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#cdb4f6",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 18.3,
+      "y": -3,
+      "width": 53.4,
+      "height": 71.81,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "shape-arch",
+      "style": {
+        "color": "#ff9ec4",
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 18.3,
+      "y": -3,
+      "width": 53.4,
+      "height": 71.81,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "arch"
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": -3,
+      "y": 49.48,
+      "width": 24.86,
+      "height": 24.86,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "cutout-flower",
+      "style": {
+        "color": "#e4312b",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "graphic-4",
+      "type": "graphic",
+      "x": 58.81,
+      "y": 37.51,
+      "width": 23.94,
+      "height": 27.62,
+      "rotation": 18,
+      "opacity": 1,
+      "graphicId": "cutout-leaves",
+      "style": {
+        "color": "#1f6b4a",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "graphic-5",
+      "type": "graphic",
+      "x": 66.3,
+      "y": 48.56,
+      "width": 26.7,
+      "height": 26.7,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "cutout-flower",
+      "style": {
+        "color": "#ffcf33",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 73.41,
+      "width": 78,
+      "height": 21.17,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für die beste Mama",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 24.9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#35124e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 95.05,
+      "width": 78,
+      "height": 6.44,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Sabine",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 12.4,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#35124e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 101.94,
+      "width": 78,
+      "height": 5.06,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Rosé 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#35124e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

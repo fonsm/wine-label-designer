@@ -591,6 +591,36 @@ test('adds several templates from the library at once', async ({ page }) => {
   await expect(choices.first()).toContainText(t('templates:templateNames.elegant'));
 });
 
+test('the library groups the templates by occasion, at the label size of a lower label too', async ({
+  page,
+}) => {
+  const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"120.0"', '"110.0"')) as unknown;
+  await openAdmin(page, { ...shop, bottles });
+  await page.getByRole('button', { name: /Schlegel olive/ }).click();
+  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
+  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
+  const christmas = library.getByRole('list', { name: t('library:occasions.christmas') });
+  await expect(christmas.getByRole('listitem')).toHaveCount(11);
+  // Drawn once it comes into view.
+  const tile = christmas.getByRole('listitem').filter({ hasText: t('library:names.nussknacker') });
+  await tile.scrollIntoViewIfNeeded();
+  await expect(tile.locator('img')).toBeVisible();
+  await tile.getByRole('checkbox').check();
+  // The button stays in view, however long the library is.
+  const add = library.getByRole('button', { name: t('admin:libraryAdd') });
+  await expect(add).toBeInViewport({ ratio: 1 });
+  await add.click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:libraryAdded', { number: 1 }));
+  const call = (await shopCalls(page)).find((each) => each.create);
+  expect(fieldOf(call, 'name')).toBe(t('library:names.nussknacker'));
+  const design = JSON.parse(fieldOf(call, 'design') ?? '{}') as {
+    labelSize: unknown;
+    bottleId: string;
+  };
+  expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 110 });
+  expect(design.bottleId).toBe('schlegel-750');
+});
+
 test("the library has only templates of the bottle's label size, and says when there is none", async ({
   page,
 }) => {

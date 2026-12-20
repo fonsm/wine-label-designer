@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "zitronenhain",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#2f62d9",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-lemons",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 16.5,
+      "y": 44,
+      "width": 53,
+      "height": 22,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Giulia & Anton",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 19.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#0d4a30",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 18.5,
+      "y": 67.5,
+      "width": 49,
+      "height": 9,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Das Leben ist süß",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b3261e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 22,
+      "y": 77.5,
+      "width": 42,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "4. Juli 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#0d4a30",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

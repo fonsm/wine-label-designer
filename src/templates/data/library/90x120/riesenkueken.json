@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "riesenkueken",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ff8fb8",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-chick",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 11,
+      "y": 67,
+      "width": 68,
+      "height": 20,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frisch geschlüpft!",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 24,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 20,
+      "y": 88,
+      "width": 50,
+      "height": 12,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Paul & Lotti",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 14,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#b3261e",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 15,
+      "y": 101,
+      "width": 60,
+      "height": 7,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Ostersecco 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

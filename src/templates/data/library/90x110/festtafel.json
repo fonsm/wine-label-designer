@@ -1,0 +1,176 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "festtafel",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#17403a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "wedding-table",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 12.5,
+      "y": 60.98,
+      "width": 66,
+      "height": 44.19,
+      "rotation": 357,
+      "opacity": 0.35,
+      "shape": "rect",
+      "style": {
+        "fill": "#0c2420",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-4",
+      "type": "shape",
+      "x": 12,
+      "y": 59.6,
+      "width": 66,
+      "height": 44.19,
+      "rotation": 357,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fffaf0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "occasion",
+      "type": "text",
+      "x": 14,
+      "y": 62.83,
+      "width": 62,
+      "height": 7.37,
+      "rotation": 357,
+      "opacity": 1,
+      "text": "Kommt, setzt euch!",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.6,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#c2340f",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "names",
+      "type": "text",
+      "x": 14,
+      "y": 70.19,
+      "width": 62,
+      "height": 19.33,
+      "rotation": 357,
+      "opacity": 1,
+      "text": "Pauline & Henri",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 20.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 14,
+      "y": 89.52,
+      "width": 62,
+      "height": 5.52,
+      "rotation": 357,
+      "opacity": 1,
+      "text": "27. Juni 2026",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.7,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 14,
+      "y": 95.05,
+      "width": 62,
+      "height": 5.52,
+      "rotation": 357,
+      "opacity": 1,
+      "text": "Grauburgunder",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

@@ -35,15 +35,19 @@ The owner decides; you prepare, record and carry out.
 
 One branch and one pull request for the day's approved candidates (tests first, AGENTS.md):
 
-1. Extend the expected list in `src/templates/templates.test.ts` (it fails until the file exists).
-2. Copy `design.json` to `src/templates/data/templates/<id>.json` unchanged.
-3. Names: `templateNames.<id>` in `src/templates/messages.ts`, English and German (the title).
-4. Add the file to `e2e/catalogData.ts`.
-5. `npm run thumbnails` (`PW_CHANNEL=chrome` on macOS 13).
-6. LICENSES.md: add the id to the "Label templates" row; its pictures are already listed under
-   "Template pictures" (the key stays the same: the candidate id is the template id).
-7. Status `published` in the candidate's `candidate.json`; update the counts in `brief.md`.
-8. `npm test`, `npm run lint`, `npm run typecheck`, the e2e tests that cover templates; then
+The approved candidates go into the **occasion library** (docs/specs/templates-and-graphics.md,
+"The occasion library"), not into the built-in templates: those are part of the app's first load.
+
+1. `npm run studio:library` (`PW_CHANNEL=chrome` on macOS 13): copies each approved design and
+   drafts it in the shop's other label sizes, then checks them. Look at every draft in
+   `design-studio/library/` next to the approved preview and correct its JSON by hand where the
+   layout suffers (text on a drawing, round things, line breaks); run it again until all pass.
+2. Occasion: the id in `src/templates/data/library/occasions.json`; names (the title, English and
+   German) in `src/templates/libraryMessages.ts`; the number in `src/templates/library.test.ts`.
+3. LICENSES.md: the pictures are already listed under "Template pictures" (the candidate id is the
+   template id).
+4. Status `published` in the candidate's `candidate.json`; update the counts in `brief.md`.
+5. `npm test`, `npm run lint`, `npm run typecheck`, the e2e tests that cover templates; then
    commit. Push and open the pull request only when the owner says so; the owner merges.
 
 ## 3. Next batch and the workflow

@@ -141,6 +141,18 @@ added to the built-in template library. The working files are in `design-studio/
    `design-studio/feedback.md` and the candidate's status; approved candidates copied into the
    built-in templates in one pull request; the next batch's instructions into `brief.md`;
    general taste into `preferences.md` only with the owner's OK. `rules.md` is the owner's.
+   Since 2026-12-20 approved candidates go into the **occasion library** instead of the built-in
+   templates ([templates and graphics](templates-and-graphics.md), "The occasion library").
+8. **Library templates in other label sizes** (`npm run studio:library`:
+   `scripts/studio-library.mjs`, `src/studio/resize.ts`): the shop's bottles have labels of
+   90 × 120 and 90 × 110 mm, and a template is offered only at exactly its size. The script copies
+   each approved design into the library and makes a first draft for the other size: everything
+   moves and shrinks in proportion to the label with its bleed; only a picture that runs from
+   edge to edge is stretched (8 % lower), so no gap opens at the sides; texts keep their width and
+   never go below 6 pt. It never overwrites a file, so a draft can be corrected by hand, and then
+   runs every check, also with the long buyer texts. Every draft is **looked at**
+   (`design-studio/library/`, git-ignored). The owner sees the size variant before adding it, in
+   "Add from library" (assumption: no separate review of a size variant).
 
 ## Shop mode
 
@@ -193,6 +205,7 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 ## Tests
 
 - `src/studio/candidate.test.ts`: the metadata rules.
+- `src/studio/resize.test.ts`: a template laid out for a lower label.
 - `scripts/studio-files.test.mjs`: the owner's moodboard pictures and the shop mode's work folder
   stay local (git ignores them; the moodboard's README stays in the repository).
 - `src/studio/check.test.ts`: every hard check, the background under a text, the similarity, and
@@ -244,7 +257,9 @@ Those 11 are kept, not dropped, because the owner wants to decide on 20
 
 **Reviewed** (the project owner, 2026-12-18): 12 approved and added to the built-in template library
 (Gemalte Liebe, Grillmeister, Hallo Welt, Neonnacht, Papa in der Sonne, Prost!, Sofortbild, Sommer
-am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); 8 are still waiting. In the shop a buyer
+am Meer, Titelseite, Vierzig, Wellen Rosé, Zwei Farben); of the other 8, the owner approved three on
+2026-12-20 for the occasion library (Katzenkönigin, Mama-Blüten, Nachtporträt), rejected four, and
+Familienbild has no decision yet. In the shop a buyer
 sees only the templates linked to the product's bottle, so the shop owner starts from these in the
 admin page and saves them for a bottle. "Vierzig" lost its white disc behind the photo the same day
 (version 2, the owner's decision): the line filters let it show through, across the people in the photo.
@@ -280,7 +295,10 @@ scored 23 at 85 or more and 18 below (72 to 84). Those below are kept, not dropp
 wants a large choice; most were repaired once more afterwards and not scored again
 (`design-studio/runs/2026-12-19-manual.json`).
 
-**Reviewed:** not yet. Nothing is in the template library before the owner approves it.
+**Reviewed** (the project owner, 2026-12-20): 38 approved and added to the occasion library
+([templates and graphics](templates-and-graphics.md), "The occasion library"): all 20 for Easter and
+18 for weddings. Rejected: Anstoßen. A revision is asked for "Eine Linie"; Folklorevögel has no
+decision yet.
 
 ## New Year, Christmas, Mother's Day and Father's Day (2026-12-19)
 
@@ -297,7 +315,11 @@ reviewer scored them twice: in the first round 2 of 36 reached 85, in the second
 38 scored 65 to 84. Almost all were repaired once more after that and not scored again, and two were
 made after the last review (`design-studio/runs/2026-12-19-manual-2.json`).
 
-**Reviewed:** not yet. Nothing is in the template library before the owner approves it.
+**Reviewed** (the project owner, 2026-12-20): 41 approved and added to the occasion library: 11 for
+New Year, 11 for Christmas, 7 for Mother's Day and 12 for Father's Day. Seven rejected, mostly as
+"boring" (the quiet, typographic ones and the engraved candle among them: the owner likes the bold,
+funny pictures). A revision is asked for "Entenmarsch"; Null Uhr eins, Fünf vor zwölf and Stern im
+Weinberg have no decision yet.
 
 ## Open questions
 

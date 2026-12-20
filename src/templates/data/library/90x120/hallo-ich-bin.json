@@ -1,0 +1,153 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "hallo-ich-bin",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "graphic-1",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-shirt-tie",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 8,
+      "y": 77,
+      "width": 74,
+      "height": 36,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fffaf0",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 3
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 8,
+      "y": 77,
+      "width": 74,
+      "height": 12.5,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c42f22",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 3
+      }
+    },
+    {
+      "id": "shape-4",
+      "type": "shape",
+      "x": 8,
+      "y": 85,
+      "width": 74,
+      "height": 5,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c42f22",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 11,
+      "y": 78.5,
+      "width": 68,
+      "height": 10,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Hallo, ich bin",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 14,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 18,
+      "y": 91,
+      "width": 54,
+      "height": 14.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "der beste Papa",
+      "style": {
+        "fontFamily": "Caveat",
+        "fontSizePt": 23,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1d2a6b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.85,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 11,
+      "y": 106,
+      "width": 68,
+      "height": 5.6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Spätburgunder 2023",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

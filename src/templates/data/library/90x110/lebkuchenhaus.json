@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 110
+  },
+  "templateId": "lebkuchenhaus",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#8fcdee",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 116,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "christmas-gingerbread-house",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 13,
+      "y": 52.24,
+      "width": 64,
+      "height": 28.54,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Süßer die Gläser nie klingen",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 19.3,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fffaf0",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.02,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 13,
+      "y": 81.24,
+      "width": 64,
+      "height": 9.21,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Familie Hartmann",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fffaf0",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 13,
+      "y": 91.37,
+      "width": 64,
+      "height": 5.52,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Glühwein, rot",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fffaf0",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
