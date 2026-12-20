@@ -32,7 +32,6 @@ import {
   MIN_LABEL_SIZE_MM,
   fullCoverGeometry,
   isValidLabelSize,
-  type FullCover,
   type LabelSize,
 } from '../print/geometry';
 import { MIN_COLLAR_HEIGHT_MM, maxCollarHeightMm } from '../collar/geometry';
@@ -41,18 +40,9 @@ import {
   NUTRIENT_NAMES,
   isLabelLanguage,
   parseWineInfo,
-  type LabelLanguage,
-  type WineInfo,
 } from '../fullCover/wineInfo';
+import type { FullCoverOffer } from '../fullCover/offer';
 import { parseCollarTemplateFile } from '../collar/templateFile';
-
-/** A full cover the shop can offer: its size fits the bottle and the wine's details are complete. */
-export interface FullCoverOffer extends FullCover {
-  /** The product's mandatory details, for the fixed panel. */
-  wine: WineInfo;
-  /** The language of the words the app adds to the panel. */
-  labelLanguage: LabelLanguage;
-}
 
 export interface EmbedConfig {
   language: Language;

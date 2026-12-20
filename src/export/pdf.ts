@@ -283,19 +283,27 @@ async function writeCollarPage(pdf: PDFDocument, collar: CollarPage): Promise<vo
 
 /**
  * The label PDF: the label on page 1 (elements back to front, cut at the clip area, crop marks
- * outside) and, if given, the collar label on page 2.
+ * outside) and, if given, the collar label on page 2. A full cover (a plan with a panel) needs
+ * the panel's picture.
  */
 export async function writeLabelPdf(
   plan: LabelPlan,
   rasters: ReadonlyMap<string, RasterImage>,
   title = 'Wine label',
   collar: CollarPage | null = null,
+  panel: RasterImage | null = null,
 ): Promise<Uint8Array> {
+  if (plan.panel && !panel) throw new Error('A full cover needs the picture of its panel');
   const pdf = await PDFDocument.create();
   setMetadata(pdf, title);
   const page = pdf.addPage([mmToPt(plan.page.widthMm), mmToPt(plan.page.heightMm)]);
   const pageHeight = page.getHeight();
 
+  if (plan.panel && panel) {
+    const image =
+      panel.format === 'jpeg' ? await pdf.embedJpg(panel.bytes) : await pdf.embedPng(panel.bytes);
+    page.drawImage(image, toPdfRect(plan.panel.box, pageHeight));
+  }
   const clipRect = toPdfRect(plan.clip, pageHeight);
   page.pushOperators(
     pushGraphicsState(),

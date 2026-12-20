@@ -144,6 +144,35 @@ function roundedBox(
 }
 
 /**
+ * The whole panel with its bleed (left, top and bottom) as a picture of exactly this pixel size,
+ * for the PDF.
+ */
+export function drawPanelPicture(
+  canvas: HTMLCanvasElement,
+  layout: PanelLayout,
+  panelColor: string,
+  {
+    pixelWidth,
+    pixelHeight,
+    bleedMm,
+  }: { pixelWidth: number; pixelHeight: number; bleedMm: number },
+): HTMLCanvasElement {
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('no 2d context');
+  // First every pixel: the size is rounded up, so the last ones may be covered only in part.
+  context.fillStyle = panelColor;
+  context.fillRect(0, 0, pixelWidth, pixelHeight);
+  const pxPerMm = pixelWidth / (layout.size.widthMm + bleedMm);
+  context.save();
+  context.translate(bleedMm * pxPerMm, bleedMm * pxPerMm);
+  drawPanel(context, layout, panelColor, { pxPerMm, bleedMm });
+  context.restore();
+  return canvas;
+}
+
+/**
  * Draws the panel with its top left corner (without bleed) at the context's origin. The bleed is
  * added on the left, top and bottom; on the right, the design area begins.
  */
