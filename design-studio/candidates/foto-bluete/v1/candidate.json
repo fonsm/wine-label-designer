@@ -1,0 +1,21 @@
+{
+  "id": "foto-bluete",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Foto-Blüte",
+    "en": "Photo Bloom"
+  },
+  "category": "botanical-organic",
+  "description": "The buyer’s own photo is the heart of one giant pink flower on fresh green.",
+  "rationale": "A photo and a flower in one gift. Children’s faces fit the round middle best.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

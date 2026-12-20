@@ -1,0 +1,21 @@
+{
+  "id": "blumenbogen",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Blumenbogen",
+    "en": "Flower Arch"
+  },
+  "category": "botanical-organic",
+  "description": "The couple’s own photo stands in an arch of bright paper flowers; their names are written below.",
+  "rationale": "Every registry office has a flower arch, and every couple has the photo. It frames any portrait picture, also from a phone.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:07:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

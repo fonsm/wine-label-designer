@@ -1,0 +1,21 @@
+{
+  "id": "papierblumen",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Papierblumen",
+    "en": "Paper Flowers"
+  },
+  "category": "french-heritage",
+  "description": "A striped vase with large cut-paper flowers, a lemon and apricots on a dark blue table.",
+  "rationale": "A classic still life in clear new colours. It looks like a print from the museum shop and works all spring.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

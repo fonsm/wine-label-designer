@@ -1,0 +1,138 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "opa-original",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffc928",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 7,
+      "width": 80,
+      "height": 62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Opa ist der Beste",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 45,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.9,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 62,
+      "y": 66,
+      "width": 21,
+      "height": 21,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#d93a26",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 6,
+      "y": 93.5,
+      "width": 78,
+      "height": 0.7,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#26193b",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 96.5,
+      "width": 78,
+      "height": 7.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Opa Heinz",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 14,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 108,
+      "width": 78,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Trollinger mit Lemberger 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

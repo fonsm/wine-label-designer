@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "hasenlinie",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#12382e",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 88,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-one-line",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 86,
+      "width": 78,
+      "height": 18.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frohe Ostern",
+      "style": {
+        "fontFamily": "Gloock",
+        "fontSizePt": 24,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#f6e9cf",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 104.5,
+      "width": 78,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Doktor Seidel",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 11,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#f2cf8f",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 111,
+      "width": 78,
+      "height": 5.8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Riesling trocken 2023",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#f6e9cf",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

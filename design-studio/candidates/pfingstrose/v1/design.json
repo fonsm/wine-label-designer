@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "pfingstrose",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#f9e9e1",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 96,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-peony",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 90,
+      "width": 78,
+      "height": 14,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Alles Liebe, Mama",
+      "style": {
+        "fontFamily": "Instrument Serif",
+        "fontSizePt": 26,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#8f1f43",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 104.2,
+      "width": 78,
+      "height": 6.2,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Margarethe",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#2f5d4a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 110.8,
+      "width": 78,
+      "height": 5.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Rosé de Noir 2025",
+      "style": {
+        "fontFamily": "Outfit",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#3c2530",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

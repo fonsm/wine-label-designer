@@ -1,0 +1,21 @@
+{
+  "id": "letzte-etappe",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Letzte Etappe",
+    "en": "Final Stage"
+  },
+  "category": "vintage-artisan",
+  "description": "A red racing bike in fine lines, with a small wine bottle where the water bottle should be, on pale sand.",
+  "rationale": "For fathers who ride on Sunday mornings. The detail in the frame is found at second glance.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

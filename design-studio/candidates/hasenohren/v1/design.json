@@ -1,0 +1,166 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "hasenohren",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": 15,
+      "y": -3,
+      "width": 60,
+      "height": 44.6,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-ears",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "x": 17,
+      "y": 28,
+      "width": 56,
+      "height": 56,
+      "rotation": 0,
+      "opacity": 1,
+      "assetId": null,
+      "style": {
+        "fit": "cover",
+        "clip": "ellipse"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 78,
+      "width": 96,
+      "height": 45,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#b3231a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-4",
+      "type": "graphic",
+      "x": 12,
+      "y": 70,
+      "width": 66,
+      "height": 17.9,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-paws",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 89.5,
+      "width": 78,
+      "height": 15.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Dein Osterhase",
+      "style": {
+        "fontFamily": "Caprasimo",
+        "fontSizePt": 20.5,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff6e6",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 105.7,
+      "width": 78,
+      "height": 6,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Alles Liebe von Emil",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffe27a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 112,
+      "width": 78,
+      "height": 5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Secco Rosé",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff6e6",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

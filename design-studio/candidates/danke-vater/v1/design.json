@@ -1,0 +1,212 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 120
+  },
+  "templateId": "danke-vater",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 126,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#17201b",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": 6,
+      "y": 8,
+      "width": 78,
+      "height": 0.4,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c9a15a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": 6,
+      "y": 9.4,
+      "width": 78,
+      "height": 0.2,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c9a15a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-4",
+      "type": "shape",
+      "x": 6,
+      "y": 111.6,
+      "width": 78,
+      "height": 0.4,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c9a15a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-5",
+      "type": "shape",
+      "x": 6,
+      "y": 110.4,
+      "width": 78,
+      "height": 0.2,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#c9a15a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 6,
+      "y": 14,
+      "width": 78,
+      "height": 6.5,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Vatertag 2026",
+      "style": {
+        "fontFamily": "EB Garamond",
+        "fontSizePt": 11,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#c9a15a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0.06,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 33,
+      "width": 78,
+      "height": 30,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Danke, Vater",
+      "style": {
+        "fontFamily": "EB Garamond",
+        "fontSizePt": 37,
+        "fontWeight": "normal",
+        "fontStyle": "italic",
+        "color": "#f4ead3",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.95,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "shape-6",
+      "type": "shape",
+      "x": 44,
+      "y": 69,
+      "width": 2,
+      "height": 2,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "ellipse",
+      "style": {
+        "fill": "#c9a15a",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 76,
+      "width": 78,
+      "height": 8,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Georg Lindemann",
+      "style": {
+        "fontFamily": "EB Garamond",
+        "fontSizePt": 15,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#f4ead3",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 99,
+      "width": 78,
+      "height": 7,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Cabernet Sauvignon 2019",
+      "style": {
+        "fontFamily": "EB Garamond",
+        "fontSizePt": 12,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#c9a15a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.0,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

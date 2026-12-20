@@ -1,0 +1,21 @@
+{
+  "id": "klein-aber-unser",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Klein, aber unser",
+    "en": "Small but Ours"
+  },
+  "category": "scandinavian-minimal",
+  "description": "A tiny fir in a blue pot bends under one single big red bauble, with a lot of white space.",
+  "rationale": "For the first flat, the first tree, the small family. Humour and calm at the same time.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

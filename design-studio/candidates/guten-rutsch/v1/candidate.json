@@ -1,0 +1,21 @@
+{
+  "id": "guten-rutsch",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Guten Rutsch",
+    "en": "Happy Slide"
+  },
+  "category": "contemporary-art",
+  "description": "Two penguins in party hats slide down a snowy slope into the new year, under a starry blue sky.",
+  "rationale": "The German New Year wish taken literally. One joke, understood at once, for young and old.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

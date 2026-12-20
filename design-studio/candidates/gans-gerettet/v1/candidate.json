@@ -1,0 +1,21 @@
+{
+  "id": "gans-gerettet",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Gans gerettet",
+    "en": "Saved Goose"
+  },
+  "category": "contemporary-art",
+  "description": "A proud white goose in a red scarf and a paper crown walks past: this year there are dumplings.",
+  "rationale": "The joke of every German Christmas menu. Perfect for the host, with or without a roast.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

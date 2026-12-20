@@ -1,0 +1,21 @@
+{
+  "id": "festtagspferd",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Festtagspferd",
+    "en": "Festive Horse"
+  },
+  "category": "scandinavian-minimal",
+  "description": "A red folk-art horse with a painted flower saddle stands between two sprigs under golden stars, on cream.",
+  "rationale": "Nordic Christmas craft without snow or Santa. Two strong colours print well and look handmade.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

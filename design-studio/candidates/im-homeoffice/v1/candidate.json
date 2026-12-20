@@ -1,0 +1,21 @@
+{
+  "id": "im-homeoffice",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Im Homeoffice",
+    "en": "Working from Home"
+  },
+  "category": "contemporary-art",
+  "description": "A father naps in a striped hammock between two palms, hat over his eyes, book on his belly.",
+  "rationale": "One line of text turns a holiday picture into a joke everyone knows from the office.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

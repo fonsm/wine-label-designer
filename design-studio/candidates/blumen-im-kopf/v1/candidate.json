@@ -1,0 +1,21 @@
+{
+  "id": "blumen-im-kopf",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Blumen im Kopf",
+    "en": "Flowers on Her Mind"
+  },
+  "category": "botanical-organic",
+  "description": "A calm face with closed eyes wears a huge crown of paper flowers, on soft peach.",
+  "rationale": "A portrait, not a greeting card: for mothers, grandmothers and friends who like colour and calm.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

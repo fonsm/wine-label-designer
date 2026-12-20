@@ -1,0 +1,21 @@
+{
+  "id": "null-uhr-eins",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Null Uhr eins",
+    "en": "One Past Midnight"
+  },
+  "category": "modern-luxury",
+  "description": "A golden crescent inside fine orbits like a clock face, with stars, on deep aubergine.",
+  "rationale": "The first minute of the year, drawn like an astronomical clock. Elegant enough for the best bottle in the cellar.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

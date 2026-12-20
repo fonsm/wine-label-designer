@@ -1,0 +1,21 @@
+{
+  "id": "gasse-im-schnee",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Gasse im Schnee",
+    "en": "Snowy Street"
+  },
+  "category": "french-heritage",
+  "description": "A row of narrow coloured houses with lit windows stands in the snow under a crescent moon.",
+  "rationale": "An old town on Christmas Eve, in clear poster colours. Bottles side by side make a longer street.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

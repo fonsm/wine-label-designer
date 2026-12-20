@@ -1,0 +1,21 @@
+{
+  "id": "ohren-zuerst",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Ohren zuerst",
+    "en": "Ears First"
+  },
+  "category": "contemporary-art",
+  "description": "A chocolate rabbit looks up, shocked: somebody has already bitten off its ear. The words are on its belly.",
+  "rationale": "Everyone knows this rabbit and everyone starts with the ears. The dark belly carries cream lettering and goes well with red wine.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T14:05:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

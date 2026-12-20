@@ -1,0 +1,21 @@
+{
+  "id": "erst-kaffee",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Erst Kaffee, dann Wein",
+    "en": "Coffee First, Then Wine"
+  },
+  "category": "contemporary-art",
+  "description": "A breakfast tray with a croissant, a pink cup and one tulip in a blue vase, on fresh lilac.",
+  "rationale": "Breakfast in bed as a label, in the right order. The bottle goes next to the tray.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:46:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

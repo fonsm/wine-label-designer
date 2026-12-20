@@ -1,0 +1,21 @@
+{
+  "id": "eine-linie",
+  "version": 1,
+  "runId": "2026-12-19-manual",
+  "status": "pending_review",
+  "title": {
+    "de": "Eine Linie",
+    "en": "One Line"
+  },
+  "category": "modern-luxury",
+  "description": "One single golden line runs in from the left, draws a heart and runs out again on the right, on deep Bordeaux red.",
+  "rationale": "The quiet luxury label of the series: two colours, one gesture, a lot of calm. Turn the bottles side by side and the line goes on.",
+  "placeholderCopy": true,
+  "fields": {
+    "names": "name",
+    "occasion": "occasion",
+    "date": "date"
+  },
+  "createdAt": "2026-12-19T14:07:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

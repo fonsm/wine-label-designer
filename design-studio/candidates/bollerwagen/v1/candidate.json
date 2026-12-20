@@ -1,0 +1,21 @@
+{
+  "id": "bollerwagen",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Bollerwagen",
+    "en": "Handcart"
+  },
+  "category": "contemporary-art",
+  "description": "A wooden handcart with red wheels, full of wine bottles, bread and a radio, under coloured bunting.",
+  "rationale": "German Father’s Day in one object, and wine instead of beer. The whole group gets the joke.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}

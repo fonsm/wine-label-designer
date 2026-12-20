@@ -1,0 +1,21 @@
+{
+  "id": "bin-um-zwoelf-wach",
+  "version": 1,
+  "runId": "2026-12-19-manual-2",
+  "status": "pending_review",
+  "title": {
+    "de": "Bin um zwölf wieder wach",
+    "en": "Awake at Midnight"
+  },
+  "category": "contemporary-art",
+  "description": "A ginger cat in a party hat has fallen asleep on its cushion, with confetti on its fur.",
+  "rationale": "For everyone who lies on the sofa at half past ten. Cat owners cannot leave it on the shelf.",
+  "placeholderCopy": true,
+  "fields": {
+    "title": "occasion",
+    "name": "name",
+    "wine": "wine"
+  },
+  "createdAt": "2026-12-19T15:45:00Z",
+  "createdBy": "label-studio/claude-opus-5-5"
+}
