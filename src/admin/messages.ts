@@ -236,6 +236,8 @@ export interface AdminMessages {
   newFor: string;
   offeredOn: string;
   occasion: string;
+  occasionSaved: string;
+  occasionFailed: string;
   filterAll: string;
   noBottle: string;
   galleryNone: string;
@@ -566,6 +568,9 @@ const en: AdminMessages = {
   newFor: 'New template for:',
   offeredOn: 'Offered on',
   occasion: 'Occasion',
+  occasionSaved: 'Buyers now find "{{name}}" under "{{occasion}}".',
+  occasionFailed:
+    'The occasion was not saved. The definition "Label template" needs a field "Occasion" (key occasion, single line text): Settings → Metafields and metaobjects → Label template. Shopify says: {{details}}',
   filterAll: 'All',
   noBottle: 'No bottle yet',
   galleryNone: 'No template matches. Choose another bottle or occasion.',
@@ -906,6 +911,9 @@ const de: AdminMessages = {
   newFor: 'Neue Vorlage für:',
   offeredOn: 'Angeboten bei',
   occasion: 'Anlass',
+  occasionSaved: 'Kunden finden „{{name}}“ jetzt unter „{{occasion}}“.',
+  occasionFailed:
+    'Der Anlass wurde nicht gespeichert. Die Definition „Label template“ braucht ein Feld „Occasion“ (Schlüssel occasion, einzeiliger Text): Einstellungen → Metafelder und Metaobjekte → Label template. Shopify meldet: {{details}}',
   filterAll: 'Alle',
   noBottle: 'Noch keine Flasche',
   galleryNone: 'Keine Vorlage passt. Wählen Sie eine andere Flasche oder einen anderen Anlass.',

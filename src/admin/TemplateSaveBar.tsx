@@ -3,6 +3,7 @@
 // storeTemplate (api.ts): it creates, updates, and links a template the bottle refused before.
 import { useId, useState, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
+import type { Occasion } from '../templates/occasions';
 import {
   TemplateNotLinkedError,
   saveFailureText,
@@ -41,6 +42,7 @@ export function useTemplateSaving({
   kind,
   template,
   defaultName,
+  occasion = null,
   watched,
   onTemplateIds,
 }: {
@@ -48,6 +50,8 @@ export function useTemplateSaving({
   kind: TemplateKind;
   template: AdminTemplate | null;
   defaultName: string;
+  /** The occasion a new label template starts with. */
+  occasion?: Occasion | null;
   watched: readonly unknown[];
   /** A new template was linked: the bottle's new list of its kind. */
   onTemplateIds: (ids: string[]) => void;
@@ -65,7 +69,15 @@ export function useTemplateSaving({
     const snapshot = watched;
     setStatus({ kind: 'saving' });
     try {
-      const stored = await storeTemplate(bottle, kind, saved, name.trim() || defaultName, design);
+      const stored = await storeTemplate(
+        bottle,
+        kind,
+        saved,
+        name.trim() || defaultName,
+        design,
+        undefined,
+        occasion,
+      );
       setSaved({ id: stored.id, linked: true });
       if (stored.ids) onTemplateIds(stored.ids);
       setStatus({ kind: 'saved', watched: snapshot });

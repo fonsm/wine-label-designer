@@ -193,6 +193,17 @@ describe('addFromLibrary', () => {
     expect(result.added).toEqual([template]);
   });
 
+  it("keeps the occasion the shop owner chose for the template's other sizes", async () => {
+    const { fetch, entries } = shop([]);
+    const items = [{ ...item('classic'), occasion: 'wedding' as const }, item('modern')];
+    const result = await addFromLibrary(bottle, items, fetch);
+    const occasions = entries.map(
+      (entry) => entry.fields.find((field) => field.key === 'occasion')?.value,
+    );
+    expect(occasions).toEqual(['wedding', undefined]);
+    expect(result.added.map((template) => template.occasion)).toEqual(['wedding', undefined]);
+  });
+
   it('when the shop refuses one, the ones before it are still added', async () => {
     const { fetch, links } = shop([], { refuse: 'elegant' });
     const items = [item('classic'), item('elegant'), item('modern')];

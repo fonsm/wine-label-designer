@@ -2,6 +2,8 @@
 // Loaded into i18next as the "templates" namespace (see src/i18n/index.ts).
 // Every template and bottle file needs a name here (checked by a test).
 
+import type { Occasion } from './occasions';
+
 export interface TemplateMessages {
   title: string;
   /** The heading without the bottle choice (embedded in a shop). */
@@ -12,6 +14,10 @@ export interface TemplateMessages {
   templates: string;
   bottles: string;
   replaceHint: string;
+  /** The choice of an occasion in the shop popup's step 1. */
+  occasion: string;
+  occasionAll: string;
+  occasions: Record<Occasion, string>;
   templateNames: Record<string, string>;
   bottleNames: Record<string, string>;
 }
@@ -24,6 +30,17 @@ const en: TemplateMessages = {
   templates: 'Template',
   bottles: 'Bottle',
   replaceHint: 'A template replaces the label. Undo brings your previous label back.',
+  occasion: 'Occasion',
+  occasionAll: 'All',
+  occasions: {
+    newYear: "New Year's Eve",
+    christmas: 'Christmas',
+    easter: 'Easter',
+    mothersDay: "Mother's Day",
+    fathersDay: "Father's Day",
+    wedding: 'Weddings',
+    more: 'More templates',
+  },
   templateNames: {
     blank: 'Empty label',
     classic: 'Classic',
@@ -58,6 +75,17 @@ const de: TemplateMessages = {
   bottles: 'Flasche',
   replaceHint:
     'Eine Vorlage ersetzt das Etikett. Mit „Rückgängig“ erhalten Sie Ihr vorheriges Etikett zurück.',
+  occasion: 'Anlass',
+  occasionAll: 'Alle',
+  occasions: {
+    newYear: 'Silvester und Neujahr',
+    christmas: 'Weihnachten',
+    easter: 'Ostern',
+    mothersDay: 'Muttertag',
+    fathersDay: 'Vatertag',
+    wedding: 'Hochzeit',
+    more: 'Weitere Vorlagen',
+  },
   templateNames: {
     blank: 'Leeres Etikett',
     classic: 'Klassisch',

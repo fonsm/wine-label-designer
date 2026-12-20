@@ -4,6 +4,8 @@
 import { DEFAULT_TEMPLATE_ID, designSchema, type Design } from '../model/schema';
 import { describeIssues, fileId, type DataFiles } from './bottleCatalog';
 
+import type { Occasion } from './occasions';
+
 // The bottles live in ./bottleCatalog (also loaded outside Vite); offered here as before.
 export {
   BOTTLES,
@@ -19,6 +21,8 @@ export interface Template {
   design: Design;
   /** A shop's own template carries its name; built-in ones are named in templates/messages. */
   name?: string;
+  /** A shop's own template has its occasion, for the choice in step 1; the built-in ones none. */
+  occasion?: Occasion;
 }
 
 /** Validates template files (full designs) and sorts them, the empty label first. */

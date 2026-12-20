@@ -21,6 +21,7 @@ import {
   templateDesign,
 } from '../templates/catalog';
 import { TemplateThumbnail } from '../templates/GalleryPanel';
+import { occasionsIn, type Occasion } from '../templates/occasions';
 import { DEFAULT_PAPER, PAPERS, type Paper } from './paper';
 import { SaveLabelPanel, type LabelSave } from './SaveLabelPanel';
 import './steps.css';
@@ -76,6 +77,9 @@ export function PopupSteps({
   const [reached, setReached] = useState<Step>(1);
   const [paper, setPaper] = useState<Paper>(DEFAULT_PAPER);
   const heading = useRef<HTMLHeadingElement>(null);
+  /** Step 1 shows only this occasion's templates; null for all. Kept while the popup is open. */
+  const [occasion, setOccasion] = useState<Occasion | null>(null);
+  const occasions = occasionsIn(activeTemplates());
 
   function go(next: Step) {
     setStep(next);
@@ -140,12 +144,34 @@ export function PopupSteps({
 
         {step === 1 && (
           <div className="steps-pick">
+            {occasions.length > 0 && (
+              <div className="steps-occasions" role="group" aria-label={t('templates:occasion')}>
+                {[null, ...occasions].map((each) => (
+                  <button
+                    key={each ?? 'all'}
+                    type="button"
+                    aria-pressed={each === occasion}
+                    onClick={() => {
+                      setOccasion(each);
+                    }}
+                  >
+                    {t(each ? `templates:occasions.${each}` : 'templates:occasionAll')}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="steps-templates" role="group" aria-label={t('templates:templates')}>
               {activeTemplates().map((template) => (
                 <button
                   key={template.id}
                   type="button"
                   className="gallery-item"
+                  // Only hidden, so a picture already drawn stays; the empty label has no occasion.
+                  hidden={
+                    occasion !== null &&
+                    template.occasion !== undefined &&
+                    template.occasion !== occasion
+                  }
                   aria-pressed={design.templateId === template.id}
                   onClick={() => {
                     dispatch({

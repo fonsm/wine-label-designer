@@ -3,11 +3,13 @@
 // says what happened.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
+import type { Occasion } from '../templates/occasions';
 import {
   listAllTemplates,
   listBottles,
   loadTemplates,
   saveFailureText,
+  saveOccasion,
   setBottleTemplates,
   type AdminBottle,
   type AdminTemplate,
@@ -16,8 +18,8 @@ import {
 import { errorText } from './errorText';
 import type { LibraryItem } from './library';
 
-/** Shopify's storefront lists only the first 50 entries of a list (docs/specs/admin.md). */
-export const SHOP_LIST_LIMIT = 50;
+/** The theme block lists at most this many templates of a bottle (docs/specs/admin.md). */
+export const SHOP_LIST_LIMIT = 250;
 
 export type BottlesState =
   | { kind: 'loading' }
@@ -150,6 +152,30 @@ export function useShop() {
       return { kind: 'done', text: t('admin:takenOff', { name, bottle: bottle.name }) };
     });
 
+  /** Sets the occasion of a template: of all its entries, one for each label size. */
+  const setOccasion = (ids: readonly string[], occasion: Occasion, name: string) =>
+    change(async () => {
+      for (const id of ids) {
+        try {
+          await saveOccasion(id, occasion);
+        } catch (error) {
+          const text = t('admin:occasionFailed', { details: errorText(error) });
+          return { kind: 'failed', text };
+        }
+        setTemplates(
+          (current) =>
+            current?.map((template) =>
+              template.id === id ? { ...template, occasion } : template,
+            ) ?? null,
+        );
+      }
+      const text = t('admin:occasionSaved', {
+        name,
+        occasion: t(`templates:occasions.${occasion}`),
+      });
+      return { kind: 'done', text };
+    });
+
   /** Saves a new order of the bottle's templates. */
   const reorder = (bottle: AdminBottle, ids: readonly string[]) =>
     change(async () => {
@@ -177,6 +203,7 @@ export function useShop() {
     },
     offer,
     takeOff,
+    setOccasion,
     reorder,
   };
 }

@@ -94,6 +94,41 @@
   margin-bottom: var(--gap);
 }
 
+/* The occasions above the templates. */
+.steps-occasions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--gap);
+}
+
+.steps-occasions button {
+  padding: 4px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9375rem;
+}
+
+.steps-occasions button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+/* On a phone the step bar is right above: a little apart, so they are not taken for one row. */
+@media (max-width: 560px) {
+  .steps-occasions {
+    margin-top: var(--gap);
+  }
+}
+
+.steps-templates .gallery-item[hidden] {
+  display: none;
+}
+
 /* Large cards: here the template is the whole choice. */
 .steps-templates .gallery-item {
   padding: 12px 8px;

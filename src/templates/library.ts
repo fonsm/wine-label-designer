@@ -6,7 +6,6 @@
 import { designSchema } from '../model/schema';
 import { describeIssues, type DataFiles } from './bottleCatalog';
 import type { Template } from './catalog';
-import occasions from './data/library/occasions.json';
 
 function loadLibrary(files: DataFiles): Template[] {
   return Object.entries(files).map(([path, data]) => {
@@ -23,13 +22,4 @@ export const LIBRARY: readonly Template[] = loadLibrary(
   import.meta.glob('./data/library/*/*.json', { eager: true, import: 'default' }),
 );
 
-export type Occasion = keyof typeof occasions;
-
-/** The template ids of each occasion, in the order the admin page shows them. */
-export const OCCASIONS: Readonly<Record<Occasion, readonly string[]>> = occasions;
-
-/** A template's occasion; "more" for one without. */
-export function occasionOf(id: string): Occasion {
-  const names = Object.keys(OCCASIONS) as Occasion[];
-  return names.find((name) => OCCASIONS[name].includes(id)) ?? 'more';
-}
+export { OCCASIONS, occasionOf, type Occasion } from './occasions';

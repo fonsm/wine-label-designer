@@ -45,6 +45,8 @@ type Answers = {
   shopFiles?: { id: string; url: string }[];
   /** Refuses this many times to link a template to a bottle (a field set up wrongly). */
   refuseLinks?: number;
+  /** "Label template" has no field "occasion" yet. */
+  refuseOccasion?: boolean;
   /** "Template request" and "Template idea" entries (AGENTS.md, "Template ideas"). */
   requests?: unknown[];
   ideas?: unknown[];
@@ -241,6 +243,11 @@ async function openAdmin(page: Page, answers: Answers | null) {
           if (linking && (state.refused ?? 0) < (shop.refuseLinks ?? 0)) {
             state.refused = (state.refused ?? 0) + 1;
             const message = 'Value require that you select a metaobject.';
+            data = { metaobjectUpdate: { metaobject: null, userErrors: [{ message }] } };
+            return new Response(JSON.stringify({ data }), { status: 200 });
+          }
+          if (shop.refuseOccasion && JSON.stringify(variables).includes('"key":"occasion"')) {
+            const message = 'Field definition "occasion" does not exist';
             data = { metaobjectUpdate: { metaobject: null, userErrors: [{ message }] } };
             return new Response(JSON.stringify({ data }), { status: 200 });
           }
@@ -596,6 +603,59 @@ test('shows every template once, with the bottles it is on, and filters them', a
   await expect(page.getByText(t('admin:galleryNone'))).toBeVisible();
 });
 
+// The occasion buyers filter by in step 1 (the project owner, 2026-12-20).
+test("sets the occasion of the shop's own template, and a copy keeps it", async ({ page }) => {
+  await openAdmin(page, shop);
+  const { panel } = await openCard(page, 'Silver wide');
+  const occasion = panel.getByLabel(t('admin:occasion'));
+  await expect(occasion).toHaveValue('more');
+  await occasion.selectOption(t('library:occasions.wedding'));
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:occasionSaved', {
+      name: 'Silver wide',
+      occasion: t('library:occasions.wedding'),
+    }),
+  );
+  const calls = await shopCalls(page);
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.update).toEqual({
+    id: 'gid://shopify/Metaobject/20',
+    metaobject: { fields: [{ key: 'occasion', value: 'wedding' }] },
+  });
+  await chip(page, 'admin:occasion', t('library:occasions.wedding')).click();
+  await expect(card(page, 'Silver wide')).toHaveCount(1);
+
+  await panel.getByRole('button', { name: t('admin:copyTemplate') }).click();
+  await panel
+    .getByRole('group', { name: t('admin:copyFor') })
+    .getByRole('button', { name: /Schlegel olive/ })
+    .click();
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const create = (await shopCalls(page)).find((call) => call.create);
+  expect(fieldOf(create, 'occasion')).toBe('wedding');
+});
+
+test('without the field "occasion", the page says how to add it', async ({ page }) => {
+  await openAdmin(page, { ...shop, refuseOccasion: true });
+  const { panel } = await openCard(page, 'Silver wide');
+  const occasion = panel.getByLabel(t('admin:occasion'));
+  await occasion.selectOption(t('library:occasions.wedding'));
+  await expect(page.getByRole('alert')).toHaveText(
+    t('admin:occasionFailed', { details: 'Field definition "occasion" does not exist' }),
+  );
+  await expect(occasion).toHaveValue('more');
+});
+
+test('a template that is only in the library has its occasion from there: nothing to set', async ({
+  page,
+}) => {
+  await openAdmin(page, shop);
+  const { panel } = await openCard(page, NUTCRACKER);
+  await expect(panel.getByText(t('library:occasions.christmas'))).toBeVisible();
+  await expect(panel.getByRole('combobox')).toHaveCount(0);
+});
+
 test('finds a template by its name', async ({ page }) => {
   await openAdmin(page, shop);
   await page.getByLabel(t('admin:search')).fill('silver');
@@ -865,7 +925,7 @@ test('a bottle offers its templates in the order the shop owner sets', async ({ 
 
 test('says when a bottle has more templates than buyers can see', async ({ page }) => {
   const ids = Array.from(
-    { length: 51 },
+    { length: 251 },
     (_, index) => `gid://shopify/Metaobject/${String(100 + index)}`,
   );
   const templates = Object.fromEntries(
@@ -885,7 +945,7 @@ test('says when a bottle has more templates than buyers can see', async ({ page 
     ),
   ) as unknown;
   const bottle = await openBottle(page, 'Schlegel olive', { ...shop, templates, bottles });
-  await expect(bottle.getByText(t('admin:tooMany', { number: 51, max: 50 }))).toBeVisible();
+  await expect(bottle.getByText(t('admin:tooMany', { number: 251, max: 250 }))).toBeVisible();
 });
 
 test('asks Claude for a version the app cannot lay out well', async ({ page }) => {
