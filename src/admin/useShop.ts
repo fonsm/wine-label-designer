@@ -33,7 +33,10 @@ export function useShop() {
   const [templates, setTemplates] = useState<AdminTemplate[] | null>(null);
   const [templatesError, setTemplatesError] = useState<string | null>(null);
   const [message, setMessage] = useState<ShopMessage | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  /** Reading the templates again: until then, what is offered could be out of date. */
+  const [reading, setReading] = useState(false);
+  const busy = saving || reading;
   // Made here while the shop was asked: its answer may not have them yet.
   const madeSince = useRef<AdminTemplate[]>([]);
 
@@ -94,7 +97,7 @@ export function useShop() {
   /** One change at a time: each sends the bottle's whole list. False if it did not work. */
   async function change(run: () => Promise<ShopMessage | null>): Promise<boolean> {
     if (busy) return false;
-    setBusy(true);
+    setSaving(true);
     try {
       const said = await run();
       setMessage(said);
@@ -103,7 +106,7 @@ export function useShop() {
       setMessage({ kind: 'failed', text: saveFailureText(t, error, 'label') });
       return false;
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   }
 
@@ -166,7 +169,12 @@ export function useShop() {
     say: setMessage,
     setTemplateIds,
     /** Reads the label templates again (after the designer or an approved idea). */
-    refresh: () => void loadLabelTemplates(bottles),
+    refresh: () => {
+      setReading(true);
+      void loadLabelTemplates(bottles).finally(() => {
+        setReading(false);
+      });
+    },
     offer,
     takeOff,
     reorder,

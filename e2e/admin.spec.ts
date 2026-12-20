@@ -575,6 +575,8 @@ test('shows every template once, with the bottles it is on, and filters them', a
   await expect(card(page, 'Gold classic')).toContainText('Schlegel olive');
   await expect(card(page, t('templates:templateNames.classic'))).toHaveCount(0);
   await expect(card(page, ELEGANT)).toContainText(t('admin:noBottle'));
+  // Drawn once it comes into view.
+  await card(page, 'Gold classic').scrollIntoViewIfNeeded();
   await expect(card(page, 'Gold classic').locator('img')).toHaveAttribute(
     'src',
     /^data:image\/png/,

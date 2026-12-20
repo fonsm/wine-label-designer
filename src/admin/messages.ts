@@ -765,7 +765,7 @@ const de: AdminMessages = {
   sealPhoto: 'Kunden können das Siegel mit ihrem eigenen Foto füllen',
   printTitle: 'Eine Bestellung noch einmal drucken',
   printHint:
-    'Wählen Sie die Designdatei der Bestellung (Inhalt → Dateien: order-…-design-….json). Die Seite findet die Flasche selbst und erstellt die Druck-PDF hier, mit der Halsschleife der Flasche. Nichts wird hochgeladen.',
+    'Wählen Sie die Designdatei der Bestellung (Inhalt → Dateien: order-…-design-….json). Die Seite findet die Flasche selbst und erstellt das Druck-PDF hier, mit dem Halsetikett der Flasche. Nichts wird hochgeladen.',
   printChoose: 'Design-Datei',
   printReady: 'Design {{id}}, Vorlage {{template}}',
   printNoId: 'ohne Design-ID',
