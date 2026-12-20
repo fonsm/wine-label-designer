@@ -32,6 +32,8 @@ interface CollarTemplateEditorProps {
   bottle: AdminBottle;
   /** The collar template to edit, or null for a new one. */
   template: AdminTemplate | null;
+  /** The page "Back" goes to. */
+  backLabel: string;
   onBack: () => void;
   /** A new collar template was created and linked: the bottle's new list. */
   onTemplateIds: (ids: string[]) => void;
@@ -49,7 +51,7 @@ export function CollarTemplateEditor(props: CollarTemplateEditorProps) {
     return (
       <section className="admin-panel">
         <button type="button" className="admin-back" onClick={props.onBack}>
-          ← {props.bottle.name}
+          ← {props.backLabel}
         </button>
         <p role="alert" className="admin-error">
           {t('admin:brokenCollar')}
@@ -63,6 +65,7 @@ export function CollarTemplateEditor(props: CollarTemplateEditorProps) {
 function CollarDesigner({
   bottle,
   template,
+  backLabel,
   onBack,
   onTemplateIds,
   shape,
@@ -146,7 +149,7 @@ function CollarDesigner({
 
   return (
     <section className="admin-panel">
-      <TemplateSaveBar backLabel={bottle.name} onBack={onBack} saving={saving} onSave={save}>
+      <TemplateSaveBar backLabel={backLabel} onBack={onBack} saving={saving} onSave={save}>
         <div className="editor-field">
           <label htmlFor={backgroundId}>{t('admin:collarBackground')}</label>
           <input

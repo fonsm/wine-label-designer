@@ -184,6 +184,15 @@ describe('addFromLibrary', () => {
     expect(links).toEqual([[...bottle.templateIds, 'gid://shopify/Metaobject/77']]);
   });
 
+  it('links an entry of the shop given with the item, though the label is another one', async () => {
+    const { fetch, links, entries } = shop([]);
+    const template = { id: 'gid://shopify/Metaobject/5', handle: 'x', name: 'Own', design: {} };
+    const result = await addFromLibrary(bottle, [{ ...item('classic'), template }], fetch);
+    expect(entries).toEqual([]);
+    expect(links).toEqual([[...bottle.templateIds, 'gid://shopify/Metaobject/5']]);
+    expect(result.added).toEqual([template]);
+  });
+
   it('when the shop refuses one, the ones before it are still added', async () => {
     const { fetch, links } = shop([], { refuse: 'elegant' });
     const items = [item('classic'), item('elegant'), item('modern')];

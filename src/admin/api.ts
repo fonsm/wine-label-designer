@@ -301,34 +301,44 @@ function toTemplate(node: TemplateNode): AdminTemplate {
   };
 }
 
-/** All the shop's template entries of a kind (for adding one to a bottle), by name. */
+const pageSchema = z.object({
+  metaobjects: z.object({
+    nodes: z.array(
+      z.object({
+        id: z.string(),
+        handle: z.string(),
+        fields: z.array(z.object({ key: z.string(), value: z.string().nullable() })),
+      }),
+    ),
+    pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }).nullish(),
+  }),
+});
+
+/** All the shop's template entries of a kind, by name: every page of them (250 at a time). */
 export async function listAllTemplates(
   fetchFn?: Fetch,
   kind: TemplateKind = 'label',
 ): Promise<AdminTemplate[]> {
   const type = await definitionType(TEMPLATE_KINDS[kind].definition, fetchFn);
-  const data = z
-    .object({
-      metaobjects: z.object({
-        nodes: z.array(
-          z.object({
-            id: z.string(),
-            handle: z.string(),
-            fields: z.array(z.object({ key: z.string(), value: z.string().nullable() })),
-          }),
-        ),
-      }),
-    })
-    .parse(
+  const nodes: TemplateNode[] = [];
+  let after: string | null = null;
+  do {
+    const { metaobjects }: z.infer<typeof pageSchema> = pageSchema.parse(
       await adminQuery(
-        `query AllTemplates($type: String!) {
-          metaobjects(type: $type, first: 250) { nodes { id handle fields { key value } } }
+        `query AllTemplates($type: String!, $after: String) {
+          metaobjects(type: $type, first: 250, after: $after) {
+            nodes { id handle fields { key value } }
+            pageInfo { hasNextPage endCursor }
+          }
         }`,
-        { type },
+        after === null ? { type } : { type, after },
         fetchFn,
       ),
     );
-  return data.metaobjects.nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
+    nodes.push(...metaobjects.nodes);
+    after = metaobjects.pageInfo?.hasNextPage ? metaobjects.pageInfo.endCursor : null;
+  } while (after !== null);
+  return nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 const fieldValue = z.object({ value: z.string().nullable() }).nullable();

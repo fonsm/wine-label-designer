@@ -5,31 +5,128 @@
   padding: 24px max(5vw, 16px);
 }
 
-.admin h1 {
-  margin: 0 0 8px;
-  font-size: 1.75rem;
+/* The title and the five tabs. */
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.admin-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.admin-header nav button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.admin-header nav button[aria-current='page'] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.admin-badge {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* What was just saved, or why not: in view, however far down the page is. */
+.admin-message {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  margin: 0 0 16px;
+  background: var(--color-surface);
+}
+
+.admin-done {
+  padding: 12px 16px;
+  border: 1px solid #2f6b4a;
+  border-radius: var(--radius);
+  background: #e7f2ea;
+  color: #1d4a32;
+}
+
+.admin-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.admin-page h2,
+.admin-page h3,
+.admin-page h4,
+.admin-page p {
+  margin: 0;
+}
+
+.admin .admin-page h2,
+.admin .admin-panel h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.admin .export-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The sections of "Orders" and "Settings". */
+.admin-page > .admin-print,
+.admin-page > .admin-deletion,
+.admin-page > .admin-ranking,
+.admin-page > .admin-styles,
+.admin-page > .admin-panel,
+.admin-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.admin-page > section > button {
+  justify-self: start;
 }
 
 .admin-intro {
   color: var(--color-muted);
-}
-
-.admin-bottles {
-  display: grid;
-  gap: 8px;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-bottles li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  align-items: baseline;
-  padding: 12px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .admin-error {
@@ -38,20 +135,6 @@
   border-radius: var(--radius);
   color: var(--color-error);
   overflow-wrap: anywhere;
-}
-
-.admin-bottles button {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  align-items: baseline;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
 }
 
 .admin-panel {
@@ -192,7 +275,7 @@
   color: var(--color-accent-text);
 }
 
-/* "Print from a design file" on a bottle's page. */
+/* "Print an order again" in "Orders". */
 .admin-print {
   display: grid;
   gap: 8px;
@@ -212,7 +295,7 @@
   border-left: 3px solid var(--color-error);
 }
 
-/* "Best-selling templates" on the start page. */
+/* "Best-selling templates" in "Orders". */
 .admin-ranking table,
 .admin-deletion table {
   border-collapse: collapse;
@@ -310,12 +393,16 @@
   background: var(--color-surface);
 }
 
-.admin-idea h4,
-.admin-idea h5 {
+.admin-idea h5,
+.admin-idea h6 {
   margin: 0;
 }
 
 .admin-idea h5 {
+  font-size: 1rem;
+}
+
+.admin-idea h6 {
   margin-top: 4px;
   color: var(--color-muted);
   font-size: 0.85rem;
@@ -398,44 +485,6 @@
   overflow-wrap: anywhere;
 }
 
-/* "Add from library": the app's own templates as tiles. */
-.admin-library {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-library li {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.admin-library label {
-  display: grid;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.admin-library .admin-preview {
-  width: 100%;
-}
-
-/* The library is long: its button stays in view. */
-.admin-library-actions {
-  position: sticky;
-  bottom: 0;
-  padding: 12px 0;
-  background: var(--color-bg);
-}
-
 /* The conversation about an idea: the shop owner's messages on the right, Claude's on the left. */
 .admin-chat {
   display: flex;
@@ -476,4 +525,311 @@
 .admin-chat-waiting {
   color: var(--color-muted);
   font-size: 0.8rem;
+}
+
+/* "Templates": the filters, the cards, the chosen card's panel and the bar of the ticked ones. */
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.admin-chips,
+.admin-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.admin-chips > span,
+.admin-search label {
+  margin-right: 4px;
+  color: var(--color-muted);
+}
+
+.admin-search input {
+  width: 14rem;
+  min-height: 40px;
+}
+
+.admin-chips button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+}
+
+.admin-chips button[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.admin-gallery-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-gallery li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-content: start;
+  padding: 10px;
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.admin-gallery li.admin-card-picked {
+  border-color: var(--color-accent);
+}
+
+.admin-gallery .admin-preview,
+.admin-family > .admin-preview,
+.admin-review .admin-preview,
+.admin-shelf-list .admin-preview {
+  width: 100%;
+}
+
+.admin-card-picture {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.admin-gallery .admin-check {
+  min-height: 40px;
+  line-height: 1.25;
+}
+
+.admin-gallery .admin-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.admin-card-on {
+  color: #1d4a32;
+}
+
+.admin-gallery p,
+.admin-family p,
+.admin-review figcaption {
+  font-size: 0.875rem;
+}
+
+.admin-family {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-height: calc(100vh - 24px);
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow-y: auto;
+}
+
+.admin-family > .admin-preview {
+  justify-self: center;
+  width: 210px;
+}
+
+/* Below the message while there is one. */
+.admin-message ~ .admin-page .admin-family {
+  top: 72px;
+  max-height: calc(100vh - 84px);
+}
+
+.admin-family-bottles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-family-bottles li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-family-bottles button {
+  flex: none;
+}
+
+@media (max-width: 800px) {
+  .admin-search input {
+    width: 100%;
+  }
+
+  .admin-gallery-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-family {
+    position: static;
+    grid-row: 1;
+    max-height: none;
+  }
+}
+
+.admin-picked {
+  position: sticky;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.admin-picked button {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.admin-picked .admin-picked-clear {
+  margin-left: auto;
+  background: none;
+  color: var(--color-surface);
+}
+
+/* "Recreate": the original and the new version side by side. */
+.admin-review-intro {
+  max-width: 70ch;
+}
+
+.admin-review {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-review > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.admin-review-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.admin-review figure {
+  margin: 0;
+}
+
+.admin-review figcaption {
+  margin-top: 6px;
+}
+
+.admin-review ul {
+  margin: 4px 0 0;
+  padding-left: 1.25em;
+}
+
+.admin-review-save {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--color-bg);
+}
+
+/* "Bottles": a bottle's templates in the order buyers see them. */
+.admin-shelf-list {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.admin-shelf-list li {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 148px;
+  overflow-wrap: anywhere;
+}
+
+.admin-shelf-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.admin-shelf-list li > strong + .admin-shelf-buttons {
+  margin-top: auto;
+}
+
+.admin-shelf-buttons button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.admin-shelf-buttons button[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+/* "Ideas": what waits first, what is decided folded away. */
+.admin-idea-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.admin-idea-group > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-idea-group h3 {
+  margin: 8px 0 0;
+}
+
+.admin-ideas p {
+  margin: 0;
 }

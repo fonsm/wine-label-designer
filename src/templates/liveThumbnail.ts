@@ -8,7 +8,11 @@ import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 const LIVE_THUMBNAIL_PX = 160;
 
 /** A preview drawn from the design, for a shop's template (it has no pre-rendered picture). */
-export function useLiveThumbnail(design: Design, needed: boolean): string | null {
+export function useLiveThumbnail(
+  design: Design,
+  needed: boolean,
+  px: number = LIVE_THUMBNAIL_PX,
+): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!needed) return;
@@ -16,12 +20,12 @@ export function useLiveThumbnail(design: Design, needed: boolean): string | null
     const renderer = new LabelRenderer();
     void prepareDesign(design).then(() => {
       if (!active) return;
-      setSrc(renderer.draw(design, LIVE_THUMBNAIL_PX).toDataURL('image/png'));
+      setSrc(renderer.draw(design, px).toDataURL('image/png'));
       renderer.dispose();
     });
     return () => {
       active = false;
     };
-  }, [design, needed]);
+  }, [design, needed, px]);
   return src;
 }

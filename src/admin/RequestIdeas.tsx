@@ -22,25 +22,36 @@ type Status =
 
 interface RequestIdeasProps {
   bottles: AdminBottle[];
-  /** The bottle whose page it was opened from (chosen at first). */
-  bottleId: string;
+  /** The bottle it was opened for (chosen at first). */
+  bottleId: string | null;
+  /** What the description starts with. */
+  brief: string;
+  backLabel: string;
   onBack: () => void;
   onShowIdeas: () => void;
 }
 
 const COUNTS = Array.from({ length: MAX_IDEAS_PER_REQUEST }, (_, index) => index + 1);
 
-export function RequestIdeas({ bottles, bottleId, onBack, onShowIdeas }: RequestIdeasProps) {
+export function RequestIdeas({
+  bottles,
+  bottleId,
+  brief: firstBrief,
+  backLabel,
+  onBack,
+  onShowIdeas,
+}: RequestIdeasProps) {
   const t = useT();
   const briefId = useId();
   const briefHintId = useId();
   const countId = useId();
   const bottlesHintId = useId();
-  const [brief, setBrief] = useState('');
+  const [brief, setBrief] = useState(firstBrief);
   const [count, setCount] = useState(DEFAULT_IDEAS_PER_REQUEST);
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set([bottleId]));
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(
+    () => new Set(bottleId === null ? [] : [bottleId]),
+  );
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
-  const from = bottles.find((bottle) => bottle.id === bottleId);
 
   function toggle(id: string) {
     setChosen((current) => {
@@ -81,7 +92,7 @@ export function RequestIdeas({ bottles, bottleId, onBack, onShowIdeas }: Request
   return (
     <section className="admin-panel admin-request">
       <button type="button" className="admin-back" onClick={onBack}>
-        ← {from?.name ?? t('admin:back')}
+        ← {backLabel}
       </button>
       <h2>{t('admin:requestIdeas')}</h2>
       {status.kind === 'sent' ? (

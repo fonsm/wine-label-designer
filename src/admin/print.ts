@@ -1,5 +1,5 @@
 // Print from a design file (the owner's plan of 2026-12-08): the shop owner downloads an order's
-// design file from Content → Files and opens it on the bottle's page in the admin. The print PDF
+// design file from Content → Files and opens it in the admin's "Orders" tab. The print PDF
 // is made here, in the browser, from the design, with the shop's bottle; the shopper's PDF is
 // not needed, so a broken or altered one does not matter. Nothing is uploaded.
 import type { Design } from '../model/schema';
@@ -36,6 +36,25 @@ export function printWarnings(design: Design, bottle: AdminBottle): PrintWarning
     warnings.push({ kind: 'otherSize', widthMm, heightMm });
   }
   return warnings;
+}
+
+/**
+ * The bottle a design file was made for, as well as the shop's bottles say: its shape counts most,
+ * then its label size, then whether it offers the collar label the design has.
+ */
+export function bottleForDesign(
+  design: Design,
+  bottles: readonly AdminBottle[],
+): AdminBottle | undefined {
+  const score = (bottle: AdminBottle) => {
+    const kinds = printWarnings(design, bottle).map((warning) => warning.kind);
+    const collar = design.collar.enabled && collarBottle(bottle) !== null;
+    return (
+      (kinds.includes('otherBottle') ? 0 : 4) + (kinds.includes('otherSize') ? 0 : 2) + +collar
+    );
+  };
+  const best = Math.max(...bottles.map(score));
+  return bottles.find((bottle) => score(bottle) === best);
 }
 
 /** The PDF's name: the design file's, so it is found next to it. */

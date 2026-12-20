@@ -8,6 +8,7 @@ import {
   localDate,
   recreateBottles,
   similarityOthers,
+  requestGroup,
   requestIdeas,
   requestsForBottle,
   sizeText,
@@ -189,5 +190,28 @@ describe('recreating an approved idea for other bottles', () => {
       ],
     );
     expect(others.map((each) => each.id)).toEqual(['gold-classic', 'tiles']);
+  });
+});
+
+describe('requestGroup (where the "Ideas" tab shows a request)', () => {
+  const asked = request('r1', ['1']);
+  it('waiting: an idea of it waits for the shop owner, whatever else is going on', () => {
+    expect(requestGroup(asked, [idea('a', 'gold', 1)])).toBe('waiting');
+    expect(requestGroup({ ...asked, status: 'working' }, [idea('a', 'gold', 1)])).toBe('waiting');
+  });
+
+  it('working: Claude still makes ideas, a new version or an answer', () => {
+    expect(requestGroup({ ...asked, status: 'open' }, [])).toBe('working');
+    const revision = idea('a', 'gold', 1, { status: 'revision_requested' });
+    expect(requestGroup(asked, [revision])).toBe('working');
+    // Followed by a newer version that is decided: nothing left to do.
+    const newer = idea('b', 'gold', 2, { status: 'approved' });
+    expect(requestGroup(asked, [revision, newer])).toBe('decided');
+  });
+
+  it('decided: everything else, also without ideas; ideas of other requests do not count', () => {
+    expect(requestGroup(asked, [])).toBe('decided');
+    expect(requestGroup(asked, [idea('a', 'gold', 1, { status: 'rejected' })])).toBe('decided');
+    expect(requestGroup(asked, [idea('a', 'gold', 1, { requestId: 'r2' })])).toBe('decided');
   });
 });

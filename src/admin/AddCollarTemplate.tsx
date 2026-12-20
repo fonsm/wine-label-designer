@@ -1,19 +1,18 @@
-// "Add existing template": the shop's templates of a kind (label or collar) this bottle does not
-// have yet, those for the bottle's size first, searchable by name. Adding links one after the
+// "Add existing collar template": the shop's collar templates this bottle does not have yet,
+// those for the bottle's size first, searchable by name. Adding links one after the
 // bottle's others, so the shop owner never has to edit the Bottle entry itself.
 import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { parseCollarTemplateFile } from '../collar/templateFile';
-import { listAllTemplates, type AdminBottle, type AdminTemplate, type TemplateKind } from './api';
+import { listAllTemplates, type AdminBottle, type AdminTemplate } from './api';
 import { collarBottle } from './collar';
 import { collarSheet } from '../collar/sheet';
-import { TemplatePreview, storedDesign } from './TemplateList';
+import { CollarPreview } from './previews';
 import { errorText } from './errorText';
 
-interface AddTemplateProps {
+interface AddCollarTemplateProps {
   bottle: AdminBottle;
-  kind: TemplateKind;
-  /** The bottle's templates of this kind (not offered again). */
+  /** The bottle's collar templates (not offered again). */
   ids: readonly string[];
   onAdd: (template: AdminTemplate) => Promise<void>;
   onClose: () => void;
@@ -24,31 +23,20 @@ type Size = { widthMm: number; heightMm: number };
 const tenth = (mm: number) => String(Math.round(mm * 10) / 10);
 const sizeText = (size: Size) => `${tenth(size.widthMm)} × ${tenth(size.heightMm)} mm`;
 
-/** The size a template was made for: a label's, or a collar template's sheet. */
-function templateSize(
-  kind: TemplateKind,
-  template: AdminTemplate,
-  bottle: AdminBottle,
-): Size | null {
-  if (kind === 'label') return storedDesign(template)?.labelSize ?? null;
+/** The size of the collar sheet a template was made for. */
+function templateSize(template: AdminTemplate, bottle: AdminBottle): Size | null {
   const shape = collarBottle(bottle);
   return shape && parseCollarTemplateFile(template.design, shape);
 }
 
-/** The bottle's size for templates of a kind. */
-function bottleSize(kind: TemplateKind, bottle: AdminBottle): Size | null {
-  if (kind === 'label') return bottle.labelSize;
+/** The bottle's collar sheet. */
+function bottleSize(bottle: AdminBottle): Size | null {
   const shape = collarBottle(bottle);
   const sheet = shape && collarSheet(shape);
   return sheet && { widthMm: sheet.widthMm, heightMm: sheet.heightMm };
 }
 
-const TEXTS = {
-  label: { title: 'admin:otherTemplates', none: 'admin:noOtherTemplates' },
-  collar: { title: 'admin:otherCollarTemplates', none: 'admin:noOtherCollarTemplates' },
-} as const;
-
-export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplateProps) {
+export function AddCollarTemplate({ bottle, ids, onAdd, onClose }: AddCollarTemplateProps) {
   const t = useT();
   const listId = useId();
   const searchId = useId();
@@ -59,7 +47,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
 
   useEffect(() => {
     let active = true;
-    listAllTemplates(undefined, kind)
+    listAllTemplates(undefined, 'collar')
       .then((templates) => {
         if (active) setAll(templates);
       })
@@ -69,12 +57,12 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
     return () => {
       active = false;
     };
-  }, [kind]);
+  }, []);
 
   /** The size a template was made for, if it differs from the bottle's. */
-  const wanted = bottleSize(kind, bottle);
+  const wanted = bottleSize(bottle);
   function otherSize(template: AdminTemplate): string | null {
-    const size = templateSize(kind, template, bottle);
+    const size = templateSize(template, bottle);
     if (!size || !wanted) return null;
     const same =
       Math.abs(size.widthMm - wanted.widthMm) < 0.05 &&
@@ -104,7 +92,7 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
   return (
     <section className="admin-add" aria-labelledby={listId}>
       <div className="admin-add-head">
-        <h3 id={listId}>{t(TEXTS[kind].title)}</h3>
+        <h5 id={listId}>{t('admin:otherCollarTemplates')}</h5>
         <button type="button" onClick={onClose}>
           {t('admin:close')}
         </button>
@@ -128,14 +116,14 @@ export function AddTemplate({ bottle, kind, ids, onAdd, onClose }: AddTemplatePr
           />
         </div>
       )}
-      {all !== null && choices.length === 0 && !query && <p>{t(TEXTS[kind].none)}</p>}
+      {all !== null && choices.length === 0 && !query && <p>{t('admin:noOtherCollarTemplates')}</p>}
       {choices.length > 0 && (
         <ul className="admin-templates" aria-labelledby={listId}>
           {choices.map((template) => {
             const size = otherSize(template);
             return (
               <li key={template.id}>
-                <TemplatePreview template={template} kind={kind} bottle={bottle} />
+                <CollarPreview template={template} bottle={bottle} />
                 {/* The name is the shop's own text. */}
                 <strong>{template.name}</strong>
                 <span className="admin-actions">

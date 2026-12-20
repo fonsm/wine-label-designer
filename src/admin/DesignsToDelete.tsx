@@ -1,4 +1,4 @@
-// "Designs to delete" on the admin start page (src/admin/deletion.ts; AGENTS.md, "My label
+// "Designs to delete" in the admin's "Orders" tab (src/admin/deletion.ts; AGENTS.md, "My label
 // designs", point 3): the design files the Flow workflows listed, deleted permanently after the
 // shop owner confirms. Files not found stay listed until the shop owner takes them off.
 import { useEffect, useId, useState } from 'react';
@@ -78,7 +78,7 @@ export function DesignsToDelete() {
 
   return (
     <section className="admin-deletion" aria-labelledby={headingId}>
-      <h2 id={headingId}>{t('admin:deletionTitle')}</h2>
+      <h3 id={headingId}>{t('admin:deletionTitle')}</h3>
       <p>{t('admin:deletionIntro')}</p>
       {state.kind === 'loading' && <p role="status">{t('admin:deletionLoading')}</p>}
       {step.kind === 'done' && (

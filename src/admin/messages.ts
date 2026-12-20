@@ -3,7 +3,6 @@
 
 export interface AdminMessages {
   title: string;
-  intro: string;
   loading: string;
   bottles: string;
   noBottles: string;
@@ -31,29 +30,13 @@ export interface AdminMessages {
   saveFailed: string;
   tooLarge: string;
   brokenDesign: string;
-  addExisting: string;
-  /** "Add from library": the app's own templates, several at once. */
-  addLibrary: string;
-  libraryTitle: string;
-  libraryHint: string;
-  /** The bottle has every template of the library. */
-  libraryNone: string;
-  /** The library has nothing in the bottle's label size. */
-  libraryNoSize: string;
-  libraryAdd: string;
-  libraryAdding: string;
-  libraryNothing: string;
-  libraryAdded: string;
-  otherTemplates: string;
   loadingOther: string;
-  noOtherTemplates: string;
   search: string;
   add: string;
   otherSize: string;
   close: string;
   graphics: string;
   graphicsIntro: string;
-  manageGraphics: string;
   rankingTitle: string;
   rankingIntro: string;
   rankingRank: string;
@@ -141,7 +124,6 @@ export interface AdminMessages {
   printWorking: string;
   printFailed: string;
   ideasTitle: string;
-  ideasIntro: string;
   ideasOpen: string;
   ideasWaiting: string;
   ideasSetup: string;
@@ -152,11 +134,8 @@ export interface AdminMessages {
   ideasAllBottles: string;
   ideasNone: string;
   ideasBroken: string;
-  bottleIdeasTitle: string;
-  bottleIdeasIntro: string;
   bottleIdeasNoSize: string;
   requestIdeas: string;
-  showBottleIdeas: string;
   requestBrief: string;
   requestBriefHint: string;
   requestCount: string;
@@ -245,11 +224,80 @@ export interface AdminMessages {
   chatEmpty: string;
   chatFull: string;
   chatSetup: string;
+  sections: string;
+  tabTemplates: string;
+  tabIdeas: string;
+  tabOrders: string;
+  tabSettings: string;
+  backToTemplates: string;
+  backToIdeas: string;
+  backToReview: string;
+  askIdeas: string;
+  newFor: string;
+  offeredOn: string;
+  occasion: string;
+  filterAll: string;
+  noBottle: string;
+  galleryNone: string;
+  templatesFailed: string;
+  openTemplate: string;
+  brokenTemplate: string;
+  stateOffered: string;
+  stateReady: string;
+  stateMissing: string;
+  stateBroken: string;
+  offer: string;
+  takeOff: string;
+  recreateOne: string;
+  adjust: string;
+  editDesign: string;
+  editDesignSize: string;
+  copyTemplate: string;
+  copyFor: string;
+  copyName: string;
+  chosenTemplates: string;
+  chosen_one: string;
+  chosen_other: string;
+  offerOn: string;
+  clear: string;
+  offeredOne: string;
+  offeredMany: string;
+  offeredAlready: string;
+  takenOff: string;
+  chooseFor: string;
+  bottlesIntro: string;
+  addTemplates: string;
+  tooMany: string;
+  moveFront: string;
+  moveLeft: string;
+  moveRight: string;
+  reviewTitle: string;
+  reviewIntro: string;
+  reviewNone: string;
+  reviewOriginal: string;
+  reviewNew: string;
+  reviewPassed: string;
+  reviewUnchecked: string;
+  reviewLook: string;
+  reviewLower: string;
+  reviewHigher: string;
+  reviewWidth: string;
+  reviewReady_one: string;
+  reviewReady_other: string;
+  reviewSave_one: string;
+  reviewSave_other: string;
+  askClaude: string;
+  askClaudeBrief: string;
+  leaveOut: string;
+  groupWaiting: string;
+  groupWorking: string;
+  groupDecided: string;
+  ideasNoneWaiting: string;
+  printBottle: string;
 }
 
 const en: AdminMessages = {
-  title: 'Label templates',
-  intro: "Your shop's bottles. Choose one to see and edit its label templates.",
+  title: 'Wine labels',
   loading: "Loading your shop's bottles…",
   bottles: 'Bottles',
   noBottles: 'No bottles yet. Create entries of the "Bottle" metaobject first.',
@@ -280,20 +328,7 @@ const en: AdminMessages = {
     'The template is too large for Shopify ({{size}} kB, at most {{max}} kB). Remove photos or make them smaller.',
   brokenDesign:
     'This template could not be opened: it is not a valid design. You can start it again from an empty label.',
-  addExisting: 'Add existing template',
-  addLibrary: 'Add from library',
-  libraryTitle: 'Template library',
-  libraryHint:
-    'Choose the templates this bottle should offer. Shoppers see them as soon as they are added; you can edit each one afterwards.',
-  libraryNone: 'This bottle already has every library template of its label size.',
-  libraryNoSize: 'The library has no templates for a label of {{size}} yet.',
-  libraryAdd: 'Add chosen templates',
-  libraryAdding: 'Adding…',
-  libraryNothing: 'Choose at least one template.',
-  libraryAdded: 'Templates added: {{number}}',
-  otherTemplates: 'Templates in your shop',
   loadingOther: "Loading your shop's templates…",
-  noOtherTemplates: 'Every template of your shop is already on this bottle.',
   search: 'Search by name',
   add: 'Add',
   otherSize: 'Made for {{size}}; it is fitted to this bottle.',
@@ -301,7 +336,6 @@ const en: AdminMessages = {
   graphics: 'Shop graphics',
   graphicsIntro:
     'Your own drawings for labels (SVG). Shoppers and the template editor find them in the designer under "From the shop".',
-  manageGraphics: 'Manage graphics',
   rankingTitle: 'Best-selling templates',
   rankingIntro:
     'How often each label template was ordered, counted by the shop’s Flow workflow "Save label designs" from the day it was switched on.',
@@ -392,9 +426,9 @@ const en: AdminMessages = {
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
   withSeal: 'With a seal on the band',
   sealPhoto: 'Shoppers can fill the seal with their own photo',
-  printTitle: 'Print from a design file',
+  printTitle: 'Print an order again',
   printHint:
-    'Choose the design file of an order (Content → Files: order-…-design-….json). The print PDF is made here, from the design, with this bottle and its collar. Nothing is uploaded.',
+    "Choose the order's design file (Content → Files: order-…-design-….json). The page finds the bottle by itself and makes the print PDF here, with the bottle's collar. Nothing is uploaded.",
   printChoose: 'Design file',
   printReady: 'Design {{id}}, template {{template}}',
   printNoId: 'without a design ID',
@@ -406,8 +440,6 @@ const en: AdminMessages = {
   printWorking: 'Making the print PDF …',
   printFailed: 'The print PDF could not be made. Please try again.',
   ideasTitle: 'Template ideas',
-  ideasIntro:
-    'Ask Claude for new label templates for your bottles, then approve, revise or reject each idea.',
   ideasOpen: 'Show template ideas',
   ideasWaiting: 'Ideas waiting for your review: {{count}}',
   ideasSetup:
@@ -418,14 +450,11 @@ const en: AdminMessages = {
     'Each idea is checked and drawn here, in your browser, as designed and with long buyer texts. An idea becomes a template only when you approve it.',
   ideasFilter: 'Bottle',
   ideasAllBottles: 'All bottles',
-  ideasNone: "No requests yet. Request label ideas on a bottle's page.",
+  ideasNone: 'No requests yet. Choose "Request label ideas" to ask Claude for new templates.',
   ideasBroken: 'An entry could not be read (field "{{field}}"): {{id}}',
-  bottleIdeasTitle: 'Label ideas',
-  bottleIdeasIntro: "Claude makes ideas at exactly this bottle's label size ({{size}}).",
   bottleIdeasNoSize:
     "Set this bottle's label width and height first: ideas are made at exactly that size.",
   requestIdeas: 'Request label ideas',
-  showBottleIdeas: 'Show the ideas for this bottle',
   requestBrief: 'What should the labels be like?',
   requestBriefHint: 'For example: weddings, playful, with a little gold.',
   requestCount: 'Ideas per label size',
@@ -500,13 +529,13 @@ const en: AdminMessages = {
   ideaDeleted: '"{{name}}" was deleted.',
   ideaDeleteFailed: 'The idea could not be deleted: {{details}}',
   ideaNotLinked:
-    'The template "{{name}}" was created, but {{bottles}} did not take it. Add it there with "Add existing template".',
+    'The template "{{name}}" was created, but {{bottles}} did not take it. Offer it there under "Templates".',
   ideaDecisionFailed: 'The template was added, but the decision could not be saved: {{details}}',
   recreate: 'Recreate for other bottles',
   recreateHint:
     'Claude lays this design out again for each label size you choose. Bottles with the same label size share one label.',
   recreateNone:
-    'No other bottle has another label size. Bottles with this label size can use the template as it is ("Add existing template" on the bottle\'s page).',
+    'No other bottle has another label size. Bottles with this label size can use the template as it is (offer it under "Templates").',
   recreateAsked: '{{bottle}}, requested before',
   recreateSend: 'Send request',
   recreateCancel: 'Cancel',
@@ -525,12 +554,86 @@ const en: AdminMessages = {
   chatFull: 'This conversation is full. Ask for a revision to go on with a new version.',
   chatSetup:
     'Your shop is not ready for messages yet: add the fields "chat_shop" and "chat_claude" (JSON) to the metaobject definition "Template idea", as the app\'s setup guide describes.',
+  sections: 'Sections',
+  tabTemplates: 'Templates',
+  tabIdeas: 'Ideas',
+  tabOrders: 'Orders',
+  tabSettings: 'Settings',
+  backToTemplates: 'Back to the templates',
+  backToIdeas: 'Back to the ideas',
+  backToReview: 'Back to the check',
+  askIdeas: 'Ask Claude for ideas',
+  newFor: 'New template for:',
+  offeredOn: 'Offered on',
+  occasion: 'Occasion',
+  filterAll: 'All',
+  noBottle: 'No bottle yet',
+  galleryNone: 'No template matches. Choose another bottle or occasion.',
+  templatesFailed: "Your shop's templates could not be loaded: {{details}}",
+  openTemplate: 'Open {{name}}',
+  brokenTemplate: 'This template is not a valid design. Take it off its bottles.',
+  stateOffered: 'Offered, {{size}}',
+  stateReady: 'Not offered, {{size}}',
+  stateMissing: 'No {{size}} version yet',
+  stateBroken: 'Cannot be offered',
+  offer: 'Offer',
+  takeOff: 'Take off',
+  recreateOne: 'Recreate',
+  adjust: 'Adjust',
+  editDesign: 'Edit design',
+  editDesignSize: 'Edit design ({{size}})',
+  copyTemplate: 'Copy as new template',
+  copyFor: 'Copy for:',
+  copyName: '{{name}}, copy',
+  chosenTemplates: 'Chosen templates',
+  chosen_one: '{{count}} template chosen',
+  chosen_other: '{{count}} templates chosen',
+  offerOn: 'Offer on:',
+  clear: 'Clear',
+  offeredOne: 'Now offered on {{bottle}}: {{name}}',
+  offeredMany: '{{count}} templates are now offered on {{bottle}}.',
+  offeredAlready: 'Already offered on {{bottle}}.',
+  takenOff: 'No longer offered on {{bottle}}: {{name}}. The template stays under "Templates".',
+  chooseFor:
+    'Tick the templates for {{bottle}}, then choose "{{bottle}}" in the bar at the bottom.',
+  bottlesIntro: 'What buyers see for each bottle, in this order.',
+  addTemplates: 'Add templates',
+  tooMany: 'This bottle has {{number}} templates. Buyers see only the first {{max}} of them.',
+  moveFront: 'Move to the front',
+  moveLeft: 'Move left',
+  moveRight: 'Move right',
+  reviewTitle: 'Recreate for {{bottle}}',
+  reviewIntro:
+    "This bottle's label is {{size}}. The app has laid each template out again. Look at them, then save. The originals stay as they are.",
+  reviewNone: 'Nothing left to recreate.',
+  reviewOriginal: 'Original, {{size}}',
+  reviewNew: 'New, {{size}}',
+  reviewPassed: 'All checks passed: every text fits and is easy to read.',
+  reviewUnchecked: 'This version could not be checked. Please look closely.',
+  reviewLook: 'Please look closely:',
+  reviewLower: 'A picture is {{percent}} % lower than before: round shapes may look squashed.',
+  reviewHigher: 'A picture is {{percent}} % higher than before: round shapes may look stretched.',
+  reviewWidth:
+    "This bottle's label has another width, which the app cannot lay out by itself. Adjust it in the designer, or ask Claude.",
+  reviewReady_one:
+    '{{count}} more template already has this label size and is added too: {{names}}',
+  reviewReady_other:
+    '{{count}} more templates already have this label size and are added too: {{names}}',
+  reviewSave_one: 'Save and offer on {{bottle}}',
+  reviewSave_other: 'Save all {{count}} and offer on {{bottle}}',
+  askClaude: 'Ask Claude instead',
+  askClaudeBrief:
+    'Please make our template "{{name}}" for this label size: keep its motif and colours, and lay it out anew.',
+  leaveOut: 'Leave out',
+  groupWaiting: 'Waiting for your decision',
+  groupWorking: 'With Claude',
+  groupDecided: 'Decided',
+  ideasNoneWaiting: 'No idea waits for your decision.',
+  printBottle: 'Print for this bottle',
 };
 
 const de: AdminMessages = {
-  title: 'Etikettenvorlagen',
-  intro:
-    'Die Flaschen Ihres Shops. Wählen Sie eine, um ihre Etikettenvorlagen zu sehen und zu bearbeiten.',
+  title: 'Weinetiketten',
   loading: 'Die Flaschen Ihres Shops werden geladen …',
   bottles: 'Flaschen',
   noBottles: 'Noch keine Flaschen. Legen Sie zuerst Einträge des Metaobjekts „Bottle“ an.',
@@ -561,20 +664,7 @@ const de: AdminMessages = {
     'Die Vorlage ist zu groß für Shopify ({{size}} kB, höchstens {{max}} kB). Entfernen Sie Fotos oder machen Sie sie kleiner.',
   brokenDesign:
     'Diese Vorlage konnte nicht geöffnet werden: Sie ist kein gültiges Design. Sie können sie mit einem leeren Etikett neu beginnen.',
-  addExisting: 'Vorhandene Vorlage hinzufügen',
-  addLibrary: 'Aus der Bibliothek hinzufügen',
-  libraryTitle: 'Vorlagenbibliothek',
-  libraryHint:
-    'Wählen Sie die Vorlagen, die diese Flasche anbieten soll. Kunden sehen sie, sobald sie hinzugefügt sind; danach können Sie jede bearbeiten.',
-  libraryNone: 'Diese Flasche hat schon alle Vorlagen aus der Bibliothek in ihrer Etikettengröße.',
-  libraryNoSize: 'Für ein Etikett von {{size}} gibt es noch keine Vorlagen in der Bibliothek.',
-  libraryAdd: 'Gewählte Vorlagen hinzufügen',
-  libraryAdding: 'Wird hinzugefügt …',
-  libraryNothing: 'Wählen Sie mindestens eine Vorlage.',
-  libraryAdded: 'Hinzugefügte Vorlagen: {{number}}',
-  otherTemplates: 'Vorlagen in Ihrem Shop',
   loadingOther: 'Die Vorlagen Ihres Shops werden geladen …',
-  noOtherTemplates: 'Alle Vorlagen Ihres Shops sind bereits an dieser Flasche.',
   search: 'Nach Name suchen',
   add: 'Hinzufügen',
   otherSize: 'Erstellt für {{size}}; wird an diese Flasche angepasst.',
@@ -582,7 +672,6 @@ const de: AdminMessages = {
   graphics: 'Shop-Grafiken',
   graphicsIntro:
     'Ihre eigenen Zeichnungen für Etiketten (SVG). Kunden und der Vorlagen-Editor finden sie im Designer unter „Aus dem Shop“.',
-  manageGraphics: 'Grafiken verwalten',
   rankingTitle: 'Meistverkaufte Vorlagen',
   rankingIntro:
     'Wie oft jede Etikettenvorlage bestellt wurde, gezählt vom Flow-Workflow „Save label designs“ des Shops, ab dem Tag, an dem er eingeschaltet wurde.',
@@ -674,9 +763,9 @@ const de: AdminMessages = {
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
   withSeal: 'Mit Siegel auf dem Band',
   sealPhoto: 'Kunden können das Siegel mit ihrem eigenen Foto füllen',
-  printTitle: 'Aus einer Design-Datei drucken',
+  printTitle: 'Eine Bestellung noch einmal drucken',
   printHint:
-    'Wählen Sie die Design-Datei einer Bestellung (Inhalte → Dateien: order-…-design-….json). Das Druck-PDF wird hier aus dem Design erstellt, mit dieser Flasche und ihrem Halsetikett. Es wird nichts hochgeladen.',
+    'Wählen Sie die Designdatei der Bestellung (Inhalt → Dateien: order-…-design-….json). Die Seite findet die Flasche selbst und erstellt das Druck-PDF hier, mit dem Halsetikett der Flasche. Nichts wird hochgeladen.',
   printChoose: 'Design-Datei',
   printReady: 'Design {{id}}, Vorlage {{template}}',
   printNoId: 'ohne Design-ID',
@@ -688,8 +777,6 @@ const de: AdminMessages = {
   printWorking: 'Das Druck-PDF wird erstellt …',
   printFailed: 'Das Druck-PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
   ideasTitle: 'Vorlagen-Ideen',
-  ideasIntro:
-    'Lassen Sie Claude neue Etikettenvorlagen für Ihre Flaschen entwerfen, und nehmen Sie jede Idee an, lassen Sie sie überarbeiten oder lehnen Sie sie ab.',
   ideasOpen: 'Vorlagen-Ideen anzeigen',
   ideasWaiting: 'Ideen, die auf Ihre Prüfung warten: {{count}}',
   ideasSetup:
@@ -700,14 +787,12 @@ const de: AdminMessages = {
     'Jede Idee wird hier in Ihrem Browser geprüft und gezeichnet, wie entworfen und mit langen Käufertexten. Eine Idee wird erst zur Vorlage, wenn Sie sie annehmen.',
   ideasFilter: 'Flasche',
   ideasAllBottles: 'Alle Flaschen',
-  ideasNone: 'Noch keine Anfragen. Fragen Sie Etikett-Ideen auf der Seite einer Flasche an.',
+  ideasNone:
+    'Noch keine Anfragen. Wählen Sie „Etikettenideen anfordern“, um Claude um neue Vorlagen zu bitten.',
   ideasBroken: 'Ein Eintrag konnte nicht gelesen werden (Feld „{{field}}“): {{id}}',
-  bottleIdeasTitle: 'Etikett-Ideen',
-  bottleIdeasIntro: 'Claude entwirft Ideen genau in der Etikettengröße dieser Flasche ({{size}}).',
   bottleIdeasNoSize:
     'Legen Sie zuerst Breite und Höhe des Etiketts dieser Flasche fest: Ideen werden genau in dieser Größe entworfen.',
   requestIdeas: 'Etikett-Ideen anfragen',
-  showBottleIdeas: 'Ideen für diese Flasche anzeigen',
   requestBrief: 'Wie sollen die Etiketten sein?',
   requestBriefHint: 'Zum Beispiel: Hochzeiten, verspielt, mit etwas Gold.',
   requestCount: 'Ideen je Etikettengröße',
@@ -782,14 +867,14 @@ const de: AdminMessages = {
   ideaDeleted: '„{{name}}“ wurde gelöscht.',
   ideaDeleteFailed: 'Die Idee konnte nicht gelöscht werden: {{details}}',
   ideaNotLinked:
-    'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Fügen Sie sie dort mit „Vorhandene Vorlage hinzufügen“ hinzu.',
+    'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Bieten Sie sie dort unter „Vorlagen“ an.',
   ideaDecisionFailed:
     'Die Vorlage wurde hinzugefügt, aber die Entscheidung konnte nicht gespeichert werden: {{details}}',
   recreate: 'Für andere Flaschen übernehmen',
   recreateHint:
     'Claude ordnet diesen Entwurf für jede gewählte Etikettengröße neu an. Flaschen mit derselben Etikettengröße teilen sich ein Etikett.',
   recreateNone:
-    'Keine andere Flasche hat eine andere Etikettengröße. Flaschen mit dieser Etikettengröße können die Vorlage unverändert nutzen („Vorhandene Vorlage hinzufügen“ auf der Seite der Flasche).',
+    'Keine andere Flasche hat eine andere Etikettengröße. Flaschen mit dieser Größe können die Vorlage unverändert nutzen (unter „Vorlagen“ anbieten).',
   recreateAsked: '{{bottle}}, bereits angefragt',
   recreateSend: 'Anfrage senden',
   recreateCancel: 'Abbrechen',
@@ -809,6 +894,84 @@ const de: AdminMessages = {
     'Diese Unterhaltung ist voll. Lassen Sie die Idee überarbeiten, um mit einer neuen Version weiterzumachen.',
   chatSetup:
     'Ihr Shop ist für Nachrichten noch nicht bereit: Ergänzen Sie in der Metaobjekt-Definition „Template idea“ die Felder „chat_shop“ und „chat_claude“ (JSON), wie in der Einrichtungsanleitung der App beschrieben.',
+  sections: 'Bereiche',
+  tabTemplates: 'Vorlagen',
+  tabIdeas: 'Ideen',
+  tabOrders: 'Bestellungen',
+  tabSettings: 'Einstellungen',
+  backToTemplates: 'Zurück zu den Vorlagen',
+  backToIdeas: 'Zurück zu den Ideen',
+  backToReview: 'Zurück zur Prüfung',
+  askIdeas: 'Claude um Ideen bitten',
+  newFor: 'Neue Vorlage für:',
+  offeredOn: 'Angeboten bei',
+  occasion: 'Anlass',
+  filterAll: 'Alle',
+  noBottle: 'Noch keine Flasche',
+  galleryNone: 'Keine Vorlage passt. Wählen Sie eine andere Flasche oder einen anderen Anlass.',
+  templatesFailed: 'Die Vorlagen Ihres Shops konnten nicht geladen werden: {{details}}',
+  openTemplate: '{{name}} öffnen',
+  brokenTemplate: 'Diese Vorlage ist kein gültiges Design. Nehmen Sie sie von ihren Flaschen.',
+  stateOffered: 'Im Angebot, {{size}}',
+  stateReady: 'Nicht im Angebot, {{size}}',
+  stateMissing: 'Noch keine Fassung in {{size}}',
+  stateBroken: 'Kann nicht angeboten werden',
+  offer: 'Anbieten',
+  takeOff: 'Wegnehmen',
+  recreateOne: 'Neu anlegen',
+  adjust: 'Anpassen',
+  editDesign: 'Design bearbeiten',
+  editDesignSize: 'Design bearbeiten ({{size}})',
+  copyTemplate: 'Als neue Vorlage kopieren',
+  copyFor: 'Kopie für:',
+  copyName: '{{name}}, Kopie',
+  chosenTemplates: 'Gewählte Vorlagen',
+  chosen_one: '{{count}} Vorlage gewählt',
+  chosen_other: '{{count}} Vorlagen gewählt',
+  offerOn: 'Anbieten bei:',
+  clear: 'Auswahl aufheben',
+  offeredOne: 'Jetzt im Angebot bei {{bottle}}: {{name}}',
+  offeredMany: '{{count}} Vorlagen sind jetzt im Angebot bei {{bottle}}.',
+  offeredAlready: 'Bereits im Angebot bei {{bottle}}.',
+  takenOff: 'Nicht mehr im Angebot bei {{bottle}}: {{name}}. Die Vorlage bleibt unter „Vorlagen“.',
+  chooseFor:
+    'Haken Sie die Vorlagen für {{bottle}} an und wählen Sie dann unten in der Leiste „{{bottle}}“.',
+  bottlesIntro: 'Was Kunden bei jeder Flasche sehen, in dieser Reihenfolge.',
+  addTemplates: 'Vorlagen hinzufügen',
+  tooMany: 'Diese Flasche hat {{number}} Vorlagen. Kunden sehen nur die ersten {{max}} davon.',
+  moveFront: 'Ganz nach vorn',
+  moveLeft: 'Nach links',
+  moveRight: 'Nach rechts',
+  reviewTitle: 'Neu anlegen für {{bottle}}',
+  reviewIntro:
+    'Das Etikett dieser Flasche ist {{size}} groß. Die App hat jede Vorlage neu angeordnet. Sehen Sie sie an und speichern Sie dann. Die Originale bleiben, wie sie sind.',
+  reviewNone: 'Nichts mehr neu anzulegen.',
+  reviewOriginal: 'Das Original, {{size}}',
+  reviewNew: 'Neu, {{size}}',
+  reviewPassed: 'Alle Prüfungen bestanden: Jeder Text passt und ist gut lesbar.',
+  reviewUnchecked: 'Diese Fassung konnte nicht geprüft werden. Bitte sehen Sie genau hin.',
+  reviewLook: 'Bitte sehen Sie genau hin:',
+  reviewLower:
+    'Ein Bild ist {{percent}} % niedriger als vorher: Runde Formen können gestaucht wirken.',
+  reviewHigher:
+    'Ein Bild ist {{percent}} % höher als vorher: Runde Formen können gestreckt wirken.',
+  reviewWidth:
+    'Das Etikett dieser Flasche hat eine andere Breite; das kann die App nicht selbst anordnen. Passen Sie die Vorlage im Designer an oder bitten Sie Claude.',
+  reviewReady_one:
+    '{{count}} weitere Vorlage hat schon diese Etikettengröße und kommt dazu: {{names}}',
+  reviewReady_other:
+    '{{count}} weitere Vorlagen haben schon diese Etikettengröße und kommen dazu: {{names}}',
+  reviewSave_one: 'Speichern und bei {{bottle}} anbieten',
+  reviewSave_other: 'Alle {{count}} speichern und bei {{bottle}} anbieten',
+  askClaude: 'Lieber Claude bitten',
+  askClaudeBrief:
+    'Bitte erstellen Sie unsere Vorlage „{{name}}“ für diese Etikettengröße: Motiv und Farben bleiben, die Anordnung ist neu.',
+  leaveOut: 'Weglassen',
+  groupWaiting: 'Wartet auf Ihre Entscheidung',
+  groupWorking: 'Bei Claude',
+  groupDecided: 'Entschieden',
+  ideasNoneWaiting: 'Keine Idee wartet auf Ihre Entscheidung.',
+  printBottle: 'Für diese Flasche drucken',
 };
 
 export const adminMessages = { en, de } as const;

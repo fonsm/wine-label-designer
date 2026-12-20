@@ -32,10 +32,14 @@ import {
   ideaTitle,
   issueLabelKey,
   localDate,
+  REQUEST_GROUPS,
+  requestGroup,
   requestIdeas,
   requestsForBottle,
   similarityOthers,
   sizeText,
+  waitingIdeas,
+  type RequestGroup,
 } from './ideaReview';
 import { printBottle } from './print';
 import { RecreateIdea } from './RecreateIdea';
@@ -48,7 +52,7 @@ import {
   type TemplateIdea,
   type TemplateRequest,
 } from './templateIdeas';
-import { storedDesign } from './TemplateList';
+import { storedDesign } from './previews';
 
 type Loaded =
   | { kind: 'loading' }
@@ -59,9 +63,23 @@ type Loaded =
       requests: TemplateRequest[];
       ideas: TemplateIdea[];
       broken: Refused[];
+      /** Each request's part of the page. */
+      groups: Groups;
       /** The shop's label templates: an idea must not copy them. */
       shopTemplates: { id: string; handle: string; design: Design }[];
     };
+
+type Groups = Record<string, RequestGroup>;
+
+/** A request stays in its part while the page is open, so nothing jumps or loses its text. */
+const groupsOf = (
+  known: Groups,
+  requests: readonly TemplateRequest[],
+  ideas: readonly TemplateIdea[],
+): Groups =>
+  Object.fromEntries(
+    requests.map((request) => [request.id, known[request.id] ?? requestGroup(request, ideas)]),
+  );
 
 type Check = { kind: 'done'; result: IdeaCheckResult } | { kind: 'failed'; details: string };
 
@@ -69,7 +87,8 @@ interface TemplateIdeasProps {
   bottles: AdminBottle[];
   /** Only this bottle's requests, or all of them. */
   bottleId: string | null;
-  onBack: () => void;
+  /** To the form that asks for new ideas. */
+  onRequest: () => void;
   /** A bottle's list of label templates changed in the shop. */
   onTemplateIds: (bottleId: string, ids: string[]) => void;
 }
@@ -83,7 +102,7 @@ const pageLanguage = () => document.documentElement.lang || 'en';
 export default function TemplateIdeasPage({
   bottles,
   bottleId,
-  onBack,
+  onRequest,
   onTemplateIds,
 }: TemplateIdeasProps) {
   const t = useT();
@@ -118,6 +137,7 @@ export default function TemplateIdeasPage({
             requests: requests.requests,
             ideas: ideas.ideas,
             broken: [...requests.broken, ...ideas.broken],
+            groups: groupsOf({}, requests.requests, ideas.ideas),
             shopTemplates,
           });
         }
@@ -171,6 +191,7 @@ export default function TemplateIdeasPage({
                   requests: requests.requests,
                   ideas: ideas.ideas,
                   broken: [...requests.broken, ...ideas.broken],
+                  groups: groupsOf(current.groups, requests.requests, ideas.ideas),
                 }
               : current,
           );
@@ -208,17 +229,25 @@ export default function TemplateIdeasPage({
   /** A request to recreate an idea, shown at once. */
   function requested(request: TemplateRequest) {
     changes.current += 1;
-    setLoaded((current) =>
-      current.kind === 'ready' ? { ...current, requests: [request, ...current.requests] } : current,
-    );
+    setLoaded((current) => {
+      if (current.kind !== 'ready') return current;
+      const requests = [request, ...current.requests];
+      return { ...current, requests, groups: groupsOf(current.groups, requests, current.ideas) };
+    });
   }
+
+  const waitingCount = loaded.kind === 'ready' ? waitingIdeas(loaded.ideas) : 0;
 
   return (
     <section className="admin-panel admin-ideas">
-      <button type="button" className="admin-back" onClick={onBack}>
-        ← {bottles.find((bottle) => bottle.id === bottleId)?.name ?? t('admin:back')}
-      </button>
-      <h2>{t('admin:ideasTitle')}</h2>
+      <div className="admin-page-head">
+        <h2>{t('admin:ideasTitle')}</h2>
+        {loaded.kind === 'ready' && (
+          <button type="button" className="export-primary" onClick={onRequest}>
+            {t('admin:requestIdeas')}
+          </button>
+        )}
+      </div>
       <p className="admin-intro">{t('admin:ideasPageIntro')}</p>
       {loaded.kind === 'loading' && <p role="status">{t('admin:ideasLoading')}</p>}
       {loaded.kind === 'missing' && <p className="editor-hint">{t('admin:ideasSetup')}</p>}
@@ -252,28 +281,67 @@ export default function TemplateIdeasPage({
             </select>
           </div>
           {requestsForBottle(loaded.requests, filter).length === 0 && <p>{t('admin:ideasNone')}</p>}
-          {requestsForBottle(loaded.requests, filter).map((request) => (
-            <RequestSection
-              key={request.id}
-              request={request}
-              requests={loaded.requests}
-              ideas={requestIdeas(request, loaded.ideas)}
-              onSending={() => {
-                changes.current += 1;
-              }}
-              bottles={bottles}
-              checks={checks}
-              onChanged={changed}
-              onDeleted={deleted}
-              onRequested={requested}
-              onTemplateIds={onTemplateIds}
-            />
-          ))}
+          {REQUEST_GROUPS.map((group) => {
+            const requests = requestsForBottle(loaded.requests, filter).filter(
+              (request) => loaded.groups[request.id] === group,
+            );
+            if (requests.length === 0 && group !== 'waiting') return null;
+            const sections = (
+              <>
+                {requests.map((request) => (
+                  <RequestSection
+                    key={request.id}
+                    request={request}
+                    requests={loaded.requests}
+                    ideas={requestIdeas(request, loaded.ideas)}
+                    onSending={() => {
+                      changes.current += 1;
+                    }}
+                    bottles={bottles}
+                    checks={checks}
+                    onChanged={changed}
+                    onDeleted={deleted}
+                    onRequested={requested}
+                    onTemplateIds={onTemplateIds}
+                  />
+                ))}
+              </>
+            );
+            if (group === 'decided') {
+              return (
+                <details key={group} className="admin-idea-group">
+                  <summary>
+                    {t(GROUP_KEYS[group])} ({requests.length})
+                  </summary>
+                  {sections}
+                </details>
+              );
+            }
+            return (
+              <div key={group} className="admin-idea-group">
+                <h3>{t(GROUP_KEYS[group])}</h3>
+                {group === 'waiting' && (
+                  <p>
+                    {waitingCount > 0
+                      ? t('admin:ideasWaiting', { count: waitingCount })
+                      : t('admin:ideasNoneWaiting')}
+                  </p>
+                )}
+                {sections}
+              </div>
+            );
+          })}
         </>
       )}
     </section>
   );
 }
+
+const GROUP_KEYS = {
+  waiting: 'admin:groupWaiting',
+  working: 'admin:groupWorking',
+  decided: 'admin:groupDecided',
+} as const;
 
 const REQUEST_STATUS_KEYS = {
   open: 'admin:requestOpen',
@@ -319,9 +387,9 @@ function RequestSection({
   });
   return (
     <section className="admin-idea-request" aria-labelledby={headingId}>
-      <h3 id={headingId}>
+      <h4 id={headingId}>
         {t('admin:requestHeading', { date: request.requestedAt.slice(0, 10) })}
-      </h3>
+      </h4>
       {/* The brief and the bottles' names are the shop's own text. */}
       <blockquote>{request.brief}</blockquote>
       <p>{t('admin:requestFor', { bottles: names.join(', ') })}</p>
@@ -545,7 +613,7 @@ function IdeaCard({
 
   return (
     <article className="admin-idea" aria-labelledby={titleId}>
-      <h4 id={titleId}>{title}</h4>
+      <h5 id={titleId}>{title}</h5>
       <p className="admin-idea-meta">
         <code>{idea.details.id}</code> ·{' '}
         {t('admin:ideaMeta', { version: idea.details.version, size })}
@@ -567,9 +635,9 @@ function IdeaCard({
         </div>
         <div className="admin-idea-side">
           <CheckResult check={check} />
-          <h5>{t('admin:ideaDescription')}</h5>
+          <h6>{t('admin:ideaDescription')}</h6>
           <p>{idea.details.description}</p>
-          <h5>{t('admin:ideaRationale')}</h5>
+          <h6>{t('admin:ideaRationale')}</h6>
           <p>{idea.details.rationale}</p>
           {previewBottle && (
             <div className="admin-actions">
