@@ -10,6 +10,7 @@ import type { Design } from '../model/schema';
 import { readDesignFile, type DesignFileError } from '../model/serialize';
 import { saveFile } from '../util/download';
 import type { AdminBottle } from './api';
+import { DownloadIcon, WithIcon } from './icons';
 import { bottleForDesign, printBottle, printFileName, printWarnings } from './print';
 
 /** pdf-lib and the export code are loaded on the first use only. */
@@ -121,7 +122,7 @@ export function PrintFromDesign({ bottles }: { bottles: readonly AdminBottle[] }
             aria-disabled={status === 'working'}
             onClick={() => void print(chosen.design, chosen.fileName)}
           >
-            {t('admin:printDownload')}
+            <WithIcon icon={<DownloadIcon />}>{t('admin:printDownload')}</WithIcon>
           </button>
           {status === 'working' && <p role="status">{t('admin:printWorking')}</p>}
           {status === 'failed' && <p role="alert">{t('admin:printFailed')}</p>}

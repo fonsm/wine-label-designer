@@ -14,6 +14,7 @@ import {
   TemplateNotLinkedError,
   type AdminBottle,
 } from './api';
+import { IdeaIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 import { ChatThread } from './ChatThread';
 import { DeleteIdea } from './DeleteIdea';
@@ -244,7 +245,7 @@ export default function TemplateIdeasPage({
         <h2>{t('admin:ideasTitle')}</h2>
         {loaded.kind === 'ready' && (
           <button type="button" className="export-primary" onClick={onRequest}>
-            {t('admin:requestIdeas')}
+            <WithIcon icon={<IdeaIcon />}>{t('admin:requestIdeas')}</WithIcon>
           </button>
         )}
       </div>

@@ -6,6 +6,7 @@ import { useT } from '../i18n/I18nContext';
 import { SHOP_GRAPHIC_PREFIX } from '../graphics/library';
 import { cachedGraphicSvg, graphicDataUrl, loadGraphicSvg } from '../graphics/load';
 import { SvgRefusedError, publishEntry, uploadShopGraphic, type AdminShopGraphic } from './api';
+import { UploadIcon, WithIcon } from './icons';
 import { errorText } from './errorText';
 
 export type ShopGraphicsState =
@@ -201,7 +202,7 @@ export function ShopGraphics({ state, onUploaded, onPublished }: ShopGraphicsPro
             className="export-primary"
             aria-disabled={!file || upload.kind === 'uploading'}
           >
-            {t('admin:upload')}
+            <WithIcon icon={<UploadIcon />}>{t('admin:upload')}</WithIcon>
           </button>
           {upload.kind === 'uploading' && <p role="status">{t('admin:uploading')}</p>}
           {upload.kind === 'uploaded' && (

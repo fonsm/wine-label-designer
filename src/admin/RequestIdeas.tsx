@@ -1,4 +1,4 @@
-// "Request label ideas" (docs/specs/admin.md, "Template ideas"): the shop owner describes the
+// "Ask Claude for ideas" (docs/specs/admin.md, "Template ideas"): the shop owner describes the
 // labels, chooses how many ideas and for which bottles (only bottles with a label size: ideas are
 // made at exactly that size). Saved as a "Template request" entry; Claude Code makes the ideas.
 import { useId, useState } from 'react';

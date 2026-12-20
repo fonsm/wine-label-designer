@@ -542,15 +542,40 @@
   align-items: center;
 }
 
-.admin-chips > span,
-.admin-search label {
+.admin-chips > span {
   margin-right: 4px;
   color: var(--color-muted);
 }
 
-.admin-search input {
-  width: 14rem;
+/* Next to the bottles, so the templates start higher up. */
+.admin-search {
+  position: relative;
+  flex: 0 1 18rem;
+  margin-left: auto;
+}
+
+.admin-search svg {
+  position: absolute;
+  left: 12px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.admin .admin-search input[type='search'] {
   min-height: 40px;
+  padding-left: 40px;
+}
+
+.admin-with-icon {
+  display: inline-flex;
+  vertical-align: top;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-with-icon svg {
+  flex: none;
 }
 
 .admin-chips button {
@@ -693,8 +718,9 @@
 }
 
 @media (max-width: 800px) {
-  .admin-search input {
-    width: 100%;
+  .admin-search {
+    flex: 1 0 100%;
+    margin-left: 0;
   }
 
   .admin-gallery-open {
@@ -789,21 +815,80 @@
 
 /* "Bottles": a bottle's templates in the order buyers see them. */
 .admin-shelf-list {
-  display: flex;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px 16px;
   margin: 0;
-  padding: 4px 4px 8px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
 }
 
 .admin-shelf-list li {
+  position: relative;
   display: flex;
-  flex: none;
   flex-direction: column;
-  gap: 6px;
-  width: 148px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-shelf-list li[draggable='true'] {
+  cursor: grab;
+}
+
+/* The whole card is dragged, not its picture alone. */
+.admin-shelf-list img {
+  pointer-events: none;
+}
+
+.admin-shelf-list .admin-dragged {
+  opacity: 0.4;
+}
+
+/* Where the dragged template would go: a line in the gap. */
+.admin-drop-before::before,
+.admin-drop-after::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  content: '';
+}
+
+.admin-drop-after::before {
+  right: -10px;
+  left: auto;
+}
+
+.admin-shelf-name {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1.3;
+  hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.admin-shelf-place {
+  flex: none;
+  min-width: 1.6em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* At the bottom of the card, so they line up in a row. */
+.admin-shelf-actions,
+.admin-shelf-ask {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
 }
 
 .admin-shelf-buttons {
@@ -811,18 +896,28 @@
   gap: 4px;
 }
 
-.admin-shelf-list li > strong + .admin-shelf-buttons {
-  margin-top: auto;
-}
-
 .admin-shelf-buttons button {
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
   min-height: 40px;
   padding: 0 4px;
 }
 
-.admin-shelf-buttons button[aria-disabled='true'] {
+.admin-shelf-ask button {
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.admin-shelf button[aria-disabled='true'] {
   opacity: 0.45;
+  cursor: default;
+}
+
+.admin-add button[type='submit'],
+.admin-show-all {
+  justify-self: start;
 }
 
 /* "Ideas": what waits first, what is decided folded away. */

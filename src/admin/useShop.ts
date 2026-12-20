@@ -176,13 +176,13 @@ export function useShop() {
       return { kind: 'done', text };
     });
 
-  /** Saves a new order of the bottle's templates. */
-  const reorder = (bottle: AdminBottle, ids: readonly string[]) =>
+  /** Saves a new order of the bottle's templates; `text`: what to say then. */
+  const reorder = (bottle: AdminBottle, ids: readonly string[], text?: string) =>
     change(async () => {
       if (ids === bottle.templateIds) return null;
       await setBottleTemplates(bottle.id, ids);
       setTemplateIds(bottle.id, 'label', [...ids]);
-      return null;
+      return text === undefined ? null : { kind: 'done', text };
     });
 
   return {
