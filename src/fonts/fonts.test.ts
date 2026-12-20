@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import licenses from '../../LICENSES.md?raw';
 import { DEFAULT_FONT_FAMILY, FONTS, cssFontFamily, setFontNamePrefix } from './fonts';
 import fontsCss from './fonts.css?raw';
+import { fontAxes } from './testing/fontAxes';
 
 /** Every file in the fonts folder (only the names are used). */
 const fontFiles = import.meta.glob('../assets/fonts/*', { query: '?url', import: 'default' });
@@ -71,6 +73,22 @@ describe('fonts', () => {
       'Parisienne-Regular.ttf',
       'Sacramento-Regular.ttf',
     ]);
+  });
+
+  it('has fonts whose letters keep their shape at every size, so lines break alike on screen and in print', () => {
+    // The editor, the 3D preview and the print PDF draw a text at different pixel sizes. A font with
+    // an optical size axis (opsz) changes its letters with the size, so its lines would break
+    // differently in print than on screen (Inter did until 2026-12-20). Weight and slant are fine.
+    const files = [...fontsCss.matchAll(/url\('([^']+)'\)/g)].map((match) => match[1] ?? '');
+    expect(files).toHaveLength(39);
+    const axes = files.map((file) => {
+      const bytes = readFileSync(new URL(file, new URL('./fonts.css', import.meta.url)));
+      return `${file.slice(file.lastIndexOf('/') + 1)}: ${fontAxes(bytes).join(' ') || 'static'}`;
+    });
+    expect(axes.filter((line) => !/: (static|wght)$/.test(line))).toEqual([]);
+    // The reader sees what is there.
+    expect(axes).toContain('Inter-Variable.woff2: wght');
+    expect(axes).toContain('PlayfairDisplay-Variable.ttf: wght');
   });
 
   it('names the Reserved Font Name of every font that stays unchanged (OFL: no modified version)', () => {
