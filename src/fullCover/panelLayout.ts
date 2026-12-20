@@ -43,7 +43,7 @@ export interface PanelLayout {
   spine: PanelFont & { text: string; centerX: number; centerY: number };
 }
 
-/** The smallest type on the panel: its small letters are about 1.3 mm high (the law asks 1.2). */
+/** The smallest type on the panel: its small letters are about 1.23 mm high (the law asks 1.2). */
 const MIN_TYPE_PT = 6.75;
 const inter = (pt: number, weight = 400): PanelFont => ({
   family: 'Inter',

@@ -206,19 +206,18 @@ the label height.
   turned to read from bottom to top, centred, as large as fits 80 % of the height (at most 16.4 mm
   type). Its colour is chosen by the app: a light or dark tint of the panel colour with a contrast
   of at least 3:1 (large text), checked like `src/contrast.test.ts`.
-- **Legibility:** nothing smaller than 6.75 pt (x-height about 1.3 mm in Inter; the legal minimum
+- **Legibility:** nothing smaller than 6.75 pt (x-height about 1.23 mm in Inter; the legal minimum
   for food is 1.2 mm). If the content does not fit the box, the app does not shrink the type: the
   full cover is not offered and the console says so (the shop owner shortens the text).
 - **Long text** wraps; allergens that do not fit next to the volume go on their own line below it. A
   single word too wide for its place is a problem too. With the dummy data, "Konservierungsstoff:"
-  needs a panel of at least 109 mm, so a panel near the minimum of 100 mm only fits shorter words.
+  needs a panel of at least 102 mm, so a panel near the minimum of 100 mm only fits shorter words.
 - **Allergens in the ingredients** (assumption, 2026-12-20; part of the legal review): the app makes
   them bold by a list of words for sulphites, egg and milk (`labelWords.ts`), not by marks in the
   text. "Milchsäure" is not one; an E number alone ("E 220") is not recognised.
 - **The spine's tint** (assumption): light on a dark panel, dark on a light one, in the panel's hue.
-- **Fonts:** Inter and Outfit, both already bundled. Inter's letters get up to 8 % narrower at larger
-  pixel sizes (its optical size), so all type is set and measured at 14 px and scaled: the panel is
-  the same on screen and in print.
+- **Fonts:** Inter and Outfit, both already bundled. All type is set and measured at 14 px
+  and scaled, so the panel is the same on screen and in print whatever the font does at other sizes.
 - **Print:** the panel is drawn like the rest of the label: its text as a 600 dpi picture, as the
   project owner decided for all PDF text (docs/open-issues.md, item 5). That is sharp enough for
   6.75 pt. Vector text would need `@pdf-lib/fontkit`, a new dependency: only if a print shop asks
