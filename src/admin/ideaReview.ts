@@ -4,6 +4,7 @@
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import type { AdminBottle } from './api';
+import { waitsForClaude } from './ideaChat';
 import {
   ideaFamilies,
   sameLabelSize,
@@ -103,6 +104,20 @@ export function requestIdeas(
     .sort(
       (a, b) => a.details.id.localeCompare(b.details.id) || b.details.version - a.details.version,
     );
+}
+
+/** The parts of the "Ideas" tab, in order. */
+export const REQUEST_GROUPS = ['waiting', 'working', 'decided'] as const;
+export type RequestGroup = (typeof REQUEST_GROUPS)[number];
+
+/** Whether a request waits for the shop owner, for Claude, or for nobody. */
+export function requestGroup(
+  request: TemplateRequest,
+  ideas: readonly TemplateIdea[],
+): RequestGroup {
+  const own = ideas.filter((idea) => idea.requestId === request.id);
+  if (waitingIdeas(own) > 0) return 'waiting';
+  return waitsForClaude([request], own) ? 'working' : 'decided';
 }
 
 /** How many ideas wait for the shop owner's review. */

@@ -393,6 +393,34 @@ describe("listAllTemplates (the shop's templates, to add one to a bottle)", () =
     ]);
     expect(sent(calls[1]).variables).toEqual({ type: 'label_template' });
   });
+
+  it('reads on until the last page: a shop can have more than the 250 Shopify sends at once', async () => {
+    const node = (name: string) => ({
+      id: name,
+      handle: name,
+      fields: [{ key: 'name', value: name }],
+    });
+    const { fetch, calls } = fakeFetch(
+      {
+        data: {
+          metaobjectDefinitions: { nodes: [{ type: 'label_template', name: 'Label template' }] },
+        },
+      },
+      {
+        data: {
+          metaobjects: { nodes: [node('b')], pageInfo: { hasNextPage: true, endCursor: 'c1' } },
+        },
+      },
+      {
+        data: {
+          metaobjects: { nodes: [node('a')], pageInfo: { hasNextPage: false, endCursor: 'c2' } },
+        },
+      },
+    );
+    expect((await listAllTemplates(fetch)).map((template) => template.name)).toEqual(['a', 'b']);
+    expect(sent(calls[2]).variables).toEqual({ type: 'label_template', after: 'c1' });
+    expect(calls).toHaveLength(3);
+  });
 });
 
 describe('listTemplateSales (the counters the order workflow keeps, for the ranking)', () => {

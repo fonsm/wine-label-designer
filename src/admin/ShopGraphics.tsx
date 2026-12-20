@@ -23,7 +23,6 @@ interface ShopGraphicsProps {
   onUploaded: (graphic: AdminShopGraphic) => void;
   /** A draft graphic was made active. */
   onPublished: (id: string) => void;
-  onBack: () => void;
 }
 
 type Upload =
@@ -54,7 +53,7 @@ function Preview({ graphic }: { graphic: AdminShopGraphic }) {
   );
 }
 
-export function ShopGraphics({ state, onUploaded, onPublished, onBack }: ShopGraphicsProps) {
+export function ShopGraphics({ state, onUploaded, onPublished }: ShopGraphicsProps) {
   const t = useT();
   const listId = useId();
   const fileId = useId();
@@ -100,11 +99,8 @@ export function ShopGraphics({ state, onUploaded, onPublished, onBack }: ShopGra
   const missing = state.kind === 'failed' && state.details.includes('definition named "Graphic"');
 
   return (
-    <section className="admin-panel">
-      <button type="button" className="admin-back" onClick={onBack}>
-        ← {t('admin:back')}
-      </button>
-      <h2 id={listId}>{t('admin:graphics')}</h2>
+    <section className="admin-panel" aria-labelledby={listId}>
+      <h3 id={listId}>{t('admin:graphics')}</h3>
       <p className="admin-intro">{t('admin:graphicsIntro')}</p>
       {state.kind === 'loading' && <p role="status">{t('admin:loadingGraphics')}</p>}
       {missing && <p className="admin-error">{t('admin:graphicsMissing')}</p>}
@@ -159,7 +155,7 @@ export function ShopGraphics({ state, onUploaded, onPublished, onBack }: ShopGra
           }}
           noValidate
         >
-          <h3>{t('admin:uploadGraphic')}</h3>
+          <h4>{t('admin:uploadGraphic')}</h4>
           <div className="editor-field">
             <label htmlFor={fileId}>{t('admin:graphicFile')}</label>
             <input

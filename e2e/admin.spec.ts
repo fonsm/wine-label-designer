@@ -1,7 +1,8 @@
 // The template editor in the Shopify admin (AGENTS.md, "Template editor in the Shopify admin"):
 // the built admin page (dist-admin, served here at a stand-in address), with a stand-in for
 // Shopify's App Bridge that answers the Admin API like a shop would.
-import { expect, test, type Page } from './fixtures';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from './fixtures';
 import {
   IMAGE_INPUT,
   captureDownloads,
@@ -322,10 +323,27 @@ const shop: Answers = {
   },
 };
 
+/** One of the page's five tabs (docs/specs/admin.md). */
+const TABS = {
+  templates: 'admin:tabTemplates',
+  bottles: 'admin:bottles',
+  ideas: 'admin:tabIdeas',
+  orders: 'admin:tabOrders',
+  settings: 'admin:tabSettings',
+} as const;
+const openTab = (page: Page, tab: keyof typeof TABS) =>
+  page
+    .getByRole('navigation', { name: t('admin:sections') })
+    .getByRole('button', { name: new RegExp(`^${t(TABS[tab])}`) })
+    .click();
+/** A bottle's section in the "Bottles" tab. */
+const shelf = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
 test("lists the shop's bottles with their shape and label size", async ({ page }) => {
   await openAdmin(page, shop);
   await expect(page.getByRole('heading', { level: 1, name: t('admin:title') })).toBeVisible();
-  const bottles = page.getByRole('list', { name: t('admin:bottles') }).getByRole('listitem');
+  await openTab(page, 'bottles');
+  const bottles = page.locator('.admin-shelf');
   await expect(bottles).toHaveCount(2);
   await expect(bottles.nth(0)).toContainText('Schlegel olive');
   await expect(bottles.nth(0)).toContainText('schlegel-750');
@@ -365,6 +383,7 @@ const withSales: Answers = {
 
 test('ranks the templates by sales, with the bottles that offer them', async ({ page }) => {
   await openAdmin(page, withSales);
+  await openTab(page, 'orders');
   const table = page.getByRole('table', { name: t('admin:rankingTitle') });
   await expect(table).toBeVisible();
   const rows = table.getByRole('row');
@@ -381,6 +400,7 @@ test('ranks the templates by sales, with the bottles that offer them', async ({ 
 
 test('says when no sales are counted yet, and where the counts come from', async ({ page }) => {
   await openAdmin(page, shop);
+  await openTab(page, 'orders');
   await expect(page.getByRole('heading', { name: t('admin:rankingTitle') })).toBeVisible();
   await expect(page.getByText(t('admin:rankingNone'))).toBeVisible();
   await expect(page.getByRole('table', { name: t('admin:rankingTitle') })).toHaveCount(0);
@@ -394,7 +414,9 @@ test('says what is wrong when it runs outside the Shopify admin', async ({ page 
 
 test('loads only its own files and App Bridge from Shopify, nothing else', async ({ page }) => {
   const requests = await openAdmin(page, shop);
-  await expect(page.getByRole('list', { name: t('admin:bottles') })).toBeVisible();
+  for (const tab of ['bottles', 'ideas', 'orders', 'settings', 'templates'] as const)
+    await openTab(page, tab);
+  await expect(page.getByRole('list', { name: t('admin:tabTemplates') })).toBeVisible();
   const others = requests.filter((url) => !url.startsWith(`${ADMIN}/`) && url !== APP_BRIDGE);
   expect(others).toEqual([]);
   expect(requests).toContain(APP_BRIDGE);
@@ -412,24 +434,23 @@ const fieldOf = (call: ShopCall | undefined, key: string) => {
   return input?.fields.find((field) => field.key === key)?.value;
 };
 
-async function openBottle(page: Page, name: string) {
-  await openAdmin(page, shop);
-  await page
-    .getByRole('list', { name: t('admin:bottles') })
-    .getByRole('button', { name: new RegExp(name) })
-    .click();
+/** Opens the "Bottles" tab; returns the bottle's section. */
+async function openBottle(page: Page, name: string, answers: Answers = shop) {
+  await openAdmin(page, answers);
+  await openTab(page, 'bottles');
+  return shelf(page, name);
 }
 
 test("shows a bottle's templates with a drawn preview", async ({ page }) => {
-  await openBottle(page, 'Schlegel olive');
-  await expect(page.getByRole('heading', { level: 2, name: 'Schlegel olive' })).toBeVisible();
-  const templates = page.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
+  const bottle = await openBottle(page, 'Schlegel olive');
+  await expect(bottle.getByRole('heading', { level: 3, name: 'Schlegel olive' })).toBeVisible();
+  const templates = bottle.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
   await expect(templates).toHaveCount(1);
   await expect(templates.first()).toContainText('Gold classic');
   await expect(templates.first().locator('img')).toHaveAttribute('src', /^data:image\/png/, {
     timeout: 20_000,
   });
-  await expect(page.getByRole('button', { name: t('admin:newTemplate') })).toBeVisible();
+  await expect(bottle.getByRole('button', { name: t('admin:newTemplate') })).toBeVisible();
 });
 
 test('edits a template at the bottle size and saves it to the shop', async ({ page }) => {
@@ -459,8 +480,8 @@ test('edits a template at the bottle size and saves it to the shop', async ({ pa
 test('a click on an empty photo spot only selects it here: the spot is left for the shopper', async ({
   page,
 }) => {
-  await openBottle(page, 'Schlegel olive');
-  await page.getByRole('button', { name: t('admin:newTemplate'), exact: true }).click();
+  const bottle = await openBottle(page, 'Schlegel olive');
+  await bottle.getByRole('button', { name: t('admin:newTemplate'), exact: true }).click();
   await chooseFile(page, IMAGE_INPUT, 'photo.png', 'image/png', {
     canvas: { type: 'image/png', width: 600, height: 800 },
   });
@@ -483,8 +504,8 @@ test('a click on an empty photo spot only selects it here: the spot is left for 
 });
 
 test('creates a new template for the bottle and links it', async ({ page }) => {
-  await openBottle(page, 'Schlegel olive');
-  await page.getByRole('button', { name: t('admin:newTemplate') }).click();
+  const bottle = await openBottle(page, 'Schlegel olive');
+  await bottle.getByRole('button', { name: t('admin:newTemplate') }).click();
   await page.getByLabel(t('admin:templateName')).fill('Riesling 2025');
   await page.getByRole('button', { name: t('editor:addText') }).click();
   await page.getByRole('button', { name: t('admin:save') }).click();
@@ -501,61 +522,134 @@ test('creates a new template for the bottle and links it', async ({ page }) => {
 test('unlinks a template from the bottle after a confirmation, without deleting it', async ({
   page,
 }) => {
-  await openBottle(page, 'Schlegel olive');
-  await page.getByRole('button', { name: `${t('admin:unlink')}: Gold classic` }).click();
+  const bottle = await openBottle(page, 'Schlegel olive');
+  await bottle.getByRole('button', { name: `${t('admin:unlink')}: Gold classic` }).click();
   expect(await shopCalls(page)).toEqual([]);
-  await page.getByRole('button', { name: t('admin:confirmUnlink') }).click();
-  await expect(page.getByRole('list', { name: t('admin:templates') })).toHaveCount(0);
+  await bottle.getByRole('button', { name: t('admin:confirmUnlink') }).click();
+  await expect(bottle.getByRole('list', { name: t('admin:templates') })).toHaveCount(0);
   const [call] = await shopCalls(page);
   expect(call?.update?.id).toBe('gid://shopify/Metaobject/1');
   expect(fieldOf(call, 'templates')).toBe('[]');
   expect((await shopCalls(page)).some((each) => each.create)).toBe(false);
 });
 
-test('adds an existing template of the shop to the bottle', async ({ page }) => {
-  await openBottle(page, 'Schlegel olive');
-  await page.getByRole('button', { name: t('admin:addExisting') }).click();
-  const choices = page.getByRole('list', { name: t('admin:otherTemplates') }).getByRole('listitem');
-  // Only templates the bottle does not have yet; one made for another size says so.
-  await expect(choices).toHaveCount(1);
-  await expect(choices.first()).toContainText('Silver wide');
-  await expect(choices.first()).toContainText(t('admin:otherSize', { size: '100 × 80 mm' }));
+// "Templates": the gallery of all templates, the shop's and the library's (docs/specs/admin.md,
+// "One gallery"; the project owner, 2026-12-20).
+const gallery = (page: Page) => page.getByRole('list', { name: t('admin:tabTemplates') });
+const card = (page: Page, name: string) =>
+  gallery(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('checkbox', { name, exact: true }) });
+const chip = (page: Page, group: string, name: string) =>
+  page.getByRole('group', { name: t(group) }).getByRole('button', { name, exact: true });
+/** The bar of the ticked templates: "Offer on" a bottle. */
+const offerOn = (page: Page, bottle: string) =>
+  page
+    .getByRole('region', { name: t('admin:chosenTemplates') })
+    .getByRole('button', { name: bottle, exact: true });
+/** The opened template's panel, and its row for a bottle. */
+async function openCard(page: Page, name: string) {
+  await card(page, name)
+    .getByRole('button', { name: t('admin:openTemplate', { name }) })
+    .click();
+  const panel = page.getByRole('complementary', { name, exact: true });
+  return {
+    panel,
+    row: (bottle: string) => panel.getByRole('listitem').filter({ hasText: bottle }),
+  };
+}
+/** The shop with its first bottle's label at another size. */
+const withSize = (width: string, height: string): Answers => ({
+  ...shop,
+  bottles: JSON.parse(
+    JSON.stringify(shop.bottles).replace('"90.0"', `"${width}"`).replace('"120.0"', `"${height}"`),
+  ) as unknown,
+});
+const ELEGANT = t('templates:templateNames.elegant');
+const MODERN = t('templates:templateNames.modern');
+const NUTCRACKER = t('library:names.nussknacker');
 
-  await page.getByRole('button', { name: `${t('admin:add')}: Silver wide` }).click();
-  const linked = page.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
-  await expect(linked).toHaveCount(2);
-  await expect(linked.nth(1)).toContainText('Silver wide');
-  const [call] = await shopCalls(page);
-  expect(call?.update?.id).toBe('gid://shopify/Metaobject/1');
-  expect(fieldOf(call, 'templates')).toBe(
-    JSON.stringify(['gid://shopify/Metaobject/10', 'gid://shopify/Metaobject/20']),
+test('shows every template once, with the bottles it is on, and filters them', async ({ page }) => {
+  await openAdmin(page, shop);
+  // The app's "Classic" is "Gold classic" in this shop: one card, on its bottle.
+  await expect(card(page, 'Gold classic')).toContainText('Schlegel olive');
+  await expect(card(page, t('templates:templateNames.classic'))).toHaveCount(0);
+  await expect(card(page, ELEGANT)).toContainText(t('admin:noBottle'));
+  await expect(card(page, 'Gold classic').locator('img')).toHaveAttribute(
+    'src',
+    /^data:image\/png/,
+    { timeout: 20_000 },
   );
+
+  await chip(page, 'admin:offeredOn', 'Schlegel olive').click();
+  await expect(gallery(page).getByRole('listitem')).toHaveCount(1);
+  await chip(page, 'admin:offeredOn', t('admin:noBottle')).click();
+  await expect(card(page, 'Gold classic')).toHaveCount(0);
+  await expect(card(page, 'Silver wide')).toHaveCount(1);
+
+  await chip(page, 'admin:occasion', t('library:occasions.christmas')).click();
+  await expect(gallery(page).getByRole('listitem')).toHaveCount(11);
+  await expect(card(page, NUTCRACKER)).toHaveCount(1);
+  await chip(page, 'admin:offeredOn', 'Schlegel olive').click();
+  await expect(page.getByText(t('admin:galleryNone'))).toBeVisible();
 });
 
-test('adds several templates from the library at once', async ({ page }) => {
-  await openBottle(page, 'Schlegel olive');
-  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
-  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
-  const choices = library.getByRole('listitem');
-  // "Classic" is on this bottle already (the shop calls it "Gold classic"): not offered.
-  const classic = choices.filter({ hasText: t('templates:templateNames.classic') });
-  await expect(classic).toHaveCount(0);
-  await expect(choices.first().locator('img')).toBeVisible();
+test('finds a template by its name', async ({ page }) => {
+  await openAdmin(page, shop);
+  await page.getByLabel(t('admin:search')).fill('silver');
+  await expect(gallery(page).getByRole('listitem')).toHaveCount(1);
+  await expect(card(page, 'Silver wide')).toHaveCount(1);
+});
 
-  // Nothing chosen: says so, and sends nothing.
-  const add = library.getByRole('button', { name: t('admin:libraryAdd') });
-  await add.click();
-  await expect(library.getByRole('alert')).toHaveText(t('admin:libraryNothing'));
+test('offers an existing template of the shop on another bottle, and takes it off again', async ({
+  page,
+}) => {
+  await openAdmin(page, shop);
+  const { row } = await openCard(page, 'Gold classic');
+  await expect(row('Schlegel olive')).toContainText(
+    t('admin:stateOffered', { size: '90 × 120 mm' }),
+  );
+  // Without a label size a bottle counts as 90 × 120 mm.
+  await expect(row('Champagne gold')).toContainText(t('admin:stateReady', { size: '90 × 120 mm' }));
+  await row('Champagne gold')
+    .getByRole('button', { name: `${t('admin:offer')}: Champagne gold` })
+    .click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredOne', { name: 'Gold classic', bottle: 'Champagne gold' }),
+  );
+  await expect(card(page, 'Gold classic')).toContainText('Schlegel olive, Champagne gold');
+  const [link] = await shopCalls(page);
+  expect(link?.update?.id).toBe('gid://shopify/Metaobject/2');
+  expect(fieldOf(link, 'templates')).toBe(JSON.stringify(['gid://shopify/Metaobject/10']));
+
+  await row('Schlegel olive')
+    .getByRole('button', { name: `${t('admin:takeOff')}: Schlegel olive` })
+    .click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:takenOff', { name: 'Gold classic', bottle: 'Schlegel olive' }),
+  );
+  const calls = await shopCalls(page);
+  expect(calls.at(-1)?.update?.id).toBe('gid://shopify/Metaobject/1');
+  expect(fieldOf(calls.at(-1), 'templates')).toBe('[]');
+  // Only linked and unlinked: no copy, nothing deleted.
+  expect(calls).toHaveLength(2);
+  await expect(card(page, 'Gold classic')).toHaveCount(1);
+});
+
+test('offers several templates on a bottle at once', async ({ page }) => {
+  await openAdmin(page, shop);
+  await card(page, ELEGANT).getByRole('checkbox').check();
+  await card(page, MODERN).getByRole('checkbox').check();
+  await expect(page.getByText(t('admin:chosen', { count: 2 }))).toBeVisible();
+  // The bar stays in view, however long the gallery is.
+  const add = offerOn(page, 'Schlegel olive');
+  await expect(add).toBeInViewport({ ratio: 1 });
   expect(await shopCalls(page)).toEqual([]);
-
-  await library.getByRole('checkbox', { name: t('templates:templateNames.elegant') }).check();
-  await library
-    .getByRole('checkbox', { name: t('templates:templateNames.modern'), exact: true })
-    .check();
   await add.click();
-  const linked = page.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
-  await expect(linked).toHaveCount(3);
-  await expect(page.getByRole('status')).toHaveText(t('admin:libraryAdded', { number: 2 }));
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredMany', { count: 2, bottle: 'Schlegel olive' }),
+  );
+  await expect(page.getByRole('region', { name: t('admin:chosenTemplates') })).toHaveCount(0);
   const calls = await shopCalls(page);
   expect(calls.filter((call) => call.create)).toHaveLength(2);
   const updates = calls.filter((call) => call.update);
@@ -567,52 +661,33 @@ test('adds several templates from the library at once', async ({ page }) => {
       'gid://shopify/Metaobject/new-2',
     ]),
   );
+  await expect(card(page, ELEGANT)).toContainText('Schlegel olive');
 
-  // Opened again: the ones just added are gone; with the rest added, it says there are no more.
-  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
-  await expect(choices.first()).toBeVisible();
-  for (const id of ['elegant', 'modern'])
-    await expect(
-      library.getByRole('checkbox', { name: t(`templates:templateNames.${id}`), exact: true }),
-    ).toHaveCount(0);
-  for (const box of await library.getByRole('checkbox').all()) await box.check();
+  // Offered again on the same bottle: says so, and sends nothing.
+  await card(page, ELEGANT).getByRole('checkbox').check();
   await add.click();
-  await expect(library).toHaveCount(0);
-  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
-  await expect(library).toContainText(t('admin:libraryNone'));
-  await expect(add).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredAlready', { bottle: 'Schlegel olive' }),
+  );
+  expect(await shopCalls(page)).toHaveLength(calls.length);
 
-  // Removed from the bottle: offered again.
-  await page
-    .getByRole('button', { name: `${t('admin:unlink')}: ${t('templates:templateNames.elegant')}` })
-    .click();
-  await page.getByRole('button', { name: t('admin:confirmUnlink') }).click();
-  await expect(choices).toHaveCount(1);
-  await expect(choices.first()).toContainText(t('templates:templateNames.elegant'));
+  // Offered on another bottle: the same entries, no copies.
+  await offerOn(page, 'Champagne gold').click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredOne', { name: ELEGANT, bottle: 'Champagne gold' }),
+  );
+  expect((await shopCalls(page)).filter((call) => call.create)).toHaveLength(2);
 });
 
-test('the library groups the templates by occasion, at the label size of a lower label too', async ({
-  page,
-}) => {
-  const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"120.0"', '"110.0"')) as unknown;
-  await openAdmin(page, { ...shop, bottles });
-  await page.getByRole('button', { name: /Schlegel olive/ }).click();
-  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
-  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
-  const christmas = library.getByRole('list', { name: t('library:occasions.christmas') });
-  await expect(christmas.getByRole('listitem')).toHaveCount(11);
-  // Drawn once it comes into view.
-  const tile = christmas.getByRole('listitem').filter({ hasText: t('library:names.nussknacker') });
-  await tile.scrollIntoViewIfNeeded();
-  await expect(tile.locator('img')).toBeVisible();
-  await tile.getByRole('checkbox').check();
-  // The button stays in view, however long the library is.
-  const add = library.getByRole('button', { name: t('admin:libraryAdd') });
-  await expect(add).toBeInViewport({ ratio: 1 });
-  await add.click();
-  await expect(page.getByRole('status')).toHaveText(t('admin:libraryAdded', { number: 1 }));
+test("offers the library's version for the bottle's label size", async ({ page }) => {
+  await openAdmin(page, withSize('90.0', '110.0'));
+  await card(page, NUTCRACKER).getByRole('checkbox').check();
+  await offerOn(page, 'Schlegel olive').click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredOne', { name: NUTCRACKER, bottle: 'Schlegel olive' }),
+  );
   const call = (await shopCalls(page)).find((each) => each.create);
-  expect(fieldOf(call, 'name')).toBe(t('library:names.nussknacker'));
+  expect(fieldOf(call, 'name')).toBe(NUTCRACKER);
   const design = JSON.parse(fieldOf(call, 'design') ?? '{}') as {
     labelSize: unknown;
     bottleId: string;
@@ -621,26 +696,210 @@ test('the library groups the templates by occasion, at the label size of a lower
   expect(design.bottleId).toBe('schlegel-750');
 });
 
-test("the library has only templates of the bottle's label size, and says when there is none", async ({
+test('recreates templates for a bottle of another label height, after a look at both versions', async ({
   page,
 }) => {
-  const bottles = JSON.parse(JSON.stringify(shop.bottles).replace('"90.0"', '"100.0"')) as unknown;
-  await openAdmin(page, { ...shop, bottles });
-  await page.getByRole('button', { name: /Schlegel olive/ }).click();
-  await page.getByRole('button', { name: t('admin:addLibrary') }).click();
-  const library = page.getByRole('region', { name: t('admin:libraryTitle') });
-  await expect(library).toContainText(t('admin:libraryNoSize', { size: '100 × 120 mm' }));
-  await expect(library.getByRole('checkbox')).toHaveCount(0);
+  await openAdmin(page, withSize('90.0', '105.0'));
+  for (const name of ['Gold classic', ELEGANT, MODERN])
+    await card(page, name).getByRole('checkbox').check();
+  // "Gold classic" is on this bottle already; the two others have no version of its size.
+  await offerOn(page, 'Schlegel olive').click();
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: t('admin:reviewTitle', { bottle: 'Schlegel olive' }),
+    }),
+  ).toBeVisible();
+  const items = page.locator('.admin-review > li');
+  await expect(items).toHaveCount(2);
+  const first = items.filter({ has: page.getByRole('heading', { name: ELEGANT }) });
+  await expect(first).toContainText(t('admin:reviewOriginal', { size: '90 × 120 mm' }));
+  await expect(first).toContainText(t('admin:reviewNew', { size: '90 × 105 mm' }));
+  await expect(first.locator('img')).toHaveCount(2, { timeout: 20_000 });
+  // Checked here: says that it passed, or what to look at.
+  await expect(
+    first.getByText(t('admin:reviewPassed')).or(first.getByText(t('admin:reviewLook'))),
+  ).toBeVisible({ timeout: 20_000 });
+  expect(await shopCalls(page)).toEqual([]);
+
+  await page.getByRole('button', { name: `${t('admin:leaveOut')}: ${MODERN}` }).click();
+  await expect(items).toHaveCount(1);
+  await page
+    .getByRole('button', { name: t('admin:reviewSave', { count: 1, bottle: 'Schlegel olive' }) })
+    .click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:offeredOne', { name: ELEGANT, bottle: 'Schlegel olive' }),
+  );
+  // A new entry at the bottle's size, linked after the others; the originals are untouched.
+  const calls = await shopCalls(page);
+  expect(calls).toHaveLength(2);
+  expect(fieldOf(calls[0], 'name')).toBe(ELEGANT);
+  const design = JSON.parse(fieldOf(calls[0], 'design') ?? '{}') as { labelSize: unknown };
+  expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 105 });
+  expect(fieldOf(calls[1], 'templates')).toBe(
+    JSON.stringify(['gid://shopify/Metaobject/10', 'gid://shopify/Metaobject/new']),
+  );
+  // Still one card, now on the bottle.
+  await expect(card(page, ELEGANT)).toContainText('Schlegel olive');
+  await expect(gallery(page).getByRole('checkbox', { name: ELEGANT, exact: true })).toHaveCount(1);
 });
 
-test('finds a template to add by its name', async ({ page }) => {
-  await openBottle(page, 'Champagne gold');
-  await page.getByRole('button', { name: t('admin:addExisting') }).click();
-  const choices = page.getByRole('list', { name: t('admin:otherTemplates') }).getByRole('listitem');
-  await expect(choices).toHaveCount(2);
+test('a recreated template can be adjusted in the designer before it is saved', async ({
+  page,
+}) => {
+  await openAdmin(page, withSize('90.0', '105.0'));
+  const { row } = await openCard(page, ELEGANT);
+  await expect(row('Schlegel olive')).toContainText(
+    t('admin:stateMissing', { size: '90 × 105 mm' }),
+  );
+  await row('Schlegel olive')
+    .getByRole('button', { name: `${t('admin:recreateOne')}: Schlegel olive` })
+    .click();
+  await page.getByRole('button', { name: `${t('admin:adjust')}: ${ELEGANT}` }).click();
+  await expect(page.getByLabel(t('admin:templateName'))).toHaveValue(ELEGANT);
+  await expect(page.getByTestId('label-canvas')).toBeVisible();
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const [create] = await shopCalls(page);
+  const design = JSON.parse(fieldOf(create, 'design') ?? '{}') as { labelSize: unknown };
+  expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 105 });
+  // Back at the check: this one is done.
+  await page.getByRole('button', { name: `← ${t('admin:backToReview')}` }).click();
+  await expect(page.getByText(t('admin:reviewNone'))).toBeVisible();
+});
+
+test('a label of another width is laid out by hand: the app says so', async ({ page }) => {
+  await openAdmin(page, shop);
+  const { row } = await openCard(page, 'Silver wide');
+  await row('Schlegel olive')
+    .getByRole('button', { name: `${t('admin:adjust')}: Schlegel olive` })
+    .click();
+  await expect(page.getByLabel(t('admin:templateName'))).toHaveValue('Silver wide');
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const [create, link] = await shopCalls(page);
+  const design = JSON.parse(fieldOf(create, 'design') ?? '{}') as { labelSize: unknown };
+  expect(design.labelSize).toEqual({ widthMm: 90, heightMm: 120 });
+  expect(link?.update?.id).toBe('gid://shopify/Metaobject/1');
+
+  // Ticked for the bar, the check says it instead of guessing, and offers nothing to save.
+  await openAdmin(page, withSize('100.0', '120.0'));
+  await card(page, ELEGANT).getByRole('checkbox').check();
+  await offerOn(page, 'Schlegel olive').click();
+  await expect(page.getByText(t('admin:reviewWidth'))).toBeVisible();
+  await expect(
+    page.getByRole('button', {
+      name: t('admin:reviewSave', { count: 1, bottle: 'Schlegel olive' }),
+    }),
+  ).toHaveCount(0);
+});
+
+test('edits a template from the gallery at its own label size, and comes back to it', async ({
+  page,
+}) => {
+  await openAdmin(page, shop);
   await page.getByLabel(t('admin:search')).fill('silver');
-  await expect(choices).toHaveCount(1);
-  await expect(choices.first()).toContainText('Silver wide');
+  const { panel } = await openCard(page, 'Silver wide');
+  await panel.getByRole('button', { name: t('admin:editDesign') }).click();
+  await page.getByLabel(t('admin:templateName')).fill('Silver wider');
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  const calls = await shopCalls(page);
+  // The same entry, at the size it was made for; no bottle changed.
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.update?.id).toBe('gid://shopify/Metaobject/20');
+  const design = JSON.parse(fieldOf(calls[0], 'design') ?? '{}') as { labelSize: unknown };
+  expect(design.labelSize).toEqual({ widthMm: 100, heightMm: 80 });
+  await page.getByRole('button', { name: `← ${t('admin:backToTemplates')}` }).click();
+  await expect(page.getByLabel(t('admin:search'))).toHaveValue('silver');
+});
+
+test('copies a template as a new one for a bottle', async ({ page }) => {
+  await openAdmin(page, shop);
+  const { panel } = await openCard(page, NUTCRACKER);
+  await panel.getByRole('button', { name: t('admin:copyTemplate') }).click();
+  await panel
+    .getByRole('group', { name: t('admin:copyFor') })
+    .getByRole('button', { name: /Schlegel olive/ })
+    .click();
+  const name = t('admin:copyName', { name: NUTCRACKER });
+  await expect(page.getByLabel(t('admin:templateName'))).toHaveValue(name);
+  await page.getByRole('button', { name: t('admin:save') }).click();
+  await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+  await page.getByRole('button', { name: `← ${t('admin:backToTemplates')}` }).click();
+  // A card of its own, next to the original.
+  await expect(card(page, name)).toContainText('Schlegel olive');
+  await expect(card(page, NUTCRACKER)).toContainText(t('admin:noBottle'));
+});
+
+test('a bottle offers its templates in the order the shop owner sets', async ({ page }) => {
+  const bottles = JSON.parse(
+    JSON.stringify(shop.bottles).replace(
+      '[\\"gid://shopify/Metaobject/10\\"]',
+      '[\\"gid://shopify/Metaobject/10\\",\\"gid://shopify/Metaobject/20\\"]',
+    ),
+  ) as unknown;
+  const bottle = await openBottle(page, 'Schlegel olive', { ...shop, bottles });
+  const items = bottle.getByRole('list', { name: t('admin:templates') }).getByRole('listitem');
+  await expect(items).toHaveText([/Gold classic/, /Silver wide/]);
+  await bottle.getByRole('button', { name: `${t('admin:moveLeft')}: Silver wide` }).click();
+  await expect(items).toHaveText([/Silver wide/, /Gold classic/]);
+  const [call] = await shopCalls(page);
+  expect(call?.update?.id).toBe('gid://shopify/Metaobject/1');
+  expect(fieldOf(call, 'templates')).toBe(
+    JSON.stringify(['gid://shopify/Metaobject/20', 'gid://shopify/Metaobject/10']),
+  );
+  // At the end already: it cannot go further.
+  await expect(
+    bottle.getByRole('button', { name: `${t('admin:moveRight')}: Gold classic` }),
+  ).toBeDisabled();
+
+  // "Add templates" leads to the gallery and says what to do there.
+  await bottle.getByRole('button', { name: t('admin:addTemplates') }).click();
+  await expect(page.getByRole('status')).toHaveText(
+    t('admin:chooseFor', { bottle: 'Schlegel olive' }),
+  );
+});
+
+test('says when a bottle has more templates than buyers can see', async ({ page }) => {
+  const ids = Array.from(
+    { length: 51 },
+    (_, index) => `gid://shopify/Metaobject/${String(100 + index)}`,
+  );
+  const templates = Object.fromEntries(
+    ids.map((id, index) => [
+      id,
+      {
+        id,
+        handle: `many-${String(index)}`,
+        fields: [{ key: 'name', value: `No ${String(index)}` }],
+      },
+    ]),
+  );
+  const bottles = JSON.parse(
+    JSON.stringify(shop.bottles).replace(
+      JSON.stringify('["gid://shopify/Metaobject/10"]'),
+      JSON.stringify(JSON.stringify(ids)),
+    ),
+  ) as unknown;
+  const bottle = await openBottle(page, 'Schlegel olive', { ...shop, templates, bottles });
+  await expect(bottle.getByText(t('admin:tooMany', { number: 51, max: 50 }))).toBeVisible();
+});
+
+test('asks Claude for a version the app cannot lay out well', async ({ page }) => {
+  await openAdmin(page, ideasShop);
+  await card(page, ELEGANT).getByRole('checkbox').check();
+  await offerOn(page, 'Bordeaux').click();
+  await page.getByRole('button', { name: `${t('admin:askClaude')}: ${ELEGANT}` }).click();
+  const brief = t('admin:askClaudeBrief', { name: ELEGANT });
+  await expect(page.getByLabel(t('admin:requestBrief'))).toHaveValue(brief);
+  await expect(page.getByLabel('Bordeaux (80 × 110 mm)')).toBeChecked();
+  expect(await shopCalls(page)).toEqual([]);
+  await page.getByRole('button', { name: t('admin:requestSend') }).click();
+  await expect(page.getByText(t('admin:requestSaved'))).toBeVisible();
+  const [call] = await shopCalls(page);
+  expect(fieldOf(call, 'brief')).toBe(brief);
+  expect(fieldOf(call, 'bottles')).toBe(JSON.stringify(['gid://shopify/Metaobject/4']));
 });
 
 test('"Licences" in the template editor shows the notices', async ({ page }) => {
@@ -684,7 +943,7 @@ const graphicsList = (page: Page) => page.getByRole('list', { name: t('admin:gra
 
 async function openGraphics(page: Page, answers: Answers) {
   await openAdmin(page, answers);
-  await page.getByRole('button', { name: t('admin:manageGraphics') }).click();
+  await openTab(page, 'settings');
 }
 
 test("lists the shop's graphics and uploads a new one through Shopify", async ({ page }) => {
@@ -701,7 +960,8 @@ test("lists the shop's graphics and uploads a new one through Shopify", async ({
     if (request.url().startsWith(UPLOAD_TARGET)) uploads.push(request.method());
   });
   await page.getByRole('button', { name: t('admin:upload') }).click();
-  await expect(page.getByRole('status')).toHaveText(t('admin:uploaded', { name: 'Divider' }));
+  const graphics = page.getByRole('region', { name: t('admin:graphics') });
+  await expect(graphics.getByRole('status')).toHaveText(t('admin:uploaded', { name: 'Divider' }));
   expect(uploads).toEqual(['POST']);
   const calls = await shopCalls(page);
   expect(calls.map((call) => Object.keys(call)[0])).toEqual(['staged', 'file', 'create']);
@@ -722,8 +982,7 @@ test('refuses a file that is not a plain drawing, before anything is uploaded', 
 });
 
 test("the template editor offers the shop's graphics first", async ({ page }) => {
-  await openAdmin(page, withGraphics);
-  await page.getByRole('button', { name: /Schlegel olive/ }).click();
+  await openBottle(page, 'Schlegel olive', withGraphics);
   await page.getByRole('button', { name: `${t('admin:edit')}: Gold classic` }).click();
   await openGraphicsBlock(page);
   const gallery = page.getByRole('region', { name: t('editor:graphics.title') });
@@ -738,8 +997,8 @@ test('a shop without the Graphic definition: says what to create, the bottles st
 }) => {
   await openGraphics(page, shop);
   await expect(page.getByText(t('admin:graphicsMissing'))).toBeVisible();
-  await page.getByRole('button', { name: t('admin:back') }).click();
-  await expect(page.getByRole('list', { name: t('admin:bottles') })).toBeVisible();
+  await openTab(page, 'bottles');
+  await expect(shelf(page, 'Schlegel olive')).toBeVisible();
 });
 
 test('a draft graphic is marked, and "Show in the shop" makes it active', async ({ page }) => {
@@ -865,21 +1124,18 @@ const withCollars: Answers = {
   },
 };
 
-const collarList = (page: Page) => page.getByRole('list', { name: t('admin:collarTemplates') });
+const collarList = (bottle: Locator) =>
+  bottle.getByRole('list', { name: t('admin:collarTemplates') });
 
 async function openCollarBottle(page: Page, name: string) {
-  await openAdmin(page, withCollars);
-  await page
-    .getByRole('list', { name: t('admin:bottles') })
-    .getByRole('button', { name: new RegExp(name) })
-    .click();
+  return openBottle(page, name, withCollars);
 }
 
 test('a bottle with a collar label lists its collar templates with a drawn preview', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Riesling');
-  const item = collarList(page).getByRole('listitem').filter({ hasText: 'Gold band' });
+  const bottle = await openCollarBottle(page, 'Riesling');
+  const item = collarList(bottle).getByRole('listitem').filter({ hasText: 'Gold band' });
   await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/png/, { timeout: 20_000 });
 });
 
@@ -899,20 +1155,22 @@ async function chooseDesignFile(page: Page, name: string, content: unknown) {
   await chooseFile(page, '.admin-print input[type="file"]', name, 'application/json', { text });
 }
 
-test("prints an order's design file with this bottle: label and collar, made here, nothing sent", async ({
+test("prints an order's design file with its bottle: label and collar, made here, nothing sent", async ({
   page,
 }) => {
   await captureDownloads(page);
   const requests = await openAdmin(page, withCollars);
-  await page
-    .getByRole('list', { name: t('admin:bottles') })
-    .getByRole('button', { name: /Riesling/ })
-    .click();
+  await openTab(page, 'orders');
   await expect(page.getByRole('heading', { name: t('admin:printTitle') })).toBeVisible();
   const before = requests.length;
   await chooseDesignFile(page, ORDER_FILE, orderDesign());
-  await expect(page.getByRole('status')).toContainText(ORDER_DESIGN_ID);
-  await expect(page.getByRole('status')).toContainText('classic');
+  const print = page.getByRole('region', { name: t('admin:printTitle') });
+  await expect(print.getByRole('status')).toContainText(ORDER_DESIGN_ID);
+  await expect(print.getByRole('status')).toContainText('classic');
+  // The page finds the bottle by itself: this shape, with the collar label the design has.
+  await expect(print.getByLabel(t('admin:printBottle')).locator('option:checked')).toHaveText(
+    'Riesling',
+  );
 
   const { name, bytes } = await download(page, t('admin:printDownload'));
   expect(name).toBe(`order-1016-design-${ORDER_DESIGN_ID}-print.pdf`);
@@ -929,12 +1187,17 @@ test('says when a design file was made for another bottle or label size, and sti
   page,
 }) => {
   await captureDownloads(page);
-  await openCollarBottle(page, 'Riesling');
+  await openAdmin(page, withCollars);
+  await openTab(page, 'orders');
   await chooseDesignFile(
     page,
     ORDER_FILE,
     orderDesign({ bottleId: 'champagne-750', labelSize: { widthMm: 100, heightMm: 80 } }),
   );
+  // Its own bottle is found; chosen for another one, the page says so.
+  const choice = page.getByLabel(t('admin:printBottle'));
+  await expect(choice.locator('option:checked')).toHaveText('Champagner');
+  await choice.selectOption({ label: 'Riesling' });
   await expect(
     page.getByText(t('admin:printOtherBottle', { bottle: 'champagne-750' })),
   ).toBeVisible();
@@ -946,7 +1209,8 @@ test('says when a design file was made for another bottle or label size, and sti
 });
 
 test('refuses a file that is not a valid design file, with the reason', async ({ page }) => {
-  await openCollarBottle(page, 'Riesling');
+  await openAdmin(page, withCollars);
+  await openTab(page, 'orders');
   await chooseDesignFile(page, 'notes.json', '{ "hello": 1 }');
   await expect(page.getByRole('alert')).toContainText('notes.json');
   await expect(page.getByRole('button', { name: t('admin:printDownload') })).toHaveCount(0);
@@ -955,17 +1219,17 @@ test('refuses a file that is not a valid design file, with the reason', async ({
 test('a bottle without a collar label shows no collar templates, and says why', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Schlegel olive');
-  await expect(page.getByText(t('admin:collarNotOffered'))).toBeVisible();
-  await expect(collarList(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: t('admin:newCollarTemplate') })).toHaveCount(0);
+  const bottle = await openCollarBottle(page, 'Schlegel olive');
+  await expect(bottle.getByText(t('admin:collarNotOffered'))).toBeVisible();
+  await expect(collarList(bottle)).toHaveCount(0);
+  await expect(bottle.getByRole('button', { name: t('admin:newCollarTemplate') })).toHaveCount(0);
 });
 
 test("creates a collar template on the bottle's front area, without photos, and links it", async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Riesling');
-  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  const bottle = await openCollarBottle(page, 'Riesling');
+  await bottle.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Cream band');
   await page.getByLabel(t('admin:collarBackground'), { exact: true }).fill('#1d1a2b');
   // No photos on a collar template; texts at most 120 characters.
@@ -1014,8 +1278,8 @@ test('on a desktop the collar is shown at most at its printed size, layers and p
   page,
 }) => {
   await page.setViewportSize({ width: 2240, height: 1260 });
-  await openCollarBottle(page, 'Champagner');
-  await collarList(page)
+  const bottle = await openCollarBottle(page, 'Champagner');
+  await collarList(bottle)
     .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
     .click();
   const canvas = page.locator('.label-canvas');
@@ -1036,8 +1300,8 @@ test('on a desktop the collar is shown at most at its printed size, layers and p
 
 test('on a phone the collar fills the width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openCollarBottle(page, 'Champagner');
-  await collarList(page)
+  const bottle = await openCollarBottle(page, 'Champagner');
+  await collarList(bottle)
     .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
     .click();
   const canvas = page.locator('.label-canvas');
@@ -1047,8 +1311,8 @@ test('on a phone the collar fills the width', async ({ page }) => {
 });
 
 test('edits a collar template and saves it back', async ({ page }) => {
-  await openCollarBottle(page, 'Riesling');
-  await collarList(page)
+  const bottle = await openCollarBottle(page, 'Riesling');
+  await collarList(bottle)
     .getByRole('button', { name: `${t('admin:edit')}: Gold band` })
     .click();
   await expect(page.getByLabel(t('admin:collarBackground'), { exact: true })).toHaveValue(
@@ -1067,12 +1331,8 @@ for (const kind of ['label', 'collar'] as const) {
   test(`${kind} template: when the bottle refuses it, saving again links the same entry (no second entry)`, async ({
     page,
   }) => {
-    await openAdmin(page, { ...withCollars, refuseLinks: 2 });
-    await page
-      .getByRole('list', { name: t('admin:bottles') })
-      .getByRole('button', { name: /Riesling/ })
-      .click();
-    await page
+    const bottle = await openBottle(page, 'Riesling', { ...withCollars, refuseLinks: 2 });
+    await bottle
       .getByRole('button', {
         name: t(kind === 'label' ? 'admin:newTemplate' : 'admin:newCollarTemplate'),
       })
@@ -1107,8 +1367,8 @@ for (const kind of ['label', 'collar'] as const) {
 test('designs a collar template on the whole sheet: band and seal as one, with a photo spot', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Riesling');
-  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  const bottle = await openCollarBottle(page, 'Riesling');
+  await bottle.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Seal band');
   // One designer for band and seal (no switch between them), on the sheet as printed.
   await expect(page.getByText(t('admin:collarSheet', { size: '' }).slice(0, 30))).toBeVisible();
@@ -1143,8 +1403,8 @@ test('designs a collar template on the whole sheet: band and seal as one, with a
 test('a collar template without a seal is stored with seal null; switching it off removes it', async ({
   page,
 }) => {
-  await openCollarBottle(page, 'Riesling');
-  await page.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
+  const bottle = await openCollarBottle(page, 'Riesling');
+  await bottle.getByRole('button', { name: t('admin:newCollarTemplate') }).click();
   await page.getByLabel(t('admin:withSeal')).check();
   await page.getByLabel(t('admin:withSeal')).uncheck();
   await expect(page.getByLabel(t('admin:sealPhoto'))).toHaveCount(0);
@@ -1185,6 +1445,7 @@ test('lists the designs to delete and deletes exactly their files after a confir
   page,
 }) => {
   const requests = await openAdmin(page, withDeletions);
+  await openTab(page, 'orders');
   const section = page.getByRole('region', { name: t('admin:deletionTitle') });
   const table = section.getByRole('table', { name: t('admin:deletionTitle') });
   await expect(table.getByRole('row')).toHaveCount(4);
@@ -1228,6 +1489,7 @@ test("installs the photo style files into the shop's Files, each once under its 
   page,
 }) => {
   const requests = await openAdmin(page, shop);
+  await openTab(page, 'settings');
   const section = page.getByRole('region', { name: t('admin:stylesTitle') });
   await expect(section.getByText(t('admin:stylesMissing'))).toHaveCount(4);
 
@@ -1260,6 +1522,7 @@ test("installs the photo style files into the shop's Files, each once under its 
 
 test('says when there is nothing to delete', async ({ page }) => {
   await openAdmin(page, shop);
+  await openTab(page, 'orders');
   const section = page.getByRole('region', { name: t('admin:deletionTitle') });
   await expect(section.getByText(t('admin:deletionNone'))).toBeVisible();
   await expect(section.getByRole('button')).toHaveCount(0);
@@ -1381,23 +1644,18 @@ function today() {
 
 async function openIdeas(page: Page) {
   const requests = await openAdmin(page, ideasShop);
-  await expect(page.getByText(t('admin:ideasWaiting', { count: 2 }))).toBeVisible();
-  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  // The tab says how many wait, before it is opened.
+  await expect(page.getByTitle(t('admin:ideasWaiting', { count: 2 }))).toHaveText('2');
+  await openTab(page, 'ideas');
   await expect(page.getByRole('heading', { level: 2, name: t('admin:ideasTitle') })).toBeVisible();
+  await expect(page.getByText(t('admin:ideasWaiting', { count: 2 }))).toBeVisible();
   return requests;
 }
 
 test('template ideas: a bottle asks for ideas at exactly its label size', async ({ page }) => {
-  await openAdmin(page, ideasShop);
-  await page
-    .getByRole('list', { name: t('admin:bottles') })
-    .getByRole('button', { name: /Schlegel olive/ })
-    .click();
-  await expect(
-    page.getByRole('heading', { level: 3, name: t('admin:bottleIdeasTitle') }),
-  ).toBeVisible();
-  await expect(page.getByText(t('admin:bottleIdeasIntro', { size: '90 × 120 mm' }))).toBeVisible();
-  await page.getByRole('button', { name: t('admin:requestIdeas') }).click();
+  const bottle = await openBottle(page, 'Schlegel olive', ideasShop);
+  await expect(bottle).toContainText('90 × 120 mm');
+  await bottle.getByRole('button', { name: t('admin:requestIdeas') }).click();
 
   await page.getByRole('button', { name: t('admin:requestSend') }).click();
   await expect(page.getByRole('alert')).toHaveText(t('admin:requestNeedsBrief'));
@@ -1430,20 +1688,16 @@ test('template ideas: a bottle asks for ideas at exactly its label size', async 
   await expect(page.getByLabel(t('admin:ideasFilter'))).toHaveValue('gid://shopify/Metaobject/1');
   await expect(
     page.getByRole('heading', {
-      level: 3,
+      level: 4,
       name: t('admin:requestHeading', { date: '2026-12-17' }),
     }),
   ).toBeVisible();
 });
 
 test('template ideas: a bottle without a label size gets no ideas', async ({ page }) => {
-  await openAdmin(page, ideasShop);
-  await page
-    .getByRole('list', { name: t('admin:bottles') })
-    .getByRole('button', { name: /Champagne gold/ })
-    .click();
-  await expect(page.getByText(t('admin:bottleIdeasNoSize'))).toBeVisible();
-  await expect(page.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
+  const bottle = await openBottle(page, 'Champagne gold', ideasShop);
+  await expect(bottle.getByText(t('admin:bottleIdeasNoSize'))).toBeVisible();
+  await expect(bottle.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
 });
 
 test('template ideas: checks and draws each idea here, and approves one onto bottles of its size', async ({
@@ -1582,7 +1836,7 @@ test('template ideas: a rejected idea can be deleted for good, with its earlier 
       decided(second, 'rejected', 'Still too small.'),
     ],
   });
-  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await openTab(page, 'ideas');
   const cards = page.getByRole('article', { name: 'Tiny Type' });
   await expect(cards).toHaveCount(2);
   // Only the rejected idea, on its newest version: not one that waits for the review.
@@ -1607,8 +1861,8 @@ test('template ideas: a rejected idea can be deleted for good, with its earlier 
   ]);
 
   // Gone in the shop too, not only on this page.
-  await page.getByRole('button', { name: `← ${t('admin:back')}` }).click();
-  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await openTab(page, 'templates');
+  await openTab(page, 'ideas');
   await expect(page.getByRole('article', { name: 'Quiet Gold' })).toBeVisible();
   await expect(cards).toHaveCount(0);
 });
@@ -1625,7 +1879,7 @@ test('template ideas: an approved idea is recreated for the bottles ticked', asy
     ],
   };
   await openAdmin(page, { ...ideasShop, ideas: [approved, ...rest] });
-  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await openTab(page, 'ideas');
   // Only an idea that made it into the shop.
   const tiny = page.getByRole('article', { name: 'Tiny Type' });
   await expect(tiny.getByRole('button', { name: t('admin:recreate') })).toHaveCount(0);
@@ -1731,8 +1985,8 @@ test('template ideas: the feedback is a conversation with Claude that stays', as
   ).toBeVisible();
 
   // It stays in the shop: there again after leaving the page.
-  await page.getByRole('button', { name: /Back to the bottles/ }).click();
-  await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
+  await openTab(page, 'templates');
+  await openTab(page, 'ideas');
   await expect(chat.locator('.admin-chat-message')).toHaveCount(2);
   await expect(chat).toContainText('Could the name be bigger?');
   await expect(chat).toContainText('Yes, by a third.');
@@ -1741,10 +1995,35 @@ test('template ideas: the feedback is a conversation with Claude that stays', as
 test('template ideas: without the two definitions, the page says how to set them up', async ({
   page,
 }) => {
-  await openBottle(page, 'Schlegel olive');
+  const bottle = await openBottle(page, 'Schlegel olive');
+  await expect(bottle.getByRole('button', { name: t('admin:addTemplates') })).toBeVisible();
+  await expect(page.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
+  await openTab(page, 'ideas');
   await expect(page.getByText(t('admin:ideasSetup'))).toBeVisible();
   await expect(page.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
-  await page.getByRole('button', { name: /Back to the bottles/ }).click();
-  await expect(page.getByText(t('admin:ideasSetup'))).toBeVisible();
-  await expect(page.getByRole('button', { name: t('admin:ideasOpen') })).toHaveCount(0);
+});
+
+test('no accessibility problems in any tab, nor in the check of recreated templates', async ({
+  page,
+}) => {
+  test.slow();
+  const found: string[] = [];
+  const scan = async (state: string) => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    found.push(...violations.map((violation) => `${state}: ${violation.id}`));
+  };
+  await openAdmin(page, withSize('90.0', '105.0'));
+  await card(page, ELEGANT).getByRole('checkbox').check();
+  await openCard(page, ELEGANT);
+  await scan('templates');
+  await offerOn(page, 'Schlegel olive').click();
+  await expect(page.locator('.admin-review img')).toHaveCount(2, { timeout: 20_000 });
+  await scan('recreate');
+  for (const tab of ['bottles', 'ideas', 'orders', 'settings'] as const) {
+    await openTab(page, tab);
+    await scan(tab);
+  }
+  expect(found).toEqual([]);
 });

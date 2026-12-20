@@ -1,6 +1,6 @@
 // The occasion library: label templates for weddings, Easter, Christmas and more, made in the
 // label studio and approved by the project owner, each in every label size the shop's bottles have
-// (data/library/<width>x<height>/<id>.json). Only the admin page offers them ("Add from library");
+// (data/library/<width>x<height>/<id>.json). Only the admin page offers them (its "Templates" tab);
 // they are not in the workshop's gallery, so the app's first load stays small (assumption,
 // docs/specs/templates-and-graphics.md, "The occasion library").
 import { designSchema } from '../model/schema';

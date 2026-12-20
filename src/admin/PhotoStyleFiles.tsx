@@ -1,4 +1,4 @@
-// "Photo styles" on the admin start page (src/admin/styleFiles.ts; AGENTS.md, "Photo styles",
+// "Photo styles" in the admin's "Settings" tab (src/admin/styleFiles.ts; AGENTS.md, "Photo styles",
 // point 1): whether the style files are in the shop's Files, and "Install" for the missing ones.
 import { useEffect, useId, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
@@ -71,7 +71,7 @@ export function PhotoStyleFiles() {
 
   return (
     <section className="admin-styles" aria-labelledby={headingId}>
-      <h2 id={headingId}>{t('admin:stylesTitle')}</h2>
+      <h3 id={headingId}>{t('admin:stylesTitle')}</h3>
       <p>{t('admin:stylesIntro')}</p>
       {state.kind === 'ready' && (
         <ul>

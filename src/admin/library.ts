@@ -1,4 +1,4 @@
-// "Add from library" (docs/specs/admin.md): the app's own label templates as templates of the
+// The template library (docs/specs/admin.md, "One gallery"): the app's own label templates as templates of the
 // shop. One entry serves every bottle that offers the same label, so its sales are counted together.
 import { DEFAULT_TEMPLATE_ID, type Design } from '../model/schema';
 import { parseDesignJson } from '../model/serialize';
@@ -103,6 +103,8 @@ export function onBottle(
 export interface LibraryItem {
   name: string;
   design: Design;
+  /** The shop's entry to link, if it is known; otherwise one with the same label is looked for. */
+  template?: AdminTemplate | null;
 }
 
 export interface LibraryResult {
@@ -129,8 +131,8 @@ export async function addFromLibrary(
   const ids = [...bottle.templateIds];
   const added: AdminTemplate[] = [];
   let failed: unknown = null;
-  for (const { name, design } of items) {
-    let template = findLabel(existing, design);
+  for (const { name, design, template: known } of items) {
+    let template = known ?? findLabel(existing, design);
     if (!template) {
       try {
         const id = await createEntry(name, design, fetchFn);
