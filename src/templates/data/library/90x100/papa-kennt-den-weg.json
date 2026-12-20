@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "papa-kennt-den-weg",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffe6c4",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 3.73,
+      "width": 60,
+      "height": 19.35,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Papa kennt\nden Weg",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 19.4,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#1d4a5c",
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": 3.73,
+      "width": 96,
+      "height": 80.76,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "father-signpost",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "shape-3",
+      "type": "shape",
+      "x": -3,
+      "y": 82.81,
+      "width": 96,
+      "height": 20.19,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1f4f36",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 86.6,
+      "width": 78,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Reinhold",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#ffe07a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Vernatsch 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#fff3df",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

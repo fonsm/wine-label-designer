@@ -96,10 +96,11 @@ describe('the template library for a bottle', () => {
   it('offers the occasion library at the label size of each bottle', () => {
     const sized = (heightMm: number) =>
       libraryTemplatesFor({ ...bottle, labelSize: { widthMm: 90, heightMm } });
-    for (const heightMm of [110, 120]) {
+    for (const heightMm of [100, 110, 120]) {
       const found = sized(heightMm).filter((each) => each.id === 'nussknacker');
       expect(found.map((each) => each.design.labelSize.heightMm)).toEqual([heightMm]);
     }
+    expect(sized(100)).toHaveLength(82);
     expect(sized(110)).toHaveLength(82);
     expect(sized(120)).toHaveLength(82 + 15);
   });

@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "falscher-hase",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#ffcf33",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": -3,
+      "y": 69.35,
+      "width": 96,
+      "height": 33.65,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#1d5fc4",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": -3,
+      "y": 23.5,
+      "width": 76.56,
+      "height": 51.06,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "easter-dachshund",
+      "style": {
+        "color": null,
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 3,
+      "width": 78,
+      "height": 18.08,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Falscher Hase",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 22.8,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#a3161a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 0.92,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 77.34,
+      "width": 78,
+      "height": 10.94,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Frohe Ostern wünscht Waldi",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 11.8,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#fff6e6",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 89.96,
+      "width": 78,
+      "height": 5.88,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Lemberger trocken",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 8.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#ffe27a",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

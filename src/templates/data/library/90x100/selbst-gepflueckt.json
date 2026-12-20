@@ -1,0 +1,119 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "selbst-gepflueckt",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#bfe3f5",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-2",
+      "type": "graphic",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 95.9,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-hand-picked",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 64.72,
+      "width": 44,
+      "height": 21.88,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Selbst gepflückt",
+      "style": {
+        "fontFamily": "Young Serif",
+        "fontSizePt": 14.4,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#1d3a7a",
+        "align": "left",
+        "verticalAlign": "bottom",
+        "lineHeight": 1.02,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 87.26,
+      "width": 70,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Für Mama, von mir",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 9.7,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#a3161a",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 60,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Rivaner 2025",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "left",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}

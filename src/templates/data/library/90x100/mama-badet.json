@@ -1,0 +1,136 @@
+{
+  "format": "fonsultancy-wine-label",
+  "schemaVersion": 11,
+  "labelSize": {
+    "widthMm": 90,
+    "heightMm": 100
+  },
+  "templateId": "mama-badet",
+  "bottleId": "bordeaux-750",
+  "assets": {},
+  "elements": [
+    {
+      "id": "shape-1",
+      "type": "shape",
+      "x": -3,
+      "y": -3,
+      "width": 96,
+      "height": 106,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#fbb9cd",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "shape-2",
+      "type": "shape",
+      "x": -3,
+      "y": 78.6,
+      "width": 96,
+      "height": 24.4,
+      "rotation": 0,
+      "opacity": 1,
+      "shape": "rect",
+      "style": {
+        "fill": "#f7d9c2",
+        "stroke": null,
+        "strokeWidthMm": 0,
+        "cornerRadiusMm": 0
+      }
+    },
+    {
+      "id": "graphic-3",
+      "type": "graphic",
+      "x": -3,
+      "y": 9.62,
+      "width": 96,
+      "height": 80.76,
+      "rotation": 0,
+      "opacity": 1,
+      "graphicId": "mother-bath",
+      "style": {
+        "color": null,
+        "fit": "stretch"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 6,
+      "y": 3.73,
+      "width": 78,
+      "height": 16.82,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Mama ist\nnicht da",
+      "style": {
+        "fontFamily": "Shrikhand",
+        "fontSizePt": 20.7,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#8f1a4a",
+        "align": "center",
+        "verticalAlign": "top",
+        "lineHeight": 0.98,
+        "letterSpacingEm": 0.02,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 6,
+      "y": 87.02,
+      "width": 78,
+      "height": 5.3,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Bitte nicht stören!",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 10.1,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#146468",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    },
+    {
+      "id": "wine",
+      "type": "text",
+      "x": 6,
+      "y": 92.38,
+      "width": 78,
+      "height": 4.62,
+      "rotation": 0,
+      "opacity": 1,
+      "text": "Merlot 2024",
+      "style": {
+        "fontFamily": "Bricolage Grotesque",
+        "fontSizePt": 7.6,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "color": "#26193b",
+        "align": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacingEm": 0,
+        "curveDeg": 0
+      }
+    }
+  ],
+  "collar": {
+    "enabled": false,
+    "text": "",
+    "background": "#ffffff"
+  }
+}
