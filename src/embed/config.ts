@@ -249,7 +249,7 @@ function shopTemplateEntries(
 function shopTemplates(json: string | null, labelSize: LabelSize, warnings: string[]): Template[] {
   return shopTemplateEntries(json, 'template', warnings).flatMap(
     ({ id, name, design, occasion }) => {
-      const loaded = parseDesignJson(JSON.stringify(design ?? null));
+      const loaded = parseDesignJson(JSON.stringify(design ?? null), 'label');
       if (!loaded.ok) {
         warnings.push(
           `The bottle's template "${id}" is not a valid design (${loaded.error.code}); left out.`,

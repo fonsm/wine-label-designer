@@ -7,7 +7,7 @@ import {
   readDesignFile,
   serializeDesign,
 } from './serialize';
-import { sampleDesign } from './testing/fixtures';
+import { fullCoverDesign, sampleDesign } from './testing/fixtures';
 
 const asFile = (text: string, name = 'design.json') =>
   new File([text], name, { type: 'application/json' });
@@ -156,5 +156,48 @@ describe('invalid files', () => {
       ok: false,
       error: { code: 'FILE_TOO_LARGE', params: { maxMegabytes: MAX_DESIGN_FILE_MB } },
     });
+  });
+});
+
+describe('a design opens only as its kind (the full cover, version 12)', () => {
+  const fullCover = serializeDesign(fullCoverDesign());
+  const label = serializeDesign(sampleDesign());
+
+  it('keeps the kind and the panel colour through saving and opening', () => {
+    const loaded = parseDesignJson(fullCover, 'fullCover');
+    expect(loaded.ok && loaded.design).toEqual(fullCoverDesign());
+    expect(fullCover).not.toContain('Riesling');
+  });
+
+  it('opens a full cover only where a full cover is wanted', () => {
+    expect(parseDesignJson(fullCover, 'label')).toEqual({
+      ok: false,
+      error: { code: 'FULL_COVER_NOT_OFFERED', params: {} },
+    });
+  });
+
+  it('opens a label, also one saved before the full cover, only as a label', () => {
+    const older = label.replace(
+      `"schemaVersion": ${String(CURRENT_SCHEMA_VERSION)}`,
+      '"schemaVersion": 11',
+    );
+    for (const text of [label, older]) {
+      expect(parseDesignJson(text, 'label').ok).toBe(true);
+      expect(parseDesignJson(text, 'fullCover')).toEqual({
+        ok: false,
+        error: { code: 'NOT_A_FULL_COVER', params: {} },
+      });
+    }
+  });
+
+  it('checks nothing about the kind when none is asked for (templates are sorted by their caller)', () => {
+    expect(parseDesignJson(fullCover).ok).toBe(true);
+    expect(parseDesignJson(label).ok).toBe(true);
+  });
+
+  it('"Open design" opens labels unless told otherwise (the app has no full cover yet)', async () => {
+    const result = await readDesignFile(asFile(fullCover));
+    expect(result).toEqual({ ok: false, error: { code: 'FULL_COVER_NOT_OFFERED', params: {} } });
+    expect((await readDesignFile(asFile(fullCover), 'fullCover')).ok).toBe(true);
   });
 });

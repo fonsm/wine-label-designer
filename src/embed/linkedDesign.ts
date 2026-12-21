@@ -74,7 +74,7 @@ export async function fetchLinkedDesign(
     }
     const text = await response.text();
     if (text.length > MAX_DESIGN_FILE_BYTES) return { ok: false };
-    const result = parseDesignJson(text);
+    const result = parseDesignJson(text, 'label');
     if (!result.ok || result.design.designId !== link.designId) return { ok: false };
     return { ok: true, design: result.design };
   } catch {

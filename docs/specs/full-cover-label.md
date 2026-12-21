@@ -4,7 +4,7 @@ A second kind of personalised label that wraps all the way around the bottle's b
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
 and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
 written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
-it; steps 1 to 4 are built.
+it; steps 1 to 5 are built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -268,7 +268,11 @@ Each step one pull request, tests first (AGENTS.md).
    details. No PDF is made if the panel's text does not fit or the design does not have the design
    area's size. Nothing calls it with a full cover before step 6.
 5. **Design file:** schema version 12 with `labelKind` and `fullCover.panelColor`, the migration
-   (older files are `"label"`), "opens only as its kind".
+   (older files are `"label"`), "opens only as its kind". **Built:** see
+   [design-files-and-uploads.md](design-files-and-uploads.md), "The full cover". Until step 6,
+   everything that opens a design opens labels only: a full cover is refused with a message (or, in
+   "Use this design", not loaded). The admin page's template lists (step 7) do not check the kind
+   yet; no full-cover template exists before then.
 6. **Popup:** the third variant value, step 1's full-cover templates, the locked panel next to the
    canvas, "Back of the bottle", `_Label kind`. The flat fallback (`src/preview/flat.ts`) still
    expects the label's middle at the front, so it needs its full-cover version here. The popup loads the panel's
@@ -297,6 +301,6 @@ Each step one pull request, tests first (AGENTS.md).
   asks for the producer ("Hersteller" or "Hergestellt von"). To settle in the legal review.
 - **"Print from design file" in the admin page** (found in step 4): it has the design file and the
   bottle, but not the product, so it cannot draw the panel, and the app's access scopes do not
-  include products. Until this is settled it must refuse a full-cover file (from step 5, when the
-  file says what it is), never print it without its panel. The order's own `Label PDF` is complete.
+  include products. Since step 5 it refuses a full-cover file with a message, never printing it
+  without its panel. The order's own `Label PDF` is complete.
 - **Panel minimum width** of 100 mm and the content fitting the box with real ingredient lists.

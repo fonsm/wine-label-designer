@@ -5,7 +5,9 @@ import {
   DESIGN_FILE_FORMAT,
   FORMER_DESIGN_FILE_FORMAT,
   designSchema,
+  labelKindOf,
   type Design,
+  type LabelKind,
 } from './schema';
 
 /** Upper limit for design files. Embedded images (up to 10 MB each) are base64 encoded. Assumption. */
@@ -18,6 +20,10 @@ export const DESIGN_FILE_ERROR_CODES = [
   'NOT_A_DESIGN',
   'UNSUPPORTED_VERSION',
   'INVALID_DESIGN',
+  /** A full cover, where only labels are wanted (version 12). */
+  'FULL_COVER_NOT_OFFERED',
+  /** A label, where only a full cover is wanted. */
+  'NOT_A_FULL_COVER',
 ] as const;
 export type DesignFileErrorCode = (typeof DESIGN_FILE_ERROR_CODES)[number];
 
@@ -51,8 +57,11 @@ function isRecord(value: unknown): value is RawDesign {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Parses, migrates and validates a design file's text. Never throws. */
-export function parseDesignJson(text: string): DesignLoadResult {
+/**
+ * Parses, migrates and validates a design file's text. With a kind, a design of the other kind is
+ * refused: a design opens only as its kind (docs/specs/full-cover-label.md). Never throws.
+ */
+export function parseDesignJson(text: string, labelKind?: LabelKind): DesignLoadResult {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -86,11 +95,17 @@ export function parseDesignJson(text: string): DesignLoadResult {
       error: { code: 'INVALID_DESIGN', params: {}, path: first ? formatPath(first.path) : '' },
     };
   }
+  if (labelKind !== undefined && labelKindOf(result.data) !== labelKind) {
+    return fail(labelKind === 'label' ? 'FULL_COVER_NOT_OFFERED' : 'NOT_A_FULL_COVER');
+  }
   return { ok: true, design: result.data };
 }
 
-/** Reads a design file chosen by the user. Never throws. */
-export async function readDesignFile(file: File): Promise<DesignLoadResult> {
+/** Reads a design file chosen by the user, of this kind (a label unless told). Never throws. */
+export async function readDesignFile(
+  file: File,
+  labelKind: LabelKind = 'label',
+): Promise<DesignLoadResult> {
   if (file.size > MAX_DESIGN_FILE_BYTES)
     return fail('FILE_TOO_LARGE', { maxMegabytes: MAX_DESIGN_FILE_MB });
   let text: string;
@@ -99,5 +114,5 @@ export async function readDesignFile(file: File): Promise<DesignLoadResult> {
   } catch {
     return fail('INVALID_JSON');
   }
-  return parseDesignJson(text);
+  return parseDesignJson(text, labelKind);
 }

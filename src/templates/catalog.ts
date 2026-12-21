@@ -1,6 +1,7 @@
 // The built-in templates (and, from ./bottleCatalog, the bottles): data files in ./data, bundled
 // by Vite and checked with Zod when this module loads. A broken file stops the app and the tests
 // with its file name.
+import { upgradeDesign } from '../model/migrate';
 import { DEFAULT_TEMPLATE_ID, designSchema, type Design } from '../model/schema';
 import { describeIssues, fileId, type DataFiles } from './bottleCatalog';
 
@@ -29,7 +30,7 @@ export interface Template {
 export function loadTemplates(files: DataFiles): Template[] {
   return Object.entries(files)
     .map(([path, data]) => {
-      const result = designSchema.safeParse(data);
+      const result = designSchema.safeParse(upgradeDesign(data));
       if (!result.success) {
         throw new Error(`Invalid template file ${path}: ${describeIssues(result.error.issues)}`);
       }

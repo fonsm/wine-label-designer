@@ -10,6 +10,8 @@ const SAMPLE: Record<DesignFileError['code'], DesignFileError> = {
   NOT_A_DESIGN: { code: 'NOT_A_DESIGN', params: {} },
   UNSUPPORTED_VERSION: { code: 'UNSUPPORTED_VERSION', params: { version: 7, supportedVersion: 1 } },
   INVALID_DESIGN: { code: 'INVALID_DESIGN', params: {}, path: 'elements[2].height' },
+  FULL_COVER_NOT_OFFERED: { code: 'FULL_COVER_NOT_OFFERED', params: {} },
+  NOT_A_FULL_COVER: { code: 'NOT_A_FULL_COVER', params: {} },
 };
 
 describe('design file messages', () => {

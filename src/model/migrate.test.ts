@@ -1,20 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS, migrateDesign, type Migrations } from './migrate';
+import { MIGRATIONS, migrateDesign, upgradeDesign, type Migrations } from './migrate';
 import { sheetTemplateFromV7 } from '../collar/convert';
 import { collarSheet } from '../collar/sheet';
 import { bottleShape } from '../templates/catalog';
 import { CURRENT_SCHEMA_VERSION, DEFAULT_BOTTLE_ID } from './schema';
 
 describe('migrateDesign', () => {
-  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal, 8 the collar sheet, 9 the design ID, 10 vertical alignment, 11 text effects', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(11);
-    expect(Object.keys(MIGRATIONS)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  it('version 2 added the collar label, 3 letter spacing, 4 curved text, 5 graphics, 6 collar templates, 7 the seal, 8 the collar sheet, 9 the design ID, 10 vertical alignment, 11 text effects, 12 the full cover', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(12);
+    expect(Object.keys(MIGRATIONS)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+    ]);
+  });
+
+  it('a version 11 design stays as it is: without labelKind it is a label', () => {
+    const raw = { schemaVersion: 11, elements: [] };
+    expect(migrateDesign(raw, 11)).toEqual({ ...raw, schemaVersion: 12 });
   });
 
   it('a version 10 design stays as it is: its texts have no effects', () => {
     const text = { id: 't', type: 'text', style: { align: 'center', verticalAlign: 'middle' } };
     const raw = { schemaVersion: 10, elements: [text] };
-    expect(migrateDesign(raw, 10)).toEqual({ ...raw, schemaVersion: 11 });
+    expect(migrateDesign(raw, 10, MIGRATIONS, 11)).toEqual({ ...raw, schemaVersion: 11 });
   });
 
   it('a version 9 design stays as it is: its texts, without a vertical alignment, stay at the top', () => {
@@ -167,5 +184,26 @@ describe('migrateDesign', () => {
 
   it('throws if a step is missing', () => {
     expect(() => migrateDesign({ schemaVersion: 1 }, 1, {}, 2)).toThrow(/1 to 2/);
+  });
+});
+
+describe('upgradeDesign (built-in templates and label studio files are read like opened files)', () => {
+  it('upgrades the data of an older version to the current one', () => {
+    const raw = { schemaVersion: 11, elements: [] };
+    expect(upgradeDesign(raw)).toEqual({ ...raw, schemaVersion: CURRENT_SCHEMA_VERSION });
+  });
+
+  it('leaves the current version, a newer one and anything that is not a design unchanged', () => {
+    for (const raw of [
+      { schemaVersion: CURRENT_SCHEMA_VERSION, a: 1 },
+      { schemaVersion: CURRENT_SCHEMA_VERSION + 1 },
+      { schemaVersion: '11' },
+      { schemaVersion: 0 },
+      [1, 2],
+      null,
+      'design',
+    ]) {
+      expect(upgradeDesign(raw)).toEqual(raw);
+    }
   });
 });

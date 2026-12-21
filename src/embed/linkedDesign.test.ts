@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { serializeDesign } from '../model/serialize';
-import { sampleDesign } from '../model/testing/fixtures';
+import { fullCoverDesign, sampleDesign } from '../model/testing/fixtures';
 import { fetchLinkedDesign, findLinkedDesign, linkedDesignId } from './linkedDesign';
 
 const ID = 'fd9edc93-8b9d-441a-b08f-740fa215677b';
@@ -91,6 +91,12 @@ describe('fetchLinkedDesign (loads the file and checks it like "Open design")', 
     const result = await fetchLinkedDesign(link, fetchFn);
     expect(result.ok && result.design.designId).toBe(ID);
     expect(fetchFn).toHaveBeenCalledWith(CDN_FILE, { credentials: 'omit', mode: 'cors' });
+  });
+
+  it('refuses a full cover: the popup does not offer one yet, and never a label without its panel', async () => {
+    const design = { ...fullCoverDesign(), designId: ID };
+    const result = await fetchLinkedDesign(link, answer(serializeDesign(design)));
+    expect(result).toEqual({ ok: false });
   });
 
   it('refuses a file of another design', async () => {
