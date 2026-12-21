@@ -151,6 +151,13 @@ interface EditorProps {
    * 2026-12-18). Not in the admin page's template editor: there a spot is left empty on purpose.
    */
   openPhotoSpots?: boolean;
+  /**
+   * Shown left of the canvas at the canvas's scale, `widthMm` wide and as high as the canvas
+   * with its bleed: the full cover's fixed panel (src/fullCover/PanelBeside.tsx).
+   */
+  beside?: { node: ReactNode; widthMm: number } | null;
+  /** Shown first in the side panel: the full cover's "Back of the bottle". */
+  panelTop?: ReactNode;
 }
 
 /** The photo being cut to its spot: all of it, and where the cropper starts (its last view). */
@@ -217,6 +224,8 @@ export function Editor({
   dock = null,
   styleSources = null,
   openPhotoSpots = true,
+  beside = null,
+  panelTop = null,
 }: EditorProps) {
   const t = useT();
   const design = state.history.present;
@@ -766,6 +775,47 @@ export function Editor({
 
   const croppedElement = design.elements.find((element) => element.id === cropping?.id);
 
+  const canvasArea = (
+    <div
+      ref={canvasAreaRef}
+      className="editor-canvas-area"
+      style={activeSurface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : undefined}
+    >
+      <LabelCanvas
+        design={design}
+        surface={surface}
+        selectedId={state.selectedId}
+        label={t('editor:canvasLabel')}
+        photoSpotLabel={t('editor:photoSpot.placeholder')}
+        onOpenPhotoSpot={photos && openPhotoSpots ? choosePhotoFor : undefined}
+        helpId={helpId}
+        onSelect={(id) => {
+          dispatch({ type: 'select', id });
+        }}
+        onChange={(id, patch) => {
+          dispatch({ type: 'update', id, patch });
+        }}
+        typingId={typingId}
+        onTyping={(id) => {
+          if (id) dispatch({ type: 'select', id });
+          // One typing session on the label is one undo step of its own.
+          dispatch({ type: 'newUndoStep' });
+          setTypingId(id);
+        }}
+        onTypeText={(id, text, height) => {
+          // Typing in a row is one undo step, with the box growing for more lines.
+          dispatch({ type: 'update', id, patch: { text, height }, merge: true });
+        }}
+        typingLabel={t('editor:textOnLabel')}
+        maxTextLength={maxTextLength}
+        onDropGraphic={(graphicId, at) => {
+          addGraphic(graphicId, at);
+        }}
+      />
+      {!docked && elementToolbar}
+    </div>
+  );
+
   return (
     // Keyboard shortcuts for everything inside the editor (they bubble up to here).
     // The order of the parts is the focus order; it matches the layout (see editor.css).
@@ -887,49 +937,30 @@ export function Editor({
       <div
         className="editor-stage"
         // Width to height, for the label's height limit on large screens (editor.css).
-        style={{ '--label-aspect': String(totalWidthMm / totalHeightMm) } as CSSProperties}
+        style={
+          {
+            '--label-aspect': String(((beside?.widthMm ?? 0) + totalWidthMm) / totalHeightMm),
+          } as CSSProperties
+        }
       >
         {/* The text toolbar floats over the label, so the label never moves when it shows. */}
-        <div
-          ref={canvasAreaRef}
-          className="editor-canvas-area"
-          style={
-            activeSurface.atMostPrintSize ? { maxWidth: `${String(totalWidthMm)}mm` } : undefined
-          }
-        >
-          <LabelCanvas
-            design={design}
-            surface={surface}
-            selectedId={state.selectedId}
-            label={t('editor:canvasLabel')}
-            photoSpotLabel={t('editor:photoSpot.placeholder')}
-            onOpenPhotoSpot={photos && openPhotoSpots ? choosePhotoFor : undefined}
-            helpId={helpId}
-            onSelect={(id) => {
-              dispatch({ type: 'select', id });
-            }}
-            onChange={(id, patch) => {
-              dispatch({ type: 'update', id, patch });
-            }}
-            typingId={typingId}
-            onTyping={(id) => {
-              if (id) dispatch({ type: 'select', id });
-              // One typing session on the label is one undo step of its own.
-              dispatch({ type: 'newUndoStep' });
-              setTypingId(id);
-            }}
-            onTypeText={(id, text, height) => {
-              // Typing in a row is one undo step, with the box growing for more lines.
-              dispatch({ type: 'update', id, patch: { text, height }, merge: true });
-            }}
-            typingLabel={t('editor:textOnLabel')}
-            maxTextLength={maxTextLength}
-            onDropGraphic={(graphicId, at) => {
-              addGraphic(graphicId, at);
-            }}
-          />
-          {!docked && elementToolbar}
-        </div>
+        {beside ? (
+          // The columns share the width by millimetres, so both are drawn at the same scale.
+          <div
+            className="editor-label-row"
+            style={
+              {
+                gridTemplateColumns: `${String(beside.widthMm)}fr ${String(totalWidthMm)}fr`,
+                '--row-scale': String((beside.widthMm + totalWidthMm) / totalWidthMm),
+              } as CSSProperties
+            }
+          >
+            {beside.node}
+            {canvasArea}
+          </div>
+        ) : (
+          canvasArea
+        )}
         {/* Folded away; the label keeps it as its description for screen readers. As wide as the
             label, so "Tips" starts at its left edge. */}
         <div className="editor-below-label">
@@ -953,6 +984,7 @@ export function Editor({
       {preview && <div className="editor-preview">{preview}</div>}
 
       <div className="editor-panel">
+        {panelTop}
         {!fixedLabelSize && (
           <Suspense fallback={null}>
             <LabelSizePanel

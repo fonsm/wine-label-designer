@@ -6,7 +6,7 @@
 // the file must be that design. Signed out, or for an ID not in the list, nothing is loaded.
 import * as z from 'zod/mini';
 import { MAX_DESIGN_FILE_BYTES, parseDesignJson } from '../model/serialize';
-import type { Design } from '../model/schema';
+import { labelKindOf, type Design, type LabelKind } from '../model/schema';
 import { shopFileUrl } from '../util/shopFile';
 
 const DESIGN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -65,6 +65,8 @@ export type LinkedDesignResult = { ok: true; design: Design } | { ok: false };
 export async function fetchLinkedDesign(
   link: LinkedDesign,
   fetchFn: (url: string, init?: RequestInit) => Promise<Response> = fetch,
+  /** The kinds the product offers: a full cover only where there is one. */
+  kinds: readonly LabelKind[] = ['label'],
 ): Promise<LinkedDesignResult> {
   try {
     const response = await fetchFn(link.url, { credentials: 'omit', mode: 'cors' });
@@ -74,8 +76,9 @@ export async function fetchLinkedDesign(
     }
     const text = await response.text();
     if (text.length > MAX_DESIGN_FILE_BYTES) return { ok: false };
-    const result = parseDesignJson(text, 'label');
+    const result = parseDesignJson(text);
     if (!result.ok || result.design.designId !== link.designId) return { ok: false };
+    if (!kinds.includes(labelKindOf(result.design))) return { ok: false };
     return { ok: true, design: result.design };
   } catch {
     return { ok: false };

@@ -4,7 +4,7 @@ A second kind of personalised label that wraps all the way around the bottle's b
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
 and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
 written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
-it; steps 1 to 5 are built.
+it; steps 1 to 7 are built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -271,14 +271,41 @@ Each step one pull request, tests first (AGENTS.md).
    (older files are `"label"`), "opens only as its kind". **Built:** see
    [design-files-and-uploads.md](design-files-and-uploads.md), "The full cover". Until step 6,
    everything that opens a design opens labels only: a full cover is refused with a message (or, in
-   "Use this design", not loaded). The admin page's template lists (step 7) do not check the kind
-   yet; no full-cover template exists before then.
+   "Use this design", not loaded). Since step 7 the admin page's label lists leave full covers
+   out.
 6. **Popup:** the third variant value, step 1's full-cover templates, the locked panel next to the
    canvas, "Back of the bottle", `_Label kind`. The flat fallback (`src/preview/flat.ts`) still
    expects the label's middle at the front, so it needs its full-cover version here. The popup loads the panel's
    fonts (`panelFontSpecs`), then offers the full cover only if `layoutPanel` has no problem, and
-   otherwise logs it. The editor adds the dashed guide of the overlap.
-7. **Admin page:** "Full-cover templates".
+   otherwise logs it. The editor adds the dashed guide of the overlap. **Built:** the block reads
+   `data-full-cover-value` and the `data-full-cover-templates` script (`src/embed/blockConfig.ts`,
+   `config.ts`); the theme form sends `_Label kind` and attaches a saved label only to a variant of
+   its kind (`themeForm.ts`); the popup's full-cover mode (`src/embed/Designer.tsx`,
+   `PopupSteps.tsx`) shows `src/fullCover/PanelBeside.tsx` left of the canvas and
+   `BackOfBottle.tsx` first in the side panel; the 3D and flat previews draw the whole label
+   (`src/fullCover/wholeLabel.ts`, `src/preview/flat.ts`). Tests: `e2e/embed.spec.ts` ("the full
+   cover in the popup"), `src/fullCover/design.test.ts`, `src/editor/state.test.ts`
+   (`setPanelColor`), `src/preview/flat.test.ts`. Assumptions (2026-12-20, while the owner was
+   away):
+   - The panel colour's swatches are the design's own colours (texts, shapes, graphics; at most 8);
+     the default is the template's colour, else the colour of a shape covering the whole design
+     area, else white (the paper).
+   - The panel is shown with the canvas's bleed (top, bottom, left), so both line up; between them
+     the design area's own left bleed shows, which the PDF cuts off.
+   - A label and a full cover each keep their own popup while the page is open, so switching the
+     variant loses no work. "Use this design" opens a full cover only on a product that names the
+     full-cover value.
+   - If the panel's text does not fit (measured in the browser after its fonts are loaded), the
+     popup says "The full-cover label is not available for this wine" and the console says why.
+   - With the panel beside it, the design area is drawn smaller than a label alone on the same
+     screen (both share the label's width). To review on the test store.
+7. **Admin page:** "Full-cover templates". **Built:** see [admin.md](admin.md), "Full-cover
+   templates". The popup and the admin page share the panel's parts
+   (`src/fullCover/useFullCoverParts.tsx`). The owner's decision of 2026-12-21: full-cover
+   templates are in the "Templates" gallery too, with a "Kind" filter, which also offers them on
+   other bottles (no separate "Add existing" button). Assumptions (2026-12-21): a template's
+   preview shows its design area without the panel; the template ranking and the ideas do not
+   count full covers yet (that touches the order workflow: a later step).
 8. **Shopify app** (`fonsm/wine-label-wizard-shopify`): the block's new settings and data, the
    locale texts (German and English), SETUP.md (definitions, dummy product data).
 9. **Later:** the label studio and template ideas make full-cover templates (they need only

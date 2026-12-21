@@ -24,6 +24,7 @@ import {
   MIN_LABEL_SIZE_MM,
 } from '../print/geometry';
 import { detectImageType } from '../upload/sniff';
+import { LABEL_KINDS } from './labelKind';
 
 export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
 /**
@@ -33,12 +34,7 @@ export const DESIGN_FILE_FORMAT = 'fonsultancy-wine-label';
 export const FORMER_DESIGN_FILE_FORMAT = 'dl-school-wine-label';
 export const CURRENT_SCHEMA_VERSION = 12;
 
-/**
- * What a design is (version 12, docs/specs/full-cover-label.md): the label, or the shopper's part
- * of a full cover, which wraps all around the bottle next to a fixed panel of the wine's details.
- */
-export const LABEL_KINDS = ['label', 'fullCover'] as const;
-export type LabelKind = (typeof LABEL_KINDS)[number];
+export { LABEL_KINDS, labelKindOf, type LabelKind } from './labelKind';
 
 /** Letter spacing range: slightly tighter than normal, up to one letter's height apart. */
 export const MIN_LETTER_SPACING_EM = -0.2;
@@ -412,11 +408,6 @@ export type ShapeElement = z.infer<typeof shapeElementSchema>;
 export type GraphicElement = z.infer<typeof graphicElementSchema>;
 export type CollarTemplate = z.infer<typeof collarTemplateSchema>;
 export type CollarSeal = z.infer<typeof collarSealSchema>;
-
-/** The design's kind: a label unless it says otherwise. */
-export function labelKindOf(design: Pick<Design, 'labelKind'>): LabelKind {
-  return design.labelKind ?? 'label';
-}
 
 export function createEmptyDesign(): Design {
   return {

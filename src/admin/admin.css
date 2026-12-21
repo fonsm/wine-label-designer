@@ -670,6 +670,15 @@
   color: #1d4a32;
 }
 
+/* The mark of a full-cover template's card (its kind, next to the labels'). */
+.admin-gallery .admin-card-kind {
+  justify-self: start;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
 .admin-gallery p,
 .admin-family p,
 .admin-review figcaption {

@@ -2353,3 +2353,274 @@ test('no accessibility problems in any tab, nor in the check of recreated templa
   }
   expect(found).toEqual([]);
 });
+
+// Full-cover templates (docs/specs/full-cover-label.md, "In the admin page"): Label template
+// entries whose design is a full cover, in the bottle's own field `full_cover_templates`.
+const greenCover = {
+  ...classicTemplate,
+  // Saved at its bottle's front size, as the editor does.
+  labelSize: { widthMm: 120, heightMm: 110 },
+  labelKind: 'fullCover',
+  fullCover: { panelColor: '#1f4d2b' },
+};
+
+/**
+ * A shop whose Riesling bottle (Schlegel) has a full cover of 247 × 110 mm with one full-cover
+ * template next to its label template, and whose Sekt bottle's full cover does not fit.
+ */
+const withFullCovers: Answers = {
+  ...shop,
+  templates: {
+    ...shop.templates,
+    'gid://shopify/Metaobject/80': {
+      id: 'gid://shopify/Metaobject/80',
+      handle: 'green-cover',
+      fields: [
+        { key: 'name', value: 'Green cover' },
+        { key: 'design', value: JSON.stringify(greenCover) },
+      ],
+    },
+  },
+  bottles: {
+    metaobjects: {
+      nodes: [
+        {
+          id: 'gid://shopify/Metaobject/3',
+          handle: 'riesling',
+          displayName: 'Riesling',
+          fields: [
+            { key: 'shape', value: 'schlegel-750' },
+            { key: 'label_width_mm', value: '90.0' },
+            { key: 'label_height_mm', value: '120.0' },
+            { key: 'templates', value: '["gid://shopify/Metaobject/10"]' },
+            { key: 'full_cover_width_mm', value: '247' },
+            { key: 'full_cover_height_mm', value: '110' },
+            { key: 'full_cover_panel_width_mm', value: '127' },
+            { key: 'full_cover_templates', value: '["gid://shopify/Metaobject/80"]' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/6',
+          handle: 'spaetlese',
+          displayName: 'Spätlese',
+          fields: [
+            { key: 'shape', value: 'schlegel-750' },
+            { key: 'full_cover_width_mm', value: '247' },
+            { key: 'full_cover_height_mm', value: '110' },
+            { key: 'full_cover_panel_width_mm', value: '127' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/7',
+          handle: 'auslese',
+          displayName: 'Auslese',
+          fields: [
+            { key: 'shape', value: 'schlegel-750' },
+            { key: 'full_cover_width_mm', value: '247' },
+            { key: 'full_cover_height_mm', value: '110' },
+            { key: 'full_cover_panel_width_mm', value: '117' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/5',
+          handle: 'sekt',
+          displayName: 'Sekt',
+          fields: [
+            { key: 'shape', value: 'schlegel-750' },
+            { key: 'full_cover_width_mm', value: '200' },
+            { key: 'full_cover_height_mm', value: '110' },
+            { key: 'full_cover_panel_width_mm', value: '127' },
+          ],
+        },
+        {
+          id: 'gid://shopify/Metaobject/1',
+          handle: 'schlegel-olive',
+          displayName: 'Schlegel olive',
+          fields: [{ key: 'shape', value: 'schlegel-750' }],
+        },
+      ],
+    },
+  },
+};
+
+const fullCoverList = (bottle: Locator) =>
+  bottle.getByRole('list', { name: t('admin:fullCoverTemplates') });
+
+test.describe('full-cover templates', () => {
+  test('a bottle with a full cover lists them with a drawn preview; its label list leaves them out', async ({
+    page,
+  }) => {
+    const bottle = await openBottle(page, 'Riesling', withFullCovers);
+    const item = fullCoverList(bottle).getByRole('listitem').filter({ hasText: 'Green cover' });
+    await expect(item.locator('img')).toHaveAttribute('src', /^data:image\/png/, {
+      timeout: 20_000,
+    });
+    const labels = bottle.getByRole('list', { name: t('admin:templates') });
+    await expect(labels.getByRole('listitem')).toHaveCount(1);
+    await expect(labels).not.toContainText('Green cover');
+    // A bottle without a full cover has no such section.
+    const olive = shelf(page, 'Schlegel olive');
+    await expect(olive.getByRole('heading', { name: t('admin:fullCoverTemplates') })).toHaveCount(
+      0,
+    );
+  });
+
+  test('the gallery shows them with a mark, and filters labels and full covers', async ({
+    page,
+  }) => {
+    await openAdmin(page, withFullCovers);
+    await expect(card(page, 'Green cover')).toContainText(t('admin:fullCoverMark'));
+    await expect(card(page, 'Green cover')).toContainText('Riesling');
+    await expect(card(page, 'Gold classic')).not.toContainText(t('admin:fullCoverMark'));
+    // After the shop's own labels, before the library's templates.
+    const names = await gallery(page)
+      .getByRole('checkbox')
+      .evaluateAll((boxes) => boxes.map((box) => box.closest('label')?.textContent.trim() ?? ''));
+    expect(names.indexOf('Green cover')).toBe(1);
+    expect(names.indexOf('Green cover')).toBeLessThan(names.indexOf('Gold classic'));
+    await chip(page, 'admin:kind', t('admin:kindFullCovers')).click();
+    await expect(card(page, 'Green cover')).toBeVisible();
+    await expect(card(page, 'Gold classic')).toHaveCount(0);
+    await chip(page, 'admin:kind', t('admin:kindLabels')).click();
+    await expect(card(page, 'Gold classic')).toBeVisible();
+    await expect(card(page, 'Green cover')).toHaveCount(0);
+    await chip(page, 'admin:kind', t('admin:filterAll')).click();
+    await expect(card(page, 'Green cover')).toBeVisible();
+  });
+
+  test('offers one on a bottle of the same front size, takes it off, and adjusts it for another size', async ({
+    page,
+  }) => {
+    await openAdmin(page, withFullCovers);
+    const { panel, row } = await openCard(page, 'Green cover');
+    const size = '120 × 110 mm';
+    await expect(row('Riesling')).toContainText(t('admin:stateOffered', { size }));
+    await expect(row('Spätlese')).toContainText(t('admin:stateReady', { size }));
+    await expect(row('Auslese')).toContainText(t('admin:stateMissing', { size: '130 × 110 mm' }));
+    // Only bottles with a full cover that fits.
+    for (const other of ['Sekt', 'Schlegel olive', 'Champagne gold'])
+      await expect(row(other)).toHaveCount(0);
+
+    await row('Spätlese')
+      .getByRole('button', { name: `${t('admin:offer')}: Spätlese` })
+      .click();
+    await expect(page.getByRole('status')).toHaveText(
+      t('admin:offeredOne', { name: 'Green cover', bottle: 'Spätlese' }),
+    );
+    let calls = await shopCalls(page);
+    expect(calls.at(-1)?.update?.id).toBe('gid://shopify/Metaobject/6');
+    expect(fieldOf(calls.at(-1), 'full_cover_templates')).toBe(
+      JSON.stringify(['gid://shopify/Metaobject/80']),
+    );
+    await expect(card(page, 'Green cover')).toContainText('Riesling, Spätlese');
+
+    await row('Riesling')
+      .getByRole('button', { name: `${t('admin:takeOff')}: Riesling` })
+      .click();
+    await expect(page.getByRole('status')).toHaveText(
+      t('admin:takenOff', { name: 'Green cover', bottle: 'Riesling' }),
+    );
+    calls = await shopCalls(page);
+    expect(calls.at(-1)?.update?.id).toBe('gid://shopify/Metaobject/3');
+    expect(fieldOf(calls.at(-1), 'full_cover_templates')).toBe('[]');
+    // The label list of the bottle is not touched.
+    expect(calls.some((call) => fieldOf(call, 'templates') !== undefined)).toBe(false);
+
+    // Another front size: the full-cover editor, with the design as its start.
+    await row('Auslese')
+      .getByRole('button', { name: `${t('admin:adjust')}: Auslese` })
+      .click();
+    await expect(page.getByTestId('full-cover-panel')).toHaveAttribute(
+      'data-panel-color',
+      '#1f4d2b',
+      { timeout: 20_000 },
+    );
+    await expect(page.getByLabel(t('admin:templateName'), { exact: true })).toHaveValue(
+      'Green cover',
+    );
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('a bottle whose full cover does not fit says why, and offers no new one', async ({
+    page,
+  }) => {
+    const bottle = await openBottle(page, 'Sekt', withFullCovers);
+    await expect(bottle.getByText(/overlap/)).toBeVisible();
+    await expect(bottle.getByRole('button', { name: t('admin:newFullCoverTemplate') })).toHaveCount(
+      0,
+    );
+  });
+
+  test('creates one beside the fixed panel with the sample wine, and links it to the bottle', async ({
+    page,
+  }) => {
+    const bottle = await openBottle(page, 'Riesling', withFullCovers);
+    await bottle.getByRole('button', { name: t('admin:newFullCoverTemplate') }).click();
+    const panel = page.getByTestId('full-cover-panel');
+    await expect(panel).toBeVisible({ timeout: 20_000 });
+    await expect(panel).toHaveAttribute('data-panel-color', '#ffffff');
+    // The panel is as tall as the design area, left of it.
+    const area = page.getByRole('application');
+    const [panelBox, areaBox] = [await panel.boundingBox(), await area.boundingBox()];
+    expect((panelBox?.x ?? 0) + (panelBox?.width ?? 0)).toBeLessThanOrEqual((areaBox?.x ?? 0) + 1);
+    expect(Math.abs((panelBox?.height ?? 0) - (areaBox?.height ?? 0))).toBeLessThan(3);
+
+    await page.getByLabel(t('admin:templateName'), { exact: true }).fill('Night cover');
+    await page.getByLabel(t('export:fullCover.anyColor')).fill('#1d1a2b');
+    await expect(panel).toHaveAttribute('data-panel-color', '#1d1a2b');
+    await page.getByRole('button', { name: t('editor:addText') }).click();
+    await typeOnLabel(page, 'WEINGUT SONNENHANG');
+    await page.getByRole('button', { name: t('admin:save') }).click();
+    await expect(page.getByRole('status')).toHaveText(t('admin:saved'));
+
+    const calls = await shopCalls(page);
+    const created = calls.find((call) => call.create)?.create as {
+      metaobject: { type: string; fields: { key: string; value: string }[] };
+    };
+    expect(created.metaobject.type).toBe('label_template');
+    const stored = JSON.parse(
+      fieldOf(
+        calls.find((call) => call.create),
+        'design',
+      ) ?? '{}',
+    ) as {
+      labelKind: string;
+      fullCover: { panelColor: string };
+      labelSize: { widthMm: number; heightMm: number };
+      elements: { text?: string }[];
+    };
+    expect(stored.labelKind).toBe('fullCover');
+    expect(stored.fullCover).toEqual({ panelColor: '#1d1a2b' });
+    // The design area: the whole label without the panel, as tall as the full cover.
+    expect(stored.labelSize).toEqual({ widthMm: 120, heightMm: 110 });
+    expect(stored.elements.map((element) => element.text)).toContain('WEINGUT SONNENHANG');
+    // The panel's sample wine is not part of the template.
+    expect(JSON.stringify(stored)).not.toContain('Weingut Muster');
+    const linked = calls.filter((call) => call.update).at(-1)?.update as {
+      metaobject: { fields: { key: string; value: string }[] };
+    };
+    expect(linked.metaobject.fields[0]).toEqual({
+      key: 'full_cover_templates',
+      value: JSON.stringify(['gid://shopify/Metaobject/80', 'gid://shopify/Metaobject/new']),
+    });
+  });
+
+  test('edits one with its own panel colour, and removes one from the bottle', async ({ page }) => {
+    const bottle = await openBottle(page, 'Riesling', withFullCovers);
+    await fullCoverList(bottle)
+      .getByRole('button', { name: `${t('admin:edit')}: Green cover` })
+      .click();
+    await expect(page.getByTestId('full-cover-panel')).toHaveAttribute(
+      'data-panel-color',
+      '#1f4d2b',
+      { timeout: 20_000 },
+    );
+    await page.getByRole('button', { name: `← ${t('admin:back')}` }).click();
+    const list = fullCoverList(shelf(page, 'Riesling'));
+    await list.getByRole('button', { name: `${t('admin:unlink')}: Green cover` }).click();
+    await list.getByRole('button', { name: t('admin:confirmUnlink') }).click();
+    await expect(shelf(page, 'Riesling').getByText(t('admin:noFullCoverTemplates'))).toBeVisible();
+    const update = (await shopCalls(page)).filter((call) => call.update).at(-1);
+    expect(fieldOf(update, 'full_cover_templates')).toBe('[]');
+  });
+});

@@ -42,11 +42,14 @@ function mount(host: HTMLElement): void {
     graphicsJson: host.querySelector('script[data-graphics]')?.textContent ?? null,
     styleFilesJson: host.querySelector('script[data-style-files]')?.textContent ?? null,
     collarTemplatesJson: host.querySelector('script[data-collar-templates]')?.textContent ?? null,
+    fullCoverTemplatesJson:
+      host.querySelector('script[data-full-cover-templates]')?.textContent ?? null,
     productJson: host.querySelector('script[data-product]')?.textContent ?? null,
     myDesignsJson: host.querySelector('script[data-my-designs]')?.textContent ?? null,
     labelOption: host.dataset.labelOption,
     labelValue: host.dataset.labelValue,
     originalValue: host.dataset.originalValue,
+    fullCoverValue: host.dataset.fullCoverValue,
   };
   // Only what the block needs now; the designer reads the rest when it loads (Designer.tsx).
   const config = parseBlockConfig(input, navigator.languages);

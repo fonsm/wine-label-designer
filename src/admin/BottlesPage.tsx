@@ -1,6 +1,6 @@
 // "Bottles" (docs/specs/admin.md): for every bottle, what buyers see and in which order; taking a
-// template off, a new one, ideas from Claude; and the collar templates of bottles that offer the
-// collar label.
+// template off, a new one, ideas from Claude; the collar templates of bottles that offer the
+// collar label, and the full-cover templates of bottles with a full cover.
 import { useId, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useT } from '../i18n/I18nContext';
 import { BottleSilhouette } from '../templates/BottleSilhouette';
@@ -9,6 +9,7 @@ import type { AdminBottle, AdminTemplate, TemplateKind } from './api';
 import { bottlePicture } from './bottlePicture';
 import { collarBottle } from './collar';
 import { CollarTemplates } from './CollarTemplates';
+import { FullCoverTemplates } from './FullCoverTemplates';
 import {
   CrossIcon,
   EditIcon,
@@ -267,6 +268,17 @@ function Shelf({
           }}
           onTemplateIds={(ids) => {
             shop.setTemplateIds(bottle.id, 'collar', ids);
+          }}
+        />
+      )}
+      {bottle.fullCover && (
+        <FullCoverTemplates
+          bottle={bottle}
+          onEdit={(template) => {
+            onEdit(bottle, 'fullCover', template);
+          }}
+          onTemplateIds={(ids) => {
+            shop.setTemplateIds(bottle.id, 'fullCover', ids);
           }}
         />
       )}

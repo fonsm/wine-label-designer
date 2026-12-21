@@ -8,6 +8,7 @@ import {
   adminQuery,
   createTemplate,
   listAllTemplates,
+  listShopTemplates,
   listTemplateSales,
   listBottles,
   TemplateNotLinkedError,
@@ -1044,5 +1045,171 @@ describe('"Designs to delete" (the list the Flow workflows fill)', () => {
       id: LIST_ID,
       metaobject: { fields: [{ key: 'files', value: JSON.stringify([A, C]) }] },
     });
+  });
+});
+
+// docs/specs/full-cover-label.md, "In the admin page": full-cover templates are Label template
+// entries too, listed in the bottle's own field `full_cover_templates`.
+describe('full-cover templates: Label template entries in the bottle field full_cover_templates', () => {
+  const bottleDefinitions = {
+    data: {
+      metaobjectDefinitions: {
+        nodes: [{ type: 'bottle', name: 'Bottle' }],
+      },
+    },
+  };
+  const bottleWith = (fields: { key: string; value: string }[]) => ({
+    data: {
+      metaobjects: {
+        nodes: [
+          {
+            id: 'gid://shopify/Metaobject/3',
+            handle: 'riesling',
+            displayName: 'Riesling',
+            fields: [{ key: 'shape', value: 'schlegel-750' }, ...fields],
+          },
+        ],
+      },
+    },
+  });
+
+  it("reads the bottle's full-cover size and its full-cover templates", async () => {
+    const [bottle] = await listBottles(
+      fakeFetch(
+        bottleDefinitions,
+        bottleWith([
+          { key: 'full_cover_width_mm', value: '247.0' },
+          { key: 'full_cover_height_mm', value: '110' },
+          { key: 'full_cover_panel_width_mm', value: '127' },
+          { key: 'full_cover_templates', value: '["gid://shopify/Metaobject/80"]' },
+        ]),
+      ).fetch,
+    );
+    expect(bottle?.fullCover).toEqual({
+      size: { widthMm: 247, heightMm: 110, panelWidthMm: 127 },
+      templateIds: ['gid://shopify/Metaobject/80'],
+    });
+  });
+
+  it('a bottle with part of the size has a full cover without a size (the page says what is missing)', async () => {
+    const [bottle] = await listBottles(
+      fakeFetch(bottleDefinitions, bottleWith([{ key: 'full_cover_width_mm', value: '247' }]))
+        .fetch,
+    );
+    expect(bottle?.fullCover).toEqual({ size: null, templateIds: [] });
+  });
+
+  it('a bottle without any full-cover field has no full cover', async () => {
+    const [bottle] = await listBottles(fakeFetch(bottleDefinitions, bottleWith([])).fetch);
+    expect(bottle?.fullCover).toBeUndefined();
+  });
+
+  const labelDefinition = {
+    data: {
+      metaobjectDefinitions: {
+        nodes: [
+          {
+            type: 'label_template',
+            name: 'Label template',
+            capabilities: { publishable: { enabled: true } },
+          },
+        ],
+      },
+    },
+  };
+  const ok = (name: string, id: string) => ({
+    data: { [name]: { metaobject: { id, handle: 'x' }, userErrors: [] } },
+  });
+
+  it("creates one as a Label template and links it after the bottle's other full-cover templates", async () => {
+    const { fetch, calls } = fakeFetch(
+      labelDefinition,
+      ok('metaobjectCreate', 'gid://shopify/Metaobject/81'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/81'),
+      ok('metaobjectUpdate', 'gid://shopify/Metaobject/3'),
+    );
+    await createTemplate(
+      { id: 'gid://shopify/Metaobject/3', templateIds: ['gid://shopify/Metaobject/80'] },
+      'Green cover',
+      { format: 'fonsultancy-wine-label', labelKind: 'fullCover' },
+      fetch,
+      'fullCover',
+    );
+    expect(sent(calls[1]).variables).toMatchObject({ metaobject: { type: 'label_template' } });
+    expect(sent(calls[3]).variables).toEqual({
+      id: 'gid://shopify/Metaobject/3',
+      metaobject: {
+        fields: [
+          {
+            key: 'full_cover_templates',
+            value: JSON.stringify(['gid://shopify/Metaobject/80', 'gid://shopify/Metaobject/81']),
+          },
+        ],
+      },
+    });
+  });
+
+  it('lists label templates without the full covers, and full-cover templates without the labels', async () => {
+    const entry = (id: string, design: unknown) => ({
+      id,
+      handle: id,
+      displayName: id,
+      fields: [
+        { key: 'name', value: id },
+        { key: 'design', value: JSON.stringify(design) },
+      ],
+    });
+    const entries = {
+      data: {
+        metaobjects: {
+          nodes: [
+            entry('label', { format: 'fonsultancy-wine-label', schemaVersion: 11 }),
+            entry('cover', {
+              format: 'fonsultancy-wine-label',
+              schemaVersion: 12,
+              labelKind: 'fullCover',
+            }),
+            entry('broken', 'not a design'),
+          ],
+        },
+      },
+    };
+    const ids = (templates: { id: string }[]) => templates.map(({ id }) => id);
+    expect(
+      ids(await listAllTemplates(fakeFetch(labelDefinition, structuredClone(entries)).fetch)),
+    ).toEqual(['broken', 'label']);
+    expect(
+      ids(
+        await listAllTemplates(
+          fakeFetch(labelDefinition, structuredClone(entries)).fetch,
+          'fullCover',
+        ),
+      ),
+    ).toEqual(['cover']);
+  });
+
+  it('the gallery reads both kinds with one question to the shop', async () => {
+    const entry = (id: string, design: unknown) => ({
+      id,
+      handle: id,
+      fields: [
+        { key: 'name', value: id },
+        { key: 'design', value: JSON.stringify(design) },
+      ],
+    });
+    const { fetch, calls } = fakeFetch(labelDefinition, {
+      data: {
+        metaobjects: {
+          nodes: [
+            entry('label', { format: 'fonsultancy-wine-label' }),
+            entry('cover', { format: 'fonsultancy-wine-label', labelKind: 'fullCover' }),
+          ],
+        },
+      },
+    });
+    const { labels, fullCovers } = await listShopTemplates(fetch);
+    expect(labels.map(({ id }) => id)).toEqual(['label']);
+    expect(fullCovers.map(({ id }) => id)).toEqual(['cover']);
+    expect(calls).toHaveLength(2);
   });
 });

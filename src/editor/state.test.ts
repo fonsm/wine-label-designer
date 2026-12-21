@@ -6,7 +6,7 @@ import {
   type Design,
   type TextElement,
 } from '../model/schema';
-import { PNG_DATA_URL, sampleDesign } from '../model/testing/fixtures';
+import { PNG_DATA_URL, fullCoverDesign, sampleDesign } from '../model/testing/fixtures';
 import { jpegHeader } from '../upload/testing/fixtures';
 import {
   canRedo,
@@ -616,5 +616,24 @@ describe('clearImageAsset ("Remove photo": the photo spot stays)', () => {
   it('changes nothing for an empty spot', () => {
     const emptied = run(start(), { type: 'clearImageAsset', id: 'logo' });
     expect(run(emptied, { type: 'clearImageAsset', id: 'logo' })).toBe(emptied);
+  });
+});
+
+describe('setPanelColor (the full cover\'s "Back of the bottle")', () => {
+  it("changes a full cover's panel colour; dragging the colour is one undo step", () => {
+    const state = run(
+      createEditorState(fullCoverDesign('#7a2230')),
+      { type: 'setPanelColor', color: '#112233', merge: true },
+      { type: 'setPanelColor', color: '#445566', merge: true },
+    );
+    expect(design(state).fullCover).toEqual({ panelColor: '#445566' });
+    expect(design(run(state, { type: 'undo' })).fullCover).toEqual({ panelColor: '#7a2230' });
+  });
+
+  it('does nothing on a label, or with a colour that is not #rrggbb', () => {
+    const label = createEditorState(sampleDesign());
+    expect(run(label, { type: 'setPanelColor', color: '#112233' })).toBe(label);
+    const cover = createEditorState(fullCoverDesign());
+    expect(run(cover, { type: 'setPanelColor', color: 'red' })).toBe(cover);
   });
 });

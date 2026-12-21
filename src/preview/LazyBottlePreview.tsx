@@ -6,6 +6,7 @@ import type { Design } from '../model/schema';
 import { PreviewSection } from './PreviewSection';
 import type { PaperFinish } from './scene';
 import type { BottleShape } from '../templates/bottles';
+import type { PreviewFullCover } from './BottlePreview';
 
 const BottlePreview = lazy(() => import('./BottlePreview'));
 
@@ -18,8 +19,11 @@ export function LazyBottlePreview({
   small = false,
   paper = 'matt',
   bottle,
+  fullCover = null,
 }: {
   design: Design;
+  /** A full cover's panel, drawn left of the design (the whole label goes around the bottle). */
+  fullCover?: PreviewFullCover | null;
   small?: boolean;
   paper?: PaperFinish;
   /** The bottle, if not the design's own (the admin: with the shop's collar height). */
@@ -41,7 +45,13 @@ export function LazyBottlePreview({
           </PreviewSection>
         }
       >
-        <BottlePreview design={design} small={small} paper={paper} bottle={bottle} />
+        <BottlePreview
+          design={design}
+          small={small}
+          paper={paper}
+          bottle={bottle}
+          fullCover={fullCover}
+        />
       </Suspense>
     </PreviewErrorBoundary>
   );

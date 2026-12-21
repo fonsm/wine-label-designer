@@ -46,6 +46,18 @@ export interface ExportMessages {
     failed: string;
     tooLarge: string;
   };
+  /** The full cover in the shop's popup (docs/specs/full-cover-label.md). */
+  fullCover: {
+    emptyTemplate: string;
+    loading: string;
+    notOffered: string;
+    back: string;
+    backHint: string;
+    panel: string;
+    swatches: string;
+    swatch: string;
+    anyColor: string;
+  };
   calibration: {
     title: string;
     line1: string;
@@ -105,6 +117,19 @@ const en: ExportMessages = {
     failed: 'The label could not be saved. Please try again.',
     tooLarge:
       'Your label is too large to send with the order ({{size}} MB, at most {{max}} MB). Please use fewer photos, or make large photos smaller on the label, then save again.',
+  },
+  fullCover: {
+    emptyTemplate: 'Empty full cover',
+    loading: 'Preparing the full-cover label …',
+    notOffered:
+      'The full-cover label is not available for this wine. Please close this window and choose another label.',
+    back: 'Back of the bottle',
+    backHint:
+      "The wine's mandatory details are printed here from the shop's data and cannot be changed. You can choose the colour around them.",
+    panel: "Back of the bottle, with the wine's details (fixed): choose its colour",
+    swatches: 'Colours of your label',
+    swatch: 'Colour {{color}}',
+    anyColor: 'Any colour',
   },
   calibration: {
     title: 'Calibration page',
@@ -167,6 +192,19 @@ const de: ExportMessages = {
     failed: 'Das Etikett konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
     tooLarge:
       'Ihr Etikett ist zu groß, um es mit der Bestellung zu senden ({{size}} MB, höchstens {{max}} MB). Bitte verwenden Sie weniger Fotos oder machen Sie große Fotos auf dem Etikett kleiner und speichern Sie dann erneut.',
+  },
+  fullCover: {
+    emptyTemplate: 'Leeres Rundum-Etikett',
+    loading: 'Das Rundum-Etikett wird vorbereitet …',
+    notOffered:
+      'Das Rundum-Etikett ist für diesen Wein nicht verfügbar. Bitte schließen Sie dieses Fenster und wählen Sie ein anderes Etikett.',
+    back: 'Rückseite',
+    backHint:
+      'Hier stehen die Pflichtangaben des Weins aus den Daten des Shops; sie lassen sich nicht ändern. Die Farbe drumherum können Sie wählen.',
+    panel: 'Rückseite mit den Angaben zum Wein (fest): Farbe wählen',
+    swatches: 'Farben Ihres Etiketts',
+    swatch: 'Farbe {{color}}',
+    anyColor: 'Eigene Farbe',
   },
   calibration: {
     title: 'Kalibrierseite',

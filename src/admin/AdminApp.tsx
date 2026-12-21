@@ -15,6 +15,7 @@ import {
 } from './api';
 import { BottlesPage } from './BottlesPage';
 import { CollarTemplateEditor } from './CollarTemplateEditor';
+import { FullCoverTemplateEditor } from './FullCoverTemplateEditor';
 import { DesignsToDelete } from './DesignsToDelete';
 import { errorText } from './errorText';
 import { useWaitingIdeas } from './ideasStatus';
@@ -92,6 +93,7 @@ export function AdminApp() {
   const [gallery, setGallery] = useState<GalleryState>({
     place: 'all',
     occasion: 'all',
+    kind: 'all',
     search: '',
     picked: [],
     open: null,
@@ -207,11 +209,11 @@ export function AdminApp() {
             onAskIdeas={() => {
               go({ kind: 'ideas', bottleId: null });
             }}
-            onNew={(bottle, start) => {
-              edit(bottle, 'label', null, { start });
+            onNew={(bottle, start, kind) => {
+              edit(bottle, kind, null, { start });
             }}
-            onEdit={(bottle, template, labelSize) => {
-              edit(bottle, 'label', template, { labelSize });
+            onEdit={(bottle, template, labelSize, kind) => {
+              edit(bottle, kind, template, kind === 'label' ? { labelSize } : {});
             }}
             onRecreate={(bottle, keys) => {
               go({ kind: 'recreate', bottleId: bottle.id, keys });
@@ -303,6 +305,20 @@ export function AdminApp() {
           }}
           onTemplateIds={(ids) => {
             shop.setTemplateIds(found.id, 'collar', ids);
+          }}
+        />
+      )}
+      {found && view.kind === 'editor' && view.templateKind === 'fullCover' && (
+        <FullCoverTemplateEditor
+          bottle={found}
+          template={view.template}
+          start={view.start}
+          backLabel={t(BACK_KEYS[view.back.kind] ?? 'admin:backToTemplates')}
+          onBack={() => {
+            go(view.back);
+          }}
+          onTemplateIds={(ids) => {
+            shop.setTemplateIds(found.id, 'fullCover', ids);
           }}
         />
       )}

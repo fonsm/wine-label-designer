@@ -15,6 +15,19 @@ export function arcAtScreenX(xMm: number, radiusMm: number): number | null {
   return Math.asin(xMm / radiusMm) * radiusMm;
 }
 
+/**
+ * Where in the label picture (0 = left edge, 1 = right edge) the point at screen offset x from the
+ * bottle's axis lies; null where no label is. A full cover has its design area's middle at the
+ * front, not the picture's middle (src/preview/wrap.ts).
+ */
+export function imageXAtScreenX(xMm: number, wrap: LabelWrap): number | null {
+  const arc = arcAtScreenX(xMm, wrap.radiusMm);
+  if (arc === null) return null;
+  const u = (arc / wrap.radiusMm - wrap.thetaStart) / wrap.thetaLength;
+  if (u < 0 || u > 1) return null;
+  return wrap.uv.offsetX + u * wrap.uv.repeatX;
+}
+
 /** Draws the flat preview into target, pxPerMm pixels per millimetre of bottle. */
 export function drawFlatPreview(
   target: HTMLCanvasElement,
@@ -51,13 +64,9 @@ export function drawFlatPreview(
 
   // The label, column by column: narrower towards the sides, like on the round glass.
   const { radiusMm: r, heightMm, centerYMm, uv } = wrap;
-  const shownWidthMm = wrap.thetaLength * r;
   const sourceX = (xMm: number): number | null => {
-    const arc = arcAtScreenX(xMm, r);
-    if (arc === null) return null;
-    const u = arc / shownWidthMm + 0.5;
-    if (u < 0 || u > 1) return null;
-    return (uv.offsetX + u * uv.repeatX) * label.width;
+    const at = imageXAtScreenX(xMm, wrap);
+    return at === null ? null : at * label.width;
   };
   const sy = uv.offsetY * label.height;
   const sh = uv.repeatY * label.height;
