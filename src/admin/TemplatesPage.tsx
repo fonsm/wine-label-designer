@@ -1,24 +1,28 @@
 // "Templates", the admin's start page (docs/specs/admin.md, "One gallery"): every label template
-// as a card, the shop's own and the app's library, with all its label sizes; filters; a chosen
-// card's panel, with what it can do on each bottle; and a bar that offers several at once.
+// as a card, the shop's own and the app's library, with all its label sizes, and the shop's
+// full-cover templates, marked; filters, also by kind; a chosen card's panel, with what it can do
+// on each bottle; and a bar that offers several at once.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import { OCCASIONS, type Occasion } from '../templates/occasions';
-import type { AdminBottle, AdminTemplate } from './api';
+import type { AdminBottle, AdminTemplate, TemplateKind } from './api';
 import {
-  bottleState,
-  familyOn,
-  previewVersion,
-  templateFamilies,
-  type TemplateFamily,
-} from './families';
+  cardVersion,
+  designAreaOf,
+  familyOnBottle,
+  familyState,
+  fullCoverFamilies,
+  isCoverFamily,
+} from './coverFamilies';
+import { templateFamilies, type TemplateFamily } from './families';
 import { CopyIcon, CrossIcon, EditIcon, IdeaIcon, PlusIcon, SearchIcon, WithIcon } from './icons';
 import { sizeText } from './ideaReview';
 import { labelSizeOf, libraryNameKey } from './library';
 import { DrawnPreview, PreviewInView } from './previews';
 import { recreated } from './recreate';
+import { sameLabelSize } from './templateIdeas';
 import type { Shop } from './useShop';
 
 /** What the shop owner set on the page; kept while they are in the designer. */
@@ -26,6 +30,8 @@ export interface GalleryState {
   /** 'all', 'none' (on no bottle) or a bottle's id. */
   place: string;
   occasion: Occasion | 'all';
+  /** Labels, full covers, or both. */
+  kind: 'all' | 'label' | 'fullCover';
   search: string;
   picked: readonly string[];
   open: string | null;
@@ -43,10 +49,15 @@ interface TemplatesPageProps {
   gallery: GalleryState;
   onGallery: (change: Partial<GalleryState>) => void;
   onAskIdeas: () => void;
-  /** A new template for a bottle, empty or from a design. */
-  onNew: (bottle: AdminBottle, start: TemplateStart | null) => void;
-  /** Edit a template of the shop at its own label size. */
-  onEdit: (bottle: AdminBottle, template: AdminTemplate, size: LabelSize) => void;
+  /** A new template of a kind for a bottle, empty or from a design. */
+  onNew: (bottle: AdminBottle, start: TemplateStart | null, kind: TemplateKind) => void;
+  /** Edit a template of the shop at its own label size (a full cover on a bottle of its size). */
+  onEdit: (
+    bottle: AdminBottle,
+    template: AdminTemplate,
+    size: LabelSize,
+    kind: TemplateKind,
+  ) => void;
   /** Lay templates out again for a bottle of another label size. */
   onRecreate: (bottle: AdminBottle, keys: string[]) => void;
 }
@@ -56,21 +67,34 @@ const PANEL_PX = 640;
 
 export default function TemplatesPage(props: TemplatesPageProps) {
   const { shop, gallery, onGallery, onRecreate } = props;
-  const { bottles, templates } = shop;
+  const { bottles, templates, fullCoverTemplates } = shop;
   const t = useT();
   const titleId = useId();
   const [choosing, setChoosing] = useState(false);
-  const families = useMemo(
-    () => (templates ? templateFamilies(templates, (id) => t(libraryNameKey(id))) : null),
-    [templates, t],
-  );
+  const families = useMemo(() => {
+    if (!templates) return null;
+    const labels = templateFamilies(templates, (id) => t(libraryNameKey(id)));
+    // The shop's own first (labels, then full covers), then the library.
+    const own = labels.filter((family) => !family.key.startsWith('library:'));
+    const library = labels.filter((family) => family.key.startsWith('library:'));
+    return [...own, ...fullCoverFamilies(fullCoverTemplates ?? []), ...library];
+  }, [templates, fullCoverTemplates, t]);
+  const coverBottles = bottles.filter((bottle) => designAreaOf(bottle) !== null);
   const placeBottle = bottles.find((bottle) => bottle.id === gallery.place) ?? null;
   const query = gallery.search.trim().toLowerCase();
-  const onAny = (family: TemplateFamily) => bottles.some((bottle) => familyOn(family, bottle));
+  const onAny = (family: TemplateFamily) =>
+    bottles.some((bottle) => familyOnBottle(family, bottle));
   const inPlace = (family: TemplateFamily) =>
-    placeBottle ? familyOn(family, placeBottle) : gallery.place === 'none' ? !onAny(family) : true;
+    placeBottle
+      ? familyOnBottle(family, placeBottle)
+      : gallery.place === 'none'
+        ? !onAny(family)
+        : true;
+  const ofKind = (family: TemplateFamily) =>
+    gallery.kind === 'all' || isCoverFamily(family) === (gallery.kind === 'fullCover');
   const shown = (families ?? []).filter(
     (family) =>
+      ofKind(family) &&
       (gallery.occasion === 'all' || family.occasion === gallery.occasion) &&
       inPlace(family) &&
       family.name.toLowerCase().includes(query),
@@ -78,11 +102,44 @@ export default function TemplatesPage(props: TemplatesPageProps) {
   const open = families?.find((family) => family.key === gallery.open);
   const picked = (families ?? []).filter((family) => gallery.picked.includes(family.key));
 
-  /** Offers them if every one has the bottle's label size; otherwise opens the review. */
+  /**
+   * Offers them if every one has the bottle's label size; otherwise opens the review. Full covers
+   * go to the bottle's full-cover list, those of another front size are left for "Adjust".
+   */
   function offer(chosen: readonly TemplateFamily[], bottle: AdminBottle) {
     if (shop.busy) return;
+    const covers = chosen.filter(isCoverFamily);
+    const labels = chosen.filter((family) => !isCoverFamily(family));
+    if (covers.length === 0) {
+      offerLabels(labels, bottle);
+      return;
+    }
+    // One change at a time: the labels after the full covers.
+    void offerCovers(covers, bottle).then(() => {
+      if (labels.length > 0) offerLabels(labels, bottle);
+    });
+  }
+
+  async function offerCovers(covers: readonly TemplateFamily[], bottle: AdminBottle) {
+    const states = covers.map((family) => ({ family, state: familyState(family, bottle) }));
+    const ready = states.flatMap(({ state }) =>
+      state?.kind === 'ready' && state.version.shop ? [state.version.shop] : [],
+    );
+    const skipped = states.flatMap(({ family, state }) =>
+      state?.kind === 'adjust' ? [family.name] : [],
+    );
+    if (await shop.offerFullCovers(bottle, ready, skipped))
+      onGallery({
+        picked: gallery.picked.filter((key) => !covers.some((each) => each.key === key)),
+      });
+  }
+
+  function offerLabels(chosen: readonly TemplateFamily[], bottle: AdminBottle) {
     const wanted = chosen
-      .map((family) => ({ family, state: bottleState(family, bottle) }))
+      .flatMap((family) => {
+        const state = familyState(family, bottle);
+        return state ? [{ family, state }] : [];
+      })
       .filter(({ state }) => state.kind !== 'offered' && state.kind !== 'broken');
     if (wanted.length === 0) {
       shop.say({ kind: 'done', text: t('admin:offeredAlready', { bottle: bottle.name }) });
@@ -145,7 +202,17 @@ export default function TemplatesPage(props: TemplatesPageProps) {
           label={t('admin:newFor')}
           bottles={bottles}
           onChoose={(bottle) => {
-            props.onNew(bottle, null);
+            props.onNew(bottle, null, 'label');
+          }}
+        />
+      )}
+      {choosing && coverBottles.length > 0 && (
+        <BottleChoice
+          label={t('admin:newFullCoverFor')}
+          bottles={coverBottles}
+          sizeOf={designAreaOf}
+          onChoose={(bottle) => {
+            props.onNew(bottle, null, 'fullCover');
           }}
         />
       )}
@@ -182,6 +249,18 @@ export default function TemplatesPage(props: TemplatesPageProps) {
             onGallery({ occasion });
           }}
         />
+        <Chips
+          label={t('admin:kind')}
+          value={gallery.kind}
+          choices={[
+            { value: 'all' as const, name: t('admin:filterAll') },
+            { value: 'label' as const, name: t('admin:kindLabels') },
+            { value: 'fullCover' as const, name: t('admin:kindFullCovers') },
+          ]}
+          onChoose={(kind) => {
+            onGallery({ kind });
+          }}
+        />
       </div>
       {shop.templatesError !== null && (
         <p role="alert" className="admin-error">
@@ -193,8 +272,8 @@ export default function TemplatesPage(props: TemplatesPageProps) {
       <div className={open ? 'admin-gallery-area admin-gallery-open' : 'admin-gallery-area'}>
         <ul className="admin-gallery" aria-labelledby={titleId}>
           {shown.map((family) => {
-            const on = bottles.filter((bottle) => familyOn(family, bottle));
-            const design = previewVersion(family, placeBottle)?.design ?? null;
+            const on = bottles.filter((bottle) => familyOnBottle(family, bottle));
+            const design = cardVersion(family, placeBottle)?.design ?? null;
             return (
               <li
                 key={family.key}
@@ -226,6 +305,9 @@ export default function TemplatesPage(props: TemplatesPageProps) {
                   />
                   <strong>{family.name}</strong>
                 </label>
+                {isCoverFamily(family) && (
+                  <p className="admin-card-kind">{t('admin:fullCoverMark')}</p>
+                )}
                 <p className={on.length > 0 ? 'admin-card-on' : 'editor-hint'}>
                   {on.map((bottle) => bottle.name).join(', ') || t('admin:noBottle')}
                 </p>
@@ -249,7 +331,7 @@ export default function TemplatesPage(props: TemplatesPageProps) {
         <div role="region" aria-label={t('admin:chosenTemplates')} className="admin-picked">
           <strong>{t('admin:chosen', { count: picked.length })}</strong>
           <span>{t('admin:offerOn')}</span>
-          {bottles.map((bottle) => (
+          {(picked.every(isCoverFamily) ? coverBottles : bottles).map((bottle) => (
             <button
               key={bottle.id}
               type="button"
@@ -294,22 +376,29 @@ function TemplatePanel({
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const [copying, setCopying] = useState(false);
-  const { bottles } = shop;
   useEffect(() => {
     heading.current?.focus();
   }, []);
-  const design = previewVersion(family, placeBottle)?.design ?? null;
-  const inShop = family.versions.flatMap(({ shop: template, size }) =>
-    template && size ? [{ template, size }] : [],
-  );
+  const cover = isCoverFamily(family);
+  const kind: TemplateKind = cover ? 'fullCover' : 'label';
+  /** A full cover only on bottles whose full cover fits; a label on every bottle. */
+  const bottles = shop.bottles.filter((bottle) => familyState(family, bottle) !== null);
+  const sizeOf = (bottle: AdminBottle) =>
+    (cover ? designAreaOf(bottle) : null) ?? labelSizeOf(bottle);
+  const design = cardVersion(family, placeBottle)?.design ?? null;
+  const inShop = family.versions.flatMap(({ shop: template, size }) => {
+    if (!template || !size) return [];
+    // A full cover is edited on a bottle of its front size: the one it is on, or another.
+    const bottle = cover
+      ? (bottles.find((each) => each.fullCover?.templateIds.includes(template.id)) ??
+        bottles.find((each) => sameLabelSize(size, designAreaOf(each))))
+      : (bottles.find((each) => each.templateIds.includes(template.id)) ?? bottles[0]);
+    return bottle ? [{ template, size, bottle }] : [];
+  });
 
-  function edit(template: AdminTemplate, size: LabelSize) {
-    const bottle = bottles.find((each) => each.templateIds.includes(template.id)) ?? bottles[0];
-    if (bottle) onEdit(bottle, template, size);
-  }
-
-  /** The design for a bottle: laid out again if only the height differs. */
+  /** The design for a bottle: a label laid out again if only the height differs. */
   function startFor(from: Design, bottle: AdminBottle): Design {
+    if (cover) return from;
     const labelSize = labelSizeOf(bottle);
     return from.labelSize.widthMm === labelSize.widthMm
       ? recreated(from, { shape: bottle.shape, labelSize })
@@ -357,8 +446,9 @@ function TemplatePanel({
       <h4>{t('admin:bottles')}</h4>
       <ul className="admin-family-bottles">
         {bottles.map((bottle) => {
-          const state = bottleState(family, bottle);
-          const size = sizeText(labelSizeOf(bottle));
+          const state = familyState(family, bottle);
+          if (!state) return null;
+          const size = sizeText(sizeOf(bottle));
           const label = (action: string) => `${action}: ${bottle.name}`;
           return (
             <li key={bottle.id}>
@@ -377,7 +467,7 @@ function TemplatePanel({
                   type="button"
                   aria-label={label(t('admin:takeOff'))}
                   aria-disabled={shop.busy}
-                  onClick={() => void shop.takeOff(bottle, state.ids, family.name)}
+                  onClick={() => void shop.takeOff(bottle, state.ids, family.name, kind)}
                 >
                   {t('admin:takeOff')}
                 </button>
@@ -400,11 +490,15 @@ function TemplatePanel({
                   type="button"
                   aria-label={label(t('admin:adjust'))}
                   onClick={() => {
-                    onNew(bottle, {
-                      name: family.name,
-                      design: state.from.design,
-                      occasion: family.chosenOccasion,
-                    });
+                    onNew(
+                      bottle,
+                      {
+                        name: family.name,
+                        design: state.from.design,
+                        occasion: family.chosenOccasion,
+                      },
+                      kind,
+                    );
                   }}
                 >
                   {t('admin:adjust')}
@@ -415,12 +509,12 @@ function TemplatePanel({
         })}
       </ul>
       <div className="admin-actions">
-        {inShop.map(({ template, size }) => (
+        {inShop.map(({ template, size, bottle }) => (
           <button
             key={template.id}
             type="button"
             onClick={() => {
-              edit(template, size);
+              onEdit(bottle, template, size, kind);
             }}
           >
             <WithIcon icon={<EditIcon />}>
@@ -446,12 +540,17 @@ function TemplatePanel({
         <BottleChoice
           label={t('admin:copyFor')}
           bottles={bottles}
+          sizeOf={sizeOf}
           onChoose={(bottle) => {
-            onNew(bottle, {
-              name: t('admin:copyName', { name: family.name }),
-              design: startFor(design, bottle),
-              occasion: family.chosenOccasion,
-            });
+            onNew(
+              bottle,
+              {
+                name: t('admin:copyName', { name: family.name }),
+                design: startFor(design, bottle),
+                occasion: family.chosenOccasion,
+              },
+              kind,
+            );
           }}
         />
       )}
@@ -493,10 +592,13 @@ function OccasionField({
 function BottleChoice({
   label,
   bottles,
+  sizeOf = labelSizeOf,
   onChoose,
 }: {
   label: string;
   bottles: readonly AdminBottle[];
+  /** The size the new template gets on the bottle (a full cover's: its design area). */
+  sizeOf?: (bottle: AdminBottle) => LabelSize | null;
   onChoose: (bottle: AdminBottle) => void;
 }) {
   return (
@@ -510,7 +612,7 @@ function BottleChoice({
             onChoose(bottle);
           }}
         >
-          {bottle.name} ({sizeText(labelSizeOf(bottle))})
+          {bottle.name} ({sizeText(sizeOf(bottle) ?? labelSizeOf(bottle))})
         </button>
       ))}
     </div>

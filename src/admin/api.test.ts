@@ -8,6 +8,7 @@ import {
   adminQuery,
   createTemplate,
   listAllTemplates,
+  listShopTemplates,
   listTemplateSales,
   listBottles,
   TemplateNotLinkedError,
@@ -1185,5 +1186,30 @@ describe('full-cover templates: Label template entries in the bottle field full_
         ),
       ),
     ).toEqual(['cover']);
+  });
+
+  it('the gallery reads both kinds with one question to the shop', async () => {
+    const entry = (id: string, design: unknown) => ({
+      id,
+      handle: id,
+      fields: [
+        { key: 'name', value: id },
+        { key: 'design', value: JSON.stringify(design) },
+      ],
+    });
+    const { fetch, calls } = fakeFetch(labelDefinition, {
+      data: {
+        metaobjects: {
+          nodes: [
+            entry('label', { format: 'fonsultancy-wine-label' }),
+            entry('cover', { format: 'fonsultancy-wine-label', labelKind: 'fullCover' }),
+          ],
+        },
+      },
+    });
+    const { labels, fullCovers } = await listShopTemplates(fetch);
+    expect(labels.map(({ id }) => id)).toEqual(['label']);
+    expect(fullCovers.map(({ id }) => id)).toEqual(['cover']);
+    expect(calls).toHaveLength(2);
   });
 });

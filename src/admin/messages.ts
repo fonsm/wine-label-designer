@@ -121,6 +121,12 @@ export interface AdminMessages {
   fullCoverPreparing: string;
   fullCoverPanelProblem: string;
   brokenFullCover: string;
+  kind: string;
+  kindLabels: string;
+  kindFullCovers: string;
+  fullCoverMark: string;
+  newFullCoverFor: string;
+  adjustCoversFirst: string;
   notLinked: string;
   withSeal: string;
   sealPhoto: string;
@@ -463,6 +469,13 @@ const en: AdminMessages = {
   fullCoverPanelProblem: 'The panel cannot be drawn: {{problem}}.',
   brokenFullCover:
     'This full-cover template cannot be read. Make a new one, or ask your developer.',
+  kind: 'Kind',
+  kindLabels: 'Labels',
+  kindFullCovers: 'Full covers',
+  fullCoverMark: 'Full cover',
+  newFullCoverFor: 'New full-cover template for:',
+  adjustCoversFirst:
+    'Made for another front size, so not offered on {{bottle}}: {{names}}. Open each one and choose “Adjust”.',
   notLinked:
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
   withSeal: 'With a seal on the band',
@@ -834,6 +847,13 @@ const de: AdminMessages = {
   fullCoverPanelProblem: 'Das Feld kann nicht gezeichnet werden: {{problem}}.',
   brokenFullCover:
     'Diese Rundum-Etikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
+  kind: 'Art',
+  kindLabels: 'Etiketten',
+  kindFullCovers: 'Rundum-Etiketten',
+  fullCoverMark: 'Rundum-Etikett',
+  newFullCoverFor: 'Neue Rundum-Etikett-Vorlage für:',
+  adjustCoversFirst:
+    'Für eine andere Vorderseiten-Größe gemacht, daher nicht bei {{bottle}} angeboten: {{names}}. Öffnen Sie jede und wählen Sie „Anpassen“.',
   notLinked:
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
   withSeal: 'Mit Siegel auf dem Band',

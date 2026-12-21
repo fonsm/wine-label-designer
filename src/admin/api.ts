@@ -354,12 +354,9 @@ const pageSchema = z.object({
   }),
 });
 
-/** All the shop's template entries of a kind, by name: every page of them (250 at a time). */
-export async function listAllTemplates(
-  fetchFn?: Fetch,
-  kind: TemplateKind = 'label',
-): Promise<AdminTemplate[]> {
-  const type = await definitionType(TEMPLATE_KINDS[kind].definition, fetchFn);
+/** All the entries of a definition, by name: every page of them (250 at a time). */
+async function listEntries(definition: string, fetchFn?: Fetch): Promise<AdminTemplate[]> {
+  const type = await definitionType(definition, fetchFn);
   const nodes: TemplateNode[] = [];
   let after: string | null = null;
   do {
@@ -378,12 +375,28 @@ export async function listAllTemplates(
     nodes.push(...metaobjects.nodes);
     after = metaobjects.pageInfo?.hasNextPage ? metaobjects.pageInfo.endCursor : null;
   } while (after !== null);
-  return nodes
-    .map(toTemplate)
-    .filter(
-      (template) => kind === 'collar' || isFullCoverTemplate(template) === (kind === 'fullCover'),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** All the shop's template entries of a kind, by name. */
+export async function listAllTemplates(
+  fetchFn?: Fetch,
+  kind: TemplateKind = 'label',
+): Promise<AdminTemplate[]> {
+  const all = await listEntries(TEMPLATE_KINDS[kind].definition, fetchFn);
+  if (kind === 'collar') return all;
+  return all.filter((template) => isFullCoverTemplate(template) === (kind === 'fullCover'));
+}
+
+/** The shop's label and full-cover templates (both Label template entries), read at once. */
+export async function listShopTemplates(
+  fetchFn?: Fetch,
+): Promise<{ labels: AdminTemplate[]; fullCovers: AdminTemplate[] }> {
+  const all = await listEntries(TEMPLATE_KINDS.label.definition, fetchFn);
+  return {
+    labels: all.filter((template) => !isFullCoverTemplate(template)),
+    fullCovers: all.filter(isFullCoverTemplate),
+  };
 }
 
 /**

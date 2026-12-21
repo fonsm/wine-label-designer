@@ -1,7 +1,7 @@
 // Full-cover templates in the admin (docs/specs/full-cover-label.md, "In the admin page"): the
 // bottle's full cover with the spec's dummy wine on its panel, and the design a template starts as.
 import { describe, expect, it } from 'vitest';
-import { createEmptyDesign, CURRENT_SCHEMA_VERSION } from '../model/schema';
+import { createEmptyDesign, CURRENT_SCHEMA_VERSION, type Design } from '../model/schema';
 import type { AdminBottle, AdminTemplate } from './api';
 import { adminFullCover, fullCoverTemplateDesign } from './fullCover';
 
@@ -61,11 +61,11 @@ describe('fullCoverTemplateDesign', () => {
     name: 'Green',
     design,
   });
-  const cover = {
+  const cover: Design = {
     ...createEmptyDesign(),
     schemaVersion: CURRENT_SCHEMA_VERSION,
     labelSize: { widthMm: 100, heightMm: 100 },
-    labelKind: 'fullCover' as const,
+    labelKind: 'fullCover',
     fullCover: { panelColor: '#1f4d2b' },
   };
 
@@ -85,6 +85,18 @@ describe('fullCoverTemplateDesign', () => {
     expect(design).toMatchObject({
       labelSize: { widthMm: 120, heightMm: 110 },
       bottleId: 'schlegel-750',
+      fullCover: { panelColor: '#1f4d2b' },
+    });
+  });
+
+  it("a copy starts from its design, with its panel colour, fitted to this bottle's design area", () => {
+    const design = fullCoverTemplateDesign(
+      { ...cover, labelSize: { widthMm: 130, heightMm: 110 } },
+      offerOf(riesling),
+      riesling.shape,
+    );
+    expect(design).toMatchObject({
+      labelSize: { widthMm: 120, heightMm: 110 },
       fullCover: { panelColor: '#1f4d2b' },
     });
   });

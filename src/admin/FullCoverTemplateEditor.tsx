@@ -18,12 +18,15 @@ import { appStyleSources } from '../styles/appSources';
 import type { AdminBottle, AdminTemplate } from './api';
 import { adminFullCover, fullCoverTemplateDesign } from './fullCover';
 import { sizeText } from './ideaReview';
+import type { TemplateStart } from './TemplatesPage';
 import { TemplateSaveBar, useTemplateSaving } from './TemplateSaveBar';
 
 interface FullCoverTemplateEditorProps {
   bottle: AdminBottle;
   /** The full-cover template to edit, or null for a new one. */
   template: AdminTemplate | null;
+  /** What a new one starts with (a copy, or one made for another front size), instead of empty. */
+  start: TemplateStart | null;
   /** The page "Back" goes to. */
   backLabel: string;
   onBack: () => void;
@@ -41,8 +44,14 @@ export function FullCoverTemplateEditor(props: FullCoverTemplateEditorProps) {
   const found = useMemo(() => adminFullCover(props.bottle), [props.bottle]);
   const offer = found && 'offer' in found ? found.offer : null;
   const design = useMemo(
-    () => offer && fullCoverTemplateDesign(props.template, offer, props.bottle.shape),
-    [offer, props.template, props.bottle.shape],
+    () =>
+      offer &&
+      fullCoverTemplateDesign(
+        props.template ?? props.start?.design ?? null,
+        offer,
+        props.bottle.shape,
+      ),
+    [offer, props.template, props.start, props.bottle.shape],
   );
   const [panel, setPanel] = useState<Panel>({ kind: 'loading' });
 
@@ -93,6 +102,7 @@ export function FullCoverTemplateEditor(props: FullCoverTemplateEditorProps) {
 function FullCoverDesigner({
   bottle,
   template,
+  start,
   backLabel,
   onBack,
   onTemplateIds,
@@ -110,7 +120,8 @@ function FullCoverDesigner({
     bottle,
     kind: 'fullCover',
     template,
-    defaultName: t('admin:fullCoverDefaultName'),
+    defaultName: start?.name ?? t('admin:fullCoverDefaultName'),
+    occasion: start?.occasion ?? null,
     watched: [design],
     onTemplateIds,
   });

@@ -31,16 +31,18 @@ export function adminFullCover(
 }
 
 /**
- * The design to edit: the saved full-cover template (null if it is no full cover), or a new empty
- * one with a white panel; at the bottle's design area and with its shape.
+ * The design to edit: the saved full-cover template (null if it is no full cover), a design a new
+ * one starts from (a copy), or a new empty one with a white panel; at the bottle's design area and
+ * with its shape.
  */
 export function fullCoverTemplateDesign(
-  template: AdminTemplate | null,
+  template: AdminTemplate | Design | null,
   offer: FullCoverOffer,
   shape: string,
 ): Design | null {
   let design = asFullCover(createEmptyDesign());
-  if (template) {
+  if (template && 'format' in template) design = asFullCover(template);
+  else if (template) {
     const loaded = parseDesignJson(JSON.stringify(template.design), 'fullCover');
     if (!loaded.ok) return null;
     design = loaded.design;

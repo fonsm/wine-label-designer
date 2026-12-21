@@ -301,9 +301,11 @@ Each step one pull request, tests first (AGENTS.md).
      screen (both share the label's width). To review on the test store.
 7. **Admin page:** "Full-cover templates". **Built:** see [admin.md](admin.md), "Full-cover
    templates". The popup and the admin page share the panel's parts
-   (`src/fullCover/useFullCoverParts.tsx`). Assumptions (2026-12-21): no "Add existing full-cover
-   template" yet (the spec asks only for Edit, New and Remove); a template's preview in the list
-   shows its design area without the panel.
+   (`src/fullCover/useFullCoverParts.tsx`). The owner's decision of 2026-12-21: full-cover
+   templates are in the "Templates" gallery too, with a "Kind" filter, which also offers them on
+   other bottles (no separate "Add existing" button). Assumptions (2026-12-21): a template's
+   preview shows its design area without the panel; the template ranking and the ideas do not
+   count full covers yet (that touches the order workflow: a later step).
 8. **Shopify app** (`fonsm/wine-label-wizard-shopify`): the block's new settings and data, the
    locale texts (German and English), SETUP.md (definitions, dummy product data).
 9. **Later:** the label studio and template ideas make full-cover templates (they need only

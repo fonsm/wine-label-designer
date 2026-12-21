@@ -1,12 +1,13 @@
-// The shop's bottles and label templates, shared by the admin page's tabs, and the changes the
+// The shop's bottles, label templates and full-cover templates, shared by the admin page's tabs, and the changes the
 // shop owner makes to what a bottle offers. Everything is saved in the shop at once; the message
 // says what happened.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/I18nContext';
 import type { Occasion } from '../templates/occasions';
 import {
-  listAllTemplates,
+  bottleTemplateIds,
   listBottles,
+  listShopTemplates,
   loadTemplates,
   saveFailureText,
   saveOccasion,
@@ -44,6 +45,8 @@ export function useShop() {
   const [state, setState] = useState<BottlesState>({ kind: 'loading' });
   /** The shop's label templates; null while loading. */
   const [templates, setTemplates] = useState<AdminTemplate[] | null>(null);
+  /** The shop's full-cover templates (Label template entries with a full cover); null while loading. */
+  const [fullCoverTemplates, setFullCoverTemplates] = useState<AdminTemplate[] | null>(null);
   const [templatesError, setTemplatesError] = useState<string | null>(null);
   const [message, setMessage] = useState<ShopMessage | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,17 +59,21 @@ export function useShop() {
   const loadLabelTemplates = useCallback(async (bottles: readonly AdminBottle[]) => {
     madeSince.current = [];
     try {
-      const listed = await listAllTemplates();
-      const known = new Set(listed.map((template) => template.id));
-      const missing = [...new Set(bottles.flatMap((bottle) => bottle.templateIds))].filter(
-        (id) => !known.has(id),
-      );
-      const all = [...listed, ...(await loadTemplates(missing))];
+      const { labels: listed, fullCovers } = await listShopTemplates();
+      const known = new Set([...listed, ...fullCovers].map((template) => template.id));
+      const missing = (ids: string[]) => [...new Set(ids)].filter((id) => !known.has(id));
+      const [labelsMissing, coversMissing] = await Promise.all([
+        loadTemplates(missing(bottles.flatMap((bottle) => bottle.templateIds))),
+        loadTemplates(missing(bottles.flatMap((bottle) => bottle.fullCover?.templateIds ?? []))),
+      ]);
+      const all = [...listed, ...labelsMissing];
       const ids = new Set(all.map((template) => template.id));
       setTemplates([...all, ...madeSince.current.filter((template) => !ids.has(template.id))]);
+      setFullCoverTemplates([...fullCovers, ...coversMissing]);
       setTemplatesError(null);
     } catch (error) {
       setTemplates((current) => current ?? []);
+      setFullCoverTemplates((current) => current ?? []);
       setTemplatesError(errorText(error));
     }
   }, []);
@@ -150,13 +157,47 @@ export function useShop() {
       };
     });
 
-  /** Takes templates off a bottle; they stay in the shop. */
-  const takeOff = (bottle: AdminBottle, ids: readonly string[], name: string) =>
+  /** Takes templates of a kind off a bottle; they stay in the shop. */
+  const takeOff = (
+    bottle: AdminBottle,
+    ids: readonly string[],
+    name: string,
+    kind: TemplateKind = 'label',
+  ) =>
     change(async () => {
-      const remaining = bottle.templateIds.filter((id) => !ids.includes(id));
-      await setBottleTemplates(bottle.id, remaining);
-      setTemplateIds(bottle.id, 'label', remaining);
+      const remaining = bottleTemplateIds(bottle, kind).filter((id) => !ids.includes(id));
+      await setBottleTemplates(bottle.id, remaining, undefined, kind);
+      setTemplateIds(bottle.id, kind, remaining);
       return { kind: 'done', text: t('admin:takenOff', { name, bottle: bottle.name }) };
+    });
+
+  /**
+   * Offers full-cover templates of the shop on a bottle, after its others (they are only linked:
+   * the shop has them). `skipped`: the names of those made for another front size.
+   */
+  const offerFullCovers = (
+    bottle: AdminBottle,
+    chosen: readonly AdminTemplate[],
+    skipped: readonly string[] = [],
+  ) =>
+    change(async () => {
+      const before = bottleTemplateIds(bottle, 'fullCover');
+      const added = chosen.filter((template) => !before.includes(template.id));
+      const ids = [...before, ...added.map((template) => template.id)];
+      if (added.length > 0) {
+        await setBottleTemplates(bottle.id, ids, undefined, 'fullCover');
+        setTemplateIds(bottle.id, 'fullCover', ids);
+      }
+      const [first, ...rest] = added;
+      const offered = !first
+        ? t('admin:offeredAlready', { bottle: bottle.name })
+        : rest.length === 0
+          ? t('admin:offeredOne', { name: first.name, bottle: bottle.name })
+          : t('admin:offeredMany', { count: added.length, bottle: bottle.name });
+      if (skipped.length === 0) return { kind: 'done', text: offered };
+      const names = skipped.join(', ');
+      const more = t('admin:adjustCoversFirst', { bottle: bottle.name, names });
+      return { kind: first ? 'done' : 'failed', text: first ? `${offered} ${more}` : more };
     });
 
   /** Sets the occasion of a template: of all its entries, one for each label size. */
@@ -169,12 +210,11 @@ export function useShop() {
           const text = t('admin:occasionFailed', { details: errorText(error) });
           return { kind: 'failed', text };
         }
-        setTemplates(
-          (current) =>
-            current?.map((template) =>
-              template.id === id ? { ...template, occasion } : template,
-            ) ?? null,
-        );
+        const withOccasion = (current: AdminTemplate[] | null) =>
+          current?.map((template) => (template.id === id ? { ...template, occasion } : template)) ??
+          null;
+        setTemplates(withOccasion);
+        setFullCoverTemplates(withOccasion);
       }
       const text = t('admin:occasionSaved', {
         name,
@@ -196,6 +236,7 @@ export function useShop() {
     state,
     bottles,
     templates,
+    fullCoverTemplates,
     templatesError,
     message,
     busy,
@@ -209,6 +250,7 @@ export function useShop() {
       });
     },
     offer,
+    offerFullCovers,
     takeOff,
     setOccasion,
     reorder,
