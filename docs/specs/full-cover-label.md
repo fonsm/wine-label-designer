@@ -4,7 +4,7 @@ A second kind of personalised label that wraps all the way around the bottle's b
 panel** at the back with the wine's mandatory details, drawn by the app from the product's data,
 and the shopper's **design area** at the front. Not offered to shoppers yet: this file is the plan,
 written from the project owner's decisions in the chat of 2026-12-19. Each build step below updates
-it; steps 1 to 3 are built.
+it; steps 1 to 4 are built.
 
 ![Schlegel full-cover label, flat, with dummy data](full-cover-label/schlegel.png)
 
@@ -261,7 +261,12 @@ Each step one pull request, tests first (AGENTS.md).
    step 8.
 3. **Drawing the panel** (`src/fullCover/`): the layout above, shared by the editor, the preview and
    the PDF; the spine's automatic colour. **Built.**
-4. **PDF:** the full cover as one page with bleed, the panel at 600 dpi like all PDF text.
+4. **PDF:** the full cover as one page with bleed, the panel at 600 dpi like all PDF text. **Built:**
+   `createLabelPdf` (`src/export/exportPdf.ts`) takes the full cover and the panel's colour
+   (`src/export/plan.test.ts`, `src/export/pdf.test.ts`). The panel with its bleed is one picture
+   (about 250 kB); the design is cut off at the panel, so nothing of it can cover the mandatory
+   details. No PDF is made if the panel's text does not fit or the design does not have the design
+   area's size. Nothing calls it with a full cover before step 6.
 5. **Design file:** schema version 12 with `labelKind` and `fullCover.panelColor`, the migration
    (older files are `"label"`), "opens only as its kind".
 6. **Popup:** the third variant value, step 1's full-cover templates, the locked panel next to the
@@ -290,4 +295,8 @@ Each step one pull request, tests first (AGENTS.md).
   would need part of the panel on each side of the design area. To confirm on the print tests.
 - **Sparkling wine's producer:** the panel always says "Abgefüllt von:"; for sparkling wine the law
   asks for the producer ("Hersteller" or "Hergestellt von"). To settle in the legal review.
+- **"Print from design file" in the admin page** (found in step 4): it has the design file and the
+  bottle, but not the product, so it cannot draw the panel, and the app's access scopes do not
+  include products. Until this is settled it must refuse a full-cover file (from step 5, when the
+  file says what it is), never print it without its panel. The order's own `Label PDF` is complete.
 - **Panel minimum width** of 100 mm and the content fitting the box with real ingredient lists.

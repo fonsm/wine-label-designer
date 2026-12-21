@@ -9,6 +9,7 @@ import {
   EXPORT_DPI,
   TEXT_EXPORT_DPI,
   mmToPx,
+  type FullCover,
 } from '../print/geometry';
 import type { Point } from '../collar/geometry';
 import { collarSheet, type CollarSheet } from '../collar/sheet';
@@ -81,12 +82,25 @@ export interface CropMark {
   y2: number;
 }
 
+/** A full cover's fixed panel on the page: one picture, with its bleed (left, top and bottom). */
+export interface PanelPlan {
+  box: Rect;
+  bleedMm: number;
+  pixelWidth: number;
+  pixelHeight: number;
+}
+
 export interface LabelPlan {
   page: { widthMm: number; heightMm: number };
-  /** The label's trim box on the page. */
+  /** The label's trim box on the page (a full cover: the panel and the design area). */
   trim: Rect;
-  /** Elements are cut off outside this area: the trim, or the bleed edge with bleed. */
+  /**
+   * Elements are cut off outside this area: the trim, or the bleed edge with bleed. On a full
+   * cover it ends at the panel, so the design never covers the mandatory details.
+   */
   clip: Rect;
+  /** A full cover's fixed panel; null for a normal label. */
+  panel: PanelPlan | null;
   items: PlacedItem[];
   cropMarks: CropMark[];
 }
@@ -135,12 +149,32 @@ function resample(sourcePx: number, lengthMm: number): { dpi: number; pixels: nu
   return { dpi: native, pixels: Math.max(1, Math.round(sourcePx)) };
 }
 
+/** Differences of a tenth of a millimetre or less are rounding, not another size. */
+const SIZE_TOLERANCE_MM = 0.05;
+
+/** A full cover's design must have exactly the size of the design area. */
+function checkDesignArea(design: Design, { designArea }: FullCover): void {
+  const { widthMm, heightMm } = design.labelSize;
+  if (
+    Math.abs(widthMm - designArea.widthMm) > SIZE_TOLERANCE_MM ||
+    Math.abs(heightMm - designArea.heightMm) > SIZE_TOLERANCE_MM
+  ) {
+    throw new Error(
+      `The design is ${String(widthMm)} × ${String(heightMm)} mm, but the full cover's design area is ${String(designArea.widthMm)} × ${String(designArea.heightMm)} mm`,
+    );
+  }
+}
+
+/** `cover`: a full cover, whose design goes right of its fixed panel; null for a normal label. */
 export function planLabelExport(
   design: Design,
   options: ExportOptions,
   imageSize: ImageSizeLookup,
+  cover: FullCover | null = null,
 ): LabelPlan {
-  const label = design.labelSize;
+  if (cover) checkDesignArea(design, cover);
+  const label = cover ?? design.labelSize;
+  const panelWidth = cover?.panelWidthMm ?? 0;
   const bleed = options.bleed ? BLEED_MM : 0;
   const page = pageFor(options, label, bleed);
   const trim: Rect = {
@@ -149,17 +183,25 @@ export function planLabelExport(
     width: label.widthMm,
     height: label.heightMm,
   };
-  const clip: Rect = {
+  const printed: Rect = {
     x: trim.x - bleed,
     y: trim.y - bleed,
     width: trim.width + 2 * bleed,
     height: trim.height + 2 * bleed,
   };
+  const panelBox: Rect | null = cover && { ...printed, width: bleed + panelWidth };
+  const clip: Rect = panelBox
+    ? {
+        ...printed,
+        x: panelBox.x + panelBox.width,
+        width: printed.width - panelBox.width,
+      }
+    : printed;
 
   const items: PlacedItem[] = [];
   for (const element of design.elements) {
     const frame: Frame = {
-      centerX: trim.x + element.x + element.width / 2,
+      centerX: trim.x + panelWidth + element.x + element.width / 2,
       centerY: trim.y + element.y + element.height / 2,
       rotation: element.rotation,
     };
@@ -244,6 +286,12 @@ export function planLabelExport(
     page,
     trim,
     clip,
+    panel: panelBox && {
+      box: panelBox,
+      bleedMm: bleed,
+      pixelWidth: mmToPx(panelBox.width, TEXT_EXPORT_DPI),
+      pixelHeight: mmToPx(panelBox.height, TEXT_EXPORT_DPI),
+    },
     items,
     cropMarks: options.layout === 'printer' ? cropMarks(trim, bleed + CROP_MARK_GAP_MM) : [],
   };

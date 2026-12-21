@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../collar/defaults';
 import { bottleShape } from '../templates/catalog';
 import { fullCoverGeometry } from '../print/geometry';
-import { canvasMeasurePanel, drawPanel, panelFontSpecs, spineColor } from './drawPanel';
+import {
+  canvasMeasurePanel,
+  drawPanel,
+  drawPanelPicture,
+  panelFontSpecs,
+  spineColor,
+} from './drawPanel';
 import { layoutPanel } from './panelLayout';
 import { exampleWineInfo } from './testing/exampleWine';
 import { parseWineInfo } from './wineInfo';
@@ -82,6 +88,26 @@ describe('drawing the fixed panel', () => {
     drawPanel(context, exampleLayout(), '#8b1c2c', { pxPerMm: 10, bleedMm: 3 });
     // Not to the right: there the design area begins.
     expect(rects[0]).toEqual({ color: '#8b1c2c', box: [-30, -30, 1300, 1160] });
+  });
+
+  it('fills a whole picture for the PDF, up to the last pixel, with the bleed included', () => {
+    const { context, rects, texts } = recorder();
+    const canvas = { width: 0, height: 0, getContext: () => context };
+    const layout = exampleLayout();
+    // 130 x 116 mm at 600 dpi, rounded up to whole pixels.
+    drawPanelPicture(canvas as unknown as HTMLCanvasElement, layout, '#8b1c2c', {
+      pixelWidth: 3071,
+      pixelHeight: 2741,
+      bleedMm: 3,
+    });
+    expect([canvas.width, canvas.height]).toEqual([3071, 2741]);
+    expect(rects[0]).toEqual({ color: '#8b1c2c', box: [0, 0, 3071, 2741] });
+    const pxPerMm = 3071 / 130;
+    const volume = layout.texts.find((text) => text.text === '750 ml');
+    expect(texts.find((text) => text.text === '750 ml')?.x).toBeCloseTo(
+      ((volume?.x ?? 0) + 3) * pxPerMm,
+      6,
+    );
   });
 
   it('draws every text of the layout at its place and size', () => {

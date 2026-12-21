@@ -21,6 +21,7 @@ These were decided without confirmed requirements and can be changed:
   - **Colours**: RGB (sRGB), as pdf-lib cannot write CMYK. Print shops that need CMYK or PDF/X convert themselves.
   - **Calibration page**: A4 (decided by the project owner), with a 50 × 50 mm square, a 150 mm ruler with a tick every millimetre, and the instructions. Its text uses the PDF standard font Helvetica, which is not embedded (the PDF viewer provides it), so no font file or licence is added.
   - **Instructions** "Print at 100%, no scaling" are shown next to the download buttons, which refer to them for screen readers.
+  - **Full cover** (not used in the app yet, [full-cover-label.md](full-cover-label.md)): one page with the fixed panel as a 600 DPI picture on the left and the design right of it, cut off at the panel.
   - **Metadata**: title and the app name only; no author or other personal data.
   - pdf-lib (about 430 kB, 180 kB gzipped) is loaded on the first download only. pdf-lib has had no release since 2022 (version 1.17.1); it is stable and widely used.
   - File names: `wine-label.pdf` and `wine-label-calibration-page.pdf`.

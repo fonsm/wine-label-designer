@@ -6,11 +6,21 @@ import { CALIBRATION_RULER_MM, CALIBRATION_SQUARE_MM, EXPORT_DPI } from '../prin
 import { cachedImage } from '../render/images';
 import { LabelRenderer, prepareDesign } from '../render/renderLabel';
 import { drawCollarArtwork } from '../collar/render';
+import { canvasMeasurePanel, drawPanelPicture, panelFontSpecs } from '../fullCover/drawPanel';
+import type { FullCoverOffer } from '../fullCover/offer';
+import { layoutPanel } from '../fullCover/panelLayout';
+import { loadFonts } from '../render/fonts';
 import type { CollarSheet } from '../collar/sheet';
 import type { BottleShape } from '../templates/bottles';
 import { bottleShape } from '../templates/catalog';
 import { writeCalibrationPdf, writeLabelPdf, type CollarPage, type RasterImage } from './pdf';
-import { planCollarExport, planLabelExport, type ExportOptions, type PlacedItem } from './plan';
+import {
+  planCollarExport,
+  planLabelExport,
+  type ExportOptions,
+  type PanelPlan,
+  type PlacedItem,
+} from './plan';
 
 /** JPEG quality for resampled photos: no visible loss in print. */
 const JPEG_QUALITY = 0.92;
@@ -107,23 +117,52 @@ function collarSheetPicture(
   }
 }
 
+/** A full cover to print: its size, the wine's details and the panel's colour (#rrggbb). */
+export interface FullCoverPrint {
+  offer: FullCoverOffer;
+  panelColor: string;
+}
+
+/** The fixed panel's picture. Fails if its text does not fit: never a label without its details. */
+async function panelRaster(
+  plan: PanelPlan,
+  { offer, panelColor }: FullCoverPrint,
+): Promise<RasterImage> {
+  await loadFonts(panelFontSpecs());
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('no 2d context');
+  const result = layoutPanel(offer, offer.wine, offer.labelLanguage, canvasMeasurePanel(context));
+  if ('problem' in result) throw new Error(`The full cover's panel: ${result.problem}`);
+  drawPanelPicture(canvas, result.layout, panelColor, plan);
+  return { format: 'png', bytes: await canvasBytes(canvas, 'png') };
+}
+
 /**
  * The print PDF of a design. `bottle` is the bottle whose collar page 2 uses: by default the
  * design's own (from the bottle catalog); the admin's "Print from design file" passes the shop's
- * bottle with its collar height.
+ * bottle with its collar height. With `fullCover`, the page is the whole full cover: its fixed
+ * panel, and the design right of it.
  */
 export async function createLabelPdf(
   design: Design,
   options: ExportOptions,
   title: string,
   bottle: BottleShape = bottleShape(design.bottleId),
+  fullCover: FullCoverPrint | null = null,
 ): Promise<LabelPdfResult> {
   await prepareDesign(design);
-  const plan = planLabelExport(design, options, (assetId) => {
-    const dataUrl = design.assets[assetId]?.dataUrl;
-    const image = dataUrl ? cachedImage(dataUrl) : null;
-    return image ? { width: image.naturalWidth, height: image.naturalHeight } : null;
-  });
+  const plan = planLabelExport(
+    design,
+    options,
+    (assetId) => {
+      const dataUrl = design.assets[assetId]?.dataUrl;
+      const image = dataUrl ? cachedImage(dataUrl) : null;
+      return image ? { width: image.naturalWidth, height: image.naturalHeight } : null;
+    },
+    fullCover?.offer ?? null,
+  );
+  const panel = plan.panel && fullCover ? await panelRaster(plan.panel, fullCover) : null;
   const renderer = new LabelRenderer();
   const rasters = new Map<string, RasterImage>();
   try {
@@ -158,7 +197,7 @@ export async function createLabelPdf(
       raster: { format: 'png', bytes: await canvasBytes(canvas, 'png') },
     };
   }
-  return { bytes: await writeLabelPdf(plan, rasters, title, collar), lowResolutionImages };
+  return { bytes: await writeLabelPdf(plan, rasters, title, collar, panel), lowResolutionImages };
 }
 
 export function createCalibrationPdf(t: TFunction): Promise<Uint8Array> {

@@ -8,6 +8,7 @@ import {
   CROP_MARK_LENGTH_MM,
   EXPORT_DPI,
   TEXT_EXPORT_DPI,
+  fullCoverGeometry,
   mmToPx,
 } from '../print/geometry';
 import { planCollarExport, planLabelExport, type ImageSizeLookup, type PlacedItem } from './plan';
@@ -497,5 +498,65 @@ describe('planLabelExport: graphics', () => {
     } as DesignElement;
     const plan = planLabelExport(design([graphic]), { layout: 'shop', bleed: true }, noImages);
     expect(plan.items[0]).toMatchObject({ kind: 'graphic', pixelWidth: 600, pixelHeight: 300 });
+  });
+});
+
+describe('planLabelExport: a full cover (the fixed panel left of the design)', () => {
+  const size = { widthMm: 247, heightMm: 110, panelWidthMm: 127 };
+  const result = fullCoverGeometry(size, bottleShape('schlegel-750'));
+  if ('problem' in result) throw new Error(result.problem);
+  const cover = result;
+  const photo = { ...image('stretch', { width: 126, height: 116 }), x: -3, y: -3 };
+  const plan = (bleed: boolean, layout: 'shop' | 'printer' = 'shop') =>
+    planLabelExport(
+      design([photo, text()], cover.designArea),
+      { layout, bleed },
+      () => ({ width: 3000, height: 2800 }),
+      cover,
+    );
+
+  it('makes one page of the whole label, with bleed all around', () => {
+    expect(plan(true).page).toEqual({ widthMm: 253, heightMm: 116 });
+    expect(plan(true).trim).toEqual({ x: 3, y: 3, width: 247, height: 110 });
+    expect(plan(false).page).toEqual({ widthMm: 247, heightMm: 110 });
+  });
+
+  it('places the panel on the left with its bleed, as a 600 dpi picture', () => {
+    const { panel } = plan(true);
+    expect(panel?.box).toEqual({ x: 0, y: 0, width: 130, height: 116 });
+    expect(panel?.bleedMm).toBe(BLEED_MM);
+    expect(panel?.pixelWidth).toBe(mmToPx(130, TEXT_EXPORT_DPI));
+    expect(panel?.pixelHeight).toBe(mmToPx(116, TEXT_EXPORT_DPI));
+    expect(plan(false).panel?.box).toEqual({ x: 0, y: 0, width: 127, height: 110 });
+  });
+
+  it('moves the design right of the panel', () => {
+    const [, title] = plan(true).items;
+    // The design's own 0, 0 is the design area's corner.
+    expect(title?.frame.centerX).toBe(3 + 127 + 10 + 70 / 2);
+    expect(title?.frame.centerY).toBe(3 + 20 + 15 / 2);
+  });
+
+  it('cuts the design at the panel: nothing of it can cover the mandatory details', () => {
+    // The photo reaches 3 mm over each edge of the design area; only the outer ones are bleed.
+    expect(plan(true).clip).toEqual({ x: 130, y: 0, width: 123, height: 116 });
+    expect(plan(false).clip).toEqual({ x: 127, y: 0, width: 120, height: 110 });
+  });
+
+  it('puts the crop marks around the whole label', () => {
+    const { cropMarks, trim } = plan(true, 'printer');
+    const xs = cropMarks.filter((mark) => mark.x1 === mark.x2).map((mark) => mark.x1);
+    expect(new Set(xs)).toEqual(new Set([trim.x, trim.x + 247]));
+  });
+
+  it('refuses a design of another size than the design area', () => {
+    const wrong = design([], { widthMm: 90, heightMm: 120 });
+    expect(() => planLabelExport(wrong, { layout: 'shop', bleed: true }, noImages, cover)).toThrow(
+      /design area/,
+    );
+  });
+
+  it('has no panel for a normal label', () => {
+    expect(planLabelExport(design([]), { layout: 'shop', bleed: true }, noImages).panel).toBeNull();
   });
 });

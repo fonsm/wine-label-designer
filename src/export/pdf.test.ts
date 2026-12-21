@@ -5,7 +5,12 @@ import { bottleShape } from '../templates/catalog';
 import { createEmptyDesign } from '../model/schema';
 import { PNG_DATA_URL } from '../model/testing/fixtures';
 import { jpegHeader } from '../upload/testing/fixtures';
-import { A4_PAPER, CALIBRATION_RULER_MM, CALIBRATION_SQUARE_MM } from '../print/geometry';
+import {
+  A4_PAPER,
+  CALIBRATION_RULER_MM,
+  CALIBRATION_SQUARE_MM,
+  fullCoverGeometry,
+} from '../print/geometry';
 import { writeCalibrationPdf, writeLabelPdf, type RasterImage } from './pdf';
 import { planCollarExport, planLabelExport, type LabelPlan } from './plan';
 import { inspectPdf } from './testing/inspectPdf';
@@ -341,5 +346,46 @@ describe('writeCalibrationPdf', () => {
     const [page] = await inspectPdf(await writeCalibrationPdf(texts));
     const shown = page?.texts.join(' ') ?? '';
     expect(shown).toContain('Print at 100%, no scaling.');
+  });
+});
+
+describe('writeLabelPdf: a full cover', () => {
+  const cover = fullCoverGeometry(
+    { widthMm: 247, heightMm: 110, panelWidthMm: 127 },
+    bottleShape('schlegel-750'),
+  );
+  if ('problem' in cover) throw new Error(cover.problem);
+  const coverPlan = planLabelExport(
+    {
+      ...createEmptyDesign(),
+      labelSize: cover.designArea,
+      assets: { a1: { dataUrl: PNG_DATA_URL } },
+      elements,
+    },
+    { layout: 'shop', bleed: true },
+    () => ({ width: 4000, height: 2500 }),
+    cover,
+  );
+
+  it('is one page: the panel first at its true size, then the design, cut at the panel', async () => {
+    const pages = await inspectPdf(await writeLabelPdf(coverPlan, rasters, 'Label', null, png));
+    expect(pages).toHaveLength(1);
+    const [page] = pages;
+    expect(page?.widthMm).toBeCloseTo(253, digits);
+    expect(page?.heightMm).toBeCloseTo(116, digits);
+    // The panel, the photo and the title.
+    expect(page?.images).toHaveLength(3);
+    const panel = page?.images[0];
+    expect(panel?.widthMm).toBeCloseTo(130, digits);
+    expect(panel?.heightMm).toBeCloseTo(116, digits);
+    expect(panel?.centerXMm).toBeCloseTo(65, digits);
+    expect(panel?.centerYMm).toBeCloseTo(58, digits);
+    expect(page?.clips).toHaveLength(1);
+    expect(page?.clips[0]?.x).toBeCloseTo(130, digits);
+    expect(page?.clips[0]?.width).toBeCloseTo(123, digits);
+  });
+
+  it('is never written without its panel', async () => {
+    await expect(writeLabelPdf(coverPlan, rasters, 'Label')).rejects.toThrow(/panel/);
   });
 });
