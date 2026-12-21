@@ -3,10 +3,9 @@
 // workshop and the admin's template editor keep the plain editor. The label lives here, across
 // the steps; any step already reached can be opened again.
 import { useEffect, useId, useRef, useState } from 'react';
-import { BackOfBottle } from '../fullCover/BackOfBottle';
 import { asFullCover } from '../fullCover/design';
 import type { FullCoverOffer } from '../fullCover/offer';
-import { PanelBeside, panelBesideWidthMm } from '../fullCover/PanelBeside';
+import { useFullCoverParts } from '../fullCover/useFullCoverParts';
 import type { PanelLayout } from '../fullCover/panelLayout';
 import { CollarPanel } from '../editor/CollarPanel';
 import { CollarChoice } from './CollarChoice';
@@ -17,7 +16,7 @@ import { useEditorState, type EditorDispatch } from '../editor/useEditorState';
 import { useT } from '../i18n/I18nContext';
 import { newDesignId, withDesignId } from '../model/designId';
 import { DEFAULT_TEMPLATE_ID, createEmptyDesign, type Design } from '../model/schema';
-import { BLEED_MM, type LabelSize } from '../print/geometry';
+import type { LabelSize } from '../print/geometry';
 import { LazyBottlePreview } from '../preview/LazyBottlePreview';
 import { activeTemplates, bottleShape, defaultBottleId, type Template } from '../templates/catalog';
 import { TemplateThumbnail } from '../templates/GalleryPanel';
@@ -112,7 +111,7 @@ export function PopupSteps({
       : activeTemplates(),
   );
   const occasions = occasionsIn(templates);
-  const backRef = useRef<HTMLElement>(null);
+  const fullCoverParts = useFullCoverParts(fullCover, design, dispatch);
   const previewCover = fullCover && { layout: fullCover.layout, cover: fullCover.offer };
 
   function go(next: Step) {
@@ -240,34 +239,8 @@ export function PopupSteps({
             styleSources={styleSources}
             preview={<LazyBottlePreview design={design} fullCover={previewCover} />}
             dock={dock}
-            beside={
-              fullCover && {
-                widthMm: panelBesideWidthMm(fullCover.layout, BLEED_MM),
-                node: (
-                  <PanelBeside
-                    layout={fullCover.layout}
-                    panelColor={design.fullCover?.panelColor ?? '#ffffff'}
-                    overlapMm={fullCover.offer.overlapMm}
-                    bleedMm={BLEED_MM}
-                    onOpen={() => {
-                      backRef.current?.scrollIntoView({ block: 'nearest' });
-                      backRef.current?.focus();
-                    }}
-                  />
-                ),
-              }
-            }
-            panelTop={
-              fullCover && (
-                <BackOfBottle
-                  ref={backRef}
-                  design={design}
-                  onColor={(color, merge) => {
-                    dispatch({ type: 'setPanelColor', color, merge });
-                  }}
-                />
-              )
-            }
+            beside={fullCoverParts.beside}
+            panelTop={fullCoverParts.panelTop}
           />
         )}
 

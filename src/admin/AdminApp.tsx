@@ -15,6 +15,7 @@ import {
 } from './api';
 import { BottlesPage } from './BottlesPage';
 import { CollarTemplateEditor } from './CollarTemplateEditor';
+import { FullCoverTemplateEditor } from './FullCoverTemplateEditor';
 import { DesignsToDelete } from './DesignsToDelete';
 import { errorText } from './errorText';
 import { useWaitingIdeas } from './ideasStatus';
@@ -303,6 +304,19 @@ export function AdminApp() {
           }}
           onTemplateIds={(ids) => {
             shop.setTemplateIds(found.id, 'collar', ids);
+          }}
+        />
+      )}
+      {found && view.kind === 'editor' && view.templateKind === 'fullCover' && (
+        <FullCoverTemplateEditor
+          bottle={found}
+          template={view.template}
+          backLabel={t(BACK_KEYS[view.back.kind] ?? 'admin:backToTemplates')}
+          onBack={() => {
+            go(view.back);
+          }}
+          onTemplateIds={(ids) => {
+            shop.setTemplateIds(found.id, 'fullCover', ids);
           }}
         />
       )}

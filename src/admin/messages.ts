@@ -112,6 +112,15 @@ export interface AdminMessages {
   collarSheet: string;
   brokenCollar: string;
   collarInvalid: string;
+  fullCoverTemplates: string;
+  noFullCoverTemplates: string;
+  newFullCoverTemplate: string;
+  fullCoverDefaultName: string;
+  fullCoverProblem: string;
+  fullCoverSheet: string;
+  fullCoverPreparing: string;
+  fullCoverPanelProblem: string;
+  brokenFullCover: string;
   notLinked: string;
   withSeal: string;
   sealPhoto: string;
@@ -441,6 +450,19 @@ const en: AdminMessages = {
   brokenCollar: 'This collar template cannot be read. Make a new one, or ask your developer.',
   collarInvalid:
     'A collar template holds no photos, and texts of at most 120 characters. Please change it and save again.',
+  fullCoverTemplates: 'Full-cover templates',
+  noFullCoverTemplates:
+    'This bottle has no full-cover templates yet. Shoppers start with an empty full cover.',
+  newFullCoverTemplate: 'New full-cover template',
+  fullCoverDefaultName: 'New full cover',
+  fullCoverProblem:
+    'This bottle has no full-cover label: {{problem}}. Check its full-cover fields in Shopify.',
+  fullCoverSheet:
+    'The front of the full-cover label, {{size}}. Left of it, the fixed panel holds each wine’s mandatory details from its product; here it shows a sample wine. Its colour, chosen in “Back of the bottle”, is the template’s panel colour; shoppers can change it.',
+  fullCoverPreparing: 'Preparing the panel …',
+  fullCoverPanelProblem: 'The panel cannot be drawn: {{problem}}.',
+  brokenFullCover:
+    'This full-cover template cannot be read. Make a new one, or ask your developer.',
   notLinked:
     'The template is saved in your shop, but it could not be added to this bottle. Shopify says: {{details}} Check that the Bottle field "{{field}}" is a list of "{{definition}}" entries, then save again.',
   withSeal: 'With a seal on the band',
@@ -799,6 +821,19 @@ const de: AdminMessages = {
     'Diese Halsetikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
   collarInvalid:
     'Eine Halsetikett-Vorlage enthält keine Fotos und nur Texte mit höchstens 120 Zeichen. Bitte ändern Sie sie und speichern Sie erneut.',
+  fullCoverTemplates: 'Rundum-Etikett-Vorlagen',
+  noFullCoverTemplates:
+    'Diese Flasche hat noch keine Rundum-Etikett-Vorlagen. Kunden beginnen mit einem leeren Rundum-Etikett.',
+  newFullCoverTemplate: 'Neue Rundum-Etikett-Vorlage',
+  fullCoverDefaultName: 'Neues Rundum-Etikett',
+  fullCoverProblem:
+    'Diese Flasche hat kein Rundum-Etikett: {{problem}}. Prüfen Sie ihre Rundum-Felder in Shopify.',
+  fullCoverSheet:
+    'Die Vorderseite des Rundum-Etiketts, {{size}}. Links daneben enthält das feste Feld die Pflichtangaben jedes Weins aus seinem Produkt; hier zeigt es einen Beispielwein. Seine Farbe, gewählt unter „Rückseite“, ist die Feldfarbe der Vorlage; Kunden können sie ändern.',
+  fullCoverPreparing: 'Das Feld wird vorbereitet …',
+  fullCoverPanelProblem: 'Das Feld kann nicht gezeichnet werden: {{problem}}.',
+  brokenFullCover:
+    'Diese Rundum-Etikett-Vorlage kann nicht gelesen werden. Erstellen Sie eine neue oder fragen Sie Ihren Entwickler.',
   notLinked:
     'Die Vorlage ist in Ihrem Shop gespeichert, konnte aber nicht zu dieser Flasche hinzugefügt werden. Shopify meldet: {{details}} Prüfen Sie, ob das Bottle-Feld „{{field}}“ eine Liste von „{{definition}}“-Einträgen ist, und speichern Sie erneut.',
   withSeal: 'Mit Siegel auf dem Band',

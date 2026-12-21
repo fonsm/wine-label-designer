@@ -14,6 +14,7 @@ import {
   type DeletionEntry,
 } from './deletion';
 import { checkSvg } from '../graphics/check';
+import type { FullCoverSize } from '../print/geometry';
 import { isOccasion, type Occasion } from '../templates/occasions';
 import { errorText } from './errorText';
 
@@ -78,7 +79,37 @@ export interface AdminBottle {
   /** The glass and capsule colours (fields `glass_color`, `capsule_color`, #rrggbb), or null. */
   glassColor: string | null;
   capsuleColor: string | null;
+  /**
+   * The full cover (docs/specs/full-cover-label.md): only when the bottle has any of its fields.
+   * `size`: from `full_cover_width_mm`, `full_cover_height_mm` and `full_cover_panel_width_mm`, or
+   * null if one is missing (whether it fits the bottle is checked in fullCover.ts);
+   * `templateIds`: the linked full-cover templates (field `full_cover_templates`), in order.
+   */
+  fullCover?: { size: FullCoverSize | null; templateIds: string[] };
 }
+
+/** The bottle's full-cover fields, read like the shop's block does (src/embed/config.ts). */
+function fullCoverFields(
+  field: (key: string) => string | null,
+): AdminBottle['fullCover'] | undefined {
+  const sizes = FULL_COVER_FIELDS.map((key) => field(key)?.trim() ?? '');
+  const templateIds = idList(field('full_cover_templates'));
+  if (sizes.every((value) => value === '') && templateIds.length === 0) return undefined;
+  const [widthMm = NaN, heightMm = NaN, panelWidthMm = NaN] = sizes.map((value) =>
+    value === '' ? NaN : Number(value),
+  );
+  const size = [widthMm, heightMm, panelWidthMm].every(Number.isFinite)
+    ? { widthMm, heightMm, panelWidthMm }
+    : null;
+  return { size, templateIds };
+}
+
+/** The Bottle fields of the full cover's size, as the shop owner sets them. */
+export const FULL_COVER_FIELDS = [
+  'full_cover_width_mm',
+  'full_cover_height_mm',
+  'full_cover_panel_width_mm',
+] as const;
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 /** A colour as #rrggbb in lower case, or null for an empty field or anything else. */
@@ -87,13 +118,15 @@ const colorOf = (value: string | null) =>
 
 /**
  * Label templates and collar templates (the owner's plan, 2026-12-05) are stored alike: each
- * kind has its own definition and its own list field on the bottle.
+ * kind has its own definition and its own list field on the bottle. Full-cover templates
+ * (2026-12-19) are Label template entries whose design is a full cover, in their own bottle field.
  */
-export type TemplateKind = 'label' | 'collar';
+export type TemplateKind = 'label' | 'collar' | 'fullCover';
 
 export const TEMPLATE_KINDS: Record<TemplateKind, { definition: string; bottleField: string }> = {
   label: { definition: 'Label template', bottleField: 'templates' },
   collar: { definition: 'Collar template', bottleField: 'collar_templates' },
+  fullCover: { definition: 'Label template', bottleField: 'full_cover_templates' },
 };
 
 const definitionsSchema = z.object({
@@ -189,6 +222,7 @@ export async function listBottles(fetchFn?: Fetch): Promise<AdminBottle[]> {
   );
   return data.metaobjects.nodes.map((node) => {
     const field = (key: string) => node.fields.find((each) => each.key === key)?.value ?? null;
+    const fullCover = fullCoverFields(field);
     const width = Number(field('label_width_mm'));
     const height = Number(field('label_height_mm'));
     return {
@@ -206,6 +240,7 @@ export async function listBottles(fetchFn?: Fetch): Promise<AdminBottle[]> {
       collarTemplateIds: idList(field('collar_templates')),
       glassColor: colorOf(field('glass_color')),
       capsuleColor: colorOf(field('capsule_color')),
+      ...(fullCover && { fullCover }),
     };
   });
 }
@@ -343,7 +378,26 @@ export async function listAllTemplates(
     nodes.push(...metaobjects.nodes);
     after = metaobjects.pageInfo?.hasNextPage ? metaobjects.pageInfo.endCursor : null;
   } while (after !== null);
-  return nodes.map(toTemplate).sort((a, b) => a.name.localeCompare(b.name));
+  return nodes
+    .map(toTemplate)
+    .filter(
+      (template) => kind === 'collar' || isFullCoverTemplate(template) === (kind === 'fullCover'),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * A Label template entry that holds a full cover (its design's `labelKind`). Read from the stored
+ * JSON as it is: the label lists leave these out, the full-cover lists keep only these.
+ */
+export function isFullCoverTemplate(template: AdminTemplate): boolean {
+  const { design } = template;
+  return (
+    typeof design === 'object' &&
+    design !== null &&
+    'labelKind' in design &&
+    design.labelKind === 'fullCover'
+  );
 }
 
 const fieldValue = z.object({ value: z.string().nullable() }).nullable();
@@ -505,6 +559,7 @@ export async function createTemplate(
 
 /** The bottle's templates of a kind, in order. */
 export function bottleTemplateIds(bottle: AdminBottle, kind: TemplateKind): string[] {
+  if (kind === 'fullCover') return bottle.fullCover?.templateIds ?? [];
   return kind === 'label' ? bottle.templateIds : bottle.collarTemplateIds;
 }
 

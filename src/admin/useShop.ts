@@ -28,6 +28,17 @@ export type BottlesState =
 
 export type ShopMessage = { kind: 'done' | 'failed'; text: string };
 
+/** The bottle with its new list of templates of a kind. */
+export function withTemplateIds(
+  bottle: AdminBottle,
+  kind: TemplateKind,
+  ids: string[],
+): AdminBottle {
+  if (kind === 'label') return { ...bottle, templateIds: ids };
+  if (kind === 'collar') return { ...bottle, collarTemplateIds: ids };
+  return { ...bottle, fullCover: { size: bottle.fullCover?.size ?? null, templateIds: ids } };
+}
+
 export function useShop() {
   const t = useT();
   const [state, setState] = useState<BottlesState>({ kind: 'loading' });
@@ -85,11 +96,7 @@ export function useShop() {
         ? {
             ...current,
             bottles: current.bottles.map((bottle) =>
-              bottle.id !== bottleId
-                ? bottle
-                : kind === 'label'
-                  ? { ...bottle, templateIds: ids }
-                  : { ...bottle, collarTemplateIds: ids },
+              bottle.id === bottleId ? withTemplateIds(bottle, kind, ids) : bottle,
             ),
           }
         : current,
