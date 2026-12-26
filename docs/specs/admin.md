@@ -56,40 +56,69 @@ Claude Code's side.
   alike): each entry is checked field by field; a broken one is set apart with the name of the
   broken field, and an idea's design is checked and upgraded like a design file. A new request
   starts `open`; a new idea `pending_review`; a design over the JSON field limit (128,000 bytes)
-  is refused before it is sent. A revision or a rejection needs a comment. The requested bottles
+  is refused before it is sent. A revision needs a comment; a rejection may have one (the owner, 2026-12-26; before, it needed one too). The requested bottles
   are grouped by label size (`sizeGroups`): bottles of the same size share their ideas, a bottle
   without a label size gets none. The bottles are read with their glass and capsule colours
   (`glass_color`, `capsule_color`, #rrggbb, otherwise none), for Claude Code's ideas.
-- **Ask Claude for ideas** (`src/admin/RequestIdeas.tsx`; one name everywhere since 2026-12-20, before also "Request label ideas"), from the "Ideas" tab, from a bottle in
-  "Bottles" (that bottle is chosen; without a label size the page says to set its width and height
-  first) and from "Ask Claude instead": the brief (required), ideas per label size (1 to 10,
-  starting at 3; the owner's decision of 2026-12-18) and the bottles; bottles without a label
-  size cannot be chosen. It creates an `open` request and says that Claude Code makes the ideas
-  the next time it runs.
-- **In three parts since 2026-12-20** (`requestGroup`, `src/admin/ideaReview.ts`): **Waiting for
-  your decision** first, then **With Claude**, then **Decided**, folded away. A request stays in
-  its part while the page is open, so nothing jumps. Without the two definitions, the tab says
-  how to set them up.
-- **The "Template ideas" page** (`src/admin/TemplateIdeasPage.tsx`, loaded only when opened): the
-  requests, newest first, for all bottles or one (a choice at the top; after a request for one bottle that
-  bottle is chosen), each with its brief, bottles, status and Claude Code's note, and its ideas,
-  the newest version of each first. Entries that cannot be read are named with the broken field.
-  Each idea, in the page's language: its two previews (as designed, with long buyer texts),
-  checked and drawn in the browser one after the other (`src/admin/ideaCheck.ts`: the studio's
-  hard checks at the idea's label size, against the built-in templates, the shop's templates and
-  the other ideas; pictures refused; every text fits, also the long buyer texts), the failed checks
-  in plain words with the technical messages below, the description and the reasoning, and
-  **Show on the bottle** (the 3D preview on the first offered bottle's shape; assumption: with the
+- **Redesigned on 2026-12-26** (the owner: "For the user (Shopowner) it's not intuitive yet";
+  decided: a redesigned tab, not merged into "Templates"). Before, the page listed the requests
+  with every version of every idea as a long card, used several names ("ideas", "templates",
+  "versions") and three similar buttons, and showed Claude's English texts on the German page.
+  Now:
+  - **One name everywhere:** the tab **Drafts** ("Entwürfe"), titled **Drafts from Claude**
+    ("Entwürfe von Claude"); **Ask Claude for drafts** ("Entwürfe anfragen") from the tab, from a
+    bottle in "Bottles" and from "Ask Claude instead". The shop's definitions keep their names.
+  - **An inbox** (`src/admin/TemplateIdeasPage.tsx`, `src/admin/ideaInbox.ts`): **To review**
+    first, the newest version of each draft that waits for the shop owner, as pictures like the
+    "Templates" gallery; then **With Claude** (requests, new versions asked for, questions without
+    an answer); then, folded away, **In your shop** (approved), **Discarded** and **Your
+    requests**. A draft leaves "To review" once it is decided. For all bottles or one (a choice at
+    the top; after a request for one bottle that bottle is chosen). Entries that cannot be read
+    are named with the broken field. Without the two definitions, the tab says how to set them up.
+  - **Each request's steps**, worked out by the page instead of Claude's note: **Sent → Claude is
+    working on it → n drafts ready**, and the label sizes among its bottles that got no draft.
+  - **Whether the shop owner's Mac is looking** (the owner, 2026-12-26, AGENTS.md "Template
+    ideas"): under "With Claude", "Claude runs on your computer: last active n minutes ago" when
+    it looked in the last 10 minutes (assumption), "Your computer was last active on …" after
+    that, and a plain line without the field. Read from the optional field `checked_at` of the
+    Template request entries with work for Claude (below).
+  - **A draft opens in a side panel** (`src/admin/IdeaPanel.tsx`), as a template in "Templates"
+    does: its bottles and label size, the large picture (as designed, or with long buyer texts),
+    the check result, **Show on the bottle**, the description in the page's language (Claude
+    writes it in German too, `de` in the details; older drafts show the English one), the shop
+    owner's own words of the request, and the decision so far. Only the newest version is a
+    picture in the inbox; its earlier versions are small pictures under **History**, to compare.
+  - **Three actions** on the newest version: **Approve** ("Übernehmen", one click: the requested
+    bottles of exactly its label size and its title; name, other bottles of that size and
+    replace or keep both under **More options**); **Ask for changes** ("Ändern lassen", one field:
+    "What should Claude change?", replacing "Feedback" and "Ask for a revision"); **Discard**
+    ("Verwerfen", a reason is optional). A small **Ask Claude something** sends a question, which
+    decides nothing. After approving, the panel says where the label is offered now ("Now offered
+    on Riesling. You find it under "Bottles".").
+  - **The request form in three steps** (`src/admin/RequestIdeas.tsx`): 1. what the labels are
+    for: the occasions of the shop's step 1 as buttons ("More templates" left out) and the shop
+    owner's own words, either or both (the brief is "Occasion: words"); 2. the bottles, each with
+    its picture (bottles without a label size cannot be chosen); 3. how many drafts per label size
+    (1 to 10, starting at 3). The page says what Claude will make ("2 drafts each for Riesling
+    (90 × 120 mm) and Bordeaux (80 × 110 mm): 4 in all"). It creates an `open` request.
+  - Tests: `src/admin/ideaInbox.test.ts`; `e2e/admin.spec.ts`, "template ideas" (the three steps,
+    one-click approving, changes and discarding, the newest version and its history, the Mac's
+    last look, questions, accessibility).
+- **Checked and drawn here** (`src/admin/ideaCheck.ts`), one draft after the other, those to
+  review first: the studio's hard checks at the draft's label size, against the built-in
+  templates, the shop's templates and the other drafts; pictures refused; every text fits, also
+  the long buyer texts. The failed checks in plain words with the technical messages below.
+  **Show on the bottle**: the 3D preview on the first offered bottle's shape (assumption: with the
   built-in colours, not yet the shop's glass and capsule colours).
-- **Deciding** (`src/admin/ideaReview.ts` for what is offered): only an idea that passes every
+- **Deciding** (`src/admin/ideaReview.ts` for what is offered): only a draft that passes every
   check can be approved, and only onto bottles of **exactly its label size**: the request's
-  bottles ticked, other bottles of that size offered; a requested bottle whose label size changed
-  since is named, with the advice to ask for a revision. **Approve and add** creates a Label
-  template (the name is the idea's title, which can be changed) on the first ticked bottle, as
-  "New template" does, links it to the others, and records the decision (`approved`, with the
-  template). A bottle that refuses the link is named (offer it there under "Templates");
-  if only recording the decision fails, approving again records it without a second template.
-  **Ask for a revision** and **Reject** need a comment, which is saved with the date for Claude.
+  bottles chosen, other bottles of that size offered; a requested bottle whose label size changed
+  since is named, with the advice to ask for changes. **Approve** creates a Label template on the
+  first chosen bottle, as "New template" does, links it to the others, and records the decision
+  (`approved`, with the template). A bottle that refuses the link is named (offer it there under
+  "Templates"); if only recording the decision fails, approving again records it without a second
+  template. **Ask for changes** needs a text (or takes the last question), saved with the date
+  for Claude; **Discard** may say why.
 - **Improving an approved idea** (the owner, 2026-12-20, after the first chat: an approved design
   could only be changed by a new request): **Ask for a revision** is also offered on an approved
   idea's newest version. Its label stays in the shop unchanged until the new version is approved.
@@ -103,11 +132,12 @@ Claude Code's side.
   Tests: `ideaReview.test.ts` ("currentTemplate"), `templateIdeas.test.ts`, `shopInbox.test.ts`
   ("a new version of an approved idea"), `e2e/admin.spec.ts` ("an approved idea can be improved").
 - **Conversation** (the owner, 2026-12-19: the feedback should look like a chat and stay;
-  `src/admin/ideaChat.ts`, `src/admin/ChatThread.tsx`): above the **Feedback** field each idea
-  shows its conversation with Claude, the shop owner's messages on the right, Claude's on the left.
-  - **Send message** discusses the idea and decides nothing: it can still be approved. It works for
-    ideas of every status, on the newest version. **Ask for a revision** makes a new version and
-    follows the whole conversation; with an empty field it takes the last message as the comment.
+  `src/admin/ideaChat.ts`, `src/admin/ChatThread.tsx`): in its side panel each draft shows its
+  conversation with Claude, the shop owner's messages on the right, Claude's on the left.
+  - **Ask Claude something** (before 2026-12-26: "Send message") discusses the draft and decides
+    nothing: it can still be approved. It works for drafts of every status, on the newest version.
+    **Ask for changes** makes a new version and follows the whole conversation; with an empty field
+    it takes the last message as the comment.
   - **Stored in the shop**, on the Template idea entry: `chat_shop` (written only by this page) and
     `chat_claude` (written only by the owner's Claude Code), each a JSON list of `at`, `text` (at
     most 2,000 characters) and, for an answer, `to` (the time of the newest message it had read).
@@ -152,7 +182,7 @@ Claude Code's side.
   bottles, resized bottles, titles, a request's ideas, the texts); `e2e/admin.spec.ts`, "template
   ideas" (a request at the bottle's size and the bottle's own ideas; no ideas without a label size;
   checks, previews and approving onto two bottles with exactly the shop's calls, and no request
-  outside the admin's own files; a revision and a rejection need a comment; without the
+  outside the admin's own files; a change needs a text, a discard may have a reason; without the
   definitions, how to set them up).
 - **Assumptions:** at most 3 ideas per request and label size, a brief of at most 1,000
   characters, at most 250 entries of each definition read.

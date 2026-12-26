@@ -9,8 +9,6 @@ import {
   localDate,
   recreateBottles,
   similarityOthers,
-  requestGroup,
-  requestIdeas,
   requestsForBottle,
   sizeText,
   waitingIdeas,
@@ -114,14 +112,6 @@ describe("a request's ideas", () => {
     idea('a', 'quiet-gold', 1),
     idea('b2', 'botanical', 2),
   ];
-
-  it('lists its ideas by name, the newest version of each first', () => {
-    expect(requestIdeas(request('r1', ['1']), ideas).map((each) => each.id)).toEqual([
-      'b2',
-      'b1',
-      'a',
-    ]);
-  });
 
   it('counts the ideas waiting for review', () => {
     expect(waitingIdeas(ideas)).toBe(3);
@@ -246,28 +236,5 @@ describe('currentTemplate (what a new version of an approved idea can replace)',
     expect(
       currentTemplate(second, [second, first], [edited as unknown as typeof live])?.changed,
     ).toBe(true);
-  });
-});
-
-describe('requestGroup (where the "Ideas" tab shows a request)', () => {
-  const asked = request('r1', ['1']);
-  it('waiting: an idea of it waits for the shop owner, whatever else is going on', () => {
-    expect(requestGroup(asked, [idea('a', 'gold', 1)])).toBe('waiting');
-    expect(requestGroup({ ...asked, status: 'working' }, [idea('a', 'gold', 1)])).toBe('waiting');
-  });
-
-  it('working: Claude still makes ideas, a new version or an answer', () => {
-    expect(requestGroup({ ...asked, status: 'open' }, [])).toBe('working');
-    const revision = idea('a', 'gold', 1, { status: 'revision_requested' });
-    expect(requestGroup(asked, [revision])).toBe('working');
-    // Followed by a newer version that is decided: nothing left to do.
-    const newer = idea('b', 'gold', 2, { status: 'approved' });
-    expect(requestGroup(asked, [revision, newer])).toBe('decided');
-  });
-
-  it('decided: everything else, also without ideas; ideas of other requests do not count', () => {
-    expect(requestGroup(asked, [])).toBe('decided');
-    expect(requestGroup(asked, [idea('a', 'gold', 1, { status: 'rejected' })])).toBe('decided');
-    expect(requestGroup(asked, [idea('a', 'gold', 1, { requestId: 'r2' })])).toBe('decided');
   });
 });

@@ -12,6 +12,7 @@ import {
   ideaFields,
   ideaVersionsToDelete,
   listTemplateIdeas,
+  markChecked,
   listTemplateRequests,
   MAX_BRIEF_LENGTH,
   MAX_IDEAS_PER_REQUEST,
@@ -123,6 +124,26 @@ describe('a template request (the shop owner asks for label ideas for bottles)',
     });
   });
 
+  it("has the time the shop owner's Mac last looked, if it wrote one", () => {
+    expect(parseRequest(requestNode({ checked_at: '2026-12-26T09:59:00Z' }))).toMatchObject({
+      value: { checkedAt: '2026-12-26T09:59:00Z' },
+    });
+    // Broken or missing: as if it had never looked, which only shows a plainer line.
+    expect(parseRequest(requestNode({ checked_at: 'soon' }))).toMatchObject({ ok: true });
+    expect(parseRequest(requestNode({ checked_at: 'soon' }))).not.toHaveProperty('value.checkedAt');
+  });
+
+  it('writes when the Mac looked', async () => {
+    const { fetch, calls } = fakeFetch({
+      data: { metaobjectUpdate: { metaobject: { id: REQUEST }, userErrors: [] } },
+    });
+    await markChecked(REQUEST, '2026-12-26T10:00:00.000Z', fetch);
+    expect(sent(calls[0]).variables).toEqual({
+      id: REQUEST,
+      metaobject: { fields: [{ key: 'checked_at', value: '2026-12-26T10:00:00.000Z' }] },
+    });
+  });
+
   it('is refused when a field is broken, naming the field', () => {
     const broken = (fields: Record<string, string | null>) => parseRequest(requestNode(fields));
     expect(broken({ brief: '  ' })).toEqual({ ok: false, id: REQUEST, reason: 'brief' });
@@ -224,7 +245,7 @@ describe('a template idea (a design Claude made for a request)', () => {
     );
   });
 
-  it('records the decision; a revision or a rejection needs a comment', () => {
+  it('records the decision; a revision says what to change, a rejection may say why', () => {
     expect(
       decisionFields({
         status: 'approved',
@@ -248,6 +269,10 @@ describe('a template idea (a design Claude made for a request)', () => {
     expect(() =>
       decisionFields({ status: 'revision_requested', comment: ' ', decidedAt: '2026-12-18' }),
     ).toThrow();
+    // A draft can be discarded without a reason (the project owner, 2026-12-26).
+    expect(
+      decisionFields({ status: 'rejected', comment: ' ', decidedAt: '2026-12-18' }),
+    ).toContainEqual({ key: 'comment', value: '' });
   });
 });
 

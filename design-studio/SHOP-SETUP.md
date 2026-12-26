@@ -55,27 +55,34 @@ keeps it only in memory. Neither is ever printed. (Another file: `STUDIO_SHOP_EN
    bottles.
 2. In Claude Code, in this repository: "Make the shop's label ideas". Claude follows the
    `label-batch` skill, "Shop mode":
-   - `npm run studio:shop new`: only says whether there is new work (changes nothing);
+   - `npm run studio:shop new`: says whether there is new work, and notes on the requests with
+     work for Claude that your computer looked (`checked_at`, below);
    - `npm run studio:shop pull`: takes your open requests and shows what to make;
    - `npm run studio:shop check`: checks and draws each idea at its bottles' label size;
    - `npm run studio:shop push`: sends the ideas that passed, for your review.
-3. In the admin page, **Template ideas**: approve (onto the bottles you tick), ask for a revision
-   or reject, with a comment. The next run reads your decisions and comments.
+3. In the admin page, **Drafts** ("Entwürfe"): open a draft and **Approve** it (onto the
+   requested bottles, more under "More options"), **Ask for changes** or **Discard** it (a reason
+   is optional). The next run reads your decisions and comments.
 4. On an approved idea, **Recreate for other bottles**: tick the bottles; Claude lays the same
    design out again for each label size. Needs the optional field `source_idea` (Metaobject
    reference, Template idea) in the definition "Template request": in the shop's admin, Settings > Metafields and metaobjects (older: Custom data) > Template request > Add field.
 
-5. **Write to Claude about an idea** in its Feedback field ("Send message"); the answer appears
+5. **Ask Claude something** about a draft; the answer appears
    there. Needs the optional fields `chat_shop` and `chat_claude` (both JSON) in the definition
    "Template idea". In Claude Code by hand: "Answer the messages about the shop's ideas" (the
    `label-chat` skill).
+6. **"Last active n minutes ago"** under "With Claude" ("Bei Claude"): needs the optional field
+   `checked_at` (Date and time) in the definition "Template request": Settings > Metafields and
+   metaobjects > Template request > Add field > Date and time, key `checked_at`. Your computer's
+   check writes it at most every 5 minutes on requests with work for Claude. Without it, the page
+   only says that Claude works while your computer is on.
 
 ## What Claude Code reads and writes
 
 - **Reads:** the bottles (name, shape, label size, glass and capsule colour, their templates), the
   label templates (design, sales count), the template requests and ideas with your decisions.
 - **Writes:** new "Template idea" entries, its answers in an idea's conversation, and a
-  request's status and note.
+  request's status, note and the time it last looked (`checked_at`).
 - Its work folder, `design-studio/shop/`, stays on your computer (not in git).
 - What it reads goes to Anthropic as part of your own use of Claude Code.
 - **To end its access:** uninstall the app in your shop's admin (Apps), or create a new client

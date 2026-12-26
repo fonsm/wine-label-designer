@@ -132,6 +132,9 @@ the shop, and the work folder `design-studio/shop/` stays on this computer (it i
      the inbox.
    - **No pictures** (an idea has no licence record for them): shapes, bundled fonts and library
      graphics only.
+   - **German too:** the shop owner reads the admin page in German. In candidate.json, add `de`
+     with the `description` and the `rationale` in German, as natural German for a shop owner (not
+     a word-for-word translation); `description` and `rationale` stay in English.
    - **Recreate an approved idea** (a request with `recreates` in the inbox): the shop owner likes
      this design and wants it on bottles with another label size. Make **one idea for each label
      size**: the same motif, colours, fonts and greeting, recognisably the same label, but laid

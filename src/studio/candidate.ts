@@ -77,6 +77,8 @@ export const candidateSchema = z.strictObject({
   createdBy: z.string().trim().min(1).max(100),
   /** What changed since the previous version (for a revision). */
   revisionNote: words.optional(),
+  /** The description and the reasons in German, for a German admin page (shop mode). */
+  de: z.strictObject({ description: words, rationale: words }).optional(),
 });
 
 export type Candidate = z.infer<typeof candidateSchema>;

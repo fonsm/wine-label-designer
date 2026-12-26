@@ -75,6 +75,8 @@ export interface TemplateRequest {
   note: string | null;
   /** The approved idea to recreate for these bottles (`source_idea`), if it asks for that. */
   sourceIdeaId?: string;
+  /** When the shop owner's Mac last looked for work on it (`checked_at`, optional). */
+  checkedAt?: string;
 }
 
 export interface TemplateIdea {
@@ -135,6 +137,8 @@ export function parseRequest(node: MetaobjectNode): Parsed<TemplateRequest> {
   if (!requestedAt.success) return refuse('requested_at');
   const sourceIdeaId = field('source_idea');
   if (sourceIdeaId && !gid.safeParse(sourceIdeaId).success) return refuse('source_idea');
+  // Only shows a line: a broken one is as if the Mac had never looked.
+  const checked = dateTime.safeParse(field('checked_at'));
   return {
     ok: true,
     value: {
@@ -147,6 +151,7 @@ export function parseRequest(node: MetaobjectNode): Parsed<TemplateRequest> {
       requestedAt: requestedAt.data,
       note: field('note')?.trim() || null,
       ...(sourceIdeaId ? { sourceIdeaId } : {}),
+      ...(checked.success ? { checkedAt: checked.data } : {}),
     },
   };
 }
@@ -236,12 +241,15 @@ export interface Decision {
   templateId?: string;
 }
 
-/** A revision or a rejection says why: the next ideas learn from it. */
+/**
+ * A revision says what to change. A rejection may say why, so the next drafts learn from it, but
+ * need not (the project owner, 2026-12-26).
+ */
 export function needsComment(status: Decision['status']): boolean {
-  return status !== 'approved';
+  return status === 'revision_requested';
 }
 
-/** The fields a decision changes; throws when a revision or a rejection has no comment. */
+/** The fields a decision changes; throws when a revision has no comment. */
 export function decisionFields({ status, comment, decidedAt, templateId }: Decision) {
   const text = comment.trim();
   if (needsComment(status) && text === '') throw new Error(`A ${status} needs a comment.`);
@@ -406,6 +414,11 @@ async function update(id: string, fields: { key: string; value: string }[], fetc
 /** The shop owner's request (the admin page). Returns its id. */
 export async function createTemplateRequest(input: RequestInput, fetchFn?: Fetch): Promise<string> {
   return create(TEMPLATE_REQUEST_DEFINITION, requestFields(input), fetchFn);
+}
+
+/** The shop owner's Mac looked for work on this request (its check every minute). */
+export async function markChecked(id: string, at: string, fetchFn?: Fetch): Promise<void> {
+  await update(id, [{ key: 'checked_at', value: dateTime.parse(at) }], fetchFn);
 }
 
 /** Claude Code takes a request (`working`) and finishes it (`done`, with a short note). */
