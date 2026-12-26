@@ -13,6 +13,7 @@ import {
   pushPlan,
   readLocalIdea,
   relatedIds,
+  checksDue,
   requestNote,
   type LocalIdea,
 } from './shopInbox';
@@ -586,6 +587,27 @@ describe('a new version of an approved idea', () => {
     expect(inboxSummary(inbox)).toContain(
       'is in the shop as "gold-classic": start from that design ("templates" in the inbox)',
     );
+  });
+});
+
+describe('checksDue (where the Mac writes that it looked, for the admin page)', () => {
+  const now = Date.parse('2026-12-26T10:00:00Z');
+  const asked = { at: '2026-12-26T09:00:00.000Z', text: 'Gold?' };
+  it('is each request with work for Claude, at most every five minutes', () => {
+    const requests = [
+      request('r1', { status: 'open' }),
+      request('r2', { status: 'working', checkedAt: '2026-12-26T09:58:00Z' }),
+      request('r3', { status: 'working', checkedAt: '2026-12-26T09:54:00Z' }),
+      request('r4', { status: 'done' }),
+      request('r5', { status: 'done' }),
+      request('r6', { status: 'done' }),
+    ];
+    const ideas = [
+      idea('i1', 'frog', 1, { requestId: 'r4', status: 'revision_requested' }),
+      idea('i2', 'owl', 1, { requestId: 'r5', chatShop: [asked] }),
+      idea('i3', 'cat', 1, { requestId: 'r6', status: 'approved' }),
+    ];
+    expect(checksDue(requests, ideas, now)).toEqual(['r1', 'r3', 'r4', 'r5']);
   });
 });
 

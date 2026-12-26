@@ -178,10 +178,18 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
    glass and capsule colour) and those without one; the revisions asked for; every idea with the
    shop owner's decision and comment; the shop's templates with their sales and bottles. A
    request with a handle that is not a safe folder name is left out as broken. Open requests
-   become `working`. (`npm run studio:shop new` changes nothing: it only says whether there are open
-   requests, or revisions asked for since the last pull, `newWork`.) It prints a summary with the folders to use.
+   become `working`. (`npm run studio:shop new` says whether there are open requests, or revisions
+   asked for since the last pull, `newWork`. Since 2026-12-26 it also notes on each request with
+   work for Claude, at most every 5 minutes (assumption), that this computer looked: the optional
+   field `checked_at` (Date and time; `checksDue`, `markChecked`), for the admin page's "last
+   active n minutes ago" (the owner, 2026-12-26, AGENTS.md "Template ideas"). A shop without the
+   field only gets a plainer line; the check goes on. It changes nothing else.) It prints a
+   summary with the folders to use.
 3. **Ideas** are made in `design-studio/shop/ideas/<request handle>/<id>/v<n>/` (git-ignored, like
-   all of `design-studio/shop/`), with `design.json` and `candidate.json` as for candidates.
+   all of `design-studio/shop/`), with `design.json` and `candidate.json` as for candidates. Since
+   2026-12-26 `candidate.json` also has `de`: the description and the rationale in German, for a
+   German admin page (`candidateSchema`; optional, so earlier ideas stay readable and show the
+   English ones).
 4. **`npm run studio:shop check`**: each idea not yet sent (`readLocalIdea`: the files, and an id
    and version that match its folder) is checked and drawn with the admin page's own check
    (`src/admin/ideaCheck.ts`, on the page `src/studio/shop-check.html`), at the label size its
@@ -220,7 +228,8 @@ request: the ideas go to the shop, the shop owner decides in the admin page.
 - `src/studio/shopInbox.test.ts` (shop mode): the inbox (requests by label size with the
   bottles' colours, revisions still to make, decisions, templates with sales, unsafe handles),
   the expected label size, reading an idea folder, what an idea must not copy, which ideas are
-  sent and why others are not, the request's note, and the summary.
+  sent and why others are not, the request's note, the summary, and where the Mac notes that it
+  looked (`checksDue`).
 - `scripts/studio-shop.test.mjs` (shop mode): the settings file (outside the repository, the
   warning, missing or wrong settings), the token request (form, scopes: a write scope counts for
   its read scope, which Shopify leaves out of the list; errors without the secret), sending the admin page's calls to the shop with the token and nothing else, and the

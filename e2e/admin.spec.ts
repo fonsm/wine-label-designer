@@ -1852,34 +1852,66 @@ async function openIdeas(page: Page) {
   await expect(page.getByTitle(t('admin:ideasWaiting', { count: 2 }))).toHaveText('2');
   await openTab(page, 'ideas');
   await expect(page.getByRole('heading', { level: 2, name: t('admin:ideasTitle') })).toBeVisible();
-  await expect(page.getByText(t('admin:ideasWaiting', { count: 2 }))).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 3, name: t('admin:draftsToReview', { count: 2 }) }),
+  ).toBeVisible();
   return requests;
 }
 
-test('template ideas: a bottle asks for ideas at exactly its label size', async ({ page }) => {
+/** Opens a draft from its picture; its side panel. */
+async function openDraft(page: Page, name: string) {
+  await page.getByRole('button', { name: t('admin:draftOpen', { name }) }).click();
+  const panel = page.getByRole('complementary', { name });
+  await expect(panel.getByRole('heading', { name })).toBeFocused();
+  return panel;
+}
+
+test('template ideas: a bottle asks for drafts at exactly its label size, in three steps', async ({
+  page,
+}) => {
   const bottle = await openBottle(page, 'Schlegel olive', ideasShop);
   await expect(bottle).toContainText('90 × 120 mm');
   await bottle.getByRole('button', { name: t('admin:requestIdeas') }).click();
 
   await page.getByRole('button', { name: t('admin:requestSend') }).click();
   await expect(page.getByRole('alert')).toHaveText(t('admin:requestNeedsBrief'));
-  await page.getByLabel(t('admin:requestBrief')).fill('Weddings, playful');
+  // 1. An occasion, as in the shop's step 1, and the shop owner's own words.
+  const occasions = page.getByRole('group', { name: t('admin:requestOccasion') });
+  await expect(occasions.getByRole('button')).toHaveCount(6);
+  await occasions.getByRole('button', { name: t('library:occasions.wedding') }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByLabel(t('admin:requestBrief')).fill('playful');
+  // 2. Bottles with a label size, with their pictures.
   await expect(page.getByLabel('Schlegel olive (90 × 120 mm)')).toBeChecked();
   await expect(
     page.getByLabel(t('admin:requestBottleNoSize', { name: 'Champagne gold' })),
   ).toBeDisabled();
+  await expect(page.locator('.admin-request-bottle svg')).toHaveCount(4);
   await page.getByLabel('Schlegel green (90 × 120 mm)').check();
-  // Three ideas to start with, up to ten.
+  // 3. Three drafts to start with, up to ten; the page says what Claude will make.
   const count = page.getByLabel(t('admin:requestCount'));
   await expect(count).toHaveValue('3');
   await expect(count.getByRole('option')).toHaveCount(10);
   await count.selectOption('2');
+  const groups = 'Schlegel olive, Schlegel green (90 × 120 mm)';
+  await expect(page.getByText(t('admin:requestSummary', { count: 2, groups }))).toBeVisible();
+  await page.getByLabel('Bordeaux (80 × 110 mm)').check();
+  await expect(
+    page.getByText(
+      t('admin:requestSummaryEach', {
+        count: 2,
+        total: 4,
+        groups: `${groups} and Bordeaux (80 × 110 mm)`,
+      }),
+    ),
+  ).toBeVisible();
+  await page.getByLabel('Bordeaux (80 × 110 mm)').uncheck();
   await page.getByRole('button', { name: t('admin:requestSend') }).click();
   await expect(page.getByText(t('admin:requestSaved'))).toBeVisible();
 
   const [call] = await shopCalls(page);
   expect((call?.create?.metaobject as { type: string }).type).toBe('template_request');
-  expect(fieldOf(call, 'brief')).toBe('Weddings, playful');
+  expect(fieldOf(call, 'brief')).toBe(`${t('library:occasions.wedding')}: playful`);
   expect(fieldOf(call, 'bottles')).toBe(
     JSON.stringify(['gid://shopify/Metaobject/1', 'gid://shopify/Metaobject/3']),
   );
@@ -1887,14 +1919,11 @@ test('template ideas: a bottle asks for ideas at exactly its label size', async 
   expect(fieldOf(call, 'status')).toBe('open');
   expect(Date.parse(fieldOf(call, 'requested_at') ?? '')).not.toBeNaN();
 
-  // The bottle's own ideas: the page opens with this bottle chosen.
+  // The bottle's own drafts: the page opens with this bottle chosen.
   await page.getByRole('button', { name: t('admin:ideasOpen') }).click();
   await expect(page.getByLabel(t('admin:ideasFilter'))).toHaveValue('gid://shopify/Metaobject/1');
   await expect(
-    page.getByRole('heading', {
-      level: 4,
-      name: t('admin:requestHeading', { date: '2026-12-17' }),
-    }),
+    page.getByRole('heading', { level: 3, name: t('admin:draftsToReview', { count: 2 }) }),
   ).toBeVisible();
 });
 
@@ -1904,32 +1933,44 @@ test('template ideas: a bottle without a label size gets no ideas', async ({ pag
   await expect(bottle.getByRole('button', { name: t('admin:requestIdeas') })).toHaveCount(0);
 });
 
-test('template ideas: checks and draws each idea here, and approves one onto bottles of its size', async ({
+test('template ideas: each draft is checked and drawn here, and approved with one click', async ({
   page,
 }) => {
   const requests = await openIdeas(page);
   const before = requests.length;
+  // The request, with its steps, worked out by the page: the label size that got none is named.
+  await page.getByText(t('admin:draftsRequests', { count: 1 })).click();
   await expect(page.getByText('Weddings, playful')).toBeVisible();
-  await expect(
-    page.getByText(t('admin:requestNote', { note: 'Two ideas for 90 × 120 mm.' })),
-  ).toBeVisible();
+  await expect(page.getByText(t('admin:stepReady', { count: 2 }))).toBeVisible();
+  await expect(page.getByText(t('admin:stepMissing', { sizes: '80 × 110 mm' }))).toBeVisible();
+  await expect(page.getByText('Two ideas for 90 × 120 mm.')).toHaveCount(0);
 
-  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  const tiny = await openDraft(page, 'Tiny Type');
+  await expect(tiny.getByText(t('admin:ideaIssueFontSize'))).toBeVisible({ timeout: 20_000 });
+  await expect(tiny.getByText(t('admin:ideaCannotApprove'))).toBeVisible();
+  await expect(tiny.getByRole('button', { name: t('admin:draftApprove') })).toHaveCount(0);
+
+  const good = await openDraft(page, 'Quiet Gold');
+  await expect(tiny).toHaveCount(0);
   await expect(good.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
   await expect(
     good.getByRole('img', { name: `Quiet Gold: ${t('admin:ideaPreview')}` }),
   ).toBeVisible();
+  await good.getByRole('button', { name: t('admin:ideaStressPreview') }).click();
   await expect(
     good.getByRole('img', { name: `Quiet Gold: ${t('admin:ideaStressPreview')}` }),
   ).toBeVisible();
+  // Claude's description, and the shop owner's own words.
+  await expect(good.getByText('A centred label with a thin gold frame.')).toBeVisible();
+  await expect(good.getByText('Weddings, playful')).toBeVisible();
 
-  const tiny = page.getByRole('article', { name: 'Tiny Type' });
-  await expect(tiny.getByText(t('admin:ideaIssueFontSize'))).toBeVisible({ timeout: 20_000 });
-  await expect(tiny.getByText(t('admin:ideaCannotApprove'))).toBeVisible();
-  await expect(tiny.getByRole('button', { name: t('admin:ideaApprove') })).toHaveCount(0);
-
-  // Only bottles of exactly its label size: the requested one ticked, another one offered, and
-  // the requested bottle whose label changed since is named.
+  // One click with the defaults: the requested bottle of exactly its label size. Under "More
+  // options" another one of that size, the name; the requested bottle whose label changed since
+  // is named.
+  await expect(
+    good.getByText(t('admin:draftAddHint', { bottles: 'Schlegel olive' })),
+  ).toBeVisible();
+  await good.getByText(t('admin:draftOptions')).click();
   await expect(good.getByLabel('Schlegel olive')).toBeChecked();
   await expect(good.getByLabel('Schlegel green')).not.toBeChecked();
   await expect(good.getByLabel('Bordeaux')).toHaveCount(0);
@@ -1942,9 +1983,17 @@ test('template ideas: checks and draws each idea here, and approves one onto bot
 
   await good.getByLabel('Schlegel green').check();
   await good.getByLabel(t('admin:ideaName')).fill('Quiet gold for weddings');
-  await good.getByRole('button', { name: t('admin:ideaApprove') }).click();
+  await good.getByRole('button', { name: t('admin:draftApprove') }).click();
+  await expect(
+    good.getByText(t('admin:draftApprovedOn', { bottles: 'Schlegel olive, Schlegel green' })),
+  ).toBeVisible();
   await expect(good.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
-  await expect(good.getByRole('button', { name: t('admin:ideaApprove') })).toHaveCount(0);
+  await expect(good.getByRole('button', { name: t('admin:draftApprove') })).toHaveCount(0);
+  // It leaves the drafts to review.
+  await expect(
+    page.getByRole('heading', { level: 3, name: t('admin:draftsToReview', { count: 1 }) }),
+  ).toBeVisible();
+  await expect(page.getByText(t('admin:draftsApproved', { count: 1 }))).toBeVisible();
 
   const [create, linkOlive, linkGreen, decision] = await shopCalls(page);
   expect((create?.create?.metaobject as { type: string }).type).toBe('label_template');
@@ -1976,28 +2025,36 @@ test('template ideas: checks and draws each idea here, and approves one onto bot
   ).toEqual([]);
 });
 
-test('template ideas: a revision or a rejection needs a comment, saved for Claude', async ({
+test('template ideas: a change says what, a discarded draft may say why; both saved for Claude', async ({
   page,
 }) => {
   await openIdeas(page);
-  const tiny = page.getByRole('article', { name: 'Tiny Type' });
-  await tiny.getByRole('button', { name: t('admin:ideaReject') }).click();
-  await expect(tiny.getByRole('alert')).toHaveText(t('admin:ideaNeedsComment'));
-  expect(await shopCalls(page)).toEqual([]);
-  await tiny.getByLabel(t('admin:ideaFeedback')).fill('Far too small to read.');
-  await tiny.getByRole('button', { name: t('admin:ideaReject') }).click();
+  const tiny = await openDraft(page, 'Tiny Type');
+  await tiny.getByRole('button', { name: t('admin:draftDiscard') }).click();
+  await tiny.getByLabel(t('admin:draftDiscardLabel')).fill('Far too small to read.');
+  await tiny.getByRole('button', { name: t('admin:draftDiscardSend') }).click();
   await expect(
     tiny.getByText(t('admin:ideaRejected', { date: today(), comment: 'Far too small to read.' })),
   ).toBeVisible();
+  await expect(page.getByText(t('admin:draftsRejected', { count: 1 }))).toBeVisible();
 
-  const good = page.getByRole('article', { name: 'Quiet Gold' });
-  await good.getByLabel(t('admin:ideaFeedback')).fill('A bigger estate name, please.');
-  await good.getByRole('button', { name: t('admin:ideaRevise') }).click();
+  const good = await openDraft(page, 'Quiet Gold');
+  await good.getByRole('button', { name: t('admin:draftChange') }).click();
+  await good.getByRole('button', { name: t('admin:draftChangeSend') }).click();
+  await expect(good.getByRole('alert')).toHaveText(t('admin:draftNeedsChange'));
+  expect(await shopCalls(page)).toHaveLength(1);
+  await good.getByLabel(t('admin:draftChangeLabel')).fill('A bigger estate name, please.');
+  await good.getByRole('button', { name: t('admin:draftChangeSend') }).click();
   await expect(
     good.getByText(
       t('admin:ideaRevisionRequested', { date: today(), comment: 'A bigger estate name, please.' }),
     ),
   ).toBeVisible();
+  // Now on its way from Claude, and nothing waits for the shop owner.
+  await expect(
+    page.getByRole('button', { name: t('admin:taskRevision', { name: 'Quiet Gold' }) }),
+  ).toBeVisible();
+  await expect(page.getByText(t('admin:ideasNoneWaiting'))).toBeVisible();
 
   const [rejected, revision] = await shopCalls(page);
   expect(rejected?.update?.id).toBe('gid://shopify/Metaobject/61');
@@ -2007,6 +2064,17 @@ test('template ideas: a revision or a rejection needs a comment, saved for Claud
   expect(revision?.update?.id).toBe('gid://shopify/Metaobject/60');
   expect(fieldOf(revision, 'status')).toBe('revision_requested');
   expect(fieldOf(revision, 'comment')).toBe('A bigger estate name, please.');
+});
+
+test('template ideas: a draft can be discarded without a reason', async ({ page }) => {
+  await openIdeas(page);
+  const tiny = await openDraft(page, 'Tiny Type');
+  await tiny.getByRole('button', { name: t('admin:draftDiscard') }).click();
+  await tiny.getByRole('button', { name: t('admin:draftDiscardSend') }).click();
+  await expect(tiny.getByText(t('admin:draftDiscarded', { date: today() }))).toBeVisible();
+  const [rejected] = await shopCalls(page);
+  expect(fieldOf(rejected, 'status')).toBe('rejected');
+  expect(fieldOf(rejected, 'comment')).toBe('');
 });
 
 /** The shop with an approved "Quiet Gold", whose label (70) is on the first bottle. */
@@ -2061,21 +2129,26 @@ function approvedShop(more: { status?: string; second?: boolean } = {}): Answers
     ideas: more.second ? [first, second] : [first],
   };
 }
-const decidedIdeas = (page: Page) => page.getByText(t('admin:groupDecided'));
 
-test('template ideas: an approved idea can be improved, and its label stays until then', async ({
+/** Opens a draft that is in the shop. */
+async function openApproved(page: Page, name: string) {
+  await page.getByText(t('admin:draftsApproved', { count: 1 })).click();
+  return openDraft(page, name);
+}
+
+test('template ideas: an approved draft can be changed, and its label stays until then', async ({
   page,
 }) => {
   await openAdmin(page, approvedShop());
   await openTab(page, 'ideas');
-  await decidedIdeas(page).click();
-  const card = page.getByRole('article', { name: 'Quiet Gold' });
-  await expect(card.getByText(t('admin:ideaImproveHint'))).toBeVisible();
-  // Rejecting would not take the label out of the shop: not offered.
-  await expect(card.getByRole('button', { name: t('admin:ideaReject') })).toHaveCount(0);
-  await card.getByLabel(t('admin:ideaFeedback')).fill('Pink cheeks, please.');
-  await card.getByRole('button', { name: t('admin:ideaRevise') }).click();
-  await expect(card.getByText(t('admin:ideaStillOffered'))).toBeVisible();
+  const panel = await openApproved(page, 'Quiet Gold');
+  // Discarding would not take the label out of the shop: not offered.
+  await expect(panel.getByRole('button', { name: t('admin:draftDiscard') })).toHaveCount(0);
+  await panel.getByRole('button', { name: t('admin:draftChange') }).click();
+  await expect(panel.getByText(t('admin:draftChangeLive'))).toBeVisible();
+  await panel.getByLabel(t('admin:draftChangeLabel')).fill('Pink cheeks, please.');
+  await panel.getByRole('button', { name: t('admin:draftChangeSend') }).click();
+  await expect(panel.getByText(t('admin:ideaStillOffered'))).toBeVisible();
   const calls = await shopCalls(page);
   expect(calls).toHaveLength(1);
   expect(calls[0]?.update?.id).toBe('gid://shopify/Metaobject/60');
@@ -2083,23 +2156,41 @@ test('template ideas: an approved idea can be improved, and its label stays unti
   expect(fieldOf(calls[0], 'comment')).toBe('Pink cheeks, please.');
 });
 
-test('template ideas: the new version of an approved idea replaces its label', async ({ page }) => {
+test('template ideas: only the newest version is offered, it replaces the label', async ({
+  page,
+}) => {
   await openAdmin(page, approvedShop({ status: 'revision_requested', second: true }));
   await openTab(page, 'ideas');
-  const card = page.getByRole('article', { name: 'Quiet Gold' }).first();
-  await expect(card.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
   await expect(
-    card.getByRole('radio', { name: t('admin:ideaReplace', { name: 'Our quiet gold' }) }),
-  ).toBeChecked();
+    page.getByRole('button', { name: t('admin:draftOpen', { name: 'Quiet Gold' }) }),
+  ).toHaveCount(1);
+  const panel = await openDraft(page, 'Quiet Gold');
+  await expect(panel.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
+  // The earlier version as a small picture, to compare.
+  const history = panel.getByRole('group', { name: t('admin:draftHistory') });
+  await expect(history.getByRole('button')).toHaveCount(2);
+  await history.getByRole('button', { name: t('admin:draftVersion', { version: 1 }) }).click();
   await expect(
-    card.getByText(t('admin:ideaReplaceHint', { bottles: 'Schlegel olive' })),
+    panel.getByRole('img', {
+      name: `Quiet Gold: ${t('admin:ideaPreview')} (${t('admin:draftVersion', { version: 1 })})`,
+    }),
   ).toBeVisible();
-  await expect(card.getByLabel(t('admin:ideaName'))).toHaveValue('Our quiet gold');
-  const radio = await card.getByRole('radio').first().boundingBox();
+  await expect(
+    panel.getByText(t('admin:ideaReplaceHint', { bottles: 'Schlegel olive' })),
+  ).toBeVisible();
+  await panel.getByText(t('admin:draftOptions')).click();
+  await expect(
+    panel.getByRole('radio', { name: t('admin:ideaReplace', { name: 'Our quiet gold' }) }),
+  ).toBeChecked();
+  await expect(panel.getByLabel(t('admin:ideaName'))).toHaveValue('Our quiet gold');
+  const radio = await panel.getByRole('radio').first().boundingBox();
   expect(radio?.width).toBe(20);
-  await expect(card.getByRole('checkbox')).toHaveCount(0);
-  await card.getByRole('button', { name: t('admin:ideaReplaceConfirm') }).click();
-  await expect(card.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+  await expect(panel.getByRole('checkbox')).toHaveCount(0);
+  await panel.getByRole('button', { name: t('admin:ideaReplaceConfirm') }).click();
+  await expect(panel.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+  await expect(
+    panel.getByText(t('admin:draftApprovedOn', { bottles: 'Schlegel olive' })),
+  ).toBeVisible();
 
   // The same label, so its bottles, its place and its sales stay: no new one, no list changed.
   const calls = await shopCalls(page);
@@ -2117,12 +2208,13 @@ test('template ideas: the new version of an approved idea replaces its label', a
 test('template ideas: the new version can also be a second label', async ({ page }) => {
   await openAdmin(page, approvedShop({ status: 'revision_requested', second: true }));
   await openTab(page, 'ideas');
-  const card = page.getByRole('article', { name: 'Quiet Gold' }).first();
-  await card.getByRole('radio', { name: t('admin:ideaKeepBoth') }).check({ timeout: 20_000 });
-  await expect(card.getByLabel('Schlegel olive')).toBeChecked();
-  await expect(card.getByLabel(t('admin:ideaName'))).toHaveValue('Quiet Gold');
-  await card.getByRole('button', { name: t('admin:ideaApprove') }).click();
-  await expect(card.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
+  const panel = await openDraft(page, 'Quiet Gold');
+  await panel.getByText(t('admin:draftOptions')).click({ timeout: 20_000 });
+  await panel.getByRole('radio', { name: t('admin:ideaKeepBoth') }).check();
+  await expect(panel.getByLabel('Schlegel olive')).toBeChecked();
+  await expect(panel.getByLabel(t('admin:ideaName'))).toHaveValue('Quiet Gold');
+  await panel.getByRole('button', { name: t('admin:draftApprove') }).click();
+  await expect(panel.getByText(t('admin:ideaApproved', { date: today() }))).toBeVisible();
   const [create, link, decision] = await shopCalls(page);
   expect(fieldOf(create, 'name')).toBe('Quiet Gold');
   expect(fieldOf(link, 'templates')).toBe(
@@ -2131,7 +2223,7 @@ test('template ideas: the new version can also be a second label', async ({ page
   expect(fieldOf(decision, 'template')).toBe('gid://shopify/Metaobject/new');
 });
 
-test('template ideas: a rejected idea can be deleted for good, with its earlier versions', async ({
+test('template ideas: a discarded draft can be deleted for good, with its earlier versions', async ({
   page,
 }) => {
   const [gold, tiny] = ideasShop.ideas as ReturnType<typeof ideaEntry>[];
@@ -2163,10 +2255,14 @@ test('template ideas: a rejected idea can be deleted for good, with its earlier 
     ],
   });
   await openTab(page, 'ideas');
-  const cards = page.getByRole('article', { name: 'Tiny Type' });
-  await expect(cards).toHaveCount(2);
-  // Only the rejected idea, on its newest version: not one that waits for the review.
+  const tile = page.getByRole('button', { name: t('admin:draftOpen', { name: 'Tiny Type' }) });
+  await page.getByText(t('admin:draftsRejected', { count: 1 })).click();
+  await expect(tile).toHaveCount(1);
+  // Only a discarded draft, on its newest version: not one that waits for the review.
   const remove = page.getByRole('button', { name: t('admin:ideaDelete') });
+  await openDraft(page, 'Quiet Gold');
+  await expect(remove).toHaveCount(0);
+  await openDraft(page, 'Tiny Type');
   await expect(remove).toHaveCount(1);
 
   // It asks first, and says what is lost.
@@ -2178,9 +2274,10 @@ test('template ideas: a rejected idea can be deleted for good, with its earlier 
 
   await remove.click();
   await page.getByRole('button', { name: t('admin:ideaDeleteConfirm') }).click();
-  await expect(cards).toHaveCount(0);
+  await expect(tile).toHaveCount(0);
   await expect(page.getByText(t('admin:ideaDeleted', { name: 'Tiny Type' }))).toBeVisible();
-  await expect(page.getByRole('article', { name: 'Quiet Gold' })).toBeVisible();
+  const gold1 = page.getByRole('button', { name: t('admin:draftOpen', { name: 'Quiet Gold' }) });
+  await expect(gold1).toBeVisible();
   expect(await shopCalls(page)).toEqual([
     { delete: 'gid://shopify/Metaobject/61' },
     { delete: 'gid://shopify/Metaobject/62' },
@@ -2189,11 +2286,11 @@ test('template ideas: a rejected idea can be deleted for good, with its earlier 
   // Gone in the shop too, not only on this page.
   await openTab(page, 'templates');
   await openTab(page, 'ideas');
-  await expect(page.getByRole('article', { name: 'Quiet Gold' })).toBeVisible();
-  await expect(cards).toHaveCount(0);
+  await expect(gold1).toBeVisible();
+  await expect(tile).toHaveCount(0);
 });
 
-test('template ideas: an approved idea is recreated for the bottles ticked', async ({ page }) => {
+test('template ideas: an approved draft is recreated for the bottles ticked', async ({ page }) => {
   const [gold, ...rest] = ideasShop.ideas as ReturnType<typeof ideaEntry>[];
   if (!gold) throw new Error('no idea');
   const approved = {
@@ -2206,10 +2303,10 @@ test('template ideas: an approved idea is recreated for the bottles ticked', asy
   };
   await openAdmin(page, { ...ideasShop, ideas: [approved, ...rest] });
   await openTab(page, 'ideas');
-  // Only an idea that made it into the shop.
-  const tiny = page.getByRole('article', { name: 'Tiny Type' });
+  // Only a draft that made it into the shop.
+  const tiny = await openDraft(page, 'Tiny Type');
   await expect(tiny.getByRole('button', { name: t('admin:recreate') })).toHaveCount(0);
-  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  const good = await openApproved(page, 'Quiet Gold');
   await good.getByRole('button', { name: t('admin:recreate') }).click();
 
   // Bottles with another label size; one without a size cannot be ticked.
@@ -2235,16 +2332,54 @@ test('template ideas: an approved idea is recreated for the bottles ticked', asy
   const brief = t('admin:recreateBrief', { title: 'Quiet Gold' });
   expect(fieldOf(call, 'brief')).toBe(brief);
 
-  // The new request is in the list at once, waiting for Claude Code; the bottle says so too.
-  await expect(page.getByText(brief)).toBeVisible();
-  await expect(page.getByText(t('admin:requestOpen'))).toBeVisible();
+  // The new request is with Claude at once, sent; the bottle says so too.
+  const claude = page.getByRole('region', { name: t('admin:draftsWithClaude', { count: 1 }) });
+  await expect(claude.getByText(brief)).toBeVisible();
+  await expect(claude.getByText(t('admin:stepSent'))).toBeVisible();
+  await expect(claude.getByText(t('admin:macUnknown'))).toBeVisible();
   await good.getByRole('button', { name: t('admin:recreate') }).click();
   await expect(
     good.getByLabel(t('admin:recreateAsked', { bottle: 'Bordeaux (80 × 110 mm)' })),
   ).not.toBeChecked();
 });
 
-test('template ideas: the feedback is a conversation with Claude that stays', async ({ page }) => {
+test("template ideas: the page says when the shop owner's Mac last looked", async ({ page }) => {
+  const [request] = ideasShop.requests as {
+    id: string;
+    handle: string;
+    fields: { key: string; value: string }[];
+  }[];
+  if (!request) throw new Error('no request');
+  const working = (checkedAt: string) => ({
+    ...request,
+    fields: [
+      ...request.fields.filter((field) => field.key !== 'status'),
+      { key: 'status', value: 'working' },
+      { key: 'checked_at', value: checkedAt },
+    ],
+  });
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  await openAdmin(page, { ...ideasShop, requests: [working(ago(3))] });
+  await openTab(page, 'ideas');
+  const claude = page.getByRole('region', { name: t('admin:draftsWithClaude', { count: 1 }) });
+  await expect(claude.getByText(t('admin:stepWorking'))).toBeVisible();
+  const pattern = (text: string, wild: string, as: string) =>
+    new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(wild, as)}$`);
+  await expect(page.locator('.admin-mac-recent')).toHaveText(
+    pattern(t('admin:macRecent', { count: 3 }), '3', '[34]'),
+  );
+
+  // A day ago: the page says when, and that Claude works only while the computer is on.
+  await openAdmin(page, { ...ideasShop, requests: [working(ago(60 * 26))] });
+  await openTab(page, 'ideas');
+  await expect(page.locator('.admin-inbox .admin-warning')).toHaveText(
+    pattern(t('admin:macAway', { time: '@@' }), '@@', '.+'),
+  );
+});
+
+test('template ideas: a question to Claude is a conversation that stays, and decides nothing', async ({
+  page,
+}) => {
   test.slow();
   await page.addInitScript(() => {
     // Claude's answer, as the owner's Mac writes it into the shop.
@@ -2271,24 +2406,29 @@ test('template ideas: the feedback is a conversation with Claude that stays', as
     };
   });
   await openIdeas(page);
-  const good = page.getByRole('article', { name: 'Quiet Gold' });
+  const good = await openDraft(page, 'Quiet Gold');
   const chat = good.getByRole('log', { name: t('admin:chatTitle') });
   await expect(chat).toHaveCount(0);
+  await good.getByRole('button', { name: t('admin:draftAsk') }).click();
+  await expect(good.getByText(t('admin:draftAskHint'))).toBeVisible();
   await good.getByRole('button', { name: t('admin:chatSend') }).click();
   await expect(good.getByRole('alert')).toHaveText(t('admin:chatEmpty'));
 
-  await good.getByLabel(t('admin:ideaFeedback')).fill('Could the name be bigger?');
+  await good.getByLabel(t('admin:draftAskLabel')).fill('Could the name be bigger?');
   await good.getByRole('button', { name: t('admin:chatSend') }).click();
   await expect(chat).toContainText('Could the name be bigger?');
   await expect(chat).toContainText(t('admin:chatWaiting'));
-  await expect(good.getByLabel(t('admin:ideaFeedback'))).toHaveValue('');
+  await expect(good.getByLabel(t('admin:draftAskLabel'))).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: t('admin:taskQuestion', { name: 'Quiet Gold' }) }),
+  ).toBeVisible();
   const [sent] = await shopCalls(page);
   expect(sent?.update?.id).toBe('gid://shopify/Metaobject/60');
   expect(JSON.parse(fieldOf(sent, 'chat_shop') ?? '[]')).toMatchObject([
     { text: 'Could the name be bigger?' },
   ]);
-  // Talking decides nothing: it can still be approved.
-  await expect(good.getByRole('button', { name: t('admin:ideaApprove') })).toBeVisible({
+  // Asking decides nothing: it can still be approved.
+  await expect(good.getByRole('button', { name: t('admin:draftApprove') })).toBeVisible({
     timeout: 20_000,
   });
 
@@ -2302,8 +2442,9 @@ test('template ideas: the feedback is a conversation with Claude that stays', as
   await expect(chat).toContainText('Yes, by a third.', { timeout: 30_000 });
   await expect(chat).not.toContainText(t('admin:chatWaiting'));
 
-  // A new version follows the conversation: no need to write it all again.
-  await good.getByRole('button', { name: t('admin:ideaRevise') }).click();
+  // A change follows the conversation: no need to write it all again.
+  await good.getByRole('button', { name: t('admin:draftChange') }).click();
+  await good.getByRole('button', { name: t('admin:draftChangeSend') }).click();
   await expect(
     good.getByText(
       t('admin:ideaRevisionRequested', { date: today(), comment: 'Could the name be bigger?' }),
@@ -2313,9 +2454,35 @@ test('template ideas: the feedback is a conversation with Claude that stays', as
   // It stays in the shop: there again after leaving the page.
   await openTab(page, 'templates');
   await openTab(page, 'ideas');
+  await page.getByRole('button', { name: t('admin:taskRevision', { name: 'Quiet Gold' }) }).click();
   await expect(chat.locator('.admin-chat-message')).toHaveCount(2);
   await expect(chat).toContainText('Could the name be bigger?');
   await expect(chat).toContainText('Yes, by a third.');
+});
+
+test('template ideas: no accessibility problems in the drafts, a draft and the request form', async ({
+  page,
+}) => {
+  test.slow();
+  const found: string[] = [];
+  const scan = async (state: string) => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    found.push(...violations.map((violation) => `${state}: ${violation.id}`));
+  };
+  await openIdeas(page);
+  await page.getByText(t('admin:draftsRequests', { count: 1 })).click();
+  await scan('drafts');
+  const good = await openDraft(page, 'Quiet Gold');
+  await expect(good.getByText(t('admin:ideaPassed'))).toBeVisible({ timeout: 20_000 });
+  await good.getByText(t('admin:draftOptions')).click();
+  await good.getByRole('button', { name: t('admin:draftChange') }).click();
+  await scan('draft');
+  await page.getByRole('button', { name: t('admin:requestIdeas') }).click();
+  await page.getByRole('button', { name: t('library:occasions.wedding') }).click();
+  await scan('request');
+  expect(found).toEqual([]);
 });
 
 test('template ideas: without the two definitions, the page says how to set them up', async ({

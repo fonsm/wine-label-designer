@@ -27,6 +27,18 @@ describe('candidate metadata', () => {
     expect(result.success).toBe(false);
   });
 
+  it('may have the description and the rationale in German too, both of them', () => {
+    const de = { description: 'Ein goldener Rahmen.', rationale: 'Wirkt edel.' };
+    expect(candidateSchema.safeParse(sampleCandidate({ de })).success).toBe(true);
+    expect(
+      candidateSchema.safeParse(sampleCandidate({ de: { description: 'Nur das.' } as never }))
+        .success,
+    ).toBe(false);
+    expect(
+      candidateSchema.safeParse(sampleCandidate({ de: { ...de, rationale: ' ' } })).success,
+    ).toBe(false);
+  });
+
   it('requires the copy to be marked as placeholder copy', () => {
     const result = candidateSchema.safeParse(sampleCandidate({ placeholderCopy: false as never }));
     expect(result.success).toBe(false);

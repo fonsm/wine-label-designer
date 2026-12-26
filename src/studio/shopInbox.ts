@@ -4,7 +4,13 @@
 // the shop owner's decision, the shop's templates with their sales), and which checked ideas it
 // may send back. Pure functions; scripts/studio-shop.mjs reads and writes the shop and the files.
 import type { AdminBottle, AdminTemplate } from '../admin/api';
-import { conversation, unanswered, type ChatEntry } from '../admin/ideaChat';
+import {
+  awaitsAnswer,
+  conversation,
+  isNewestVersion,
+  unanswered,
+  type ChatEntry,
+} from '../admin/ideaChat';
 import { sizeText } from '../admin/ideaReview';
 import type { TemplateSales } from '../admin/ranking';
 import {
@@ -635,6 +641,37 @@ export function chatThreads(
       },
     ];
   });
+}
+
+/** The Mac writes that it looked at most this often per request (assumption). */
+export const CHECK_STAMP_MS = 5 * 60 * 1000;
+
+/**
+ * The requests with work for Claude (open or at work, a revision asked for, a message without an
+ * answer) whose `checked_at` is older than CHECK_STAMP_MS: the Mac writes there that it looked, so
+ * the admin page can say so.
+ */
+export function checksDue(
+  requests: readonly TemplateRequest[],
+  ideas: readonly TemplateIdea[],
+  now: number,
+): string[] {
+  const busy = new Set(
+    ideas
+      .filter(
+        (idea) =>
+          awaitsAnswer(idea) ||
+          (idea.status === 'revision_requested' && isNewestVersion(idea, ideas)),
+      )
+      .map((idea) => idea.requestId),
+  );
+  return requests
+    .filter((request) => request.status !== 'done' || busy.has(request.id))
+    .filter(
+      (request) =>
+        request.checkedAt === undefined || now - Date.parse(request.checkedAt) >= CHECK_STAMP_MS,
+    )
+    .map((request) => request.id);
 }
 
 /** The key of a message's tries, in the chat file. */

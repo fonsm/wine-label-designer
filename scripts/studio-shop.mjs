@@ -1,7 +1,8 @@
 // The label studio's shop mode (docs/specs/design-studio.md, "Shop mode"; AGENTS.md, "Template
 // ideas"): Claude Code takes the shop's template requests, checks its ideas and sends them back
 // for the shop owner's review in the admin page. Only the shop owner approves.
-//   npm run studio:shop new     say whether there is new work since the last pull (changes nothing)
+//   npm run studio:shop new     say whether there is new work since the last pull; note on the
+//                               requests with work for Claude that this Mac looked (checked_at)
 //   npm run studio:shop chat    write the shop owner's unanswered messages to design-studio/shop/chat.json
 //   npm run studio:shop reply   send the answers in design-studio/shop/replies.json
 //   npm run studio:shop pull    take the open requests ("working"), write design-studio/shop/inbox.json
@@ -122,6 +123,22 @@ try {
   const chatTries = () =>
     existsSync(chatPath) ? (JSON.parse(readFileSync(chatPath, 'utf8')).tries ?? {}) : {};
 
+  /**
+   * Notes on the requests with work for Claude that this Mac looked, for the admin page's "your
+   * Mac looked … ago". Optional (the shop may not have the field `checked_at`): never stops the check.
+   */
+  async function stampChecks(fetchFn) {
+    try {
+      const requests = await ideas.listTemplateRequests(fetchFn);
+      const found = await ideas.listTemplateIdeas(fetchFn);
+      const at = new Date().toISOString();
+      for (const id of inbox.checksDue(requests.requests, found.ideas, Date.now()))
+        await ideas.markChecked(id, at, fetchFn);
+    } catch {
+      // Without the field, the page only says less.
+    }
+  }
+
   // For the Mac's check every minute: "New messages: <n>" when Claude should answer, then "New
   // work: ..." or "No new work."
   if (command === 'new') {
@@ -132,6 +149,7 @@ try {
       chat.answerDue(tries[inbox.messageKey(thread)], Date.now()),
     );
     if (due.length > 0) console.log(`New messages: ${String(due.length)}`);
+    await stampChecks(fetchFn);
     const { requests, revisions } = inbox.newWork(data, takenRevisions());
     console.log(
       requests.length + revisions.length > 0

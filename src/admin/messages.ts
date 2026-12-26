@@ -156,22 +156,15 @@ export interface AdminMessages {
   requestBrief: string;
   requestBriefHint: string;
   requestCount: string;
-  requestBottles: string;
   requestBottlesHint: string;
   requestBottleNoSize: string;
+  requestNoSize: string;
   requestSend: string;
   requestSending: string;
   requestNeedsBrief: string;
   requestNeedsBottle: string;
   requestSaved: string;
   requestHeading: string;
-  requestFor: string;
-  requestOpen: string;
-  requestWorking: string;
-  requestDone: string;
-  requestNote: string;
-  requestNoIdeas: string;
-  ideaMeta: string;
   ideaPreview: string;
   ideaStressPreview: string;
   ideaChecking: string;
@@ -194,16 +187,12 @@ export interface AdminMessages {
   ideaIssueNearDuplicate: string;
   ideaIssueTextFit: string;
   ideaIssueOther: string;
-  ideaDescription: string;
-  ideaRationale: string;
   ideaShowOnBottle: string;
   ideaHideBottle: string;
   ideaName: string;
   ideaBottles: string;
   ideaResized: string;
   ideaNoFittingBottle: string;
-  ideaApprove: string;
-  ideaApproveHint: string;
   ideaCannotApprove: string;
   ideaReplaceAsk: string;
   ideaReplace: string;
@@ -212,14 +201,8 @@ export interface AdminMessages {
   ideaReplaceNowhere: string;
   ideaReplaceChanged: string;
   ideaReplaceConfirm: string;
-  ideaImproveHint: string;
   ideaStillOffered: string;
   ideaNeedsBottle: string;
-  ideaFeedback: string;
-  ideaFeedbackHint: string;
-  ideaRevise: string;
-  ideaReject: string;
-  ideaNeedsComment: string;
   ideaSaving: string;
   ideaApproved: string;
   ideaRevisionRequested: string;
@@ -321,10 +304,58 @@ export interface AdminMessages {
   askClaude: string;
   askClaudeBrief: string;
   leaveOut: string;
-  groupWaiting: string;
-  groupWorking: string;
-  groupDecided: string;
   ideasNoneWaiting: string;
+  draftsToReview: string;
+  draftsWithClaude: string;
+  draftsApproved: string;
+  draftsRejected: string;
+  draftsRequests: string;
+  draftOpen: string;
+  draftVersion: string;
+  draftView: string;
+  draftHistory: string;
+  draftNewest: string;
+  draftFromRequest: string;
+  draftApprove: string;
+  draftAddHint: string;
+  draftApprovedOn: string;
+  draftApprovedNowhere: string;
+  draftOptions: string;
+  draftChange: string;
+  draftDiscard: string;
+  draftAsk: string;
+  draftChangeLabel: string;
+  draftChangeHint: string;
+  draftChangeLive: string;
+  draftChangeSend: string;
+  draftNeedsChange: string;
+  draftDiscardLabel: string;
+  draftDiscardHint: string;
+  draftDiscardSend: string;
+  draftDiscarded: string;
+  draftAskLabel: string;
+  draftAskHint: string;
+  taskRevision: string;
+  taskQuestion: string;
+  stepSent: string;
+  stepReadyLater: string;
+  stepWorking: string;
+  stepReady_one: string;
+  stepReady_other: string;
+  stepMissing: string;
+  macRecent_one: string;
+  macRecent_other: string;
+  macAway: string;
+  macUnknown: string;
+  requestStepWhat: string;
+  requestOccasion: string;
+  requestStepBottles: string;
+  requestStepCount: string;
+  requestSummary_one: string;
+  requestSummary_other: string;
+  requestSummaryEach_one: string;
+  requestSummaryEach_other: string;
+  requestSummaryNone: string;
   printBottle: string;
 }
 
@@ -493,53 +524,46 @@ const en: AdminMessages = {
   printDownload: 'Download print PDF',
   printWorking: 'Making the print PDF …',
   printFailed: 'The print PDF could not be made. Please try again.',
-  ideasTitle: 'Template ideas',
-  ideasOpen: 'Show template ideas',
-  ideasWaiting: 'Ideas waiting for your review: {{count}}',
+  ideasTitle: 'Drafts from Claude',
+  ideasOpen: 'Show the drafts',
+  ideasWaiting: 'Drafts waiting for you: {{count}}',
   ideasSetup:
     'To use template ideas, add the metaobject definitions "Template request" and "Template idea" to your shop, as the app\'s setup guide describes.',
-  ideasLoading: 'Loading the ideas…',
-  ideasFailed: 'The ideas could not be loaded. Details: {{details}}',
+  ideasLoading: 'Loading the drafts…',
+  ideasFailed: 'The drafts could not be loaded. Details: {{details}}',
   ideasPageIntro:
-    'Each idea is checked and drawn here, in your browser, as designed and with long buyer texts. An idea becomes a template only when you approve it.',
+    'Claude designs new label templates for your bottles. Each draft is checked and drawn here, also with long buyer texts. It reaches your shop only when you approve it.',
   ideasFilter: 'Bottle',
   ideasAllBottles: 'All bottles',
-  ideasNone: 'No requests yet. Choose "Ask Claude for ideas" to get new templates.',
+  ideasNone: 'No requests yet. Choose "Ask Claude for drafts" to get new templates.',
   ideasBroken: 'An entry could not be read (field "{{field}}"): {{id}}',
   bottleIdeasNoSize:
     "Set this bottle's label width and height first: ideas are made at exactly that size.",
-  requestIdeas: 'Ask Claude for ideas',
-  requestBrief: 'What should the labels be like?',
-  requestBriefHint: 'For example: weddings, playful, with a little gold.',
-  requestCount: 'Ideas per label size',
-  requestBottles: 'For these bottles',
-  requestBottlesHint: 'Bottles with the same label size share their ideas.',
+  requestIdeas: 'Ask Claude for drafts',
+  requestBrief: 'In your own words',
+  requestBriefHint: 'For example: playful, with a little gold. Optional if you chose an occasion.',
+  requestCount: 'Drafts per label size',
+  requestBottlesHint: 'Bottles with the same label size share their drafts.',
   requestBottleNoSize: '{{name}} (no label size)',
-  requestSend: 'Save request',
+  requestNoSize: '(no label size)',
+  requestSend: 'Send request',
   requestSending: 'Saving…',
-  requestNeedsBrief: 'Please describe the labels you want.',
+  requestNeedsBrief: 'Please choose an occasion or describe the labels you want.',
   requestNeedsBottle: 'Choose at least one bottle.',
   requestSaved:
-    'Request saved. Claude Code makes the ideas the next time it runs; they then appear under "Ideas".',
+    'Sent. Claude starts within a few minutes if your computer is on; the drafts then appear under "Drafts".',
   requestHeading: 'Request of {{date}}',
-  requestFor: 'For: {{bottles}}',
-  requestOpen: 'Waiting for Claude Code.',
-  requestWorking: 'Claude Code is working on it.',
-  requestDone: 'Done.',
-  requestNote: 'Note from Claude Code: {{note}}',
-  requestNoIdeas: 'No ideas.',
-  ideaMeta: 'Version {{version}} · made for {{size}}',
   ideaPreview: 'As designed',
   ideaStressPreview: 'With long buyer texts',
   ideaChecking: 'Checking…',
-  ideaCheckFailed: 'This idea could not be checked: {{details}}',
+  ideaCheckFailed: 'This draft could not be checked: {{details}}',
   ideaPassed: 'All checks passed',
   ideaFailed: 'Checks failed: {{count}}',
   ideaTechnical: 'Technical details',
   ideaIssueSchema: 'The design file is not valid',
   ideaIssueLabelSize: 'Not the label size it was made for',
   ideaIssueTemplateId: 'The design does not belong to this idea',
-  ideaIssueImage: 'Contains a picture (not allowed in ideas)',
+  ideaIssueImage: 'Has a picture (not allowed in drafts)',
   ideaIssueGraphic: 'Uses a graphic that is not in the library',
   ideaIssueBounds: 'Something lies outside the safe area',
   ideaIssueFont: 'Uses a font that is not built in',
@@ -551,17 +575,13 @@ const en: AdminMessages = {
   ideaIssueNearDuplicate: 'Almost the same as an existing template',
   ideaIssueTextFit: 'A text does not fit its box',
   ideaIssueOther: 'Another check failed',
-  ideaDescription: 'Description',
-  ideaRationale: 'Why it works for buyers',
   ideaShowOnBottle: 'Show on the bottle',
   ideaHideBottle: 'Hide the bottle',
   ideaName: 'Template name',
   ideaBottles: 'Add to these bottles',
   ideaResized:
-    "{{name}}: made for {{size}}, the bottle's label is now {{now}}. Ask for a revision to get it at the new size.",
+    "{{name}}: made for {{size}}, the bottle's label is now {{now}}. Ask for changes to get it at the new size.",
   ideaNoFittingBottle: 'No bottle has this label size any more.',
-  ideaApprove: 'Approve and add',
-  ideaApproveHint: 'Shoppers see the new template on these bottles at once.',
   ideaReplaceAsk: 'The new version and the label in your shop',
   ideaReplace: 'Replace "{{name}}"',
   ideaKeepBoth: 'Keep both: add it as a second template',
@@ -571,29 +591,21 @@ const en: AdminMessages = {
   ideaReplaceChanged:
     'You changed this template in the designer since. Please check that the new version has your changes.',
   ideaReplaceConfirm: 'Approve and replace',
-  ideaImproveHint:
-    'You can still improve this label: describe your wish and choose "Ask for a revision". It stays in the shop as it is until you approve the new version. "Send message" only discusses it.',
   ideaStillOffered: 'The current label stays in the shop until you approve the new version.',
   ideaCannotApprove:
-    'Only an idea that passes every check can be approved. Ask for a revision instead.',
+    'Only a draft that passes every check can be approved. Ask for changes instead.',
   ideaNeedsBottle: 'Choose at least one bottle.',
-  ideaFeedback: 'Feedback',
-  ideaFeedbackHint:
-    'Send a message to discuss the idea with Claude; nothing is decided yet. For a new version, choose "Ask for a revision": Claude follows the whole conversation. Claude also reads it for the next ideas.',
-  ideaRevise: 'Ask for a revision',
-  ideaReject: 'Reject',
-  ideaNeedsComment: 'Please write why, so the next ideas get better.',
   ideaSaving: 'Saving…',
   ideaApproved: 'Approved on {{date}}.',
-  ideaRevisionRequested: 'Revision asked for on {{date}}: {{comment}}',
-  ideaRejected: 'Rejected on {{date}}: {{comment}}',
+  ideaRevisionRequested: 'Changes asked for on {{date}}: {{comment}}',
+  ideaRejected: 'Discarded on {{date}}: {{comment}}',
   ideaDelete: 'Delete',
   ideaDeleteHint:
-    'The idea is deleted from the shop for good, with its earlier versions and the conversation. Claude then no longer knows why you rejected it and may suggest something similar again.',
+    'The draft is deleted from the shop for good, with its earlier versions and the conversation. Claude then no longer knows why you discarded it and may suggest something similar again.',
   ideaDeleteConfirm: 'Yes, delete it for good',
   ideaDeleting: 'Deleting…',
   ideaDeleted: '"{{name}}" was deleted.',
-  ideaDeleteFailed: 'The idea could not be deleted: {{details}}',
+  ideaDeleteFailed: 'The draft could not be deleted: {{details}}',
   ideaNotLinked:
     'The template "{{name}}" was created, but {{bottles}} did not take it. Offer it there under "Templates".',
   ideaDecisionFailed: 'The template was added, but the decision could not be saved: {{details}}',
@@ -622,11 +634,11 @@ const en: AdminMessages = {
     'Your shop is not ready for messages yet: add the fields "chat_shop" and "chat_claude" (JSON) to the metaobject definition "Template idea", as the app\'s setup guide describes.',
   sections: 'Sections',
   tabTemplates: 'Templates',
-  tabIdeas: 'Ideas',
+  tabIdeas: 'Drafts',
   tabOrders: 'Orders',
   tabSettings: 'Settings',
   backToTemplates: 'Back to the templates',
-  backToIdeas: 'Back to the ideas',
+  backToIdeas: 'Back to the drafts',
   backToReview: 'Back to the check',
   newFor: 'New template for:',
   offeredOn: 'Offered on',
@@ -698,10 +710,60 @@ const en: AdminMessages = {
   askClaudeBrief:
     'Please make our template "{{name}}" for this label size: keep its motif and colours, and lay it out anew.',
   leaveOut: 'Leave out',
-  groupWaiting: 'Waiting for your decision',
-  groupWorking: 'With Claude',
-  groupDecided: 'Decided',
-  ideasNoneWaiting: 'No idea waits for your decision.',
+  ideasNoneWaiting: 'No draft is waiting for you.',
+  requestSummaryNone: 'Choose at least one bottle.',
+  requestSummaryEach_other: 'Claude makes {{count}} drafts each for {{groups}}: {{total}} in all.',
+  requestSummaryEach_one: 'Claude makes 1 draft each for {{groups}}: {{total}} in all.',
+  requestSummary_other: 'Claude makes {{count}} drafts for {{groups}}.',
+  requestSummary_one: 'Claude makes 1 draft for {{groups}}.',
+  requestStepCount: '3. How many drafts?',
+  requestStepBottles: '2. For which bottles?',
+  requestOccasion: 'Occasion',
+  requestStepWhat: '1. What are the labels for?',
+  macUnknown: 'Claude works on your computer, while it is on.',
+  macAway: 'Your computer was last active on {{time}}. Claude works only while it is on.',
+  macRecent_other: 'Claude runs on your computer: last active {{count}} minutes ago.',
+  macRecent_one: 'Claude runs on your computer: last active {{count}} minute ago.',
+  stepMissing: 'No draft passed the checks for {{sizes}}.',
+  stepReady_other: '{{count}} drafts ready',
+  stepReady_one: '1 draft ready',
+  stepWorking: 'Claude is working on it',
+  stepSent: 'Sent',
+  stepReadyLater: 'Drafts ready',
+  taskQuestion: '{{name}}: Claude is answering your question.',
+  taskRevision: '{{name}}: Claude is making a new version.',
+  draftAskHint: 'A question decides nothing: the draft stays as it is.',
+  draftAskLabel: 'Your question',
+  draftDiscarded: 'Discarded on {{date}}.',
+  draftDiscardSend: 'Discard the draft',
+  draftDiscardHint: 'A reason helps Claude make better drafts next time.',
+  draftDiscardLabel: 'Why not? (optional)',
+  draftNeedsChange: 'Please write what Claude should change.',
+  draftChangeSend: 'Send to Claude',
+  draftChangeLive:
+    'Claude makes a new version. Its label stays in your shop until you approve the new one.',
+  draftChangeHint: 'Claude makes a new version, following your conversation too.',
+  draftChangeLabel: 'What should Claude change?',
+  draftAsk: 'Ask Claude something',
+  draftDiscard: 'Discard',
+  draftChange: 'Ask for changes',
+  draftOptions: 'More options',
+  draftApprovedNowhere:
+    'Approved. It is a label template now, on no bottle yet: offer it under "Bottles".',
+  draftApprovedOn: 'Now offered on {{bottles}}. You find it under "Bottles".',
+  draftAddHint: 'Shoppers then see it at once on: {{bottles}}.',
+  draftApprove: 'Approve',
+  draftFromRequest: 'Your request of {{date}}:',
+  draftNewest: 'Newest',
+  draftHistory: 'History',
+  draftView: 'Picture',
+  draftVersion: 'v{{version}}',
+  draftOpen: 'Open {{name}}',
+  draftsRequests: 'Earlier requests ({{count}})',
+  draftsRejected: 'Discarded ({{count}})',
+  draftsApproved: 'In your shop ({{count}})',
+  draftsWithClaude: 'With Claude ({{count}})',
+  draftsToReview: 'To review ({{count}})',
   printBottle: 'Print for this bottle',
 };
 
@@ -871,54 +933,48 @@ const de: AdminMessages = {
   printDownload: 'Druck-PDF herunterladen',
   printWorking: 'Das Druck-PDF wird erstellt …',
   printFailed: 'Das Druck-PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
-  ideasTitle: 'Vorlagen-Ideen',
-  ideasOpen: 'Vorlagen-Ideen anzeigen',
-  ideasWaiting: 'Ideen, die auf Ihre Prüfung warten: {{count}}',
+  ideasTitle: 'Entwürfe von Claude',
+  ideasOpen: 'Zu den Entwürfen',
+  ideasWaiting: 'Entwürfe, die auf Sie warten: {{count}}',
   ideasSetup:
     'Für Vorlagen-Ideen legen Sie in Ihrem Shop die Metaobjekt-Definitionen „Template request“ und „Template idea“ an, wie in der Einrichtungsanleitung der App beschrieben.',
-  ideasLoading: 'Die Ideen werden geladen …',
-  ideasFailed: 'Die Ideen konnten nicht geladen werden. Details: {{details}}',
+  ideasLoading: 'Die Entwürfe werden geladen …',
+  ideasFailed: 'Die Entwürfe konnten nicht geladen werden. Details: {{details}}',
   ideasPageIntro:
-    'Jede Idee wird hier in Ihrem Browser geprüft und gezeichnet, wie entworfen und mit langen Käufertexten. Eine Idee wird erst zur Vorlage, wenn Sie sie annehmen.',
+    'Claude entwirft neue Etikettenvorlagen für Ihre Flaschen. Jeder Entwurf wird hier geprüft und gezeichnet, auch mit langen Käufertexten. In Ihren Shop kommt er erst, wenn Sie ihn übernehmen.',
   ideasFilter: 'Flasche',
   ideasAllBottles: 'Alle Flaschen',
-  ideasNone:
-    'Noch keine Anfragen. Wählen Sie „Claude um Ideen bitten“, um neue Vorlagen zu bekommen.',
+  ideasNone: 'Noch keine Anfragen. Wählen Sie „Entwürfe anfragen“, um neue Vorlagen zu bekommen.',
   ideasBroken: 'Ein Eintrag konnte nicht gelesen werden (Feld „{{field}}“): {{id}}',
   bottleIdeasNoSize:
     'Legen Sie zuerst Breite und Höhe des Etiketts dieser Flasche fest: Ideen werden genau in dieser Größe entworfen.',
-  requestIdeas: 'Claude um Ideen bitten',
-  requestBrief: 'Wie sollen die Etiketten sein?',
-  requestBriefHint: 'Zum Beispiel: Hochzeiten, verspielt, mit etwas Gold.',
-  requestCount: 'Ideen je Etikettengröße',
-  requestBottles: 'Für diese Flaschen',
-  requestBottlesHint: 'Flaschen mit derselben Etikettengröße teilen sich ihre Ideen.',
+  requestIdeas: 'Entwürfe anfragen',
+  requestBrief: 'In Ihren Worten',
+  requestBriefHint:
+    'Zum Beispiel: verspielt, mit etwas Gold. Freiwillig, wenn Sie einen Anlass gewählt haben.',
+  requestCount: 'Entwürfe je Etikettengröße',
+  requestBottlesHint: 'Flaschen mit derselben Etikettengröße teilen sich ihre Entwürfe.',
   requestBottleNoSize: '{{name}} (keine Etikettengröße)',
-  requestSend: 'Anfrage speichern',
+  requestNoSize: '(keine Etikettengröße)',
+  requestSend: 'Anfrage senden',
   requestSending: 'Wird gespeichert …',
-  requestNeedsBrief: 'Bitte beschreiben Sie die gewünschten Etiketten.',
+  requestNeedsBrief:
+    'Bitte wählen Sie einen Anlass oder beschreiben Sie die gewünschten Etiketten.',
   requestNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
   requestSaved:
-    'Anfrage gespeichert. Claude Code entwirft die Ideen, wenn es das nächste Mal läuft; sie erscheinen dann unter „Ideen“.',
+    'Gesendet. Claude beginnt innerhalb weniger Minuten, wenn Ihr Computer eingeschaltet ist; die Entwürfe erscheinen dann unter „Entwürfe“.',
   requestHeading: 'Anfrage vom {{date}}',
-  requestFor: 'Für: {{bottles}}',
-  requestOpen: 'Wartet auf Claude Code.',
-  requestWorking: 'Claude Code arbeitet daran.',
-  requestDone: 'Fertig.',
-  requestNote: 'Hinweis von Claude Code: {{note}}',
-  requestNoIdeas: 'Keine Ideen.',
-  ideaMeta: 'Version {{version}} · entworfen für {{size}}',
   ideaPreview: 'Wie entworfen',
   ideaStressPreview: 'Mit langen Käufertexten',
   ideaChecking: 'Wird geprüft …',
-  ideaCheckFailed: 'Diese Idee konnte nicht geprüft werden: {{details}}',
+  ideaCheckFailed: 'Dieser Entwurf konnte nicht geprüft werden: {{details}}',
   ideaPassed: 'Alle Prüfungen bestanden',
   ideaFailed: 'Nicht bestandene Prüfungen: {{count}}',
   ideaTechnical: 'Technische Details',
   ideaIssueSchema: 'Die Entwurfsdatei ist ungültig',
   ideaIssueLabelSize: 'Nicht die Etikettengröße, für die sie entworfen wurde',
   ideaIssueTemplateId: 'Der Entwurf gehört nicht zu dieser Idee',
-  ideaIssueImage: 'Enthält ein Bild (in Ideen nicht erlaubt)',
+  ideaIssueImage: 'Enthält ein Bild (in Entwürfen nicht erlaubt)',
   ideaIssueGraphic: 'Verwendet eine Grafik, die nicht in der Bibliothek ist',
   ideaIssueBounds: 'Etwas liegt außerhalb des sicheren Bereichs',
   ideaIssueFont: 'Verwendet eine Schrift, die nicht eingebaut ist',
@@ -930,17 +986,13 @@ const de: AdminMessages = {
   ideaIssueNearDuplicate: 'Fast gleich wie eine vorhandene Vorlage',
   ideaIssueTextFit: 'Ein Text passt nicht in sein Feld',
   ideaIssueOther: 'Eine andere Prüfung ist fehlgeschlagen',
-  ideaDescription: 'Beschreibung',
-  ideaRationale: 'Warum sie bei Käufern ankommt',
   ideaShowOnBottle: 'Auf der Flasche zeigen',
   ideaHideBottle: 'Flasche ausblenden',
   ideaName: 'Name der Vorlage',
   ideaBottles: 'Zu diesen Flaschen hinzufügen',
   ideaResized:
-    '{{name}}: entworfen für {{size}}, das Etikett der Flasche ist jetzt {{now}}. Lassen Sie die Idee überarbeiten, um sie in der neuen Größe zu erhalten.',
+    '{{name}}: entworfen für {{size}}, das Etikett der Flasche ist jetzt {{now}}. Lassen Sie den Entwurf ändern, um ihn in der neuen Größe zu erhalten.',
   ideaNoFittingBottle: 'Keine Flasche hat mehr diese Etikettengröße.',
-  ideaApprove: 'Annehmen und hinzufügen',
-  ideaApproveHint: 'Käufer sehen die neue Vorlage sofort auf diesen Flaschen.',
   ideaReplaceAsk: 'Die neue Version und das Etikett in Ihrem Shop',
   ideaReplace: '„{{name}}“ ersetzen',
   ideaKeepBoth: 'Beide behalten: als zweite Vorlage hinzufügen',
@@ -949,30 +1001,22 @@ const de: AdminMessages = {
   ideaReplaceNowhere: 'Zurzeit bietet keine Flasche diese Vorlage an.',
   ideaReplaceChanged:
     'Sie haben diese Vorlage seitdem im Designer geändert. Bitte prüfen Sie, ob die neue Version Ihre Änderungen enthält.',
-  ideaReplaceConfirm: 'Annehmen und ersetzen',
-  ideaImproveHint:
-    'Sie können dieses Etikett weiter verbessern: Beschreiben Sie Ihren Wunsch und wählen Sie „Überarbeiten lassen“. Es bleibt unverändert im Shop, bis Sie die neue Version annehmen. „Nachricht senden“ bespricht es nur.',
+  ideaReplaceConfirm: 'Übernehmen und ersetzen',
   ideaStillOffered: 'Das jetzige Etikett bleibt im Shop, bis Sie die neue Version annehmen.',
   ideaCannotApprove:
-    'Nur eine Idee, die alle Prüfungen besteht, kann angenommen werden. Lassen Sie sie stattdessen überarbeiten.',
+    'Nur ein Entwurf, der alle Prüfungen besteht, kann übernommen werden. Lassen Sie ihn stattdessen ändern.',
   ideaNeedsBottle: 'Wählen Sie mindestens eine Flasche.',
-  ideaFeedback: 'Rückmeldung',
-  ideaFeedbackHint:
-    'Senden Sie eine Nachricht, um die Idee mit Claude zu besprechen; damit ist noch nichts entschieden. Für eine neue Version wählen Sie „Überarbeiten lassen“: Claude folgt der ganzen Unterhaltung. Claude liest sie auch für die nächsten Ideen.',
-  ideaRevise: 'Überarbeiten lassen',
-  ideaReject: 'Ablehnen',
-  ideaNeedsComment: 'Bitte schreiben Sie, warum, damit die nächsten Ideen besser werden.',
   ideaSaving: 'Wird gespeichert …',
-  ideaApproved: 'Angenommen am {{date}}.',
-  ideaRevisionRequested: 'Überarbeitung angefragt am {{date}}: {{comment}}',
-  ideaRejected: 'Abgelehnt am {{date}}: {{comment}}',
+  ideaApproved: 'Übernommen am {{date}}.',
+  ideaRevisionRequested: 'Änderung erbeten am {{date}}: {{comment}}',
+  ideaRejected: 'Verworfen am {{date}}: {{comment}}',
   ideaDelete: 'Löschen',
   ideaDeleteHint:
-    'Die Idee wird endgültig aus dem Shop gelöscht, mit ihren früheren Versionen und der Unterhaltung. Claude weiß dann nicht mehr, warum Sie sie abgelehnt haben, und schlägt vielleicht wieder etwas Ähnliches vor.',
+    'Der Entwurf wird endgültig aus dem Shop gelöscht, mit seinen früheren Versionen und der Unterhaltung. Claude weiß dann nicht mehr, warum Sie ihn verworfen haben, und schlägt vielleicht wieder etwas Ähnliches vor.',
   ideaDeleteConfirm: 'Ja, endgültig löschen',
   ideaDeleting: 'Wird gelöscht …',
   ideaDeleted: '„{{name}}“ wurde gelöscht.',
-  ideaDeleteFailed: 'Die Idee konnte nicht gelöscht werden: {{details}}',
+  ideaDeleteFailed: 'Der Entwurf konnte nicht gelöscht werden: {{details}}',
   ideaNotLinked:
     'Die Vorlage „{{name}}“ wurde angelegt, aber {{bottles}} hat sie nicht übernommen. Bieten Sie sie dort unter „Vorlagen“ an.',
   ideaDecisionFailed:
@@ -1003,11 +1047,11 @@ const de: AdminMessages = {
     'Ihr Shop ist für Nachrichten noch nicht bereit: Ergänzen Sie in der Metaobjekt-Definition „Template idea“ die Felder „chat_shop“ und „chat_claude“ (JSON), wie in der Einrichtungsanleitung der App beschrieben.',
   sections: 'Bereiche',
   tabTemplates: 'Vorlagen',
-  tabIdeas: 'Ideen',
+  tabIdeas: 'Entwürfe',
   tabOrders: 'Bestellungen',
   tabSettings: 'Einstellungen',
   backToTemplates: 'Zurück zu den Vorlagen',
-  backToIdeas: 'Zurück zu den Ideen',
+  backToIdeas: 'Zurück zu den Entwürfen',
   backToReview: 'Zurück zur Prüfung',
   newFor: 'Neue Vorlage für:',
   offeredOn: 'Angeboten bei',
@@ -1081,10 +1125,61 @@ const de: AdminMessages = {
   askClaudeBrief:
     'Bitte erstellen Sie unsere Vorlage „{{name}}“ für diese Etikettengröße: Motiv und Farben bleiben, die Anordnung ist neu.',
   leaveOut: 'Weglassen',
-  groupWaiting: 'Wartet auf Ihre Entscheidung',
-  groupWorking: 'Bei Claude',
-  groupDecided: 'Entschieden',
-  ideasNoneWaiting: 'Keine Idee wartet auf Ihre Entscheidung.',
+  ideasNoneWaiting: 'Kein Entwurf wartet auf Sie.',
+  requestSummaryNone: 'Wählen Sie mindestens eine Flasche.',
+  requestSummaryEach_other: 'Für {{groups}} entstehen je {{count}} Entwürfe, zusammen {{total}}.',
+  requestSummaryEach_one: 'Für {{groups}} entsteht je 1 Entwurf, zusammen {{total}}.',
+  requestSummary_other: 'Für {{groups}} entstehen {{count}} Entwürfe.',
+  requestSummary_one: 'Für {{groups}} entsteht 1 Entwurf.',
+  requestStepCount: '3. Wie viele Entwürfe?',
+  requestStepBottles: '2. Für welche Flaschen?',
+  requestOccasion: 'Anlass',
+  requestStepWhat: '1. Wofür sind die Etiketten?',
+  macUnknown: 'Claude arbeitet auf Ihrem Computer, wenn er eingeschaltet ist.',
+  macAway:
+    'Ihr Computer war zuletzt am {{time}} aktiv. Claude arbeitet nur, wenn er eingeschaltet ist.',
+  macRecent_other: 'Claude läuft auf Ihrem Computer, zuletzt aktiv vor {{count}} Minuten.',
+  macRecent_one: 'Claude läuft auf Ihrem Computer, zuletzt aktiv vor {{count}} Minute.',
+  stepMissing: 'Für {{sizes}} hat kein Entwurf die Prüfungen bestanden.',
+  stepReady_other: '{{count}} Entwürfe bereit',
+  stepReady_one: '1 Entwurf bereit',
+  stepWorking: 'Claude arbeitet daran',
+  stepSent: 'Gesendet',
+  stepReadyLater: 'Entwürfe bereit',
+  taskQuestion: '{{name}}: Claude beantwortet Ihre Frage.',
+  taskRevision: '{{name}}: Claude macht eine neue Version.',
+  draftAskHint: 'Eine Frage entscheidet nichts: Der Entwurf bleibt, wie er ist.',
+  draftAskLabel: 'Ihre Frage',
+  draftDiscarded: 'Verworfen am {{date}}.',
+  draftDiscardSend: 'Entwurf verwerfen',
+  draftDiscardHint: 'Ein Grund hilft Claude, die nächsten Entwürfe besser zu machen.',
+  draftDiscardLabel: 'Warum nicht? (freiwillig)',
+  draftNeedsChange: 'Bitte schreiben Sie, was Claude ändern soll.',
+  draftChangeSend: 'An Claude senden',
+  draftChangeLive:
+    'Claude macht eine neue Version. Das Etikett bleibt in Ihrem Shop, bis Sie die neue übernehmen.',
+  draftChangeHint: 'Claude macht eine neue Version und folgt dabei auch Ihrer Unterhaltung.',
+  draftChangeLabel: 'Was soll Claude ändern?',
+  draftAsk: 'Claude etwas fragen',
+  draftDiscard: 'Verwerfen',
+  draftChange: 'Ändern lassen',
+  draftOptions: 'Mehr Optionen',
+  draftApprovedNowhere:
+    'Übernommen. Er ist jetzt eine Vorlage, noch bei keiner Flasche: Bieten Sie ihn unter „Flaschen“ an.',
+  draftApprovedOn: 'Jetzt im Angebot bei {{bottles}}. Sie finden ihn unter „Flaschen“.',
+  draftAddHint: 'Käufer sehen ihn dann sofort bei: {{bottles}}.',
+  draftApprove: 'Übernehmen',
+  draftFromRequest: 'Ihre Anfrage vom {{date}}:',
+  draftNewest: 'Neueste',
+  draftHistory: 'Verlauf',
+  draftView: 'Ansicht',
+  draftVersion: 'Version {{version}}',
+  draftOpen: '{{name}} öffnen',
+  draftsRequests: 'Frühere Anfragen ({{count}})',
+  draftsRejected: 'Verworfen ({{count}})',
+  draftsApproved: 'Im Shop ({{count}})',
+  draftsWithClaude: 'Bei Claude ({{count}})',
+  draftsToReview: 'Zu prüfen ({{count}})',
   printBottle: 'Für diese Flasche drucken',
 };
 

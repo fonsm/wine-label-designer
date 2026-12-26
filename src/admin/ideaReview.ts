@@ -4,7 +4,6 @@
 import type { Design } from '../model/schema';
 import type { LabelSize } from '../print/geometry';
 import type { AdminBottle } from './api';
-import { waitsForClaude } from './ideaChat';
 export { localDate } from './templateIdeas';
 import {
   ideaFamilies,
@@ -130,32 +129,6 @@ export function currentTemplate(
 /** The idea's title in the page's language: German for German, English otherwise. */
 export function ideaTitle(details: IdeaDetails, language: string): string {
   return language.toLowerCase().startsWith('de') ? details.title.de : details.title.en;
-}
-
-/** A request's ideas, by name, the newest version of each first. */
-export function requestIdeas(
-  request: TemplateRequest,
-  ideas: readonly TemplateIdea[],
-): TemplateIdea[] {
-  return ideas
-    .filter((idea) => idea.requestId === request.id)
-    .sort(
-      (a, b) => a.details.id.localeCompare(b.details.id) || b.details.version - a.details.version,
-    );
-}
-
-/** The parts of the "Ideas" tab, in order. */
-export const REQUEST_GROUPS = ['waiting', 'working', 'decided'] as const;
-export type RequestGroup = (typeof REQUEST_GROUPS)[number];
-
-/** Whether a request waits for the shop owner, for Claude, or for nobody. */
-export function requestGroup(
-  request: TemplateRequest,
-  ideas: readonly TemplateIdea[],
-): RequestGroup {
-  const own = ideas.filter((idea) => idea.requestId === request.id);
-  if (waitingIdeas(own) > 0) return 'waiting';
-  return waitsForClaude([request], own) ? 'working' : 'decided';
 }
 
 /** How many ideas wait for the shop owner's review. */
